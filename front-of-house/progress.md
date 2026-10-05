@@ -1,5 +1,9 @@
 Original prompt: Create the starter documentation for the Concert Tycoon game concept (Notion capture "Concert Tycoon Ideas") so the project is in good shape from the start, and record the document locations in Notion.
 
+## 2026-10-04 — Compact Deal Help regression correction
+
+Touring source 2b3248a failed the mandatory stage-player rail: Deal Help content was 165px tall inside 156px. The five-tab help uses two rows on narrow screens. A scoped CSS candidate reclaims 10px of unused compact panel spacing, preserving full-size labels and 44px touch targets, all five help pages, normal-height phone layout and every engine/save rule. Cache v59r1 distinguishes the correction. Existing full stage journeys and final CI/hosted proof remain pending.
+
 ## 2026-10-04: Festival touring player verification
 
 Festival touring controls and source-authored deck/coach models are implemented.432 repository tests,77 final targeted checks, build/docs/assets and the100-seed earned tier cohort pass; careful completion remains99/100 with every completed career settling another day. Both browsers select both3D props at37/135 degrees on desktop and touch phone. Actual full orbit/zoom, screenshots, supplied action runner and offline1500 touring rental/stage/journal replay pass. Chromium player journeys pass; final both-browser, full regression, CI and hosted acceptance are still running or pending.

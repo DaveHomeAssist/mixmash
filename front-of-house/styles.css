@@ -743,6 +743,8 @@ body[data-phase='done'] .row.tight > button { min-width: 0; padding-inline: 4px;
 }
 @media (max-width: 420px) and (max-height: 560px) {
   #win[data-kind="stages"] .development-summary { display: none; }
+  /* Keep full-size help labels and reclaim the compact panel's unused spacing. */
+  #win[data-kind="deals"] .win-body { padding-block: 0; gap: 2px; }
 }
 
 #win [data-act="cost-page"][aria-pressed="true"] {
