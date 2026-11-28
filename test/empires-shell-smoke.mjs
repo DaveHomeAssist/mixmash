@@ -51,6 +51,68 @@ fs.mkdirSync(output, { recursive: true });
       await context.close();
     }
 
+    // The initial guide returns to the lobby. An explicit second action starts play.
+    for (const viewport of [{ width: 1440, height: 900 }, { width: 375, height: 812 }]) {
+      const context = await browser.newContext({ viewport });
+      const page = await context.newPage();
+      await page.addInitScript(() => {
+        window.__spaceReached = 0;
+        window.addEventListener('keydown', (event) => {
+          if (event.code === 'Space') window.__spaceReached++;
+        });
+      });
+      let releaseWasm;
+      const waitForTest = new Promise((resolve) => { releaseWasm = resolve; });
+      await page.route('**/aoe2-clone.wasm', async (route) => {
+        await waitForTest;
+        await route.continue();
+      });
+
+      try {
+        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await page.locator('#loading').waitFor();
+        assert.equal(await page.locator('.load-pennants span').count(), 7);
+        assert.equal(await page.locator('#loading button').count(), 0);
+        assert.equal(await page.locator('#loadbar-label').getAttribute('aria-valuenow'), null);
+        await page.evaluate(() => setLoadProgress(3 / 7, 'Loading Empires'));
+        assert.equal(await page.locator('.load-pennants .is-raised').count(), 3);
+        assert.match(await page.locator('#loadbar-label').textContent(), /42%/);
+
+        const fitsViewport = () => page.evaluate(() => {
+          const root = document.documentElement;
+          return root.scrollHeight <= root.clientHeight && root.scrollWidth <= root.clientWidth;
+        });
+        assert.equal(await fitsViewport(), true, 'loading fits the viewport');
+        assert.equal(await page.locator('html').getAttribute('data-empires-theme'), 'light');
+        await page.getByRole('button', { name: 'Dark mode' }).click();
+        assert.equal(await page.locator('html').getAttribute('data-empires-theme'), 'dark');
+        await page.screenshot({ path: `${output}/loading-${viewport.width}.png` });
+
+        releaseWasm();
+        const guide = page.getByRole('dialog', { name: 'Command Basics' });
+        const continueButton = guide.getByRole('button', { name: 'Continue' });
+        await continueButton.waitFor({ timeout: 30000 });
+        assert.equal(await guide.getByRole('button').count(), 1);
+        assert.equal(await fitsViewport(), true, 'Command Basics fits the viewport');
+        assert.equal(await continueButton.evaluate((button) => button === document.activeElement), true);
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'shortcuts-ledger');
+        await page.keyboard.press('Shift+Tab');
+        await page.screenshot({ path: `${output}/guide-${viewport.width}.png` });
+        await page.keyboard.press('Space');
+        await guide.waitFor({ state: 'hidden' });
+        assert.equal(await page.evaluate(() => window.__spaceReached), 0, 'Continue does not send Space to the game');
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'canvas');
+        const start = page.locator('#start-hint button');
+        await start.click();
+        assert.equal(await page.evaluate(() => window.__spaceReached), 1, 'the lobby start sends Space to the game');
+        await start.waitFor({ state: 'hidden' });
+      } finally {
+        releaseWasm();
+        await context.close();
+      }
+    }
+
     // 2. WebGL 1-only browser.
     {
       const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
@@ -74,6 +136,20 @@ fs.mkdirSync(output, { recursive: true });
       assert.doesNotMatch(notice.detail, /should still render/);
       assert.equal(notice.title, 'Not supported in this browser');
       assert.equal(notice.button, 'Dismiss');
+      await context.close();
+    }
+
+    // Missing SIMD is advisory in an otherwise capable browser.
+    {
+      const context = await browser.newContext();
+      const page = await context.newPage();
+      await page.addInitScript(() => { WebAssembly.validate = () => false; });
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      const warning = page.locator('#capability-notice');
+      await warning.waitFor();
+      assert.match(await warning.textContent(), /simulation-heavy moments may run slower/);
+      await warning.getByRole('button', { name: 'Continue anyway' }).click();
+      await warning.waitFor({ state: 'hidden' });
       await context.close();
     }
 

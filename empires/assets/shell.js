@@ -1,8 +1,37 @@
+var raisedPennants = 0;
+
 function setLoadProgress(fraction, label) {
-  var bar = document.getElementById('loadbar-fill');
   var text = document.getElementById('loadbar-label');
-  if (bar && fraction != null) bar.style.width = Math.round(fraction * 100) + '%';
-  if (text && label) text.textContent = label;
+  if (!text) return;
+  if (fraction == null) {
+    text.textContent = label;
+    return;
+  }
+
+  var progress = Math.min(1, Math.max(0, fraction));
+  var percent = Math.floor(progress * 100);
+  var count = Math.floor(progress * 7);
+  if (count !== raisedPennants) {
+    document.querySelectorAll('.load-pennants span').forEach(function (pennant, index) {
+      pennant.classList.toggle('is-raised', index < count);
+    });
+    raisedPennants = count;
+  }
+  text.textContent = label + ' · ' + percent + '%';
+  text.setAttribute('aria-valuenow', percent);
+  text.setAttribute('aria-valuetext', percent + '%');
+}
+
+function showLoadError(message) {
+  var overlay = document.getElementById('loading');
+  var error = document.getElementById('load-error');
+  if (overlay && overlay.style.display !== 'none' && error) {
+    document.getElementById('loadbar-label').hidden = true;
+    error.textContent = message;
+    error.hidden = false;
+  } else {
+    Module.setStatus(message);
+  }
 }
 
 function hideLoadingOverlay() {
@@ -156,9 +185,13 @@ var Module = {
   instantiateWasm: function (imports, successCallback) {
     fetch('./assets/aoe2-clone.wasm')
       .then(function (response) {
-        var total = parseInt(response.headers.get('Content-Length') || '0', 10);
+        if (!response.ok) throw new Error('WebAssembly download returned HTTP ' + response.status);
+        // Fetch exposes decoded bytes while Content-Length may describe an
+        // encoded response. Only compare bytes measured in the same units.
+        var encoding = response.headers.get('Content-Encoding');
+        var total = !encoding || encoding === 'identity' ? Number(response.headers.get('Content-Length')) : 0;
         if (!response.body || !total) {
-          setLoadProgress(0.5, 'Loading EMPIRES...');
+          setLoadProgress(null, 'Loading Empires');
           return response.arrayBuffer();
         }
         var reader = response.body.getReader();
@@ -173,12 +206,12 @@ var Module = {
           }
           chunks.push(result.value);
           received += result.value.length;
-          setLoadProgress(received / total, 'Loading EMPIRES... ' + Math.round((received / total) * 100) + '%');
+          setLoadProgress(received / total, 'Loading Empires');
           return reader.read().then(pump);
         });
       })
       .then(function (buffer) {
-        setLoadProgress(1, 'Starting...');
+        setLoadProgress(1, 'Opening the lobby');
         return WebAssembly.instantiate(buffer, imports);
       })
       .then(function (output) {
@@ -186,14 +219,14 @@ var Module = {
       })
       .catch(function (err) {
         console.error('wasm instantiation failed', err);
-        Module.setStatus('Failed to load — check the browser console.');
+        showLoadError('Empires could not load. Reload the page to try again.');
       });
     return {}; // tells Emscripten we're handling instantiation asynchronously
   },
 };
 
 window.addEventListener('error', function () {
-  Module.setStatus('Something went wrong — check the browser console.');
+  showLoadError('Something went wrong. Reload the page to try again.');
 });
 
 // ---------------------------------------------------------------------------
@@ -260,7 +293,7 @@ function checkCapabilities() {
   }
   // The engine is linked with -sUSE_WEBGL2=1 and has no WebGL 1 fallback, so
   // anything short of WebGL 2 cannot draw (bug pass 2026-11-25).
-  var blocking = false;
+  var blocking = !report.wasm;
   if (!report.webgl) {
     blocking = true;
     problems.push('No WebGL context is available, so the game cannot draw. Hardware acceleration may be disabled.');
@@ -408,11 +441,22 @@ function setupShortcutGuide() {
   var modal = document.getElementById('shortcuts');
   var pill = document.getElementById('help-pill');
   var closeBtn = document.getElementById('shortcuts-close');
-  var startBtn = document.getElementById('shortcuts-start');
-  if (!modal || !pill) return;
+  var ledger = document.getElementById('shortcuts-ledger');
+  if (!modal || !pill || !closeBtn || !ledger) return;
 
-  function open() { modal.classList.add('is-open'); }
-  function close() { modal.classList.remove('is-open'); }
+  var returnFocus;
+  function open() {
+    if (modal.classList.contains('is-open')) return;
+    returnFocus = document.activeElement;
+    modal.classList.add('is-open');
+    ledger.scrollTop = 0;
+    closeBtn.focus();
+  }
+  function close() {
+    modal.classList.remove('is-open');
+    var target = returnFocus === pill ? pill : document.getElementById('canvas');
+    if (target) target.focus();
+  }
 
   function markSeen() {
     try { localStorage.setItem(SHORTCUTS_SEEN_KEY, '1'); } catch (e) { /* private mode */ }
@@ -423,15 +467,7 @@ function setupShortcutGuide() {
   }
 
   pill.addEventListener('click', open);
-  if (closeBtn) closeBtn.addEventListener('click', function () { markSeen(); close(); });
-  if (startBtn) {
-    startBtn.addEventListener('click', function () {
-      markSeen();
-      close();
-      sendSpaceKey();
-      hideStartHint();
-    });
-  }
+  closeBtn.addEventListener('click', function () { markSeen(); close(); });
   modal.addEventListener('click', function (e) {
     if (e.target === modal) { markSeen(); close(); }
   });
@@ -449,6 +485,11 @@ function setupShortcutGuide() {
     if (e.type === 'keydown' && e.code === 'Escape') {
       markSeen();
       close();
+      return;
+    }
+    if (e.type === 'keydown' && e.code === 'Tab') {
+      e.preventDefault();
+      (document.activeElement === closeBtn ? ledger : closeBtn).focus();
       return;
     }
     var onDialogControl = e.target && e.target.closest && e.target.closest('#shortcuts button, #shortcuts a');
@@ -577,8 +618,29 @@ function setupVisibilityPause() {
   window.__empiresVisibility = { paused: function () { return paused; }, sync: sync };
 }
 
+// The shell starts in light mode. Keep a choice independently of game saves.
+function setupShellTheme() {
+  var toggle = document.getElementById('empires-theme');
+  if (!toggle) return;
+  var key = 'empires.shellTheme.v1';
+  var dark = false;
+  try { dark = localStorage.getItem(key) === 'dark'; } catch (e) { /* private mode */ }
+
+  function render() {
+    document.documentElement.dataset.empiresTheme = dark ? 'dark' : 'light';
+    toggle.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  toggle.addEventListener('click', function () {
+    dark = !dark;
+    render();
+    try { localStorage.setItem(key, dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+  });
+  render();
+}
+
 window.addEventListener('DOMContentLoaded', function () {
   checkCapabilities();
+  setupShellTheme();
   setupVisibilityPause();
   setupTelemetry();
   setupShortcutGuide();
@@ -593,6 +655,6 @@ window.addEventListener('DOMContentLoaded', function () {
   var canvas = document.getElementById('canvas');
   if (canvas) canvas.addEventListener('mousedown', hideStartHint, { once: true });
   window.addEventListener('keydown', function (e) {
-    if (e.code === 'Space') hideStartHint();
-  }, { once: true });
+    if (e.code === 'Space' && e.target === canvas) hideStartHint();
+  });
 });
