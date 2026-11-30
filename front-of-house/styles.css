@@ -299,6 +299,18 @@ button.tile:hover:not(:disabled) { background: var(--border); }
 .show-clock button[aria-pressed='true'] { border-color: var(--cyan); background: rgba(0, 240, 255, 0.12); box-shadow: inset 0 0 0 1px var(--cyan); }
 .show-clock #show-play { min-width: 52px; }
 .show-clock button { min-height: 24px; padding: 1px 6px; font-size: 0.75rem; line-height: 1.2; white-space: nowrap; }
+/* .actions-plate button { padding: 10px } is more specific and would fatten Play/Pause,
+   1x/2x/4x and Skip, so the bottom-right plate covers more than 2% of the lot at
+   1024x700 (CI: 2.50%). Keep the compact clock chrome, and tighten it further at
+   the tightest desktop sizes where the diamond corners are smallest. */
+@media (min-width: 681px) { .actions-plate .show-clock button { padding: 1px 6px; min-height: 24px; } }
+@media (min-width: 681px) and (max-width: 1024px), (min-width: 681px) and (max-height: 700px) {
+  body[data-phase='show'] .actions-plate { gap: 4px; padding: 8px 10px; }
+  .actions-plate .show-clock { flex-wrap: nowrap; gap: 2px; }
+  .actions-plate .show-clock button { padding: 1px 5px; min-height: 22px; font-size: 0.7rem; }
+  .actions-plate .show-clock #show-play { min-width: 44px; }
+  .actions-plate .show-clock .speed-set button { min-width: 24px; }
+}
 .wind-down { display: grid; gap: 4px; margin: 4px 0; }
 .wind-down[hidden] { display: none; }
 .wind-down .timecode { font-size: 1.2rem; line-height: 1.3; }
