@@ -23,14 +23,17 @@ import { FRONT_OF_HOUSE_RELEASE } from './version.mjs';
 import { advisoryFor, observedAmenityLines } from './advisory.mjs';
 import { bandArt, venueArt } from './menu-art.mjs';
 import { createOpening } from './opening.mjs';
-import { bumpHint, clearPrefs, defaultPrefs, loadPrefs, rememberAct, rememberIncident, rememberRoom, rememberTab, savePrefs, setSuggest, setView, TAB_PHASES } from './prefs.mjs';
+import { bumpHint, clearPrefs, defaultPrefs, loadPrefs, rememberAct, rememberIncident, rememberRoom, rememberTab, savePrefs, setShowSpeed, setSuggest, setView, TAB_PHASES } from './prefs.mjs';
+import { clockAt, createShowClock, pauseClock, resumeClock, seekClock, setClockSpeed, shiftClock } from './show-clock.mjs';
+import { showTimeline } from './show-timeline.mjs';
 import { bookSuggestions, buildSuggestion, hasPlacementRule, incidentSuggestion, legalTiles, nextShowPreview, promoteSuggestion } from './anticipate.mjs';
 
-const PLAY_SECONDS = 12; // show-night playback length up to curfew
-const AFTER_SECONDS = 3; // shortest playback after the incident is answered
-// After the incident the rest of the night plays at the same pace as before it, so the act is
-// seen through to curfew; the settlement window waits for it (or for Open the settlement).
-const afterSecondsFor = (play) => Math.max(AFTER_SECONDS, ((play.end ?? 1) - play.at) * PLAY_SECONDS);
+// Show night plays on one show clock (show-clock.mjs, D.SHOW_CLOCK): one game minute per second
+// at 1x, so doors to curfew is four minutes in every room, with Pause, 1x/2x/4x and Skip to the
+// next decision. After the incident the rest of the night plays on the same clock, so the act is
+// seen through to curfew; the settlement window waits for it (or for Skip to curfew or Open the
+// settlement). Presentation only: the engine has already decided the night.
+const NIGHT = D.SHOW_CLOCK.nightMinutes;
 const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const liveServicesPilot = new URLSearchParams(window.location.search).get('live-services') === '1';
 const lotNightSlice = new URLSearchParams(window.location.search).get('night-slice') === '1';
@@ -1136,6 +1139,7 @@ function showPanel() {
       <p class="eyebrow">Show night · ${esc(venueSpec(state.venue).name)}</p>
       <h2>Show night</h2>
       <p class="timecode" id="clock" aria-label="Show clock">19:00</p>
+      ${showStrip()}
       <p class="show-status" id="show-status"></p>
       <p id="msg" class="message" aria-live="polite"></p>
     </div>
@@ -1147,8 +1151,32 @@ function showPanel() {
         <button type="button" data-act="locate-incident" id="locate-incident" hidden>Locate equipment</button>
       </div>
       <p class="hint" id="rush-now" hidden></p>
-      <button type="button" data-act="skip" id="skip-btn">Skip to the problem</button>
+      ${showClockControls('show')}
     </div>`;
+}
+
+// The segment strip under the clock: doors, the set, and any curfew cut, 19:00 to 23:00, with a
+// playhead. Drawn from the timeline (show-timeline.mjs); decorative, the clock text is the value.
+function showStrip(timeline = ui.play?.timeline) {
+  const segments = timeline ? timeline.segments : [{ id: 'doors', start: 0, end: D.SET_SCHEDULE.start, label: 'Doors' }, { id: 'set', start: D.SET_SCHEDULE.start, end: NIGHT, label: 'Set' }];
+  return `<div class="show-strip" id="show-strip" aria-hidden="true">${segments.map((g) => `<span class="seg seg-${g.id}" style="width:${((g.end - g.start) / NIGHT * 100).toFixed(2)}%" title="${esc(g.label)}"></span>`).join('')}<span class="playhead" id="show-playhead"></span></div>`;
+}
+
+// Play/Pause, 1x/2x/4x and the skip. In the show the skip goes to the next decision; in the
+// wind-down after the answer it goes to curfew.
+function showClockControls(context) {
+  const skip = context === 'show'
+    ? '<button type="button" data-act="skip" id="skip-btn">Skip to next decision</button>'
+    : '<button type="button" data-act="skip-curfew" id="skip-curfew">Skip to curfew</button>';
+  return `<div class="show-clock" role="group" aria-label="Show clock controls">
+        <button type="button" data-act="show-play" id="show-play" aria-pressed="false">Pause</button>
+        <span class="speed-set" role="group" aria-label="Show speed">${D.SHOW_CLOCK.speeds.map((n) => `<button type="button" data-act="show-speed" data-speed="${n}" aria-pressed="${n === showSpeed()}">${n}×</button>`).join('')}</span>
+        ${skip}
+      </div>`;
+}
+
+function showSpeed() {
+  return D.SHOW_CLOCK.speeds.includes(prefs.show?.speed) ? prefs.show.speed : D.SHOW_CLOCK.defaultSpeed;
 }
 
 function facilitySettings() {
@@ -1297,7 +1325,12 @@ function startPlayback() {
   const preview = showPreview(state);
   // The incident shown is the room's (incidentFor), so time it by that incident's window.
   const at = state.show ? incidentAtFor(state.show.incidentId, roll.timing) : roll.incidentAt;
-  ui.play = { start: performance.now(), at, p: 0, beats: 0, preview: preview.attendance, after: null };
+  const timeline = showTimeline({ actName: artistFor(state.booking.artistId).name, setTime: setTimeFor(state),
+    incidentMinute: at * NIGHT, incidentLabel: D.INCIDENTS[state.show?.incidentId]?.label });
+  ui.play = { clock: newShowClock(0), timeline, at, atMinute: at * NIGHT, endMinute: timeline.end, minute: 0, shown: -1,
+    p: 0, beats: 0, preview: preview.attendance, outlook: preview.satisfaction, after: null, userPaused: false };
+  const strip = $('#show-strip'); if (strip) strip.outerHTML = showStrip(timeline);
+  updateShowClock();
   $('#show-status').textContent = `Crowd outlook ${preview.satisfaction}/100 · before incidents`;
   feedLine(`Doors open. ${preview.presale} people already hold tickets.`);
   if (state.show && state.show.pilotCrew === null) { reachDoorsChoice(); return; }
@@ -1307,11 +1340,105 @@ function startPlayback() {
     if (rush && r) { rush.hidden = false; rush.textContent = `Projected rush: ${r.waiting} queued · ${r.lostWalkups} leave · Bar cap: ${r.barCapacity}`; }
   }
   if (reduceMotion) {
-    ui.play.p = at;
+    setShowMinute(ui.play, ui.play.atMinute);
     reachIncident();
     return;
   }
+  syncShowClock();
   loop();
+}
+
+function newShowClock(minute, now = performance.now()) {
+  return createShowClock({ minutes: NIGHT, secondsPerMinute: D.SHOW_CLOCK.secondsPerMinute, speed: showSpeed(), now, minute, paused: true });
+}
+
+// The clock's reading now, held at the decision or curfew (frames may lag behind it).
+function liveShowMinute(play) {
+  const minute = clockAt(play.clock, performance.now()).minute;
+  if (state.phase === 'show' && !play.paused) return Math.min(play.atMinute, minute);
+  if (windingDown(play)) return Math.min(play.endMinute, minute);
+  return play.minute;
+}
+
+// The wind-down after the incident answer is still running (the settlement is held or not).
+const windingDown = (play = ui.play) => !!(play && !play.live && play.after && !play.after.done);
+
+// The clock runs unless a decision is open (play.paused), the player paused it, or the night is over.
+function syncShowClock(now = performance.now()) {
+  const play = ui.play;
+  if (!play || play.live || !play.clock) return;
+  const run = !play.userPaused && ((state.phase === 'show' && !play.paused) || windingDown(play));
+  play.clock = run ? resumeClock(play.clock, now) : pauseClock(play.clock, now);
+  updateShowClock();
+}
+
+// Move the presentation to a minute: share, feed beats, clock text (only when the minute changes).
+function setShowMinute(play, minute) {
+  play.minute = minute;
+  play.p = minute / NIGHT;
+  const beats = play.timeline.beats;
+  while (play.beats < beats.length && minute >= beats[play.beats].minute) {
+    const b = beats[play.beats];
+    if (b.text && state.phase === 'show' && b.id !== 'incident' && b.id !== 'curfew') feedLine(b.text);
+    play.beats += 1;
+  }
+  if (Math.floor(minute) !== play.shown) { play.shown = Math.floor(minute); updateShowClock(); }
+}
+
+// Clock text, playhead and control states. Runs on a new minute or a control change, not per frame.
+function updateShowClock() {
+  const play = ui.play;
+  if (!play || play.live) return;
+  const c = $('#clock'); if (c) c.textContent = clock(play.p);
+  const head = $('#show-playhead'); if (head) head.style.left = `${(Math.min(1, play.p) * 100).toFixed(2)}%`;
+  const deciding = state.phase === 'show' && play.paused;
+  const over = state.phase !== 'show' && !windingDown(play);
+  const pause = $('#show-play');
+  if (pause) {
+    pause.textContent = play.userPaused ? 'Play' : 'Pause';
+    pause.setAttribute('aria-pressed', String(!!play.userPaused));
+    pause.disabled = deciding || over;
+  }
+  for (const b of el.panel.querySelectorAll('[data-act="show-speed"]')) b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === play.clock.speed));
+  const skipCurfew = $('#skip-curfew'); if (skipCurfew) skipCurfew.disabled = over;
+  const wind = $('#wind-down');
+  if (wind && over) wind.hidden = true;
+  const status = $('#show-status');
+  if (status && state.phase === 'show' && !deciding) status.textContent = `${play.userPaused ? 'Paused' : `Running ${play.clock.speed}×`} · crowd outlook ${play.outlook}/100 before incidents`;
+  const windStatus = $('#wind-status');
+  if (windStatus && windingDown(play)) windStatus.textContent = `${play.userPaused ? 'Paused' : `Playing to curfew at ${play.clock.speed}×`} · ends ${clock(play.endMinute / NIGHT)}`;
+}
+
+function toggleShowPause() {
+  const play = ui.play;
+  if (!play || play.live || (state.phase === 'show' && play.paused) || (state.phase !== 'show' && !windingDown(play))) return;
+  play.userPaused = !play.userPaused;
+  syncShowClock();
+  say(play.userPaused ? 'Show paused.' : `Show playing at ${play.clock.speed}×.`);
+  if (!ui.raf) loop();
+}
+
+function setShowSpeedTo(speed) {
+  if (!D.SHOW_CLOCK.speeds.includes(speed)) return;
+  updatePrefs(setShowSpeed(prefs, speed));
+  const play = ui.play;
+  if (play && !play.live && play.clock) play.clock = setClockSpeed(play.clock, speed, performance.now());
+  updateShowClock();
+  say(`Show speed ${speed}×.`);
+}
+
+function stepShowSpeed(step) {
+  const speeds = D.SHOW_CLOCK.speeds, at = speeds.indexOf(ui.play?.clock?.speed ?? showSpeed());
+  setShowSpeedTo(speeds[Math.min(speeds.length - 1, Math.max(0, at + step))]);
+}
+
+// After the answer: play the rest of the night at once and open the held settlement.
+function skipToCurfew() {
+  const play = ui.play;
+  if (!windingDown(play)) return;
+  play.clock = seekClock(play.clock, play.endMinute, performance.now());
+  play.after.start = -Infinity; // an explicit skip needs no minimum wind-down
+  if (!ui.raf) loop();
 }
 
 // Show-night clocks run on wall time; while the tab is hidden no frames run, so the hidden time
@@ -1325,7 +1452,7 @@ document.addEventListener('visibilitychange', () => {
   const play = ui.play;
   if (!play || !(away > 0)) return;
   if (play.live) { if (Number.isFinite(play.last)) play.last += away; }
-  else if (Number.isFinite(play.start)) play.start += away;
+  else if (play.clock) play.clock = shiftClock(play.clock, away);
   if (play.after && !play.after.done && Number.isFinite(play.after.start)) play.after.start += away;
 });
 
@@ -1341,7 +1468,8 @@ function endPlayback() {
   ui.holdSettlement = false;
   if (ui.play && ui.play.after) {
     ui.play.after.done = true;
-    ui.play.p = ui.play.end ?? 1;
+    ui.play.p = ui.play.endMinute / NIGHT;
+    ui.play.minute = ui.play.endMinute;
   }
 }
 
@@ -1359,18 +1487,20 @@ function loop() {
       if (state.phase === 'show' && !play.paused) loop();
       return;
     }
+    const now = performance.now(), minute = clockAt(play.clock, now).minute;
     if (state.phase === 'show' && !play.paused) {
-      play.p = Math.min(play.at, (performance.now() - play.start) / 1000 / PLAY_SECONDS);
-      const beats = [[0.15, 'Walk-up is buying at the gate.'], [D.ACT_ON_STAGE_AT, `${artistFor(state.booking.artistId).name} take the stage.`]];
-      while (play.beats < beats.length && play.p >= beats[play.beats][0]) { feedLine(beats[play.beats][1]); play.beats += 1; }
-      const c = $('#clock'); if (c) c.textContent = clock(play.p);
-      if (play.p >= play.at) reachIncident();
+      setShowMinute(play, Math.min(play.atMinute, minute));
+      if (minute >= play.atMinute) reachIncident();
     }
-    if (play.after) {
-      const k = Math.min(1, (performance.now() - play.after.start) / 1000 / afterSecondsFor(play));
-      play.p = play.at + ((play.end ?? 1) - play.at) * k;
-      play.after.progress = k;
-      if (k >= 1) play.after.done = true;
+    if (windingDown(play)) {
+      const span = play.endMinute - play.atMinute, at = Math.min(play.endMinute, minute);
+      setShowMinute(play, at);
+      play.after.progress = span > 0 ? Math.min(1, (at - play.atMinute) / span) : 1;
+      if (at >= play.endMinute && now - play.after.start >= D.SHOW_CLOCK.minWindDownSeconds * 1000) {
+        play.after.done = true;
+        play.after.progress = 1;
+        updateShowClock();
+      }
     }
     draw();
     if (state.phase === 'show' || (play.after && !play.after.done)) loop();
@@ -1416,7 +1546,7 @@ function chooseDoorCrew(choice) {
   if (!play || !act({ type: 'chooseDoorCrew', choice })) return;
   const r = showPreview(state).doorRush;
   play.preview = showPreview(state).attendance;
-  $('#show-status').textContent = `Crowd outlook ${showPreview(state).satisfaction}/100 · before incidents`;
+  play.outlook = showPreview(state).satisfaction;
   feedLine(`Projected doors rush: ${r.waiting} in line after ${D.LOT_PILOT_RUSH_MINUTES} minutes; ${r.lostWalkups} walk-ups may leave. Bar can serve ${r.barCapacity}.`);
   const box = $('#incident-box'); if (box) box.hidden = true;
   const rush = $('#rush-now');
@@ -1424,14 +1554,15 @@ function chooseDoorCrew(choice) {
   syncTabs(el.panel, 'show', 'Night');
   play.paused = false;
   const skip = $('#skip-btn'); if (skip) { skip.hidden = false; skip.focus(); }
-  if (reduceMotion) { play.p = play.at; reachIncident(); }
-  else { play.start = performance.now(); loop(); }
+  if (reduceMotion) { setShowMinute(play, play.atMinute); reachIncident(); }
+  else { syncShowClock(); if (!ui.raf) loop(); }
 }
 
 function reachIncident() {
   const play = ui.play;
   if (play.paused) return;
   play.paused = true;
+  if (!play.live && play.clock) { play.clock = seekClock(play.clock, play.atMinute, performance.now()); syncShowClock(); }
   $('#show-status').textContent = 'Paused · incident response needed';
   setSheetSize('peek');
   const c = $('#clock'); if (c) c.textContent = clock(play.p);
@@ -1474,9 +1605,10 @@ function reachIncident() {
   draw();
 }
 
+// Skip to next decision: jump the clock to the incident (A1 has one decision per night).
 function skipToIncident() {
-  if (!ui.play || ui.play.paused) return;
-  ui.play.p = ui.play.at;
+  if (!ui.play || ui.play.paused || ui.play.live || state.phase !== 'show') return;
+  setShowMinute(ui.play, ui.play.atMinute);
   reachIncident();
 }
 
@@ -1511,12 +1643,19 @@ function respond(responseId) {
     if (state.phase === 'show') { syncTabs(el.panel, 'show', 'Controls'); updateLiveServices(); $('#live-play').focus(); }
     return;
   }
-  if (play) play.end = (setTimeFor(state)?.end ?? 240) / 240;
+  if (play) {
+    // The answer can end the set early (curfew): re-lay the night from the engine's set time.
+    play.timeline = showTimeline({ actName: artistFor(state.booking.artistId).name, setTime: setTimeFor(state), incidentMinute: play.atMinute });
+    play.endMinute = Math.max(play.atMinute, play.timeline.end);
+    const strip = $('#show-strip'); if (strip) strip.outerHTML = showStrip(play.timeline);
+  }
   if (play && !reduceMotion) {
     play.after = { start: performance.now(), done: false, progress: 0 };
-    loop();
+    play.userPaused = false;
+    syncShowClock();
+    if (!ui.raf) loop();
   } else if (play) {
-    play.p = play.end ?? 1;
+    setShowMinute(play, play.endMinute);
   }
   focusHeading();
 }
@@ -1734,6 +1873,7 @@ function settlePanel() {
     <h2>Settlement</h2>
     <p id="msg" class="message" aria-live="polite"></p>
     <p class="lede">${r.attendance} people came. The promoter's net is <strong class="${r.net < 0 ? 'neg' : 'pos'}">${money(r.net)}</strong>.</p>
+    ${ui.holdSettlement && ui.play && !ui.play.live ? `<div class="wind-down" id="wind-down"><p class="timecode" id="clock" aria-label="Show clock">${clock(ui.play.p)}</p>${showStrip()}<p class="show-status" id="wind-status" aria-live="polite">Playing to curfew</p>${showClockControls('wind-down')}</div>` : ''}
     <div class="actions"><button type="button" class="primary" data-act="open-settlement" id="open-settlement">Open the settlement</button></div>`;
 }
 
@@ -2229,7 +2369,7 @@ function draw() {
     night,
     lightTower: state.venue.objects.some((o) => o.type === 'lights'),
     houseLights: !!roomProfileFor(state.venue)?.houseLights,
-    t: night && !reduceMotion && ui.raf && (!ui.play?.live || !ui.play.paused) ? performance.now() / 1000 : 0,
+    t: night && !reduceMotion && ui.raf && (!ui.play?.live || !ui.play.paused) && !ui.play?.userPaused ? performance.now() / 1000 : 0,
   };
   if (state.phase === 'settle' || state.phase === 'done') {
     if (state.show && state.show.incidentId !== 'rain') scene.incident = null;
@@ -2784,6 +2924,9 @@ function onAct(e) {
     if (act({ type: 'confirmPromotion', services, ...(services ? { flow: 1 } : {}), pilot: lotNightSlice && !services })) updatePrefs(rememberAct(prefs, opened.artistId, opened));
   }
   else if (a === 'skip') skipToIncident();
+  else if (a === 'skip-curfew') skipToCurfew();
+  else if (a === 'show-play') toggleShowPause();
+  else if (a === 'show-speed') setShowSpeedTo(Number(target.dataset.speed));
   else if (a === 'live-settings' && state.phase === 'promote') {
     const access = liveAccessFor(state), placed = evaluateVenue(state.venue);
     openWindow('live-settings', 'Live services trial', `<label class="live-optin"><input id="live-services" type="checkbox" data-input="services" ${(state.promotion.liveServices ?? liveServicesPilot) ? 'checked' : ''} /> Run live arrivals and bar queues</label>
@@ -3180,6 +3323,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (matches('close', e) && !el.menu.hidden) { e.preventDefault(); setMenu(false); return; }
   if (matches('menu', e) && !e.target.closest('input, textarea, select')) { e.preventDefault(); setMenu(el.menu.hidden); return; }
+  if (el.menu.hidden && !typing(e.target) && showKey(e)) return;
   if (state.phase !== 'build' || !el.menu.hidden || typing(e.target)) return;
   if (matches('close', e)) { e.preventDefault(); selectTool(); return; }
   if (matches('pick-tool', e)) {
@@ -3197,6 +3341,23 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('pointerdown', (e) => {
   if (!el.menu.hidden && !el.menu.contains(e.target) && !el.menuBtn.contains(e.target)) setMenu(false, { focus: false });
 });
+
+// Show clock keys (controls.mjs show-*): during the show and its wind-down only. A real Space on
+// a focused button outside the clock controls still presses that button.
+function showKey(e) {
+  const play = ui.play;
+  if (!play || play.live || !(state.phase === 'show' || windingDown(play))) return false;
+  const id = ['show-pause', 'show-slower', 'show-faster', 'show-next'].find((b) => matches(b, e));
+  if (!id) return false;
+  if (id === 'show-pause' && e.isTrusted && e.target.closest?.('button, a[href], summary, label') && !e.target.closest('.show-clock')) return false;
+  e.preventDefault();
+  if (id === 'show-pause') toggleShowPause();
+  else if (id === 'show-slower') stepShowSpeed(-1);
+  else if (id === 'show-faster') stepShowSpeed(1);
+  else if (state.phase === 'show') skipToIncident();
+  else skipToCurfew();
+  return true;
+}
 
 function syncFullscreen() {
   const on = !!document.fullscreenElement;
@@ -3364,7 +3525,8 @@ window.render_game_to_text = () => {
     promotion: state.promotion,
     show: state.show,
     setTime: setTimeFor(state),
-    playback: ui.play ? { progress: Number(ui.play.p.toFixed(3)), paused: !!ui.play.paused, after: ui.play.after ? { progress: Number((ui.play.after.progress || 0).toFixed(3)), done: !!ui.play.after.done } : null, settlementHeld: !!ui.holdSettlement } : null,
+    playback: ui.play ? { progress: Number(ui.play.p.toFixed(3)), paused: !!ui.play.paused, after: ui.play.after ? { progress: Number((ui.play.after.progress || 0).toFixed(3)), done: !!ui.play.after.done } : null, settlementHeld: !!ui.holdSettlement,
+      ...(ui.play.clock ? { clock: { minute: Number(liveShowMinute(ui.play).toFixed(2)), speed: ui.play.clock.speed, running: !ui.play.clock.paused, userPaused: !!ui.play.userPaused, incidentMinute: Number(ui.play.atMinute.toFixed(2)), endMinute: ui.play.endMinute } } : {}) } : null,
     crowd: crowdNow(),
     services: liveServicesFor(state),
     serviceView: serviceView ? { coordinates: 'logical tiles; admission samples outside the grid', totals: serviceView.totals, shown: serviceView.shown, worker: serviceView.worker, representative: serviceView.representative, transitions: serviceView.transitions, diagnostic: serviceView.diagnostic } : null,
@@ -3405,7 +3567,7 @@ function padFocusables() {
     .filter(n => n.getClientRects().length && n.tabIndex >= 0 && !n.closest('[hidden], [inert]'));
 }
 function padFire(button) {
-  const intent = padIntent(button, { boardFocused: document.activeElement === el.canvas, build: state.phase === 'build' });
+  const intent = padIntent(button, { boardFocused: document.activeElement === el.canvas, build: state.phase === 'build', show: !!ui.play && !ui.play.live && (state.phase === 'show' || windingDown()) });
   if (!intent) return;
   pad.presses += 1;
   if (intent.focus === 'board') { el.canvas.focus(); return; }
@@ -3547,8 +3709,8 @@ if (!new URLSearchParams(location.search).has('renderer') && !new URLSearchParam
     if (play && (state.phase === 'show' || (play.after && !play.after.done))) {
       const now = performance.now();
       if (play.live) play.last = now;
-      else play.start = now - play.p * PLAY_SECONDS * 1000;
-      if (play.after && !play.after.done) play.after.start = now - (play.after.progress || 0) * afterSecondsFor(play) * 1000;
+      else if (play.clock) { play.clock = seekClock(play.clock, play.minute, now); syncShowClock(now); }
+      if (play.after && !play.after.done) play.after.start = now;
       if (!ui.raf) loop();
     }
     focusHeading();

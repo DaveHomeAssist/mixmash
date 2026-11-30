@@ -758,3 +758,17 @@ See [the scoped brief](FEATURE_BRIEFS.md#balance-recovery-controls-2026-10-25)
 and [recovery findings](BALANCE_RECOVERY_FINDINGS.md). Target ranges are proposals
 for a later product decision, not authorization to retune or change the meaning
 of career completion.
+
+
+## CT-DEC-42: Show length at 1× (provisional)
+
+**Provisional, chosen 2026-11-30 under Dave's Nov 30 execute instruction ("execute when ready"); Dave can override.**
+
+Option A of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38): at 1× the show clock runs one game minute per real second, so a Lot night (19:00 doors to 23:00 curfew, 240 game minutes) lasts 4 minutes. Every room uses the same pace, so a room's night is as long as its timeline: 4 minutes to curfew in the Lot, Club, Loam Shell and Split Acre, shorter when an outdoor curfew ends the set early (`setTiming`). This matches the Live services trial's 1× pace. Presentation only: `SHOW_CLOCK` in `data.mjs` is never read by the engine, the save or the sims, and the balance, tier and career baselines are unchanged. Rejected for now: B (8 minutes, half speed) and C (2 minutes).
+
+## CT-DEC-48: Show time controls (provisional)
+
+**Provisional, chosen 2026-11-30 under Dave's Nov 30 execute instruction; Dave can override.**
+
+Option C: Pause, 1×, 2×, 4× plus **Skip to next decision** (and **Skip to curfew** after the answer). Space pauses, [ and ] step the speed, N skips, in the show and its wind-down only; a controller's X and Y do the same there. The last speed is a device preference (`front_of_house_prefs`, `show.speed`), not part of the save. The opt-in Live services trial keeps its 1×/4×/12× clock and +5 min step until A2 folds it into the same clock. Rejected for now: A (no skip) and B (the trial's 1×/4×/12× for every show).
+

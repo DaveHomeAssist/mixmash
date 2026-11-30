@@ -869,6 +869,11 @@ test('controls: every controller button does one thing and sends the key its bin
   assert.deepEqual(padIntent('left', { boardFocused: true, build: false }), { focus: 'prev' }, 'outside Build the D-pad moves between controls');
   assert.deepEqual(padIntent('down'), { focus: 'next' });
   assert.deepEqual(padIntent('start'), { binding: 'menu', key: '?', to: 'page' });
+  // 0.5.0 show clock: X pauses and Y skips during a show; Build keeps rotate and bulldoze.
+  assert.deepEqual(padIntent('x', { show: true }), { binding: 'show-pause', key: ' ', to: 'page' });
+  assert.deepEqual(padIntent('y', { show: true }), { binding: 'show-next', key: 'n', to: 'page' });
+  assert.deepEqual(padIntent('x'), { binding: 'rotate', key: 'r', to: 'board' });
+  assert.deepEqual(padIntent('a', { show: true }), { click: true }, 'A still presses the focused control in a show');
   assert.equal(padIntent('nope'), null);
 });
 

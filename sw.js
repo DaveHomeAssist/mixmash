@@ -136,6 +136,8 @@ const PRECACHE = [
   './front-of-house/guest-flow.mjs',
   './front-of-house/data.mjs',
   './front-of-house/controls.mjs',
+  './front-of-house/show-clock.mjs',
+  './front-of-house/show-timeline.mjs',
   // The Front of House sprites (about 920 KB) are not precached: like other large
   // binaries they are cached on first use, so only players of that game fetch them.
 ];
