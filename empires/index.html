@@ -242,6 +242,24 @@
       .touch-only { display: none; }
       @media (pointer: coarse) {
         .shortcuts-card .touch-only { display: block; }
+        /* Keep the start banner clear of the Controls ribbon. Portrait is
+           too narrow for both to sit on one row, so the banner stacks above
+           the ribbon (ribbon is bottom: 14px, min-height 48px). Desktop,
+           which is pointer: fine, stays at bottom: 40px. */
+        #start-hint {
+          bottom: calc(14px + 48px + 12px + env(safe-area-inset-bottom, 0px));
+          left: 8px;
+          right: 8px;
+        }
+      }
+      @media (pointer: coarse) and (orientation: landscape) {
+        /* Landscape has the width to place the banner beside the ribbon. */
+        #start-hint {
+          bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+          left: 0;
+          right: 8px;
+          padding-left: calc(200px + env(safe-area-inset-left, 0px));
+        }
       }
 
       /* EM-103: performance telemetry overlay */

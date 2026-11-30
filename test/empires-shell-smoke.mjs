@@ -105,6 +105,7 @@ fs.mkdirSync(output, { recursive: true });
         assert.equal(await page.evaluate(() => document.activeElement.id), 'canvas');
         const start = page.locator('#start-hint button');
         assert.equal((await start.textContent()).trim(), 'Click or press Space to start', 'desktop wording stays on a non-touch context');
+        assert.equal(await page.locator('#start-hint').evaluate((el) => getComputedStyle(el).bottom), '40px', 'desktop start banner stays at bottom: 40px');
         await start.click();
         assert.equal(await page.evaluate(() => window.__spaceReached), 1, 'the lobby start sends Space to the game');
         await start.waitFor({ state: 'hidden' });
@@ -158,6 +159,41 @@ fs.mkdirSync(output, { recursive: true });
       const start = page.locator('#start-hint button');
       await start.waitFor({ state: 'visible' });
       assert.equal((await start.textContent()).trim(), 'Tap to start', 'touch devices say Tap to start');
+
+      const assertBannerClearOfRibbon = async (viewport) => {
+        await page.setViewportSize(viewport);
+        // Layout needs a frame to settle after a resize.
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        const boxes = await page.evaluate(() => {
+          const box = (el) => {
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, width: r.width, height: r.height, hidden: getComputedStyle(el).display === 'none' };
+          };
+          return {
+            banner: box(document.querySelector('#start-hint button')),
+            hint: box(document.getElementById('start-hint')),
+            ribbon: box(document.getElementById('help-pill')),
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+          };
+        });
+        const label = `${viewport.width}x${viewport.height}`;
+        assert.equal(boxes.banner && boxes.banner.hidden, false, `start banner is visible at ${label}`);
+        assert.equal(boxes.ribbon && boxes.ribbon.hidden, false, `Controls ribbon is visible at ${label}`);
+        const overlap = boxes.banner.x < boxes.ribbon.x + boxes.ribbon.width
+          && boxes.banner.x + boxes.banner.width > boxes.ribbon.x
+          && boxes.banner.y < boxes.ribbon.y + boxes.ribbon.height
+          && boxes.banner.y + boxes.banner.height > boxes.ribbon.y;
+        assert.equal(overlap, false, `start banner must not overlap the Controls ribbon at ${label}: banner=${JSON.stringify(boxes.banner)} ribbon=${JSON.stringify(boxes.ribbon)}`);
+        for (const [name, b] of [['banner', boxes.banner], ['ribbon', boxes.ribbon]]) {
+          assert.ok(b.x >= -1 && b.y >= -1 && b.x + b.width <= boxes.vw + 1 && b.y + b.height <= boxes.vh + 1, `${name} stays in the viewport at ${label}: ${JSON.stringify(b)} vw=${boxes.vw} vh=${boxes.vh}`);
+        }
+      };
+      await assertBannerClearOfRibbon({ width: 390, height: 844 });
+      await assertBannerClearOfRibbon({ width: 360, height: 740 });
+      await assertBannerClearOfRibbon({ width: 844, height: 390 });
+      await page.setViewportSize({ width: 390, height: 844 });
 
       const cdp = await context.newCDPSession(page);
       const pair = (d) => [{ x: 195 - d, y: 500, id: 1 }, { x: 195 + d, y: 500, id: 2 }];

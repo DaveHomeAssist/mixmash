@@ -42,4 +42,6 @@ The scope is the loading, compatibility and Command Basics shell, including keyb
 - Shell: the page title is held by a MutationObserver on `<head>` plus a reassert in `Module.postRun`, replacing the 500 ms timer that lost to SDL's "AoE2 Clone" window title.
 - Shell: engine side files load with `?v=bc573b3` (`EMPIRES_ENGINE_BUILD` in `shell.js`, and the script tag in `index.html`). Cache v102, because Front of House 0.4.8 (#219, v101) landed on gh-pages first.
 - Shell: on touch devices the start banner says "Tap to start"; desktop still says "Click or press Space to start". Agreed with Scaler (3D), Nov 30.
+- Shell: on touch phones the start banner no longer overlaps the Controls ribbon. Portrait stacks the banner above the ribbon; landscape sits it to the right. Desktop layout is unchanged.
+- The lobby civ-picker footer ("Up/Down select Enter confirm / Tab player/AI") is drawn by the aoe2-clone engine (`src/render/renderer.cpp`, `lobby.touch` from `src/app/main.cpp`), not this shell. Not patched here.
 - Command Basics: touch rows now describe the #30 gestures; the "lobby civ choice still needs a keyboard" note is gone. Desktop bindings unchanged.
