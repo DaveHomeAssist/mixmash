@@ -63,7 +63,7 @@ fs.mkdirSync(output, { recursive: true });
       });
       let releaseWasm;
       const waitForTest = new Promise((resolve) => { releaseWasm = resolve; });
-      await page.route('**/aoe2-clone.wasm', async (route) => {
+      await page.route('**/aoe2-clone.wasm*', async (route) => {
         await waitForTest;
         await route.continue();
       });
@@ -111,6 +111,65 @@ fs.mkdirSync(output, { recursive: true });
         releaseWasm();
         await context.close();
       }
+    }
+
+    // 4. Phone touch (aoe2-clone #30 publish): the shell must not hold any
+    //    touches back from the engine, the page title must survive SDL's
+    //    SDL_CreateWindow("AoE2 Clone") title, and a tap hides the start hint.
+    {
+      const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+      await context.addInitScript(() => {
+        window.__titleWrites = [];
+        const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'title');
+        Object.defineProperty(Document.prototype, 'title', {
+          configurable: true,
+          get() { return desc.get.call(this); },
+          set(value) { window.__titleWrites.push(String(value)); desc.set.call(this, value); },
+        });
+        // Bubble phase on window: a touch only arrives here if nothing on the
+        // way (the shell) stopped it. defaultPrevented means SDL handled it.
+        window.__touches = { events: 0, multi: 0, maxTouches: 0, prevented: 0 };
+        ['touchstart', 'touchmove', 'touchend'].forEach((type) => window.addEventListener(type, (e) => {
+          if (!e.target || e.target.id !== 'canvas') return;
+          window.__touches.events++;
+          if (e.touches.length > 1) window.__touches.multi++;
+          window.__touches.maxTouches = Math.max(window.__touches.maxTouches, e.touches.length);
+          if (e.defaultPrevented) window.__touches.prevented++;
+        }));
+      });
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      const guide = page.getByRole('dialog', { name: 'Command Basics' });
+      const continueButton = guide.getByRole('button', { name: 'Continue' });
+      await continueButton.waitFor({ timeout: 30000 });
+      assert.equal(await page.locator('#order-toggle').count(), 0, 'the shell Order switch is gone; the engine handles tap-to-command');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.getElementById('canvas')).touchAction), 'none', 'the browser must not claim pinch or pan on the canvas');
+      const touchCopy = await guide.locator('dd.touch-only').allTextContents();
+      assert.ok(touchCopy.length >= 3, 'touch rows are shown on a touch screen');
+      assert.doesNotMatch(touchCopy.join(' '), /Order|needs a keyboard/, 'touch copy matches the native touch build');
+      const box = await continueButton.boundingBox();
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      await guide.waitFor({ state: 'hidden' });
+      await new Promise((r) => setTimeout(r, 1000));
+      assert.equal(await page.title(), 'EMPIRES — MixMash Studio', 'page title survives the engine start');
+
+      const cdp = await context.newCDPSession(page);
+      const pair = (d) => [{ x: 195 - d, y: 500, id: 1 }, { x: 195 + d, y: 500, id: 2 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pair(30) });
+      for (let d = 40; d <= 110; d += 10) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pair(d) });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      const touches = await page.evaluate(() => window.__touches);
+      assert.equal(touches.maxTouches, 2, 'two-finger touches reach past the shell');
+      assert.ok(touches.multi >= 8, `pinch moves reach past the shell (${touches.multi})`);
+      assert.ok(touches.prevented >= 1, 'the engine (SDL) handled the touches');
+      await page.waitForFunction(() => getComputedStyle(document.getElementById('start-hint')).display === 'none', null, { timeout: 5000 });
+      assert.equal(await page.title(), 'EMPIRES — MixMash Studio');
+      assert.deepEqual(errors, []);
+      await page.screenshot({ path: `${output}/4-phone-touch.png` });
+      console.log('empires phone touch:', JSON.stringify({ touches, titleWrites: await page.evaluate(() => window.__titleWrites) }));
+      await context.close();
     }
 
     // 2. WebGL 1-only browser.

@@ -34,3 +34,11 @@ Original prompt: Restore /empires/ as Age of Dave backed by the real aoe2-clone 
 Players need a clear path from loading to choosing a civilization and starting a skirmish. Apply the Medieval scroll, parchment notice and keycap ledger to the existing HTML shell. Show measured progress when the browser supplies a total, retain the capability probe's supported and unsupported states, and let Continue close Command Basics without starting the match. The lobby's existing start control remains available after dismissal.
 
 The scope is the loading, compatibility and Command Basics shell, including keyboard focus and light and dark palettes. The C++ canvas, game rules, key bindings and managed saves have no migration. Theme preference is browser local. The shell uses the existing Emscripten lifecycle and retains serif fallbacks when web fonts are unavailable. Verify both portrait mobile and desktop for viewport overflow, keyboard dismissal, and explicit lobby start. Use the existing WebGL 1 regression check and verify the advisory SIMD case.
+
+## 2026-11-30 | aoe2-clone bc573b3 (touch controls), draft
+
+- Published aoe2-clone `main` at `bc573b3` (#30: tap to command, one-finger pan, pinch zoom, hold-drag box select, two-tap build placement, touch lobby). Files come from main's self-hosted CI `web-build` artifact, run 46246341556: `aoe2-clone.wasm` 1,308,393 B, `.js` 216,398 B, `.data` 4,018,018 B (sha256 in the PR). Replaces the stale #210 copy (`e55e46a`).
+- Shell: removed the Order switch (`setupTouchOrders`), which withheld canvas touches and replayed taps as right clicks, and while armed swallowed multi-finger touches. The engine now reads SDL finger events itself, so the shell adds no touch listeners and the canvas has `touch-action: none`. Agreed with Scaler (3D), Nov 30.
+- Shell: the page title is held by a MutationObserver on `<head>` plus a reassert in `Module.postRun`, replacing the 500 ms timer that lost to SDL's "AoE2 Clone" window title.
+- Shell: engine side files load with `?v=bc573b3` (`EMPIRES_ENGINE_BUILD` in `shell.js`, and the script tag in `index.html`). Cache v100.
+- Command Basics: touch rows now describe the #30 gestures; the "lobby civ choice still needs a keyboard" note is gone. Desktop bindings unchanged.

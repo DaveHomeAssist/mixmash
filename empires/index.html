@@ -47,7 +47,9 @@
         --guide-backdrop: rgba(23, 18, 13, 0.84);
       }
       html, body { height: 100%; height: 100dvh; background: var(--shell-ground); overflow: hidden; }
-      #canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #2b3a1e; cursor: crosshair; }
+      #canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #2b3a1e; cursor: crosshair;
+        /* The engine handles pan and pinch itself (aoe2-clone #30); the browser must not claim them. */
+        touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
       button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
       .shortcuts-card button:focus-visible,
       #capability-notice button:focus-visible { outline-color: var(--seal); outline-offset: 4px; }
@@ -160,7 +162,7 @@
         box-shadow: inset 0 0 0 3px var(--seal), inset 0 0 0 4px var(--gold-leaf), 0 8px 20px rgba(0, 0, 0, 0.55);
       }
       #start-hint button:hover, .shortcuts-actions button:hover,
-      #capability-notice button:hover, #help-pill:hover, #order-toggle:hover { filter: brightness(1.08); }
+      #capability-notice button:hover, #help-pill:hover { filter: brightness(1.08); }
 
       /* EM-102: pre-match RTS shortcut guide */
       #shortcuts {
@@ -219,14 +221,14 @@
       }
 
       /* Ribbons. clip-path would clip an outline, so focus is drawn inside. */
-      #help-pill, #order-toggle {
+      #help-pill {
         position: fixed; z-index: 11;
         display: none;
         min-height: 48px; border: 0; border-radius: 0; cursor: pointer;
         font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700;
         letter-spacing: 0.14em; text-transform: uppercase;
       }
-      #help-pill:focus-visible, #order-toggle:focus-visible {
+      #help-pill:focus-visible {
         outline: none; box-shadow: inset 0 0 0 3px var(--night-oak), inset 0 0 0 5px var(--gold-bright);
       }
       #help-pill {
@@ -237,22 +239,8 @@
       }
       #help-pill.is-visible { display: block; }
 
-      /* Mobile phase 4: touch has no right button. On a touch screen the Order
-         switch turns the next taps on the map into right-clicks (move, attack,
-         gather, rally, cancel placement); switched off, taps select as before. */
-      #order-toggle {
-        right: 0;
-        top: 50%; transform: translateY(-50%);
-        min-width: 48px;
-        padding: 0 max(16px, env(safe-area-inset-right), var(--safe-right, 0px)) 0 30px;
-        background: var(--ink); color: var(--vellum);
-        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%);
-        touch-action: manipulation;
-      }
-      #order-toggle[aria-pressed="true"] { background: var(--seal); }
       .touch-only { display: none; }
       @media (pointer: coarse) {
-        #order-toggle.is-visible { display: block; }
         .shortcuts-card .touch-only { display: block; }
       }
 
@@ -371,8 +359,16 @@
           <dd>Toggle the game's own in-match help panel.</dd>
           <dt><kbd>F3</kbd></dt>
           <dd>Toggle the performance overlay.</dd>
-          <dt class="touch-only">Touch</dt>
-          <dd class="touch-only">Tap to select. Turn on <b>Order</b> (right edge) and tap the map to move, attack, gather, or cancel a placement. Lobby civ choice still needs a keyboard.</dd>
+          <dt class="touch-only">Touch: lobby</dt>
+          <dd class="touch-only">Tap a civ card, tap Player or AI to switch sides, and swipe the list to scroll. Tap Start to begin.</dd>
+          <dt class="touch-only">Touch: tap</dt>
+          <dd class="touch-only">Tap a unit or building to select it. With a selection, tap ground, a resource, or an enemy to move, gather, or attack (sets the rally point for a building).</dd>
+          <dt class="touch-only">Touch: drag and pinch</dt>
+          <dd class="touch-only">Drag one finger to pan the map. Pinch two fingers to zoom.</dd>
+          <dt class="touch-only">Touch: hold</dt>
+          <dd class="touch-only">Hold, then drag to box-select. Hold, then lift to add or drop a unit, or clear the selection on empty ground.</dd>
+          <dt class="touch-only">Touch: build</dt>
+          <dd class="touch-only">Tap a tile to preview, tap the same tile again to place. Hold to cancel.</dd>
         </dl>
         <div class="shortcuts-actions">
           <button id="shortcuts-close" type="button">Continue</button>
@@ -381,12 +377,11 @@
     </div>
 
     <button id="help-pill" type="button">Controls</button>
-    <button id="order-toggle" type="button" aria-pressed="false" aria-label="Order mode: taps on the map give orders">Order</button>
     <div id="telemetry" role="status" aria-live="off"></div>
 
     <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
     <script src="../src/kit/nav.js"></script>
     <script src="./assets/shell.js"></script>
-    <script src="./assets/aoe2-clone.js"></script>
+    <script src="./assets/aoe2-clone.js?v=bc573b3"></script>
   </body>
 </html>

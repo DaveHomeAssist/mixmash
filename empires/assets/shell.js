@@ -48,8 +48,6 @@ function showStartHint() {
   // guide itself on a player's first visit — before their first skirmish.
   var pill = document.getElementById('help-pill');
   if (pill) pill.classList.add('is-visible');
-  var order = document.getElementById('order-toggle');
-  if (order) order.classList.add('is-visible');
   if (window.__empiresShortcuts && !window.__empiresShortcuts.seen()) {
     window.__empiresShortcuts.open();
   }
@@ -160,17 +158,24 @@ var empiresArguments = (function () {
   return args;
 })();
 
+// Engine build identity (aoe2-clone commit). Appended as ?v= to the engine
+// side files so a cached .wasm/.data from an older build can never pair with a
+// newer .js (index.html loads aoe2-clone.js with the same query). The service
+// worker caches by full URL and falls back with ignoreSearch when offline.
+var EMPIRES_ENGINE_BUILD = 'bc573b3';
+
 var Module = {
   arguments: empiresArguments,
   // Runs after main() has started the engine loop: apply the hidden-tab pause
   // if the tab went to the background during load (setupVisibilityPause).
   postRun: [function () {
     if (window.__empiresVisibility) window.__empiresVisibility.sync();
+    if (typeof reassertTitle === 'function') reassertTitle();
   }],
   canvas: document.getElementById('canvas'),
   // The glue resolves side files (aoe2-clone.data sprite package) against the
   // page URL; they live next to the script in ./assets/.
-  locateFile: function (path) { return './assets/' + path; },
+  locateFile: function (path) { return './assets/' + path + '?v=' + EMPIRES_ENGINE_BUILD; },
   print: function (text) { console.log(text); },
   printErr: function (text) { console.error(text); },
   setStatus: function (text) {
@@ -183,7 +188,7 @@ var Module = {
   // Emscripten's default wasm loader doesn't expose download progress; fetch
   // the binary ourselves (with a real byte counter) and hand the bytes back.
   instantiateWasm: function (imports, successCallback) {
-    fetch('./assets/aoe2-clone.wasm')
+    fetch('./assets/aoe2-clone.wasm?v=' + EMPIRES_ENGINE_BUILD)
       .then(function (response) {
         if (!response.ok) throw new Error('WebAssembly download returned HTTP ' + response.status);
         // Fetch exposes decoded bytes while Content-Length may describe an
@@ -504,91 +509,36 @@ function setupShortcutGuide() {
 }
 
 // ---------------------------------------------------------------------------
-// Mobile phase 4: touch orders. SDL turns a tap into a left click, so touch
-// can select but never issue the right-click commands (move, attack, gather,
-// rally, cancel placement). While the Order switch is on, a tap on the canvas
-// is withheld from SDL and replayed as a right click at the same point; drags
-// and multi-finger touches are still swallowed so they cannot box-select by
-// accident. The engine itself is unchanged.
+// Touch input. The engine (aoe2-clone #30 and later) reads SDL finger events
+// itself: tap to select or command, one-finger drag to pan, pinch to zoom,
+// hold then drag to box select, and a tappable lobby. The shell used to add an
+// "Order" switch that withheld canvas touches and replayed taps as right
+// clicks; with native tap-to-command that only fought the engine for the same
+// touches (and swallowed multi-finger input while armed), so it is gone. The
+// shell adds no touch listeners: every finger reaches SDL unmodified, and
+// `touch-action: none` on the canvas keeps the browser from claiming pinch or
+// pan as page zoom/scroll.
 // ---------------------------------------------------------------------------
-function setupTouchOrders() {
-  var toggle = document.getElementById('order-toggle');
-  var canvas = document.getElementById('canvas');
-  if (!toggle || !canvas) return;
-
-  var armed = false;
-  var start = null;
-  var TAP_SLOP = 12;
-
-  function setArmed(value) {
-    armed = !!value;
-    toggle.setAttribute('aria-pressed', armed ? 'true' : 'false');
-    toggle.textContent = armed ? 'Order: on' : 'Order';
-  }
-
-  function rightClickAt(x, y) {
-    var base = { clientX: x, clientY: y, screenX: x, screenY: y, bubbles: true, cancelable: true, view: window };
-    canvas.dispatchEvent(new MouseEvent('mousemove', Object.assign({}, base, { button: 0, buttons: 0 })));
-    canvas.dispatchEvent(new MouseEvent('mousedown', Object.assign({}, base, { button: 2, buttons: 2 })));
-    canvas.dispatchEvent(new MouseEvent('mouseup', Object.assign({}, base, { button: 2, buttons: 0 })));
-  }
-
-  function withhold(e) {
-    if (!armed || e.target !== canvas) return false;
-    if (e.pointerType && e.pointerType !== 'touch') return false;
-    e.stopImmediatePropagation();
-    if (e.cancelable) e.preventDefault();
-    return true;
-  }
-
-  // Capture on window runs before SDL's listeners on the canvas.
-  window.addEventListener('touchstart', function (e) {
-    if (!withhold(e)) return;
-    var t = e.touches.length === 1 ? e.touches[0] : null;
-    start = t ? { id: t.identifier, x: t.clientX, y: t.clientY, moved: false } : null;
-  }, { capture: true, passive: false });
-  window.addEventListener('touchmove', function (e) {
-    if (!withhold(e) || !start) return;
-    for (var i = 0; i < e.touches.length; i++) {
-      var t = e.touches[i];
-      if (t.identifier === start.id && Math.hypot(t.clientX - start.x, t.clientY - start.y) > TAP_SLOP) start.moved = true;
-    }
-    if (e.touches.length > 1) start.moved = true;
-  }, { capture: true, passive: false });
-  window.addEventListener('touchend', function (e) {
-    if (!withhold(e)) return;
-    var s = start;
-    start = null;
-    if (!s || s.moved || e.touches.length) return;
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i];
-      if (t.identifier === s.id) { rightClickAt(t.clientX, t.clientY); return; }
-    }
-  }, { capture: true, passive: false });
-  window.addEventListener('touchcancel', function (e) {
-    if (withhold(e)) start = null;
-  }, { capture: true, passive: false });
-  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (type) {
-    window.addEventListener(type, withhold, { capture: true });
-  });
-
-  toggle.addEventListener('click', function () {
-    setArmed(!armed);
-    // Hand the keyboard (and SDL's focus) back to the game, not the switch.
-    toggle.blur();
-    if (canvas.focus) canvas.focus();
-  });
-
-  setArmed(false);
-  window.__empiresTouch = {
-    armed: function () { return armed; },
-    setArmed: setArmed,
-  };
-}
 
 // SDL_CreateWindow("AoE2 Clone", ...) sets document.title on the web backend,
-// clobbering the page's own <title>; force it back after the app takes over.
-setTimeout(function () { document.title = 'EMPIRES — MixMash Studio'; }, 500);
+// clobbering the page's own <title>. A one-shot timer raced the engine start
+// (headless runs often ended on "AoE2 Clone"), so watch <head> and put the
+// page title back whenever anything changes it, and reassert once the engine
+// is running (Module.postRun). Idempotent: it only writes when the title
+// differs, so it cannot loop.
+var EMPIRES_TITLE = 'EMPIRES — MixMash Studio';
+function reassertTitle() {
+  if (document.title !== EMPIRES_TITLE) document.title = EMPIRES_TITLE;
+}
+(function guardTitle() {
+  reassertTitle();
+  if (typeof MutationObserver !== 'function') return;
+  var target = document.head || document.documentElement;
+  new MutationObserver(reassertTitle).observe(target, {
+    subtree: true, childList: true, characterData: true,
+  });
+  window.__empiresTitle = { title: EMPIRES_TITLE, reassert: reassertTitle };
+})();
 
 // The lobby is keyboard-only (SPACE starts a local skirmish) with no
 // clickable DOM button, which isn't discoverable on the web. Give people an
@@ -644,7 +594,6 @@ window.addEventListener('DOMContentLoaded', function () {
   setupVisibilityPause();
   setupTelemetry();
   setupShortcutGuide();
-  setupTouchOrders();
 
   var hint = document.getElementById('start-hint');
   if (!hint) return;
@@ -654,6 +603,9 @@ window.addEventListener('DOMContentLoaded', function () {
   });
   var canvas = document.getElementById('canvas');
   if (canvas) canvas.addEventListener('mousedown', hideStartHint, { once: true });
+  // SDL cancels the touch default, so a phone tap never produces a mousedown;
+  // pointerdown still fires. Passive and observe-only: the touch reaches SDL.
+  if (canvas) canvas.addEventListener('pointerdown', hideStartHint, { once: true, passive: true });
   window.addEventListener('keydown', function (e) {
     if (e.code === 'Space' && e.target === canvas) hideStartHint();
   });

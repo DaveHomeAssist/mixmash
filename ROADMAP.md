@@ -18,7 +18,7 @@ Cross-catalog UX/mobile/performance polish for every game — including `/play/`
 
 - The homepage at `https://mixmash.games/` is the six-game festival catalog (`src/hub/catalog.mjs`): MIXMASH (Released), Pitch Riot (Released), Front of House (Early playable; noindex, out of the sitemap), MarsScape, Garden OS: Story Mode and Age of Dave (Playable preview).
 - Mobile and tablet fix program (`test/mobile-touch-smoke.mjs`, 12 phone/tablet configs in WebKit and Chromium): MarsScape map nodes, skill rows and Reset view now give a 44 px touch target (phase 3b), and Age of Dave's start, guide and Controls buttons are 44 px with an Order switch that turns a tap into the right-click command on touch screens (phase 4). The only remaining expected failure is the Front of House 40 px buttons.
-- Age of Dave touch limits that need an `aoe2-clone` C++ change rather than a page change: the lobby civ/player choice is keyboard-only, there are no numbered control groups, and box-select by touch drag is unverified on real devices.
+- Age of Dave touch limits that need an `aoe2-clone` C++ change rather than a page change: there are no numbered control groups, and the touch gestures from aoe2-clone #30 (touch lobby, tap to command, pan, pinch, hold-drag box select; published here at `bc573b3`) are verified in browser emulation only, not on real devices.
 - Physical phones, tablets, controllers and two-person local play are not certified by browser emulation.
 
 ## Open Decisions for Dave
