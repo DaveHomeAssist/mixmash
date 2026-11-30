@@ -95,6 +95,17 @@ fs.mkdirSync(output, { recursive: true });
         assert.equal(await guide.getByRole('button').count(), 1);
         assert.equal(await fitsViewport(), true, 'Command Basics fits the viewport');
         assert.equal(await continueButton.evaluate((button) => button === document.activeElement), true);
+        const desktopRows = await page.evaluate(() => {
+          const dts = [...document.querySelectorAll('#shortcuts-ledger dt')];
+          const visible = dts.filter((el) => getComputedStyle(el).display !== 'none');
+          return {
+            first: (visible[0]?.textContent || '').trim(),
+            firstIsTouch: visible[0]?.classList.contains('touch-only') || false,
+            touchHidden: dts.filter((el) => el.classList.contains('touch-only')).every((el) => getComputedStyle(el).display === 'none'),
+          };
+        });
+        assert.equal(desktopRows.firstIsTouch, false, 'desktop Command Basics still starts with a key/mouse row');
+        assert.equal(desktopRows.touchHidden, true, 'touch rows stay hidden on a non-touch context');
         await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'shortcuts-ledger');
         await page.keyboard.press('Shift+Tab');
@@ -151,6 +162,22 @@ fs.mkdirSync(output, { recursive: true });
       const touchCopy = await guide.locator('dd.touch-only').allTextContents();
       assert.ok(touchCopy.length >= 3, 'touch rows are shown on a touch screen');
       assert.doesNotMatch(touchCopy.join(' '), /Order|needs a keyboard/, 'touch copy matches the native touch build');
+      const guideRows = await page.evaluate(() => {
+        const dts = [...document.querySelectorAll('#shortcuts-ledger dt')];
+        const visible = dts.filter((el) => getComputedStyle(el).display !== 'none');
+        const fineVisible = dts.filter((el) => el.classList.contains('fine-only') && getComputedStyle(el).display !== 'none');
+        return {
+          first: (visible[0]?.textContent || '').trim(),
+          firstIsTouch: visible[0]?.classList.contains('touch-only') || false,
+          fineVisible: fineVisible.length,
+          overlayTouchAction: getComputedStyle(document.getElementById('shortcuts')).touchAction,
+          cardTouchAction: getComputedStyle(document.querySelector('.shortcuts-card')).touchAction,
+        };
+      });
+      assert.equal(guideRows.firstIsTouch, true, `first visible Command Basics row is a touch row (got ${JSON.stringify(guideRows.first)})`);
+      assert.equal(guideRows.fineVisible, 0, 'no key/mouse rows are visible on a touch screen');
+      assert.equal(guideRows.overlayTouchAction, 'pan-y', 'Command Basics overlay does not take a pinch-zoom');
+      assert.equal(guideRows.cardTouchAction, 'pan-y', 'Command Basics card does not take a pinch-zoom');
       const box = await continueButton.boundingBox();
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
       await guide.waitFor({ state: 'hidden' });

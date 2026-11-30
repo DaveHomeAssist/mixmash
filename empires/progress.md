@@ -43,5 +43,6 @@ The scope is the loading, compatibility and Command Basics shell, including keyb
 - Shell: engine side files load with `?v=bc573b3` (`EMPIRES_ENGINE_BUILD` in `shell.js`, and the script tag in `index.html`). Cache v102, because Front of House 0.4.8 (#219, v101) landed on gh-pages first.
 - Shell: on touch devices the start banner says "Tap to start"; desktop still says "Click or press Space to start". Agreed with Scaler (3D), Nov 30.
 - Shell: on touch phones the start banner no longer overlaps the Controls ribbon. Portrait stacks the banner above the ribbon; landscape sits it to the right. Desktop layout is unchanged.
+- Shell: on touch devices Command Basics leads with the touch rows and hides the key/mouse rows. The overlay and card use `touch-action: pan-y` so a pinch does not zoom the page; the card still scrolls. Desktop rows are unchanged. Agreed with Scaler (3D), Nov 30.
 - The lobby civ-picker footer ("Up/Down select Enter confirm / Tab player/AI") is drawn by the aoe2-clone engine (`src/render/renderer.cpp`, `lobby.touch` from `src/app/main.cpp`), not this shell. Not patched here.
 - Command Basics: touch rows now describe the #30 gestures; the "lobby civ choice still needs a keyboard" note is gone. Desktop bindings unchanged.
