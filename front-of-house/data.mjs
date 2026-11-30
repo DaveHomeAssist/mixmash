@@ -355,6 +355,18 @@ export const ROOM_PROFILES = Object.freeze({
 export const SET_SCHEDULE = Object.freeze({ start: 72, close: 240, extension: 5 });
 export const ACT_ON_STAGE_AT = 0.3; // 20:12, when the feed says the act takes the stage
 
+// Show clock (0.5.0, CT-DEC-42 A and CT-DEC-48 C, provisional). Presentation pace only: one game
+// minute per real second at 1x, so doors to curfew (240 minutes) takes four minutes in every room.
+// Rules, money and saves never read these values.
+export const SHOW_CLOCK = Object.freeze({
+  nightMinutes: 240, // 19:00 doors to 23:00 curfew
+  secondsPerMinute: 1, // real seconds per game minute at 1x
+  speeds: Object.freeze([1, 2, 4]),
+  defaultSpeed: 1,
+  minWindDownSeconds: 3, // the 0.4.8 settlement hold never shows less than this
+  walkupBeatAt: 0.15, // feed: walk-ups buying at the gate (20:00)
+});
+
 // Incidents (R-11). Exactly one per show, chosen by the seeded generator. `window` is the share of
 // show night the incident can happen in (R-11a), so rain arrives at doors and a PA drops out mid-set.
 export const INCIDENTS = {

@@ -5,10 +5,10 @@
   "repos": [
     "DaveHomeAssist/mixmash"
   ],
-  "head": "0.4.8 live (cache v101, #219); 0.4.9 aesthetics, controller and phone CLS (ported from #200) in draft on current gh-pages (cache v103)",
+  "head": "0.4.8 live (cache v101, #219); 0.4.9 aesthetics and controller (cache v103) and 0.5.0 show clock (A1, cache v104, stacked on 0.4.9) in draft",
   "lastActivity": "2026-11-30",
   "status": "amber",
-  "statusReason": "Live is 0.4.8 (cache v101, #219, merged 2026-11-30). 0.4.9 ports #200's aesthetics pass, standard gamepad support, phone Book sheet CLS fix and Privacy link onto gh-pages abb22b3 as a draft PR (cache v103; Multiviewer's #218 holds v102). #200 is superseded. A1 (0.5.0 show clock) is stacked on it. Merge, deployment and human/device acceptance remain separate.",
+  "statusReason": "Live is 0.4.8 (cache v101, #219, merged 2026-11-30). 0.4.9 ports #200's aesthetics pass, standard gamepad support, phone Book sheet CLS fix and Privacy link onto gh-pages abb22b3 as a draft PR (cache v103; Multiviewer's #218 holds v102). #200 is superseded. A1 (0.5.0 show clock) is stacked on it. Merge, deployment and human/device acceptance remain separate. 0.5.0 (A1 of the longer-shows plan) adds the show clock: four minutes doors to curfew at 1×, Pause, 1×/2×/4×, Skip to next decision and Skip to curfew; CT-DEC-42 and CT-DEC-48 are provisional under Dave's Nov 30 execute instruction.",
   "activity30d": {
     "headline": "PA, lighting, stage/site cards, performers and narrow-window fixes released; stale delivery records reconciled."
   },
@@ -54,7 +54,7 @@
   "nextStep": {
     "title": "Review and release 0.4.9 aesthetics and controller (ported from #200)",
     "why": "#200 was built on 0.4.6 and conflicted with 0.4.7 and 0.4.8. It is now rebuilt on gh-pages abb22b3 with every shipped fix kept, and the 0.5.0 show clock (A1) builds on its gamepad map.",
-    "doneWhen": "Required CI passes on the draft PR, Dave approves and merges it, Pages serves 0.4.9 with the agreed cache number, and the controller and phone Book sheet are verified live. Then retarget the 0.5.0 show-clock PR to gh-pages.",
+    "doneWhen": "Required CI passes on the draft PR, Dave approves and merges it, Pages serves 0.4.9 with the agreed cache number, and the controller and phone Book sheet are verified live. Then retarget the 0.5.0 show-clock PR to gh-pages. Then review 0.5.0 (A1) and playtest the longer show before A2 (live operations in every room).",
     "effort": "S",
     "owner": "Code",
     "blockedBy": "CI on the draft PR, then Dave's own yes to merge."
@@ -2813,5 +2813,16 @@
     "date": "2026-11-30",
     "state": "release 0.4.9, cache v103 (draft PR, supersedes #200)",
     "detail": "Aesthetics pass (3D night grade and stage wash, board vignette, plate edges and fades), standard gamepad through the key binding table with menu help, Privacy link, and the phone Book sheet CLS fix (CWV-01). Rules, balance and save schema 2 unchanged."
+  },
+  "showClock20261130": {
+    "version": "0.5.0",
+    "cache": "v104",
+    "saveSchema": 2,
+    "milestone": "A1 show clock and set timeline",
+    "plan": "https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38",
+    "branch": "foh-0.5.0-show-clock",
+    "stackedOn": "foh-0.4.9-aesthetics (retarget to gh-pages after 0.4.9 merges)",
+    "decisions": "CT-DEC-42 A and CT-DEC-48 C, provisional under Dave's Nov 30 execute instruction",
+    "state": "draft; awaiting CI and Dave"
   }
 }

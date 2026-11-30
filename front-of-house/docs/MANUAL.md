@@ -13,7 +13,7 @@ Choose **Enable sound** for production cues and a quiet musical pulse. The share
 1. **Book.** Read the act's draw, usual ticket price and ask. Open **How the deals work** if a deal is unfamiliar, then choose an available deal.
 2. **Build.** Choose **Suggested layout** for a working starting point. Read the readiness line and **Details**, adjust the room, then choose **Lock the layout**. On a phone, layout actions are under **Actions**.
 3. **Promote.** Set the ticket price and advertising. Compare the forecast range with capacity and the amount due before doors. Open the doors only when the bill is affordable.
-4. **Show.** Watch the night or use **Skip to the problem**. Read each incident response's cost and consequence before choosing. A paid response needs cash at that moment.
+4. **Show.** The night runs from 19:00 doors to 23:00 curfew on the show clock: four minutes at 1×, two at 2×, one at 4×. Use **Pause**/**Play**, the **1× 2× 4×** buttons, or **Skip to next decision**; the clock stops by itself at the incident. Read each incident response's cost and consequence before choosing. A paid response needs cash at that moment. After your answer the act plays on to curfew; **Skip to curfew** or **Open the settlement** skips the rest.
 5. **Settle.** Read revenue, costs, the artist's payout and the crowd's result. **Sign the settlement** finishes the night; closing the window leaves it unsigned.
 6. **Done.** Review the career checklist and book the next show. If the next opening is unaffordable, the game explains the shortfall.
 
@@ -150,6 +150,9 @@ These board shortcuts require board focus. Text fields and open windows keep the
 | Ctrl+Z or Command+Z | Undo a Build change |
 | Ctrl+Shift+Z, Ctrl+Y or Command+Shift+Z | Redo |
 | Esc | Close the current window or menu, then cancel a Build tool |
+| Space in a show | Pause or play the show clock |
+| [ / ] in a show | Slower / faster (1×, 2×, 4×) |
+| N in a show | Skip to the next decision; after the answer, skip to curfew |
 | ? | Open or close Menu |
 
 **Menu → Keys, mouse and controller** lists the current equipment shortcuts and the gamepad buttons (a standard controller works in every phase). Menu also provides **Dark controls** and **Full screen**. Phone and short-window layouts divide content into tabs or pages; check the selected tab and page controls if a field is not visible. Reduced motion changes presentation, not settlement rules.

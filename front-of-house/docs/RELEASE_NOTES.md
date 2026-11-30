@@ -5,6 +5,20 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.5.0 — 2026-11-30
+
+The show clock: a night now lasts minutes instead of 12 seconds, and you control its pace. First slice (A1) of the longer-shows plan; one decision per night as before.
+
+- Show: the night runs on one clock, one game minute per second at 1×, so doors (19:00) to curfew (23:00) takes four minutes at 1×, two at 2× and one at 4×, in every room. **Pause**/**Play**, a **1× 2× 4×** switch and **Skip to next decision** sit on the Show card (in the Night tab on phones). The clock stops by itself at the incident and at the doors crew card.
+- A segment strip under the clock shows doors, the set and any curfew cut, with a playhead.
+- After your answer the act plays on to curfew on the same clock. The Settle sheet shows the clock, Play/Pause, the speeds and **Skip to curfew** beside **Open the settlement**; the settlement window opens when the night ends, as in 0.4.8.
+- Keys in a show: Space pauses or plays, [ and ] change the speed, N skips to the next decision (after the answer, to curfew). A controller's X pauses or plays and Y skips. The menu's key list has an "In a show" section.
+- The speed you pick is remembered on this device (with the other display preferences), not in the career save.
+- Reduced motion still opens the incident at once and the settlement right after the answer.
+- The opt-in Live services trial keeps its own clock (1×/4×/12×, +5 min) for now.
+- Decisions CT-DEC-42 (4 minutes at 1×) and CT-DEC-48 (Pause, 1×, 2×, 4× and Skip) are provisional, chosen under Dave's Nov 30 instruction; Dave can override.
+- Cache v104. `show-clock.mjs` and `show-timeline.mjs` join the `sw.js` precache list, like the other Front of House modules, so a first visit still works offline. Rules, balance, money movement and save schema 2 are unchanged; the balance, tier and career baselines are byte-identical.
+
 ## 0.4.9 — 2026-11-30
 
 Presentation polish, a controller, and a steadier phone load, ported from #200 onto shipped 0.4.8 (0.4.6 save safety, 0.4.7 amenity advice and 0.4.8 journey fixes all kept).
