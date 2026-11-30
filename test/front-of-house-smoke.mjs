@@ -218,10 +218,14 @@ try {
   const later = JSON.parse(await page.evaluate(() => window.render_game_to_text())).playback;
   assert.equal(await page.isVisible('#win'), false, 'the settlement is still held 1.5 s after the answer');
   assert.ok(later.progress > windDown.progress && later.after.progress < 1, `the night keeps playing (${windDown.progress} -> ${later.progress})`);
+  // 0.5.0: the wind-down runs on the show clock (minutes at 1x), so the smoke skips to curfew
+  // instead of waiting for the natural end.
+  assert.equal(await page.isVisible('#skip-curfew'), true, 'Skip to curfew is offered during the wind-down');
+  await page.click('#skip-curfew');
   await page.waitForSelector('#win:not([hidden])', { timeout: 20000 });
   assert.equal(JSON.parse(await page.evaluate(() => window.render_game_to_text())).playback.after.done, true, 'the window opens once the wind-down ends');
   assert.equal(await page.isVisible('#win'), true, 'the settlement opens in its own window');
-  ok('the night plays on to curfew after the incident answer, then the settlement opens');
+  ok('the night plays on to curfew after the incident answer, then Skip to curfew opens the settlement');
   assert.equal(await page.getAttribute('#win-body > .tabbar [aria-selected="true"]', 'data-tab-name'), 'Summary', 'the settlement opens on its calm summary');
   const summary = await page.textContent('#win');
   assert.match(summary, new RegExp(`Promoter (profit|loss).*${Math.abs(settling.settlement.net).toLocaleString('en-US')}`, 's'), 'the summary shows the exact promoter result');

@@ -3197,6 +3197,26 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-show-clock.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-show-clock.mjs",
+      "description": "Show clock (0.5.0): pause/resume arithmetic, speed changes, hidden-tab shift, seek clamps, monotonic minutes. Pure; no DOM.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-show-clock.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/test-show-timeline.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-show-timeline.mjs",
+      "description": "Show timeline (0.5.0): segments per room, curfew through setTiming, sorted beats. Pure.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-show-timeline.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-stage-accounts.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3624,6 +3644,16 @@
       "title": "front-of-house-shell-3d-smoke.mjs",
       "description": "Loam Shell preview: real room controls, pick-through guides, recovery and seated two-night parity.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-shell-3d-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-show-clock-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-show-clock-smoke.mjs",
+      "description": "Front of House 0.5.0 show clock: a night runs on one clock (one game minute per second at 1x, four minutes doors to curfew) with Play/Pause, 1x/2x/4x and Skip to next decision; the clock pauses itself at the incident;…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-show-clock-smoke.mjs",
       "open": null
     },
     {
@@ -4104,6 +4134,26 @@
       "title": "services.mjs",
       "description": "Deterministic aggregate admission/bar service model for the optional live Lot pilot. Unselected careers retain their existing show and doors-snapshot rules.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/services.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/show-clock.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "show-clock.mjs",
+      "description": "Front of House show clock (0.5.0, docs/HUD.md \"2026-11-30 show clock\"). Pure: no DOM, no RNG, no timers.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/show-clock.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/show-timeline.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "show-timeline.mjs",
+      "description": "Front of House show timeline (0.5.0). Pure: no DOM, no RNG. Draws one night as segments on a 19:00 doors to 23:00 curfew axis, in game minutes from doors, plus the scripted feed beats.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/show-timeline.mjs",
       "open": null
     },
     {

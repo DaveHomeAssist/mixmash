@@ -100,8 +100,8 @@ Windows (Deals, Lot details, Object inspection, Clear confirmation, Last settlem
 | --- | --- |
 | Purpose | Play the night and answer one incident |
 | Arrives from | Promote; signing a night of a multi-night run with nights left |
-| Shows | Night board with beams and crowd; placement tiles are hidden. Top left: "Doors are open", the clock (19:00 to 23:00) and the status line. Bottom left: the feed (last four lines). Bottom right: crowd in the room, Skip to the problem. Top right, when the incident arrives: its card with every response, its cost and its consequence, and Locate (centres the PA, gate or stage) |
-| Controls → engine | A response → `respond` (refused if it costs more than cash). Doors crew card (opt-in trial) → `chooseDoorCrew`. Skip and Locate change only the view |
+| Shows | Night board with beams and crowd; placement tiles are hidden. Top left: "Doors are open", the clock (19:00 to 23:00), the segment strip and the status line. Bottom left: the feed (last four lines). Bottom right: crowd in the room and the show clock controls (Play/Pause, 1×/2×/4×, Skip to next decision). Top right, when the incident arrives: its card with every response, its cost and its consequence, and Locate (centres the PA, gate or stage) |
+| Controls → engine | A response → `respond` (refused if it costs more than cash). Doors crew card (opt-in trial) → `chooseDoorCrew`. Play/Pause, the speeds, Skip and Locate change only the view |
 | Timing | See section 5. Reduced motion jumps straight to the incident |
 | Phone | Peek sheet with tabs Problem and Night; the incident brings Problem forward |
 | Leaves to | Settle |
@@ -145,7 +145,7 @@ All windows are modal dialogs: focus moves in, Tab stays inside, Escape or Close
 
 ## 5. Show night timeline
 
-Playback would run from doors to curfew in 12 seconds (`PLAY_SECONDS` in `game.js`); it pauses when it reaches the incident. The clock maps the night to 19:00 to 23:00 (`clock()`). Incident windows come from `INCIDENTS[].window` in `data.mjs` ([R-11a](RULES.md#r-11a-incident-timing), [CATALOG.md section 7](CATALOG.md#7-incidents)).
+Since 0.5.0 the night plays on the show clock (`show-clock.mjs`, `SHOW_CLOCK` in `data.mjs`): one game minute per real second at 1×, so doors to curfew takes 4 minutes at 1×, 2 at 2× and 1 at 4×, in every room. It pauses itself at the incident (and at the opt-in doors crew card). Segments and feed beats come from `show-timeline.mjs`. The clock maps the night to 19:00 to 23:00 (`clock()`). Incident windows come from `INCIDENTS[].window` in `data.mjs` ([R-11a](RULES.md#r-11a-incident-timing), [CATALOG.md section 7](CATALOG.md#7-incidents)).
 
 | Share of night | Clock | What happens |
 | --- | --- | --- |
@@ -156,7 +156,7 @@ Playback would run from doors to curfew in 12 seconds (`PLAY_SECONDS` in `game.j
 | 0.3 (`ACT_ON_STAGE_AT`) | 20:12 | Feed: the act takes the stage |
 | 0.4 to 0.8 | 20:36 to 22:12 | PA dropout can arrive |
 | 0.88 to 0.95 | 22:31 to 22:48 | Noise curfew can arrive (Loam Shell and Split Acre) |
-| After the response | to 23:00 | A 3-second wind-down to curfew; the phase is already Settle. Signing during it finishes it |
+| After the response | to 23:00 (or the curfew cut) | The rest of the night plays on the same clock, at least 3 real seconds; the phase is already Settle and the settlement window waits. Skip to curfew (N) or Open the settlement skips it. Signing during it finishes it |
 
 ## 6. Edge paths
 
@@ -188,6 +188,9 @@ Playback would run from doors to curfew in 12 seconds (`PLAY_SECONDS` in `game.j
 | B | Board, Build | Bulldoze on or off |
 | Ctrl+Z or ⌘Z | Build, outside a text field | Undoes the last change to the layout |
 | Ctrl+Shift+Z, Ctrl+Y or ⌘⇧Z | Build, outside a text field | Redoes a change that was undone |
+| Space | Show and its wind-down, outside a text field | Pauses or plays the show clock (a real Space on another focused button presses it) |
+| [ and ] | Show and its wind-down | Slower and faster: 1×, 2×, 4× |
+| N | Show and its wind-down | Skip to the next decision; after the answer, skip to curfew |
 | Q | Board | Turns the view a quarter |
 | + / − / 0 | Board | Zoom in, out, fit |
 | Shift + arrows | Board, zoomed | Pans |
@@ -196,7 +199,7 @@ Playback would run from doors to curfew in 12 seconds (`PLAY_SECONDS` in `game.j
 
 Every key above comes from one table, `front-of-house/controls.mjs`, which both key handlers in `game.js` read. The menu's key list must match it word for word, and `test-engine.mjs` fails on two bindings that one key press could trigger together, or on a key the browser owns (Tab, F1 to F12, Ctrl or Cmd with W, T, N or L).
 
-**Controller (since 0.4.9).** A standard-mapping gamepad sends the key of the binding each button names (`PAD_BINDINGS` in `controls.mjs`), so it follows the same phases and window rules. A presses the focused control (on the board in Build, Enter); B is Escape; the D-pad or left stick moves focus between controls, or the build cursor when the board has focus in Build; LB/RB step focus; X is R; Y is B; LT/RT zoom; View/Back fits; Menu/Start is ?; the left stick press focuses the board; the right stick press is Q. The menu lists these rows word for word, and `test-engine.mjs` fails on two rows sharing a button or a row sending a key its binding would not match. The page polls only while a controller is connected.
+**Controller (since 0.4.9).** A standard-mapping gamepad sends the key of the binding each button names (`PAD_BINDINGS` in `controls.mjs`), so it follows the same phases and window rules. A presses the focused control (on the board in Build, Enter); B is Escape; the D-pad or left stick moves focus between controls, or the build cursor when the board has focus in Build; LB/RB step focus; X is R (in a show, Space: pause or play); Y is B (in a show, N: skip); LT/RT zoom; View/Back fits; Menu/Start is ?; the left stick press focuses the board; the right stick press is Q. The menu lists these rows word for word, and `test-engine.mjs` fails on two rows sharing a button or a row sending a key its binding would not match. The page polls only while a controller is connected.
 
 ## 8. Keeping this current
 

@@ -55,6 +55,17 @@ export const BINDINGS = [
       { keys: ['y', 'Y'], ctrl: true, meta: false, alt: false, shift: false },
     ],
     keysLabel: 'Ctrl+Shift+Z, Ctrl+Y or ⌘⇧Z', label: 'Redo a change you undid' },
+  // Show, anywhere on the page (0.5.0 show clock). 'settle' covers the wind-down after the
+  // incident answer, while the settlement window is held; game.js ignores them otherwise.
+  // Space is Build's place key only on the board, and Build is not a show phase, so no clash.
+  { id: 'show-pause', scope: 'page', phases: ['show', 'settle'], combos: [{ keys: [' '], ctrl: false, meta: false, alt: false }],
+    keysLabel: 'Space', label: 'Pause or play the show' },
+  { id: 'show-slower', scope: 'page', phases: ['show', 'settle'], combos: [{ keys: ['['], ctrl: false, meta: false, alt: false }],
+    keysLabel: '[', label: 'Slower (1×, 2×, 4×)' },
+  { id: 'show-faster', scope: 'page', phases: ['show', 'settle'], combos: [{ keys: [']'], ctrl: false, meta: false, alt: false }],
+    keysLabel: ']', label: 'Faster (1×, 2×, 4×)' },
+  { id: 'show-next', scope: 'page', phases: ['show', 'settle'], combos: [{ keys: ['n', 'N'], ctrl: false, meta: false, alt: false }],
+    keysLabel: 'N', label: 'Skip to the next decision, or to curfew after the answer' },
 ];
 
 const BY_ID = new Map(BINDINGS.map((b) => [b.id, b]));
@@ -125,7 +136,8 @@ export function reservedKeys(bindings = BINDINGS) {
 // send: { binding, key, to } — to 'board' sends the key to the board canvas, 'page' to the
 //   focused element (it bubbles to the page handler). focus: 'next' | 'prev' | 'board' moves
 //   focus instead, and click presses the focused control. onBoard: what the button does while
-//   the board has focus in Build, where it differs.
+//   the board has focus in Build, where it differs. onShow: what it does during a show and its
+//   wind-down (0.5.0), where Build's board keys have nothing to do.
 export const PAD_BUTTONS = Object.freeze({
   a: 0, b: 1, x: 2, y: 3, lb: 4, rb: 5, lt: 6, rt: 7, back: 8, start: 9, ls: 10, rs: 11,
   up: 12, down: 13, left: 14, right: 15,
@@ -137,10 +149,10 @@ export const PAD_BINDINGS = [
     padLabel: 'A', label: 'Press the focused button; on the board in Build, place or inspect' },
   { id: 'pad-back', buttons: ['b'], send: { binding: 'close', key: 'Escape', to: 'page' },
     padLabel: 'B', label: 'Close a window/menu, or cancel the Build tool' },
-  { id: 'pad-rotate', buttons: ['x'], send: { binding: 'rotate', key: 'r', to: 'board' },
-    padLabel: 'X', label: 'Rotate the next object' },
-  { id: 'pad-bulldoze', buttons: ['y'], send: { binding: 'bulldoze', key: 'b', to: 'board' },
-    padLabel: 'Y', label: 'Bulldozer on or off' },
+  { id: 'pad-rotate', buttons: ['x'], send: { binding: 'rotate', key: 'r', to: 'board' }, onShow: { binding: 'show-pause', key: ' ', to: 'page' },
+    padLabel: 'X', label: 'Rotate the next object; in a show, pause or play' },
+  { id: 'pad-bulldoze', buttons: ['y'], send: { binding: 'bulldoze', key: 'b', to: 'board' }, onShow: { binding: 'show-next', key: 'n', to: 'page' },
+    padLabel: 'Y', label: 'Bulldozer on or off; in a show, skip to the next decision' },
   { id: 'pad-move', buttons: ['up', 'down', 'left', 'right'], focus: 'step', onBoard: { binding: 'move-cursor', to: 'board' },
     padLabel: 'D-pad or left stick', label: 'Move between controls; on the board in Build, move the cursor' },
   { id: 'pad-prev', buttons: ['lb'], focus: 'prev', padLabel: 'LB', label: 'Previous control' },
@@ -160,10 +172,11 @@ export const PAD_BINDINGS = [
 
 // What one newly pressed pad button does. Returns { key, to, binding } to send a key, { focus }
 // to move focus, { click: true } to press the focused control, or null.
-export function padIntent(button, { boardFocused = false, build = false } = {}) {
+export function padIntent(button, { boardFocused = false, build = false, show = false } = {}) {
   const row = PAD_BINDINGS.find((b) => b.buttons.includes(button));
   if (!row) return null;
   const direction = PAD_DIRECTIONS[button];
+  if (show && row.onShow) return { ...row.onShow };
   if (boardFocused && build && row.onBoard) return { binding: row.onBoard.binding, key: row.onBoard.key || direction, to: row.onBoard.to };
   if (row.send) return { ...row.send };
   if (row.focus === 'step') return { focus: button === 'up' || button === 'left' ? 'prev' : 'next' };
@@ -183,7 +196,7 @@ export function padProblems(rows = PAD_BINDINGS) {
       if (owner.has(button)) found.push(`${owner.get(button)} and ${row.id} share ${button}`);
       else owner.set(button, row.id);
     }
-    for (const send of [row.send, row.onBoard].filter(Boolean)) {
+    for (const send of [row.send, row.onBoard, row.onShow].filter(Boolean)) {
       if (!BY_ID.has(send.binding)) { found.push(`${row.id} names missing binding ${send.binding}`); continue; }
       const keys = send.key ? [send.key] : row.buttons.map((b) => PAD_DIRECTIONS[b]);
       for (const key of keys) {
