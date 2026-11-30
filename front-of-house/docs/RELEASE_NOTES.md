@@ -5,13 +5,27 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.4.8 — 2026-11-30
+
+Fixes from the 2026-11-25 first-time-player walkthrough, on top of 0.4.7's settlement amenity advice. Product questions from that walkthrough (night-one balance, build readiness, placement on phones, door-deal payouts, phone layout) are untouched and wait for Dave.
+
+- Show: answering the incident no longer jumps to the settlement about a second later. The act plays on to curfew at the same pace as before the incident, and the settlement window opens when the night ends. **Open the settlement** on the Settle sheet opens it at once. With reduced motion the settlement still opens straight away.
+- Build: a placement that worked says "Placed the stage at 9, 1." over the board instead of "Stage overlaps another object." (the armed tool's preview was being checked against the object it had just placed). Moving to another tile shows the usual preview and refusals again.
+- Build: the fence kit is required and its $150 is always part of Show cost so far, so the button now reads **Add fence** (its hint and spoken name say the cost is already counted) instead of "Fence +$150".
+- Build: pressing Escape, picking another tool or switching to Remove clears a placement refusal that belonged to the old tool.
+- Build: the "last used" or "answers last night's weakest part" ring on a tool is now a dashed amber outline, so it can't be mistaken for the selected tool (solid cyan).
+- Wording: object names keep their capitals inside sentences ("Placing the PA (small)", and in the settlement's amenity advice); touch screens say tap and mice say click; the Deals info button's spoken name starts with "Deals"; the bulldozer is the Remove tool in the help, status and messages, matching its button; save files are named by the player's local date, not UTC's.
+- Strip: below 1600 px a compact "Front of House" shows after the hub pills whenever the strip has room, and is read out only when it doesn't. The hub's own pills are unchanged.
+- Settlement: in the light theme, Sign & Continue uses white text on amber (6.85:1).
+- Cache v101. Rules, balance, money movement and save schema 2 are unchanged.
+
 ## 0.4.7: 2026-11-27
 
 Settlement explains measured bar service and restroom visits, uses effective bar capacity after a doors-rush reassignment, and flags when adding a facility would cut ticket capacity. Bar revenue, scoring and save schema 2 are unchanged. Cache v96.
 
 ## 0.4.6 — 2026-11-25
 
-Save safety and window fixes from the 2026-11-25 bug audit. (0.4.5 is the unmerged aesthetics draft, PR #200.)
+Save safety and window fixes from the 2026-11-25 bug audit. (PR #200's aesthetics, controller, phone-load and privacy-link work is planned as 0.4.9.)
 
 - A stored career this version cannot read is never loaded or overwritten. That covers a save from a newer version, a damaged save, a version 1 save whose conversion fails and a save the game fails to load. Its text is copied to `front_of_house_v1.backup` (or a timestamped backup key when that one is taken), autosave stays off, and a notice offers **Reload**, **Download the save** and **Start new**. Previously the page replaced it with a fresh game on load. When the shared save store reports its own `newer` or `corrupt` status (`loadResult()`, hub PR #206, now live), that also keeps the save; with an older store the game's own check decides.
 - A second tab that cannot read the save another tab wrote shows the same notice instead of writing its own game back. A tab whose notice is showing picks up a readable save written elsewhere.
