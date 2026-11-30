@@ -104,6 +104,7 @@ fs.mkdirSync(output, { recursive: true });
         assert.equal(await page.evaluate(() => window.__spaceReached), 0, 'Continue does not send Space to the game');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'canvas');
         const start = page.locator('#start-hint button');
+        assert.equal((await start.textContent()).trim(), 'Click or press Space to start', 'desktop wording stays on a non-touch context');
         await start.click();
         assert.equal(await page.evaluate(() => window.__spaceReached), 1, 'the lobby start sends Space to the game');
         await start.waitFor({ state: 'hidden' });
@@ -154,6 +155,9 @@ fs.mkdirSync(output, { recursive: true });
       await guide.waitFor({ state: 'hidden' });
       await new Promise((r) => setTimeout(r, 1000));
       assert.equal(await page.title(), 'EMPIRES — MixMash Studio', 'page title survives the engine start');
+      const start = page.locator('#start-hint button');
+      await start.waitFor({ state: 'visible' });
+      assert.equal((await start.textContent()).trim(), 'Tap to start', 'touch devices say Tap to start');
 
       const cdp = await context.newCDPSession(page);
       const pair = (d) => [{ x: 195 - d, y: 500, id: 1 }, { x: 195 + d, y: 500, id: 2 }];

@@ -40,7 +40,7 @@ export const BINDINGS = [
   { id: 'rotate', scope: 'board', phases: ['build'], combos: [{ keys: ['r', 'R'] }],
     keysLabel: 'R', label: 'Rotate the next object' },
   { id: 'bulldoze', scope: 'board', phases: ['build'], combos: [{ keys: ['b', 'B'] }],
-    keysLabel: 'B', label: 'Bulldozer on or off' },
+    keysLabel: 'B', label: 'Remove tool on or off' },
   // Build, anywhere on the page
   { id: 'pick-tool', scope: 'page', phases: ['build'],
     combos: [{ keys: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 't', 'T', 'd', 'D', 'v', 'V', 'u', 'U', 'a', 'A', 'w', 'W'], ctrl: false, meta: false, alt: false }],

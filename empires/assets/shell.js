@@ -588,12 +588,29 @@ function setupShellTheme() {
   render();
 }
 
+// Touch devices should see "Tap to start" on the lobby start banner.
+// pointer: coarse is the primary signal; ontouchstart alone is true in
+// desktop Chrome, so it only counts together with maxTouchPoints.
+function isTouchPrimary() {
+  try {
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+  } catch (e) { /* ignore */ }
+  return ('ontouchstart' in window) && ((navigator.maxTouchPoints || 0) > 0);
+}
+
+function applyStartHintLabel() {
+  var hint = document.getElementById('start-hint');
+  var button = hint && hint.querySelector('button');
+  if (button && isTouchPrimary()) button.textContent = 'Tap to start';
+}
+
 window.addEventListener('DOMContentLoaded', function () {
   checkCapabilities();
   setupShellTheme();
   setupVisibilityPause();
   setupTelemetry();
   setupShortcutGuide();
+  applyStartHintLabel();
 
   var hint = document.getElementById('start-hint');
   if (!hint) return;
