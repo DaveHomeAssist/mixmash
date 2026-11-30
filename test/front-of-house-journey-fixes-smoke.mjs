@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import { launchOptions, startStaticServer, trackPageFailures } from './static-server.mjs';
+import { waitForFrontOfHouse } from './front-of-house-ready.mjs';
 
 const server = await startStaticServer();
 const url = `${server.origin}/front-of-house/?renderer=2d`;
@@ -17,7 +18,7 @@ async function open(browser, options) {
   const page = await context.newPage();
   const failures = trackPageFailures(page, server.origin);
   await page.goto(url);
-  await page.waitForFunction(() => !!window.__frontOfHouse);
+  await waitForFrontOfHouse(page);
   return { context, page, failures };
 }
 const text = (page, selector) => page.evaluate((s) => document.querySelector(s)?.textContent || '', selector);

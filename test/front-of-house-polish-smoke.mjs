@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { launchOptions, startStaticServer, trackPageFailures } from './static-server.mjs';
+import { waitForFrontOfHouse } from './front-of-house-ready.mjs';
 import { PAD_BINDINGS, PAD_BUTTONS } from '../front-of-house/controls.mjs';
 
 const server = await startStaticServer();
@@ -27,7 +28,7 @@ async function open(options, url = '/front-of-house/?renderer=2d') {
   const page = await context.newPage();
   const failures = trackPageFailures(page, server.origin);
   await page.goto(`${server.origin}${url}`);
-  await page.waitForFunction(() => !!window.__frontOfHouse);
+  await waitForFrontOfHouse(page);
   return { context, page, failures };
 }
 
