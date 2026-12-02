@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import { launchOptions, startStaticServer, trackPageFailures } from './static-server.mjs';
+import { waitForDealChoice, waitForFrontOfHouse } from './front-of-house-ready.mjs';
 import { PAD_BUTTONS } from '../front-of-house/controls.mjs';
 
 const server = await startStaticServer();
@@ -20,14 +21,14 @@ async function open(browser, options = {}) {
   const page = await context.newPage();
   const failures = trackPageFailures(page, server.origin);
   await page.goto(url);
-  await page.waitForFunction(() => !!window.__frontOfHouse);
+  await waitForFrontOfHouse(page);
   return { context, page, failures };
 }
 const playback = async (page) => JSON.parse(await page.evaluate(() => window.render_game_to_text())).playback;
 const press = (page, sel, touch) => (touch ? page.locator(sel).tap() : page.click(sel));
 // Book the opener with a guarantee, take the Suggested layout and open the doors.
 async function toShow(page, touch = false) {
-  await page.locator('[data-deal="guarantee"]:visible').first()[touch ? 'tap' : 'click']();
+  await (await waitForDealChoice(page))[touch ? 'tap' : 'click']();
   const actions = page.locator('#panel .tabbar [role="tab"]', { hasText: 'Actions' });
   if (await actions.count()) await actions[touch ? 'tap' : 'click']();
   await press(page, '[data-act="starter"]', touch);
@@ -164,7 +165,7 @@ const chrome = await chromium.launch(launchOptions());
   // A fresh career in the same browser (the save removed, the preferences kept) plays at 4x.
   await page.evaluate(() => localStorage.removeItem('front_of_house_v1'));
   await page.reload();
-  await page.waitForFunction(() => !!window.__frontOfHouse);
+  await waitForFrontOfHouse(page);
   await toShow(page);
   assert.equal((await playback(page)).clock.speed, 4, 'the next show starts at the remembered speed');
   assert.equal(await page.getAttribute('[data-act="show-speed"][data-speed="4"]', 'aria-pressed'), 'true');

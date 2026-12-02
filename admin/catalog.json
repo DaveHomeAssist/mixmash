@@ -3587,6 +3587,16 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-ready.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-ready.mjs",
+      "description": "Shared waits for Front of House browser smokes. window.__frontOfHouse is assigned in game.js just before the first render, so a hook-only wait can still race the Book sheet (or a title screen on routes without…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-ready.mjs",
+      "open": null
+    },
+    {
       "path": "test/front-of-house-research-smoke.mjs",
       "project": "front-of-house",
       "category": "tests",

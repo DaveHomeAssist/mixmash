@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { launchOptions, startStaticServer, trackPageFailures } from './static-server.mjs';
+import { waitForDealChoice, waitForFrontOfHouse, waitForRenderer } from './front-of-house-ready.mjs';
 
 const server = await startStaticServer();
 const browser = await chromium.launch(launchOptions());
@@ -16,11 +17,7 @@ async function open(options = {}, renderer = '2d') {
   const page = await context.newPage();
   const failures = trackPageFailures(page, server.origin);
   await page.goto(`${server.origin}/front-of-house/?renderer=${renderer}`);
-  await page.waitForFunction(() => !!window.__frontOfHouse);
-  const skip = page.locator('.opening [data-intro="skip"]');
-  if (await skip.count() && await skip.isVisible()) await skip.click();
-  const enter = page.locator('.opening-actions:not([hidden]) [data-intro="enter"]');
-  if (await enter.count() && await enter.isVisible()) await enter.click();
+  await waitForFrontOfHouse(page);
   return { context, page, failures };
 }
 async function playToSettle(page) {
@@ -43,7 +40,7 @@ try {
   //    never exceeds the signed attendance; the settlement keeps the attendance.
   for (const renderer of ['2d', '3d']) {
     const { context, page, failures } = await open({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' }, renderer);
-    if (renderer === '3d') await page.waitForFunction(() => __frontOfHouse.rendererStatus().active);
+    if (renderer === '3d') await waitForRenderer(page);
     await playToSettle(page);
     const scene = await page.evaluate(() => __frontOfHouse.scene());
     const game = await text(page);
@@ -88,7 +85,7 @@ try {
   // 3. The 2D/3D switch lights the view on screen and is pressed only in 3D.
   {
     const { context, page, failures } = await open({ viewport: { width: 1280, height: 800 } }, '3d');
-    await page.waitForFunction(() => __frontOfHouse.rendererStatus().active);
+    await waitForRenderer(page);
     const read = () => page.evaluate(() => { const b = document.querySelector('#renderer-btn'); return { on: b.querySelector('[data-on]')?.textContent, pressed: b.getAttribute('aria-pressed'), label: b.getAttribute('aria-label') }; });
     assert.deepEqual(await read(), { on: '3D', pressed: 'true', label: '3D view' }, 'in 3D the switch lights 3D and is pressed');
     await page.click('#renderer-btn');
@@ -104,7 +101,7 @@ try {
   // 4. Save and load is the first Menu section, with a save file download and load.
   {
     const { context, page, failures } = await open({ viewport: { width: 1280, height: 800 } });
-    await page.locator('[data-deal="guarantee"]').first().click();
+    await (await waitForDealChoice(page)).click();
     const current = await page.evaluate(() => __frontOfHouse.state());
     await page.click('#menu-btn');
     const first = await page.evaluate(() => [...document.querySelector('#menu').children].find(e => e.id !== 'menu-art')?.id);
@@ -141,8 +138,8 @@ try {
   // 5. A PA away from the stage says why, before and after the tap, and keeps the tool.
   for (const renderer of ['2d', '3d']) {
     const { context, page, failures } = await open({ viewport: { width: 1280, height: 800 } }, renderer);
-    if (renderer === '3d') await page.waitForFunction(() => __frontOfHouse.rendererStatus().active);
-    await page.locator('[data-deal="guarantee"]').first().click();
+    if (renderer === '3d') await waitForRenderer(page);
+    await (await waitForDealChoice(page)).click();
     await page.evaluate(() => __frontOfHouse.act({ type: 'setLayout', objects: [{ type: 'stage', x: 9, y: 0, rot: 0 }] }));
     await page.locator('input[name="tool"][value="pa-s"]').evaluate(input => input.click());
     const hover = await page.evaluate(() => __frontOfHouse.boardClientOf(18.5, 11.5));
@@ -150,7 +147,7 @@ try {
     await page.waitForFunction(() => /must touch the stage/.test(document.querySelector('#board-status').textContent));
     const far = await page.evaluate(() => __frontOfHouse.boardClientOf(20.5, 12.5));
     await page.mouse.click(far.x, far.y);
-    await page.waitForTimeout(200);
+    await page.waitForFunction(() => /PA \(small\) must touch the stage\. Pick a tile right beside the stage\./.test(document.querySelector('#board-status')?.innerText || ''), null, { timeout: 5000 });
     assert.match(await page.innerText('#board-status'), /PA \(small\) must touch the stage\. Pick a tile right beside the stage\./);
     assert.match(await page.innerText('#msg'), /must touch the stage/);
     assert.equal((await page.evaluate(() => __frontOfHouse.buildTools())).tool, 'pa-s', `${renderer}: the PA tool stays chosen`);
