@@ -772,3 +772,28 @@ Option A of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8
 
 Option C: Pause, 1×, 2×, 4× plus **Skip to next decision** (and **Skip to curfew** after the answer). Space pauses, [ and ] step the speed, N skips, in the show and its wind-down only; a controller's X and Y do the same there. The last speed is a device preference (`front_of_house_prefs`, `show.speed`), not part of the save. The opt-in Live services trial keeps its 1×/4×/12× clock and +5 min step until A2 folds it into the same clock. Rejected for now: A (no skip) and B (the trial's 1×/4×/12× for every show).
 
+
+## CT-DEC-46: Where the festival lives (provisional)
+
+**Provisional, chosen 2026-12-01 under Dave's Dec 1 instruction to start the festival now; Dave can override.**
+
+Option A of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38): inside Front of House as Split Acre days and, from B2, weekends, with a module boundary (`festival-lineup.mjs`) that keeps a spin-off possible. The spin-off question is revisited at B4. Rejected for now: B (a separate MixMash game now) and C (both in parallel).
+
+## CT-DEC-47: When the save schema changes (provisional)
+
+**Provisional, chosen 2026-12-01 with CT-DEC-46; Dave can override.**
+
+Option A: versioned optional markers on schema 2 until B2; schema 3 arrives with weekend editions. B1 adds only the optional `booking.festival` version 2 marker.
+
+## CT-DEC-49: Festival B1 scope, a day with a lineup draft (provisional)
+
+**Provisional, chosen 2026-12-01 under Dave's Dec 1 instruction ("now"); Dave can override.** Track B was planned to start after A7; Dave asked for the festival first, so B1 ships before A2 to A7 and uses only the 0.5.0 show clock from Track A.
+
+- New Split Acre bookings (the player's Book buttons) use `festivalPolicy: 2`: `booking.festival = { version: 2, slots, sponsorPrice? }`. Each stage's last slot is its closer: the booked main act (main, 20:12 to 23:00) and the booked side act (side, 19:15 to 22:30). Main has four day slots of 75 minutes from 12:30, side three of 90 minutes from 13:00 (`FEST_LINEUP` in `data.mjs`).
+- Day acts (`FEST_UNDERCARD`, fictional; bounded name check in WORLD.md) take a flat fee and have a scene, a day draw and an optional rider (`vip-deck` or `bus-compound`, the CT-DEC-27 objects). No relationship is tracked for day slots.
+- Money: fees are one more shared site cost (`siteCosts.lineup`), paid at opening and allocated across stages by attendance like the other site costs. Day draw (halved by a clash or a missing rider) is added to the main act's draw before `demand`, so price, ads, presale and capacity still apply. The stage split still follows the two closers' draws.
+- Crowd score: + scenes beyond the closers' (cap 4), + a matching warm-up right before each closer (cap 2), − 3 per clash (same scene, overlapping, different stages, closers included), − 1 per missing rider; applied to the shared satisfaction before bar income, result and reputation.
+- Empty slots are house DJs with no fee and no effect, so a closers-only lineup settles exactly like a version 1 bill.
+- The show clock plays the day from 12:00 (`festivalDayTimeline`); every rule and the incident stay in the 19:00 to 23:00 evening model.
+- Version 1 bills and every sim keep their exact results; baselines are unchanged. FOH-BAL-02 (Festival pacing) stays open for A7, which will measure lineup play.
+- Not in B1: multi-day editions, overnight phases, act requests beyond the two rider objects, per-stage live queues, day-slot relationships (B2 onward).

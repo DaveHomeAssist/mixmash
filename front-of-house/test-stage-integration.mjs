@@ -197,7 +197,7 @@ test('unmarked sponsors and new guarantee contracts retain adjustable prices', (
 test('invalid Festival policy is rejected or recovered without rewriting paid money', () => {
   const fresh = act(E.createGame(8, { mode: 'sandbox' }), { type: 'chooseVenue', venueId: 'festival' });
   refuse(fresh, { type: 'chooseDeal', deal: 'sponsor', festivalPolicy: 1 }, /needs stage/);
-  refuse(fresh, { type: 'chooseDeal', deal: 'sponsor', secondId: 'hollow-census', stagePolicy: 1, festivalPolicy: 2 }, /Unknown/);
+  refuse(fresh, { type: 'chooseDeal', deal: 'sponsor', secondId: 'hollow-census', stagePolicy: 1, festivalPolicy: 3 }, /Unknown/);
   const done = sign(finish(open(constrained())));
   for (const festival of [{ version: 2 }, { version: 1 }, { version: 1, sponsorPrice: -1 }]) {
     const loaded = E.normalizeState({ ...done, show: { ...done.show, festival } });

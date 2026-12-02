@@ -1190,3 +1190,58 @@ body[data-pad='on'] #pad-head::after { content: ' · connected'; color: var(--gr
   .topbar[data-brand='compact'] .brand h1 { font-size: 0.95rem; white-space: nowrap; }
   .topbar[data-brand='compact'] .tagline { display: none; }
 }
+
+/* Festival lineup (B1, 0.7.0): a day strip with one row per stage, and the lineup board. */
+.show-strip.day { flex-direction: column; gap: 1px; background: transparent; }
+.show-strip.day .strip-row { display: flex; flex: 1 1 0; min-height: 0; border-radius: 2px; overflow: hidden; background: var(--border-strong); }
+.show-strip .seg-day { background: color-mix(in srgb, var(--green) 55%, transparent); }
+.show-strip .seg-gap { background: transparent; }
+.show-strip.day .row-second .seg-set { background: color-mix(in srgb, var(--amber) 45%, transparent); }
+.lineup-board { display: flex; flex-direction: column; gap: 6px; }
+.lineup-axis, .lineup-track { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 2px; }
+.lineup-axis { margin-left: 52px; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
+.lineup-row { display: flex; align-items: stretch; gap: 6px; }
+.lineup-stage { flex: none; width: 46px; align-self: center; font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.lineup-track { flex: 1 1 auto; min-width: 0; }
+.lineup-slot, .lineup-act {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-width: 0; min-height: 44px;
+  padding: 4px 6px; text-align: left; line-height: 1.15; border-left-width: 3px;
+}
+.lineup-slot b { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; }
+.lineup-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; }
+.lineup-slot small, .lineup-act small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.66rem; opacity: 0.85; }
+.lineup-slot:not(.filled) { border-style: dashed; opacity: 0.8; }
+.lineup-slot.closer { background: color-mix(in srgb, var(--amber) 16%, var(--panel)); cursor: default; }
+.lineup-slot[aria-pressed='true'] { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.lineup-slot.warn { border-color: var(--red); }
+.lineup-slot.warn small { color: var(--red); opacity: 1; }
+.lineup-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lineup-act[aria-current='true'] { opacity: 0.7; }
+.lineup-act .lineup-on { color: var(--cyan); opacity: 1; }
+.lineup-tools { align-items: center; flex-wrap: wrap; }
+.lineup-tools .hint { flex: 1 1 200px; margin: 0; font-size: 0.74rem; }
+.lineup-issues { margin: 6px 0 0; padding-left: 18px; color: var(--red); font-size: 0.8rem; }
+p.lineup-issues { padding-left: 0; }
+.scene-rock { border-left-color: #e0564b; }
+.scene-folk { border-left-color: #c8a24a; }
+.scene-soul { border-left-color: #c46bd6; }
+.scene-electronic { border-left-color: #3fb6e8; }
+.scene-pop { border-left-color: #5fcf7a; }
+.lineup-board.fixed .lineup-slot { cursor: default; }
+@media (max-width: 680px) {
+  .lineup-axis { display: none; }
+  .lineup-row { flex-direction: column; gap: 4px; }
+  .lineup-stage { width: auto; align-self: flex-start; }
+  .lineup-track { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .lineup-track .lineup-slot { grid-column: auto !important; }
+  .lineup-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .lineup-slot, .lineup-act { min-height: 44px; padding: 3px 6px; }
+  #win[data-kind='lineup'] .win-body { gap: 6px; padding: 6px 10px 8px; }
+}
+#win[data-kind='lineup'] .tab-off { display: none !important; }
+#win[data-kind='lineup'] .tabbar { display: flex; gap: 4px; flex: none; order: 0; }
+#win[data-kind='lineup'] .tabbar button { flex: 1; min-width: 0; min-height: 36px; padding: 6px 4px; }
+#win[data-kind='lineup'] .tabbar [aria-selected='true'] { color: var(--cyan); border-color: var(--cyan); background: var(--panel); }
+#win[data-kind='lineup'] .development-summary { margin: 0; font-family: var(--font-mono); font-size: 0.74rem; }
+#win[data-kind='lineup'] .lineup-board-tab { display: flex; flex-direction: column; gap: 8px; }
+@media (pointer: coarse) { #win[data-kind='lineup'] .drag-hint { display: none; } }
