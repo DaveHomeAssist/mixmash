@@ -2967,6 +2967,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-festival-lineup.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-festival-lineup.mjs",
+      "description": "B1 (0.7.0, CT-DEC-49): Festival day lineup draft. Pure lineup rules plus engine integration: version 1 bills unchanged, version 2 slots validated, stage conservation and cash with N acts.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-lineup.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-festival-support.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3424,6 +3434,16 @@
       "title": "front-of-house-lighting-smoke.mjs",
       "description": "Lighting previews and inspection preserve state across themes, layouts and reload.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-lighting-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-lineup-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-lineup-smoke.mjs",
+      "description": "B1 (0.7.0): the Festival lineup board through player controls.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-lineup-smoke.mjs",
       "open": null
     },
     {
@@ -3894,6 +3914,16 @@
       "title": "equipment-cards.mjs",
       "description": "Presentation-only references to the existing equipment models; no game state or rules.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/equipment-cards.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/festival-lineup.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "festival-lineup.mjs",
+      "description": "Festival day lineup draft (B1, 0.7.0, CT-DEC-49). Pure: no DOM, no RNG, no state mutation.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/festival-lineup.mjs",
       "open": null
     },
     {

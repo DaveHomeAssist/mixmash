@@ -5,6 +5,21 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.7.0 — 2026-12-01
+
+Festival day with a lineup draft: Split Acre now runs a whole day, 12:00 gates to 23:00 curfew, and you book the day acts on both stages. First milestone (B1) of the festival track, built ahead of the remaining longer-shows milestones (A2 to A7) at Dave's Dec 1 request.
+
+- Booking Split Acre now books a lineup. Your headliner closes the main stage (20:12 to 23:00) and your side act closes the side stage (19:15 to 22:30), on the same contracts as before.
+- **Lineup** (in Promote, and in the menu as **Festival lineup**) opens the board: stages as rows, the day as columns. The main stage has four day slots (12:30, 14:15, 16:00, 17:45) and the side stage three (13:00, 15:00, 17:00). Tap a slot, then a day act; drag an act onto a slot with a mouse; tap a booked act to move it (the acts swap). **Clear slot**, **Clear day** and **Suggest** (a draft that fits your cash and adds no clash) are beside the board. The lineup locks when the gates open.
+- Eight new fictional day acts across five scenes (Rock, Folk, Soul, Electronic, Pop). Each takes a flat fee, paid at opening with the site costs and shared between the stages by attendance, and adds day demand to the main act's. Price, ads and the 6,000 permit still cap tickets, so day acts help most under a weaker headliner.
+- Same scene, overlapping, on both stages is a clash: both acts draw half and the crowd score loses 3. Two same-scene closers clash too. Each scene beyond the closers' adds 1 to the crowd score (up to 4), and a warm-up in the closer's scene right before it adds 1 (up to 2).
+- Some day acts have riders that reuse the Festival touring support (CT-DEC-27): the VIP deck or the bus compound. Missing: half draw and −1.
+- Empty slots go to house DJs: no fee and no effect. A lineup with only the two closers settles exactly like the earlier bill.
+- Show: the day plays on the show clock from 12:00, about eleven minutes at 1× (under three at 4×), with one strip row per stage and a feed line as each act goes on. The evening model is unchanged: the incident, curfew, walk-ups and settlement still happen in the 19:00 to 23:00 night, and Skip to next decision still jumps to the incident.
+- Save: optional `booking.festival` version 2 (`slots: [{ stage, start, artistId, terms }]`), copied to `show.festival` at the gates; paid day fees stay authoritative on reload. Version 1 bills load and settle unchanged. Save schema stays 2 (CT-DEC-47).
+- Decision CT-DEC-49 (B1 scope) is provisional, with CT-DEC-46 A and CT-DEC-47 A, chosen under Dave's Dec 1 instruction; Dave can override.
+- Cache v105. `festival-lineup.mjs` joins the `sw.js` precache list. The sims still book version 1 bills, so the balance, tier and career baselines are byte-identical; FOH-BAL-02 pacing stays open for A7.
+
 ## 0.5.0 — 2026-11-30
 
 The show clock: a night now lasts minutes instead of 12 seconds, and you control its pace. First slice (A1) of the longer-shows plan; one decision per night as before.

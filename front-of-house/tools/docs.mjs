@@ -159,7 +159,8 @@ const ACTION_NOTES = {
   assignEquipment: 'Assign an owned small PA in Build or return to rental; freezes at doors',
   enableResearch: 'Enable optional development after the first settled show; Sandbox starts learned',
   research: 'Start, pause, resume or cancel a project between bookings; exact career cash delta',
-  chooseDeal: 'Book an act on a deal; optional roomPolicy1 enables the shell rig and slope; festivalPolicy1 fixes sponsored Festival tickets; stagePolicy1 enables Festival accounts, seatingPolicy1 splits seat/lawn sales, runPolicy1 freezes held-night cancellation terms',
+  chooseDeal: 'Book an act on a deal; optional roomPolicy1 enables the shell rig and slope; festivalPolicy1 fixes sponsored Festival tickets; festivalPolicy2 books a Festival lineup day (closers plus day slots); stagePolicy1 enables Festival accounts, seatingPolicy1 splits seat/lawn sales, runPolicy1 freezes held-night cancellation terms',
+  draftLineup: 'Festival lineup booking: replace the day slots in Build or Promote; closers fixed, locks at doors',
   chooseSideAct: 'Select an eligible Festival side act in Book without charging or freezing its contract',
   chooseVenue: 'Switch room before booking; each room keeps its own layout',
   place: 'Place one object, checked against R-18',
@@ -185,6 +186,8 @@ const FAIL_EXPLAIN = {
   'problems[0].message': 'The first placement problem in the layout, from `validateLayout` (R-18)',
   "[...v.missing, ...v.problems.map((p) => p.message)].join('; ') || 'The venue has no capacity'":
     'Every missing requirement and placement problem, joined with "; " (R-18); "The venue has no capacity" if there are none',
+  "e instanceof TypeError ? e.message : 'Invalid Festival lineup draft'":
+    'The lineup rule the draft breaks, from `festival-lineup.mjs` (an open day slot, a Festival day act, each act once)',
 };
 
 // Every fail(state, …) call in a case: its argument (brackets balanced), the literal texts in it,
@@ -280,6 +283,7 @@ function transitionMatrix(actionIds) {
     enableResearch: {},
     research: { command: { kind: 'start', project: 'patch' } },
     chooseDeal: { deal: 'door' },
+    draftLineup: { slots: [] },
     chooseSideAct: { artistId: 'hollow-census' },
     chooseVenue: { venueId: 'lot' },
     place: { object: { type: 'restroom', x: 5, y: 10, rot: 0 } },

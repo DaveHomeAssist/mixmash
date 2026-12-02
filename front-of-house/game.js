@@ -7,7 +7,7 @@
 import * as D from './data.mjs';
 import { equipmentCardInfo, SITE_CARD_TYPES } from './equipment-cards.mjs';
 import {
-  amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor,
+  amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor, festivalLineupFor, lineupEffectsFor,
   careerProgress, completedShows, migrateSave, normalizeState, offersFor, presaleSplit, rollShow, settlementFor, liveServicesFor, liveIncidentMinute, liveArrivalPlan, liveAccessFor, liveEndMinute,
   settlementPayout, sanitationPlanFor, equipmentFor, equipmentPlanFor, careerLedgerFor, heldRunFor, seatingPlanFor, seatingForecastFor, ticketingPlanFor, ticketingForecastFor, researchFor, researchEffectsFor, researchNightFor, showPreview, sightlineTiles, termsFor, upfrontFor, validatePlacement, venueSpec,
 } from './engine.mjs';
@@ -25,7 +25,8 @@ import { bandArt, venueArt } from './menu-art.mjs';
 import { createOpening } from './opening.mjs';
 import { bumpHint, clearPrefs, defaultPrefs, loadPrefs, rememberAct, rememberIncident, rememberRoom, rememberTab, savePrefs, setShowSpeed, setSuggest, setView, TAB_PHASES } from './prefs.mjs';
 import { clockAt, createShowClock, pauseClock, resumeClock, seekClock, setClockSpeed, shiftClock } from './show-clock.mjs';
-import { showTimeline } from './show-timeline.mjs';
+import { showTimeline, festivalDayTimeline, clockLabel } from './show-timeline.mjs';
+import { lineupSlots, lineupSets, clashPenalty, genreFit, suggestLineup, sceneOf, actName, dayClock } from './festival-lineup.mjs';
 import { bookSuggestions, buildSuggestion, hasPlacementRule, incidentSuggestion, legalTiles, nextShowPreview, promoteSuggestion } from './anticipate.mjs';
 
 // Show night plays on one show clock (show-clock.mjs, D.SHOW_CLOCK): one game minute per second
@@ -382,6 +383,7 @@ function render() {
 function renderTop() {
   syncToolKeys();
   $('#stages-menu').hidden = state.venue.id !== 'festival' && !state.stagesNotice;
+  $('#lineup-menu').hidden = !festivalLineupFor(state);
   $('#seating-menu').hidden = !(seatingPlanFor(state) || state.seatingNotice || roomProfileFor(state.venue) || state.roomNotice || state.supportNotice || festivalSupportFor(state.venue) || state.venue.objects.some(o => o.type === 'delay'));
   $('#seating-menu').textContent = state.venue.id !== 'amphitheater' ? 'Sound and views' : 'Seats and lawn';
   $('#held-run-menu').hidden = !(state.booking.run || state.show?.run || state.runNotice);
@@ -493,7 +495,7 @@ function bookOpener() {
 function dealAction(artistId, deal, secondId = bookOpener() || undefined) {
   const room = state.venue.id;
   return { type: 'chooseDeal', deal, artistId, secondId, nights: state.booking.nights || 1,
-    ...(room === 'festival' ? { stagePolicy: 1, festivalPolicy: 1, roomPolicy: 1, curfewPolicy: 1, supportPolicy: 1 } : {}),
+    ...(room === 'festival' ? { stagePolicy: 1, festivalPolicy: 2, roomPolicy: 1, curfewPolicy: 1, supportPolicy: 1 } : {}),
     ...(room === 'club' ? { roomPolicy: 1 } : {}),
     ...(room === 'amphitheater' ? { seatingPolicy: 1, roomPolicy: 1, curfewPolicy: 1 } : {}),
     ...(room === 'amphitheater' && state.booking.nights > 1 ? { runPolicy: 1 } : {}) };
@@ -1038,6 +1040,7 @@ function promotePanel() {
       ${spec.id === 'lot' ? '<button type="button" data-act="live-settings" id="live-settings">Live services: Off</button>' : ''}
       ${seatingPlanFor(state) ? '<button type="button" data-act="seating-open" id="seating-settings">Seats and lawn</button>' : ''}
       ${stagePlanFor(state) ? '<button type="button" data-act="stages-open" id="stage-settings">Stage accounts</button>' : ''}
+      ${festivalLineupFor(state) ? `<button type="button" data-act="lineup-open" id="lineup-settings">Lineup ${lineupEffectsFor(state).filled}/${lineupSlots(state.venue).filter((x) => !x.closer).length}</button>` : ''}
       ${spec.id === 'club' ? '<button type="button" data-act="ticketing-open" id="ticketing-settings">Ticketing: Direct</button>' : ''}
       ${spec.id === 'lot' ? '<button type="button" data-act="food-settings" id="food-settings">Facilities</button>' : ''}
       <button type="button" class="primary" data-act="confirm-promo" id="confirm-promo">Open doors</button>
@@ -1159,7 +1162,11 @@ function showPanel() {
 // playhead. Drawn from the timeline (show-timeline.mjs); decorative, the clock text is the value.
 function showStrip(timeline = ui.play?.timeline) {
   const segments = timeline ? timeline.segments : [{ id: 'doors', start: 0, end: D.SET_SCHEDULE.start, label: 'Doors' }, { id: 'set', start: D.SET_SCHEDULE.start, end: NIGHT, label: 'Set' }];
-  return `<div class="show-strip" id="show-strip" aria-hidden="true">${segments.map((g) => `<span class="seg seg-${g.id}" style="width:${((g.end - g.start) / NIGHT * 100).toFixed(2)}%" title="${esc(g.label)}"></span>`).join('')}<span class="playhead" id="show-playhead"></span></div>`;
+  const total = timeline?.minutes ?? NIGHT;
+  const segs = (list) => list.map((g) => `<span class="seg seg-${g.id}${g.scene ? ` scene-${g.scene}` : ''}" style="width:${((g.end - g.start) / total * 100).toFixed(2)}%" title="${esc(g.label)}"></span>`).join('');
+  // B1: a lineup day draws one thin row per stage (main above side) in the same strip height.
+  if (timeline?.rows) return `<div class="show-strip day" id="show-strip" aria-hidden="true">${timeline.rows.map((row) => `<span class="strip-row row-${row.stage}">${segs(row.segments)}</span>`).join('')}<span class="playhead" id="show-playhead"></span></div>`;
+  return `<div class="show-strip" id="show-strip" aria-hidden="true">${segs(segments)}<span class="playhead" id="show-playhead"></span></div>`;
 }
 
 // Play/Pause, 1x/2x/4x and the skip. In the show the skip goes to the next decision; in the
@@ -1310,6 +1317,17 @@ function clock(p) {
   const minutes = 19 * 60 + Math.round(p * 240);
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
+// The playback clock text: a festival lineup day counts from 12:00 gates, a night from 19:00 doors.
+const playMinutes = (play = ui.play) => play?.timeline?.minutes ?? NIGHT;
+const playClock = (play = ui.play, minute = play.p * playMinutes(play)) => clockLabel(minute, play?.timeline?.base ?? 19 * 60);
+
+// B1: the show's timeline. A version 2 lineup plays the whole Split Acre day (festivalDayTimeline);
+// every other show plays the 19:00 to 23:00 night. Night facts (set time, incident) are shared.
+function playTimeline(incidentNightMinute, incidentLabel = null) {
+  const lineup = festivalLineupFor(state), setTime = setTimeFor(state);
+  if (lineup) return festivalDayTimeline({ sets: lineupSets(lineup), setTime, incidentMinute: incidentNightMinute, incidentLabel });
+  return showTimeline({ actName: artistFor(state.booking.artistId).name, setTime, incidentMinute: incidentNightMinute, incidentLabel });
+}
 
 function startPlayback() {
   stopPlayback();
@@ -1325,14 +1343,13 @@ function startPlayback() {
   const preview = showPreview(state);
   // The incident shown is the room's (incidentFor), so time it by that incident's window.
   const at = state.show ? incidentAtFor(state.show.incidentId, roll.timing) : roll.incidentAt;
-  const timeline = showTimeline({ actName: artistFor(state.booking.artistId).name, setTime: setTimeFor(state),
-    incidentMinute: at * NIGHT, incidentLabel: D.INCIDENTS[state.show?.incidentId]?.label });
-  ui.play = { clock: newShowClock(0), timeline, at, atMinute: at * NIGHT, endMinute: timeline.end, minute: 0, shown: -1,
+  const timeline = playTimeline(at * NIGHT, D.INCIDENTS[state.show?.incidentId]?.label);
+  ui.play = { clock: newShowClock(0, performance.now(), timeline.minutes), timeline, at, atMinute: (timeline.offset || 0) + at * NIGHT, endMinute: timeline.end, minute: 0, shown: -1,
     p: 0, beats: 0, preview: preview.attendance, outlook: preview.satisfaction, after: null, userPaused: false };
   const strip = $('#show-strip'); if (strip) strip.outerHTML = showStrip(timeline);
   updateShowClock();
   $('#show-status').textContent = `Crowd outlook ${preview.satisfaction}/100 · before incidents`;
-  feedLine(`Doors open. ${preview.presale} people already hold tickets.`);
+  feedLine(timeline.base !== undefined ? `Gates open at ${dayClock(timeline.base)}. ${preview.presale} people already hold tickets.` : `Doors open. ${preview.presale} people already hold tickets.`);
   if (state.show && state.show.pilotCrew === null) { reachDoorsChoice(); return; }
   if (state.show && (state.show.pilotCrew === 'bar' || state.show.pilotCrew === 'gate')) {
     const r = preview.doorRush;
@@ -1348,8 +1365,8 @@ function startPlayback() {
   loop();
 }
 
-function newShowClock(minute, now = performance.now()) {
-  return createShowClock({ minutes: NIGHT, secondsPerMinute: D.SHOW_CLOCK.secondsPerMinute, speed: showSpeed(), now, minute, paused: true });
+function newShowClock(minute, now = performance.now(), minutes = NIGHT) {
+  return createShowClock({ minutes, secondsPerMinute: D.SHOW_CLOCK.secondsPerMinute, speed: showSpeed(), now, minute, paused: true });
 }
 
 // The clock's reading now, held at the decision or curfew (frames may lag behind it).
@@ -1375,7 +1392,7 @@ function syncShowClock(now = performance.now()) {
 // Move the presentation to a minute: share, feed beats, clock text (only when the minute changes).
 function setShowMinute(play, minute) {
   play.minute = minute;
-  play.p = minute / NIGHT;
+  play.p = minute / playMinutes(play);
   const beats = play.timeline.beats;
   while (play.beats < beats.length && minute >= beats[play.beats].minute) {
     const b = beats[play.beats];
@@ -1389,7 +1406,7 @@ function setShowMinute(play, minute) {
 function updateShowClock() {
   const play = ui.play;
   if (!play || play.live) return;
-  const c = $('#clock'); if (c) c.textContent = clock(play.p);
+  const c = $('#clock'); if (c) c.textContent = playClock(play);
   const head = $('#show-playhead'); if (head) head.style.left = `${(Math.min(1, play.p) * 100).toFixed(2)}%`;
   const deciding = state.phase === 'show' && play.paused;
   const over = state.phase !== 'show' && !windingDown(play);
@@ -1406,7 +1423,7 @@ function updateShowClock() {
   const status = $('#show-status');
   if (status && state.phase === 'show' && !deciding) status.textContent = `${play.userPaused ? 'Paused' : `Running ${play.clock.speed}×`} · crowd outlook ${play.outlook}/100 before incidents`;
   const windStatus = $('#wind-status');
-  if (windStatus && windingDown(play)) windStatus.textContent = `${play.userPaused ? 'Paused' : `Playing to curfew at ${play.clock.speed}×`} · ends ${clock(play.endMinute / NIGHT)}`;
+  if (windStatus && windingDown(play)) windStatus.textContent = `${play.userPaused ? 'Paused' : `Playing to curfew at ${play.clock.speed}×`} · ends ${playClock(play, play.endMinute)}`;
 }
 
 function toggleShowPause() {
@@ -1468,7 +1485,7 @@ function endPlayback() {
   ui.holdSettlement = false;
   if (ui.play && ui.play.after) {
     ui.play.after.done = true;
-    ui.play.p = ui.play.endMinute / NIGHT;
+    ui.play.p = ui.play.endMinute / playMinutes(ui.play);
     ui.play.minute = ui.play.endMinute;
   }
 }
@@ -1565,10 +1582,10 @@ function reachIncident() {
   if (!play.live && play.clock) { play.clock = seekClock(play.clock, play.atMinute, performance.now()); syncShowClock(); }
   $('#show-status').textContent = 'Paused · incident response needed';
   setSheetSize('peek');
-  const c = $('#clock'); if (c) c.textContent = clock(play.p);
+  const c = $('#clock'); if (c) c.textContent = playClock(play);
   const id = state.show.incidentId;
   const incident = D.INCIDENTS[id];
-  feedLine(`${clock(play.p)}: ${incident.label}.`);
+  feedLine(`${playClock(play)}: ${incident.label}.`);
   const effect = (r) => {
     const bits = [];
     const time = id === 'curfew' ? setTimeFor(state, r.id) : null;
@@ -1645,7 +1662,7 @@ function respond(responseId) {
   }
   if (play) {
     // The answer can end the set early (curfew): re-lay the night from the engine's set time.
-    play.timeline = showTimeline({ actName: artistFor(state.booking.artistId).name, setTime: setTimeFor(state), incidentMinute: play.atMinute });
+    play.timeline = playTimeline(play.atMinute - (play.timeline.offset || 0));
     play.endMinute = Math.max(play.atMinute, play.timeline.end);
     const strip = $('#show-strip'); if (strip) strip.outerHTML = showStrip(play.timeline);
   }
@@ -1873,7 +1890,7 @@ function settlePanel() {
     <h2>Settlement</h2>
     <p id="msg" class="message" aria-live="polite"></p>
     <p class="lede">${r.attendance} people came. The promoter's net is <strong class="${r.net < 0 ? 'neg' : 'pos'}">${money(r.net)}</strong>.</p>
-    ${ui.holdSettlement && ui.play && !ui.play.live ? `<div class="wind-down" id="wind-down"><p class="timecode" id="clock" aria-label="Show clock">${clock(ui.play.p)}</p>${showStrip()}<p class="show-status" id="wind-status" aria-live="polite">Playing to curfew</p>${showClockControls('wind-down')}</div>` : ''}
+    ${ui.holdSettlement && ui.play && !ui.play.live ? `<div class="wind-down" id="wind-down"><p class="timecode" id="clock" aria-label="Show clock">${playClock(ui.play)}</p>${showStrip()}<p class="show-status" id="wind-status" aria-live="polite">Playing to curfew</p>${showClockControls('wind-down')}</div>` : ''}
     <div class="actions"><button type="button" class="primary" data-act="open-settlement" id="open-settlement">Open the settlement</button></div>`;
 }
 
@@ -2027,6 +2044,132 @@ function openStages(opener) {
       ${field('Response paid',money(receipt.siteCosts.incident))}${field('Signing income',money(settlementPayout(result,state.booking.deal)))}${field('Cash after signing',money(cashAfter))}</dl><p>Response costs were already paid.</p>` : '<p>Cash receipts follow the show.</p>'}${receipt ? '<button data-act="food-back">Back to settlement</button>' : ''}</section>
     <section data-tab="Rules" data-always-tabs><h3>One ticket per guest</h3><p>The main act sets site demand.</p><p>The side act redistributes that audience.</p><p>Each stage pays its own production.</p><p>Shared site costs divide by attendance.</p><p>Empty shows divide costs by capacity.</p><p>Each door act gets 70% of its own positive balance.</p><p>Stage ranges are separate bounds.</p><p>Site quality uses the shared show model.</p></section>`,opener);
 }
+
+// B1 lineup board (CT-DEC-49): stages as rows, the day as columns (Two Point timeline pattern).
+// Tap a day slot, then tap an act (or drag an act onto a slot); closers are the booked acts.
+const LINEUP_STEP = 15; // minutes per board column
+const lineupKey = (stage, start) => `${stage}@${start}`;
+const lineupEditable = () => ['build', 'promote'].includes(state.phase) && !!festivalLineupFor(state);
+function lineupPicks(lineup = festivalLineupFor(state)) {
+  return lineupSets(lineup).filter((x) => !x.closer).map(({ stage, start, artistId }) => ({ stage, start, artistId }));
+}
+function lineupDraft(picks, { announce = null } = {}) {
+  if (!lineupEditable()) return false;
+  const ok = act({ type: 'draftLineup', slots: picks }, { quiet: true });
+  if (ok) { if (win.kind === 'lineup') openLineup(win.opener, { keepFocus: true }); if (announce) say(announce); }
+  return ok;
+}
+function lineupSelect(key) {
+  if (!lineupEditable()) return;
+  ui.lineupSlot = ui.lineupSlot === key ? null : key;
+  openLineup(win.opener, { keepFocus: true });
+  const slot = lineupSlots(state.venue).find((x) => lineupKey(x.stage, x.start) === ui.lineupSlot);
+  if (slot) say(`${slot.stage === 'main' ? 'Main' : 'Side'} stage ${dayClock(slot.start)} selected. Choose a day act.`);
+}
+// Place an act in the selected slot (or the first open one); null empties the selected slot. An
+// act already on the bill moves; an act in the target slot swaps into the mover's old slot.
+function lineupPick(artistId, key = ui.lineupSlot) {
+  if (!lineupEditable()) return;
+  const open = lineupSlots(state.venue).filter((x) => !x.closer);
+  let picks = lineupPicks();
+  const at = (k) => picks.find((x) => lineupKey(x.stage, x.start) === k);
+  const target = key || (artistId ? open.map((x) => lineupKey(x.stage, x.start)).find((k) => !at(k)) : null);
+  if (!target) { say(artistId ? 'Every day slot is full. Select a slot to replace its act.' : 'Select a day slot first.'); return; }
+  const [stage, start] = [target.split('@')[0], Number(target.split('@')[1])];
+  const from = artistId ? picks.find((x) => x.artistId === artistId) : null, current = at(target);
+  picks = picks.filter((x) => x !== from && x !== current);
+  if (artistId) picks.push({ stage, start, artistId });
+  if (from && current && lineupKey(from.stage, from.start) !== target) picks.push({ stage: from.stage, start: from.start, artistId: current.artistId });
+  ui.lineupSlot = null;
+  lineupDraft(picks, { announce: artistId ? `${actName(artistId)} booked ${stage === 'main' ? 'main' : 'side'} stage ${dayClock(start)}.` : `${stage === 'main' ? 'Main' : 'Side'} stage ${dayClock(start)} left to the house DJs.` });
+}
+function lineupSuggest() {
+  if (!lineupEditable()) return;
+  const site = evaluateVenue(state.venue);
+  const budget = state.mode === 'sandbox' ? Infinity : Math.max(0, state.cash - (upfrontFor(state) - (lineupEffectsFor(state)?.fees || 0)));
+  const picks = suggestLineup(state, { budget, site });
+  ui.lineupSlot = null;
+  lineupDraft(picks, { announce: picks.length ? `Suggested ${picks.length} day act${picks.length === 1 ? '' : 's'} with no new clashes.` : 'No day act fits the cash on hand.' });
+}
+function lineupHtml() {
+  const lineup = festivalLineupFor(state), editable = lineupEditable();
+  if (!lineup) return '<section><h3>Lineup</h3><p>This booking uses the original one-act-per-stage bill.</p><p>New Festival bookings draft a full day.</p></section>';
+  const fx = lineupEffectsFor(state), sets = lineupSets(lineup), field = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const clashing = new Set(fx.clashes.flatMap((c) => [c.a, c.b])), unmet = new Set(fx.unmet);
+  const gates = D.FEST_DAY.gates, cols = (D.FEST_DAY.close - gates) / LINEUP_STEP;
+  const col = (minute) => Math.round((minute - gates) / LINEUP_STEP) + 1;
+  const sceneLabel = (id) => D.FEST_SCENES[sceneOf(id)] || '';
+  const rows = ['main', 'second'].map((stage) => {
+    const slots = lineupSlots(state.venue).filter((x) => x.stage === stage);
+    const cells = slots.map((slot) => {
+      const key = lineupKey(slot.stage, slot.start), set = sets.find((x) => x.stage === stage && x.start === slot.start);
+      const flags = [set && clashing.has(set.artistId) ? 'Clash' : '', set && unmet.has(set.artistId) ? 'Rider missing' : ''].filter(Boolean);
+      const label = `${stage === 'main' ? 'Main' : 'Side'} stage ${dayClock(slot.start)} to ${dayClock(slot.end)}: ${set ? `${set.name}, ${sceneLabel(set.artistId)}${slot.closer ? ', booked closer' : ''}` : 'open, house DJs'}${flags.length ? `, ${flags.join(', ')}` : ''}`;
+      return `<button type="button" class="lineup-slot${slot.closer ? ' closer' : ''}${set ? ` filled scene-${set.scene}` : ''}${flags.length ? ' warn' : ''}" style="grid-column:${col(slot.start)} / ${col(slot.end)}"
+        ${slot.closer || !editable ? 'aria-disabled="true"' : `data-act="lineup-slot" data-slot="${key}" aria-pressed="${ui.lineupSlot === key}"`} aria-label="${esc(label)}" data-drop="${slot.closer ? '' : key}">
+        <b>${dayClock(slot.start)}</b><span class="lineup-name">${set ? esc(set.name) : 'House DJs'}</span><small>${slot.closer ? 'Closer' : set ? esc(sceneLabel(set.artistId)) : 'Open'}${flags.length ? ` · ${flags.join(' · ')}` : ''}</small></button>`;
+    }).join('');
+    return `<div class="lineup-row row-${stage}" role="group" aria-label="${stage === 'main' ? 'Main' : 'Side'} stage"><span class="lineup-stage">${stage === 'main' ? 'Main' : 'Side'}</span><div class="lineup-track" style="--cols:${cols}">${cells}</div></div>`;
+  }).join('');
+  const axis = [720, 900, 1080, 1260].map((m) => `<span style="grid-column:${col(m)} / span 8">${dayClock(m)}</span>`).join('');
+  const booked = new Map(sets.filter((x) => !x.closer).map((x) => [x.artistId, x]));
+  const acts = Object.entries(D.FEST_UNDERCARD).map(([id, a]) => {
+    const on = booked.get(id), rider = a.request ? (a.request === 'vip-deck' ? 'VIP deck' : 'Bus compound') : null, riderShort = a.request ? (a.request === 'vip-deck' ? 'VIP' : 'Buses') : null;
+    return `<button type="button" class="lineup-act scene-${a.scene}" ${editable ? `data-act="lineup-pick" data-artist="${id}" draggable="true"` : 'aria-disabled="true"'} ${on ? 'aria-current="true"' : ''}
+      aria-label="${esc(`${a.name}, ${D.FEST_SCENES[a.scene]}, fee ${money(a.fee)}, day draw ${a.draw}${rider ? `, needs ${rider}` : ''}${on ? `, booked ${on.stage === 'main' ? 'main' : 'side'} ${dayClock(on.start)}` : ''}`)}">
+      <span class="lineup-name">${esc(a.name)}</span><small>${D.FEST_SCENES[a.scene]} · ${money(a.fee)} · +${a.draw}${riderShort ? ` · ${riderShort}` : ''}</small>${on ? `<small class="lineup-on">${on.stage === 'main' ? 'Main' : 'Side'} ${dayClock(on.start)}</small>` : ''}</button>`;
+  }).join('');
+  const selected = ui.lineupSlot ? lineupSlots(state.venue).find((x) => lineupKey(x.stage, x.start) === ui.lineupSlot) : null;
+  const status = `Fees ${money(fx.fees)} · Day draw +${fx.draw} · Fit ${signed(fx.fit.points)} · ${fx.clashes.length} clash${fx.clashes.length === 1 ? '' : 'es'} · Crowd ${signed(fx.satisfaction)}`;
+  const quote = state.phase === 'promote' ? stageForecastFor(state) : null;
+  const clashList = fx.clashes.length ? `<ul class="lineup-issues">${fx.clashes.map((c) => `<li>${esc(actName(c.a))} and ${esc(actName(c.b))} split the ${D.FEST_SCENES[c.scene]} crowd, ${dayClock(c.start)} to ${dayClock(c.end)}.</li>`).join('')}</ul>` : '<p>No clashes: no two sets in one scene overlap.</p>';
+  return `<p class="development-summary" id="lineup-status" aria-live="polite">${status}</p>
+    <section data-tab="Board" data-always-tabs class="lineup-board-tab">
+      <div class="lineup-board${editable ? '' : ' fixed'}">
+        <div class="lineup-axis" aria-hidden="true" style="--cols:${cols}">${axis}</div>
+        ${rows}
+      </div>
+      ${editable ? `<div class="row tight lineup-tools">
+        <span class="hint">${selected ? `${selected.stage === 'main' ? 'Main' : 'Side'} ${dayClock(selected.start)} selected: tap an act` : 'Tap a slot, then an act.<span class="drag-hint"> Or drag an act onto a slot.</span>'}</span>
+        <button type="button" data-act="lineup-clear" ${selected ? '' : 'disabled'}>Clear slot</button>
+        <button type="button" data-act="lineup-suggest" id="lineup-suggest">Suggest</button>
+        <button type="button" data-act="lineup-reset" ${fx.filled ? '' : 'disabled'}>Clear day</button></div>`
+        : '<p class="hint">The lineup is fixed once the gates open.</p>'}
+      <div class="lineup-acts" role="group" aria-label="Day acts">${acts}</div>
+    </section>
+    <section data-tab="Day" data-always-tabs><h3>The day</h3><dl class="live-readouts">
+      ${field('Day acts', `${fx.filled} of ${fx.filled + fx.open} slots`)}${field('Day fees', money(fx.fees))}${field('Extra day demand', `+${fx.draw}`)}
+      ${field('Scenes', fx.fit.scenes.map((x) => D.FEST_SCENES[x]).join(', ') || 'none')}${field('Genre fit', `${fx.fit.score}/100 · ${signed(fx.fit.points)}`)}
+      ${field('Crowd score', signed(fx.satisfaction))}${quote ? field('Likely attendance', `${quote.attendance.low} to ${quote.attendance.high}`) + field('Opening cost', money(upfrontFor(state))) : ''}</dl>
+      ${clashList}${fx.unmet.length ? `<p class="lineup-issues">Rider missing: ${fx.unmet.map((id) => esc(actName(id))).join(', ')}. Place the VIP deck and bus compound in Build.</p>` : ''}
+      ${quote ? '' : '<p>Attendance forecasts open in Promote.</p>'}</section>
+    <section data-tab="Rules" data-always-tabs><h3>Festival day</h3><p>Gates 12:00. Evening doors 19:00. Curfew 23:00.</p><p>Your booked acts close each stage.</p><p>Day acts take a flat fee, paid at opening.</p><p>Each adds day demand; capacity still caps tickets.</p>
+      <p>Same scene, overlapping, on both stages: a clash. Both acts draw half and the crowd loses ${D.FEST_LINEUP.clashPoints}.</p>
+      <p>Each new scene adds 1 (up to ${D.FEST_LINEUP.sceneBonusMax}). A matching warm-up before a closer adds 1.</p><p>Riders need the VIP deck or bus compound. Missing: half draw, −${D.FEST_LINEUP.unmetRequestPoints}.</p><p>Empty slots go to house DJs: no fee, no effect.</p></section>`;
+}
+function openLineup(opener, { keepFocus = false } = {}) {
+  const focus = keepFocus && document.activeElement && el.win.contains(document.activeElement)
+    ? (document.activeElement.dataset.slot ? `[data-slot="${CSS.escape(document.activeElement.dataset.slot)}"]` : document.activeElement.dataset.artist ? `[data-artist="${CSS.escape(document.activeElement.dataset.artist)}"]` : document.activeElement.id ? `#${CSS.escape(document.activeElement.id)}` : null) : null;
+  const tab = keepFocus && win.kind === 'lineup' ? el.winBody.querySelector('.tabbar [aria-selected="true"]')?.dataset.tabName : null;
+  openWindow('lineup', 'Festival lineup', lineupHtml(), opener, { wide: true });
+  if (tab && tab !== 'Board') syncTabs(el.winBody, 'win:lineup', tab);
+  if (focus) el.win.querySelector(focus)?.focus({ preventScroll: true });
+}
+// Drag an act chip onto a day slot (pointer devices); tapping does the same on touch.
+document.addEventListener('dragstart', (e) => {
+  const chip = e.target.closest?.('.lineup-act[data-artist]');
+  if (!chip) return;
+  e.dataTransfer.setData('text/plain', chip.dataset.artist);
+  e.dataTransfer.effectAllowed = 'move';
+});
+document.addEventListener('dragover', (e) => { if (e.target.closest?.('.lineup-slot[data-drop]:not([data-drop=""])')) e.preventDefault(); });
+document.addEventListener('drop', (e) => {
+  const slot = e.target.closest?.('.lineup-slot[data-drop]:not([data-drop=""])');
+  if (!slot) return;
+  e.preventDefault();
+  const artistId = e.dataTransfer.getData('text/plain');
+  if (D.FEST_UNDERCARD[artistId]) lineupPick(artistId, slot.dataset.drop);
+});
 
 function roomProfileHtml() {
   const profile = roomProfileFor(state.venue);
@@ -2804,6 +2947,12 @@ function onAct(e) {
   if (a === 'advisory-review') { reviewAdvisory(target.dataset.advisoryCategory); return; }
   if (a === 'advisory-back') { const opener = advisoryReturn; advisoryReturn = null; openAdvisory(opener, { returning: true }); return; }
   if (a === 'stages-open') { openStages(target); return; }
+  if (a === 'lineup-open') { openLineup(target); return; }
+  if (a === 'lineup-slot') { lineupSelect(target.dataset.slot); return; }
+  if (a === 'lineup-pick') { lineupPick(target.dataset.artist); return; }
+  if (a === 'lineup-clear') { lineupPick(null); return; }
+  if (a === 'lineup-suggest') { lineupSuggest(); return; }
+  if (a === 'lineup-reset') { lineupDraft([]); return; }
   if (a === 'stage-select') {
     ui.mounted = null;
     if (act({ type: 'chooseSideAct', artistId: $('#stage-side-select').value })) { openStages($('#stage-bill')); $('#stage-side-select')?.focus(); }
@@ -3192,6 +3341,7 @@ function reviewAdvisory(category) {
   else if (target === 'ticketing') openTicketing(opener);
   else if (target === 'seating') openSeating(opener);
   else if (target === 'stages') openStages(opener);
+  else if (target === 'lineup') openLineup(opener);
   else if (target === 'settlement') openSettlement(opener, { signed: state.phase === 'done' });
 }
 // A resize rebuilds an open window only when its compact layout actually changes (the 560px
@@ -3225,6 +3375,7 @@ function reopenWindowForLayout() {
   if (win.kind === 'held-run') openHeldRun(win.opener);
   if (win.kind === 'seating') openSeating(win.opener);
   if (win.kind === 'stages') openStages(win.opener);
+  if (win.kind === 'lineup') openLineup(win.opener);
   if (win.kind === 'set-time') openWindow('set-time', 'Set time', setTimeHtml(setTimeFor(state)), win.opener);
   if (win.kind === 'deals') openWindow('deals', 'Deal terms', dealHelpHtml(), win.opener);
   if (win.kind === 'advisory') refreshAdvisory();
@@ -3526,11 +3677,11 @@ window.render_game_to_text = () => {
     show: state.show,
     setTime: setTimeFor(state),
     playback: ui.play ? { progress: Number(ui.play.p.toFixed(3)), paused: !!ui.play.paused, after: ui.play.after ? { progress: Number((ui.play.after.progress || 0).toFixed(3)), done: !!ui.play.after.done } : null, settlementHeld: !!ui.holdSettlement,
-      ...(ui.play.clock ? { clock: { minute: Number(liveShowMinute(ui.play).toFixed(2)), speed: ui.play.clock.speed, running: !ui.play.clock.paused, userPaused: !!ui.play.userPaused, incidentMinute: Number(ui.play.atMinute.toFixed(2)), endMinute: ui.play.endMinute } } : {}) } : null,
+      ...(ui.play.clock ? { clock: { minute: Number(liveShowMinute(ui.play).toFixed(2)), speed: ui.play.clock.speed, running: !ui.play.clock.paused, userPaused: !!ui.play.userPaused, incidentMinute: Number(ui.play.atMinute.toFixed(2)), endMinute: ui.play.endMinute, minutes: playMinutes(ui.play), startsAt: playClock(ui.play, 0) } } : {}) } : null,
     crowd: crowdNow(),
     services: liveServicesFor(state),
     serviceView: serviceView ? { coordinates: 'logical tiles; admission samples outside the grid', totals: serviceView.totals, shown: serviceView.shown, worker: serviceView.worker, representative: serviceView.representative, transitions: serviceView.transitions, diagnostic: serviceView.diagnostic } : null,
-    stages: state.venue.id === 'festival' ? { terms: stagePlanFor(state), bookingPolicy: festivalPolicyFor(state), eligibleOpeners: state.phase === 'book' ? stageOpenersFor(state) : null, forecast: state.phase === 'promote' ? stageForecastFor(state) : null, receipt: r?.stageAccounts || null, notice: state.stagesNotice || null } : null,
+    stages: state.venue.id === 'festival' ? { terms: stagePlanFor(state), bookingPolicy: festivalPolicyFor(state), eligibleOpeners: state.phase === 'book' ? stageOpenersFor(state) : null, forecast: state.phase === 'promote' ? stageForecastFor(state) : null, receipt: r?.stageAccounts || null, notice: state.stagesNotice || null, lineup: festivalLineupFor(state), lineupEffects: lineupEffectsFor(state) } : null,
     seating: seatingPlanFor(state) ? { terms: seatingPlanFor(state), forecast: state.phase === 'promote' ? seatingForecastFor(state) : null, receipt: r?.seating || null, notice: state.seatingNotice || null } : null,
     heldRun: held ? { terms: held.terms, feeEach: held.feeEach, completedNights: state.show ? state.show.night - (['settle', 'done'].includes(state.phase) ? 0 : 1) : 0, cancellationAfterCurrentNight: state.show ? { remaining: held.remaining, penalty: held.penalty } : null, cancelled: state.show?.cancelled === true, notice: state.runNotice || null } : null,
     ticketing: state.venue.id === 'club' ? { terms: ticketingPlanFor(state), forecast: state.phase === 'promote' ? ticketingForecastFor(state) : null, receipt: r?.ticketing || null, notice: state.ticketingNotice || null } : null,

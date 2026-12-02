@@ -1,7 +1,7 @@
 export const FRONT_OF_HOUSE_RELEASE = Object.freeze({
-  version: '0.5.0',
-  date: '2026-11-30',
+  version: '0.7.0',
+  date: '2026-12-01',
   stage: 'early playable',
-  cache: 'v104',
+  cache: 'v105',
   saveSchema: 2,
 });
