@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
 import { chromium } from 'playwright';
 import { launchOptions, startStaticServer, trackPageFailures } from './static-server.mjs';
+import { waitForDealChoice, waitForFrontOfHouse } from './front-of-house-ready.mjs';
 import { SAVE_NAMESPACE, SCHEMA_VERSION } from '../front-of-house/data.mjs';
 
 const BACKUP = `${SAVE_NAMESPACE}.backup`;
@@ -25,11 +26,11 @@ async function open(context, seed) {
   const failures = trackPageFailures(page, server.origin);
   if (seed !== undefined) {
     await page.goto(url);
-    await page.waitForFunction(() => !!window.__frontOfHouse);
+    await waitForFrontOfHouse(page);
     await page.evaluate(([key, text]) => { localStorage.clear(); localStorage.setItem(key, text); }, [SAVE_NAMESPACE, seed]);
     await page.reload();
   } else await page.goto(url);
-  await page.waitForFunction(() => !!window.__frontOfHouse);
+  await waitForFrontOfHouse(page);
   return { page, failures };
 }
 
@@ -47,7 +48,7 @@ try {
     assert.equal(await backup(page), text, 'the raw save is backed up');
     await shot(page, `save-guard-${status}`);
     // Playing on does not write over it.
-    await page.locator('[data-deal="guarantee"]').first().click();
+    await (await waitForDealChoice(page)).click();
     assert.equal(await page.evaluate(() => window.__frontOfHouse.state().phase), 'build');
     assert.equal(await stored(page), text, 'actions do not autosave over the unreadable save');
     // Reloading keeps it unreadable and still untouched.
@@ -73,7 +74,7 @@ try {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const a = await open(context);
     const b = await open(context);
-    await a.page.locator('[data-deal="guarantee"]').first().click();
+    await (await waitForDealChoice(a.page)).click();
     await b.page.waitForFunction(() => window.__frontOfHouse.state().phase === 'build');
     const good = await stored(a.page);
     await a.page.evaluate(([key, text]) => localStorage.setItem(key, text), [SAVE_NAMESPACE, NEWER]);
@@ -104,11 +105,11 @@ try {
     await page.evaluate(() => { const b = document.getElementById('win-body'); b.firstElementChild?.setAttribute('data-marker', '1'); b.scrollTop = 40; });
     const before = await page.evaluate(() => document.getElementById('win-body').scrollTop);
     await page.setViewportSize({ width: 1180, height: 790 });
-    await page.waitForTimeout(400);
+    await page.waitForFunction(() => !!document.querySelector('#win-body [data-marker="1"]'), null, { timeout: 5000 });
     assert.equal(await page.evaluate(() => !!document.querySelector('#win-body [data-marker="1"]')), true, 'same layout: the window is not rebuilt');
     assert.equal(await page.evaluate(() => document.getElementById('win-body').scrollTop), before);
     await page.setViewportSize({ width: 1180, height: 540 });
-    await page.waitForTimeout(400);
+    await page.waitForFunction(() => window.__frontOfHouse.state().phase === 'book' && !document.querySelector('.win').hidden, null, { timeout: 5000 });
     assert.equal(await page.evaluate(() => window.__frontOfHouse.state().phase), 'book');
     assert.equal(await page.evaluate(() => !document.querySelector('.win').hidden), true, 'the window stays open after a layout change');
     assert.deepEqual(failures, []);

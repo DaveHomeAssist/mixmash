@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { startStaticServer, trackPageFailures } from './static-server.mjs';
+import { waitForFrontOfHouse } from './front-of-house-ready.mjs';
 import { createGame, settlementFor, settlementPayout } from '../front-of-house/engine.mjs';
 import { SAVE_NAMESPACE, SCHEMA_VERSION } from '../front-of-house/data.mjs';
 
@@ -39,7 +40,7 @@ try {
         const context = await browser.newContext({ viewport, hasTouch: viewport.width < 500, reducedMotion: browserName === 'webkit' ? 'reduce' : 'no-preference', serviceWorkers: 'block' });
         const page = await context.newPage(), errors = trackPageFailures(page, new URL(url).origin);
         await page.goto(`${url}?renderer=2d`);
-        await page.waitForFunction(() => window.__frontOfHouse);
+        await waitForFrontOfHouse(page);
         assert.equal(await page.evaluate(code => window.__frontOfHouse.importCode(code), code), true);
         await page.locator('[data-deal="door"]:visible').first().click();
         await tab(page, 'Actions');
@@ -48,8 +49,7 @@ try {
         await page.locator('[data-act="live-settings"]').click();
         await page.locator('#live-services').check();
         await page.locator('#win [data-win="close"]').first().click();
-        await page.reload();
-        await page.waitForFunction(() => window.__frontOfHouse);
+        await page.reload(); await waitForFrontOfHouse(page);
         await page.locator('[data-act="live-settings"]').click();
         assert.equal(await page.locator('#live-services').isChecked(), true);
         await page.locator('#win [data-win="close"]').first().click();
@@ -62,8 +62,7 @@ try {
         await page.locator('[data-act="live-step"]').click();
         await page.locator('[data-act="live-worker"][data-station="bar"]').click();
         const before = (await text(page)).services;
-        await page.reload();
-        await page.waitForFunction(() => window.__frontOfHouse);
+        await page.reload(); await waitForFrontOfHouse(page);
         assert.deepEqual((await text(page)).services, before);
         await tab(page, 'Controls');
         await page.locator('[data-act="live-step"]').click();
@@ -107,7 +106,7 @@ try {
         assert.ok(departing.services.departed > 0);
         assert.equal(departing.services.inside + departing.services.departed, closed.services.admitted);
         assert.equal(departing.services.cash, closed.services.cash);
-        await page.reload(); await page.waitForFunction(() => window.__frontOfHouse);
+        await page.reload(); await waitForFrontOfHouse(page);
         assert.deepEqual((await text(page)).services, departing.services);
         await tab(page, 'Services');
         await page.screenshot({ path: join(output, `${browserName}-${viewport.width}-departure.png`) });
@@ -132,7 +131,7 @@ try {
         await page.locator('[data-act="accept"]').click();
         const cash = (await text(page)).cash;
         assert.equal(cash, settled.cash + settlementPayout(result, settled.booking.deal));
-        await page.reload(); await page.waitForFunction(() => window.__frontOfHouse);
+        await page.reload(); await waitForFrontOfHouse(page);
         assert.equal((await text(page)).phase, 'done');
         assert.equal((await text(page)).cash, cash);
         assert.deepEqual(errors, []);

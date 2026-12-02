@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { launchOptions, startStaticServer, trackPageFailures } from './static-server.mjs';
+import { waitForFrontOfHouse } from './front-of-house-ready.mjs';
 import * as E from '../front-of-house/engine.mjs';
 import * as D from '../front-of-house/data.mjs';
 
@@ -17,7 +18,7 @@ try {
   await page.clock.setFixedTime(new Date('2026-10-09T08:00:00.000Z'));
   const failures = trackPageFailures(page, server.origin);
   await page.goto(`${server.origin}/front-of-house/?qa=1`);
-  await page.waitForFunction(() => !!window.__frontOfHouse);
+  await waitForFrontOfHouse(page);
   const load = async (state) => {
     assert.equal(await page.evaluate(({ state, ns, v }) => __frontOfHouse.importCode(
       MixKitSave.encodeCode(JSON.stringify({ ns, v, savedAt: new Date().toISOString(), state }))
@@ -52,7 +53,7 @@ try {
       await page.click('[data-act="last-sheet"]');
       await checkReceipt(number);
       await page.reload();
-      await page.waitForFunction(() => !!window.__frontOfHouse);
+      await waitForFrontOfHouse(page);
       assert.deepEqual(await page.evaluate(() => __frontOfHouse.state()), signed, 'stored career reloads unchanged');
       await page.click('[data-act="last-sheet"]');
       await checkReceipt(number);
