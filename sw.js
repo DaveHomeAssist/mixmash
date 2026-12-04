@@ -11,7 +11,7 @@
  * first successful fetch rather than force-installed.
  */
 
-const VERSION = 'v105';
+const VERSION = 'v106';
 const CACHE = `mixmash-${VERSION}`;
 
 const PRECACHE = [
@@ -138,6 +138,7 @@ const PRECACHE = [
   './front-of-house/controls.mjs',
   './front-of-house/show-clock.mjs',
   './front-of-house/show-timeline.mjs',
+  './front-of-house/festival-lineup.mjs',
   // The Front of House sprites (about 920 KB) are not precached: like other large
   // binaries they are cached on first use, so only players of that game fetch them.
 ];

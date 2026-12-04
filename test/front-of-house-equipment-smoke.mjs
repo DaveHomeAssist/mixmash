@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { startStaticServer, launchOptions, trackPageFailures } from './static-server.mjs';
+import { waitForFrontOfHouse, waitForRenderer } from './front-of-house-ready.mjs';
 import { createGame, applyAction, settlementFor, settlementPayout } from '../front-of-house/engine.mjs';
 import { STARTER_LAYOUT, INCIDENTS, SAVE_NAMESPACE, SCHEMA_VERSION } from '../front-of-house/data.mjs';
 const server=await startStaticServer(),url=process.env.FRONT_OF_HOUSE_BASE_URL||`${server.origin}/front-of-house/`,output=await mkdtemp(join(tmpdir(),'foh-equipment-'));
@@ -23,14 +24,14 @@ try{for(const [name,launcher] of Object.entries({chromium,webkit})){
   const context=await browser.newContext({viewport:{width,height},hasTouch:width===375,reducedMotion:'reduce',serviceWorkers:'block'}),page=await context.newPage();
   if(width===1024)await page.addInitScript(()=>localStorage.setItem('front_of_house_theme','dark'));
   const errors=trackPageFailures(page,new URL(url).origin);
-  await page.goto(url+`?renderer=${three?'3d':'2d'}`);await page.waitForFunction(()=>window.__frontOfHouse);await page.evaluate(c=>__frontOfHouse.importCode(c),code);
-  if(three)await page.waitForFunction(()=>__frontOfHouse.rendererStatus().active);
+  await page.goto(url+`?renderer=${three?'3d':'2d'}`);await waitForFrontOfHouse(page);await page.evaluate(c=>__frontOfHouse.importCode(c),code);
+  if(three)await waitForRenderer(page);
   await equipment(page);await fit(page);await page.locator('[data-act="equipment-enable"]').click();assert.equal((await state(page)).cash,10000);
   await close(page);await equipment(page);assert.equal((await state(page)).cash,10000,'closing quote does not buy');
   await page.locator('[data-command="buy"]').dblclick();assert.equal((await state(page)).cash,8800);assert.equal((await view(page)).equipment.assets.length,1);
   for(const t of ['Asset','Deploy','Cash','History']){await page.locator(`#win [data-tab-name="${t}"]`).click();await fit(page);}
   await page.locator('#win [data-tab-name="Asset"]').click();await page.keyboard.press('ArrowRight');assert.equal(await page.locator('#win [data-tab-name="Deploy"]').getAttribute('aria-selected'),'true');
-  await page.reload();await page.waitForFunction(()=>window.__frontOfHouse);assert.equal((await state(page)).cash,8800);
+  await page.reload(); await waitForFrontOfHouse(page);assert.equal((await state(page)).cash,8800);
   await page.locator('[data-act="next"]').click();await page.locator('[data-deal="door"]:not([disabled]):visible').first().click();
   await equipment(page);await page.locator('#win [data-tab-name="Deploy"]').click();await page.locator('[data-owned="yes"]').click();assert.equal((await view(page)).equipment.deployment.cost,20);
   await page.locator('[data-owned="no"]').click();assert.equal((await view(page)).equipment.deployment,null);await page.locator('[data-owned="yes"]').click();
@@ -46,7 +47,7 @@ try{for(const [name,launcher] of Object.entries({chromium,webkit})){
   await page.locator('#win [data-tab-name="History"]').click();await fit(page);await page.locator('[data-step="1"]').click();await fit(page);await page.locator('[data-step="-1"]').click();await fit(page);
   await page.screenshot({path:join(output,`${name}-${width}-${three?'3d':'classic'}-history.png`)});
   await close(page);await page.locator('[data-act="last-sheet"]').click();assert.equal(settlementFor(await state(page)).net,receipt.net);assert.equal((await state(page)).history.at(-1).cashAfter,settled);assert.equal(await page.locator('#win .settlement-change.cash strong').textContent(),'$'+settled.toLocaleString('en-US'));await close(page);
-  await page.reload();await page.waitForFunction(()=>window.__frontOfHouse);assert.equal((await state(page)).cash,settled+600);assert.equal((await view(page)).equipment.journal.balance,settled+600);assert.deepEqual(errors,[]);
+  await page.reload(); await waitForFrontOfHouse(page);assert.equal((await state(page)).cash,settled+600);assert.equal((await view(page)).equipment.journal.balance,settled+600);assert.deepEqual(errors,[]);
   if(name==='chromium'&&width===1440&&!three){
    for(const theme of ['light','dark']){
     if(theme==='dark'){await page.locator('#menu-btn').click();await page.locator('#theme-toggle').click();await page.locator('#menu-close').click();}

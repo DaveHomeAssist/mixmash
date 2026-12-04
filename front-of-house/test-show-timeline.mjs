@@ -62,3 +62,40 @@ test('every room and every seeded incident lays out inside the night', () => {
     }
   }
 });
+
+// B1 (0.7.0): a Split Acre lineup day on one axis from 12:00 gates.
+import { festivalDayTimeline } from './show-timeline.mjs';
+import { lineupSets } from './festival-lineup.mjs';
+import { FEST_DAY } from './data.mjs';
+const dayLineup = { version: 2, slots: [
+  { stage: 'main', start: 750, artistId: 'quiet-tarmac', terms: { fee: 1 } },
+  { stage: 'main', start: 1212, artistId: 'paper-voltage', terms: { ask: 1 } },
+  { stage: 'second', start: 900, artistId: 'fennel-district', terms: { fee: 1 } },
+  { stage: 'second', start: 1155, artistId: 'hollow-census', terms: { ask: 1 } },
+] };
+test('festivalDayTimeline: gates to curfew, two stage rows, night facts shifted by the evening offset', () => {
+  const t = festivalDayTimeline({ sets: lineupSets(dayLineup), setTime: null, incidentMinute: 100, incidentLabel: 'Rain at doors' });
+  assert.equal(t.minutes, FEST_DAY.close - FEST_DAY.gates); assert.equal(t.base, FEST_DAY.gates); assert.equal(t.offset, FEST_DAY.doors - FEST_DAY.gates);
+  assert.equal(t.end, t.minutes);
+  assert.deepEqual(t.rows.map((r) => r.stage), ['main', 'second']);
+  for (const row of t.rows) {
+    let cursor = 0;
+    for (const g of row.segments) { assert.equal(g.start, cursor, `${row.stage} segments are contiguous`); assert.ok(g.end > g.start); cursor = g.end; }
+    assert.equal(cursor, t.minutes);
+  }
+  assert.equal(t.segments, t.rows[0].segments);
+  const main = t.rows[0].segments.find((g) => g.id === 'set');
+  assert.equal(main.start, 1212 - FEST_DAY.gates); assert.equal(main.label, 'Paper Voltage');
+  assert.deepEqual(t.beats.find((b) => b.id === 'incident'), { minute: t.offset + 100, id: 'incident', text: 'Rain at doors.' });
+  assert.deepEqual(t.beats.map((b) => b.minute), [...t.beats.map((b) => b.minute)].sort((a, b) => a - b));
+  assert.equal(t.beats.filter((b) => b.id === 'set').length, 3, 'two day acts and the side closer are announced');
+  assert.equal(t.beats.find((b) => b.id === 'act').minute, main.start);
+  assert.equal(clockLabel(0, t.base), '12:00'); assert.equal(clockLabel(t.minutes, t.base), '23:00');
+});
+test('festivalDayTimeline: a curfew cut ends both closers and marks the lost minutes on the main row', () => {
+  const t = festivalDayTimeline({ sets: lineupSets(dayLineup), setTime: { start: 72, end: 200, plannedEnd: 240 } });
+  assert.equal(t.end, t.offset + 200);
+  assert.deepEqual(t.rows[0].segments.find((g) => g.id === 'curfew'), { id: 'curfew', start: t.offset + 200, end: t.offset + 240, label: 'Curfew cut' });
+  assert.equal(t.rows[1].segments.find((g) => g.id === 'set').end, t.offset + 200);
+  assert.equal(t.beats.at(-1).text, 'The set ends early for curfew.');
+});

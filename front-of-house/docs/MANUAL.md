@@ -84,6 +84,10 @@ Focus the overview with Tab. Arrow keys pan, Enter or Space centers the site, Ho
 
 An act cannot play both Festival stages in one booking. Earlier-tier headliners need the relationship shown in the bill. If no side act accepts a door deal, choose another venue rather than opening a second contract.
 
+### Festival lineup (0.7.0)
+
+A Split Acre booking is a whole day: gates open at 12:00 and the curfew is 23:00. Your headliner closes the main stage and your side act closes the side stage. In Promote, press **Lineup** to fill the seven earlier slots with day acts: tap a slot, then an act (or drag the act onto the slot). Each day act costs a flat fee at opening and brings extra day demand. Avoid two acts of one scene playing at the same time on different stages (a clash halves both and upsets the crowd); a spread of scenes and a warm-up in the closer's scene help. Some acts need the VIP deck or the bus compound placed. **Suggest** drafts a lineup that fits your cash without new clashes. Empty slots go to house DJs at no cost. The lineup locks when the gates open, and the show clock plays the whole day.
+
 ### Festival touring requirements
 
 New Split Acre bookings require one **VIP deck** and one **Buses** compound before doors. Suggested layout includes both. Use their Build tools (V and U) to place them; rotate with R and use Select to inspect or remove them. The deck uses 4×3 tiles, 2kW and $600 per show. The bus compound uses 6×3 tiles, 6kW and $900. Their shared $1,500 rental is paid once at opening. They consume space and can block views; they do not add tickets or income.
