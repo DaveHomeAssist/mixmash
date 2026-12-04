@@ -133,7 +133,7 @@ export const NODE_CHARGES = 5;
 export const NODES = [
   { id: 'iron-north', name: 'North Iron Seam', type: 'ore', item: 'iron_ore', skill: 'mining', xp: 16, hard: 3, x: 2, y: 2, charges: NODE_CHARGES },
   { id: 'iron-south', name: 'South Iron Seam', type: 'ore', item: 'iron_ore', skill: 'mining', xp: 16, hard: 3, x: 3, y: 7, charges: NODE_CHARGES },
-  { id: 'iron-east', name: 'East Iron Seam', type: 'ore', item: 'iron_ore', skill: 'mining', xp: 16, hard: 3, x: 8, y: 6, charges: NODE_CHARGES },
+  { id: 'iron-east', name: 'East Iron Seam', type: 'ore', item: 'iron_ore', skill: 'mining', xp: 16, hard: 3, x: 10, y: 4, charges: NODE_CHARGES },
   { id: 'copper-ridge', name: 'Copper Ridge', type: 'ore', item: 'copper_ore', skill: 'mining', xp: 26, hard: 4, lvl: 10, x: 7, y: 3, charges: NODE_CHARGES },
   { id: 'copper-basin', name: 'Basin Copper', type: 'ore', item: 'copper_ore', skill: 'mining', xp: 26, hard: 4, lvl: 10, x: 1, y: 8, charges: NODE_CHARGES },
   { id: 'ice-pocket', name: 'Ice Pocket', type: 'ice', item: 'ice', skill: 'water', xp: 20, hard: 3, x: 4, y: 3, charges: NODE_CHARGES },
@@ -964,7 +964,7 @@ function smelt(state, recipeId, now) {
   }
   requireUnlocks(state, recipe);
   requireIdle(state, now);
-  if (state.meters.power < recipe.power) throw new GameError('POWER_LOW', 'Power too low to run the machine shop.');
+  if (state.meters.power < recipe.power) throw new GameError('POWER_LOW', 'Power too low to run the machine shop. Service the Habitat to restore power.');
   spendItems(state, recipe.input);
   const multiplier = state.research.loaders && Math.random() < 0.12 ? 2 : 1;
   addItems(state, scaleItems(recipe.output, multiplier));
