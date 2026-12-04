@@ -243,6 +243,8 @@ a:focus-visible {
   align-items: center;
   gap: 1rem;
   padding: 0.9rem 1rem;
+  /* Clear the fixed MixMash menu button (src/kit/nav.js) so it never covers the title. */
+  padding-left: calc(env(safe-area-inset-left, 0px) + 4rem);
   border-bottom: 1px solid var(--line-soft);
   background: linear-gradient(180deg, #2a1f18e8, #18120ee8);
 }
@@ -464,7 +466,8 @@ a:focus-visible {
 
 .map-piece {
   position: absolute;
-  z-index: 2;
+  /* Nearer tiles (larger x + y) draw lower on screen, so they stack on top. */
+  z-index: calc(2 + var(--depth, 0));
   width: 4.8rem;
   min-height: 4.1rem;
   padding: 0;
@@ -487,7 +490,7 @@ a:focus-visible {
 /* Dense clusters overlap labels; the piece you're on wins the stack. */
 .map-piece:hover,
 .map-piece:focus-visible {
-  z-index: 5;
+  z-index: 60;
 }
 
 .map-piece .label {
@@ -601,6 +604,10 @@ a:focus-visible {
   z-index: 1;
 }
 
+.tabs .tab-log {
+  display: none;
+}
+
 .panel-body {
   flex: 1;
   min-height: 0;
@@ -642,6 +649,17 @@ a:focus-visible {
 .footer-actions button:not(:disabled):hover,
 .primary-action:hover {
   filter: brightness(1.08);
+}
+
+/* The node the colonist is working: the label pulses until the action timer ends. */
+.map-piece.working .label {
+  border-color: var(--ochre);
+  animation: working-pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes working-pulse {
+  from { box-shadow: 0 0 0 0 #e0a03a00; }
+  to { box-shadow: 0 0 0 3px #e0a03a66; }
 }
 
 .map-piece:hover .label {
@@ -844,12 +862,20 @@ a:focus-visible {
   }
 
   .action-readout {
-    max-width: none;
-    width: 100%;
+    max-width: 60%;
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .world-panel {
-    padding: 0.75rem;
+    padding: 0.5rem;
+  }
+
+  .topbar {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
   }
 
   .tabs button {
@@ -871,9 +897,44 @@ a:focus-visible {
     min-height: 2.75rem;
   }
 
-  /* Shorter log so the stacked footer leaves room for the map row. */
+  /* Phones: the Mission Log footer moves behind a Log tab so the map keeps the
+     height. Opening Log swaps the panel body for the footer; nothing scrolls the page. */
+  .tabs .tab-log {
+    display: block;
+  }
+
+  .command-log {
+    display: none;
+  }
+
+  .app-shell.log-open .command-log {
+    display: grid;
+  }
+
+  .app-shell.log-open .panel-body {
+    display: none;
+  }
+
+  .app-shell.log-open .game-layout {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
   #eventLog {
-    max-height: 3.6rem;
+    max-height: 7rem;
+  }
+
+  .world-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: 0.4rem;
+  }
+
+  .world-head h2 {
+    font-size: 1.05rem;
+  }
+
+  .world-head .eyebrow {
+    display: none;
   }
 
   .inventory-grid {

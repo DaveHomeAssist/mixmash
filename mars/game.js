@@ -66,6 +66,14 @@ let sessionId = getOrCreateSessionId();
 let mode = 'checking';
 let activeTab = 'skills';
 let commandQueue = Promise.resolve();
+// Commands the engine runs on the action timer (requireIdle). A click while the
+// colonist is still working waits for the timer instead of being refused.
+const TIMED_COMMANDS = new Set(['gather', 'smelt', 'purify', 'service']);
+const BUSY_WAIT_CAP_MS = 8000;
+const MAX_QUEUED_COMMANDS = 4;
+let queuedCommands = 0;
+let workingNodeId = '';
+let workingTimer = 0;
 let saveTimer = 0;
 let pendingCommands = [];
 let assetsReady = false;
@@ -90,6 +98,7 @@ const el = {
   appShell: document.querySelector('#appShell'),
   boot: document.querySelector('#boot'),
   bootStatus: document.querySelector('#bootStatus'),
+  bootSol: document.querySelector('#bootSol'),
   startButton: document.querySelector('#startButton'),
   authorityStatus: document.querySelector('#authorityStatus'),
   isoViewport: document.querySelector('#isoViewport'),
@@ -272,6 +281,7 @@ async function boot() {
     setBootStatus('Authority unavailable. Running local offline mode.');
   }
   render();
+  renderBootMission();
   wireEvents();
   exposeTestHooks();
   setInterval(reconnectIfNeeded, 10_000);
@@ -286,6 +296,14 @@ function wireEvents() {
     render();
   });
   el.tabs.addEventListener('keydown', handleTabKeys);
+  // The Log tab only exists on phones; leaving that width returns to Skills.
+  const phoneLayout = window.matchMedia?.('(max-width: 768px)');
+  phoneLayout?.addEventListener?.('change', (event) => {
+    if (!event.matches && activeTab === 'log') {
+      activeTab = 'skills';
+      render();
+    }
+  });
   setupViewportControls();
   el.tickButton.addEventListener('click', () => enqueueCommand('tick'));
   el.exportButton.addEventListener('click', exportSave);
@@ -430,7 +448,7 @@ function setupViewportControls() {
 
 function handleTabKeys(event) {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-  const buttons = [...el.tabs.querySelectorAll('button[data-tab]')];
+  const buttons = [...el.tabs.querySelectorAll('button[data-tab]')].filter((button) => button.offsetParent !== null);
   const index = buttons.findIndex((button) => button.dataset.tab === activeTab);
   let next = index;
   if (event.key === 'ArrowLeft') next = index <= 0 ? buttons.length - 1 : index - 1;
@@ -454,22 +472,78 @@ function startGame() {
 }
 
 function enqueueCommand(type, payload = {}) {
+  if (queuedCommands >= MAX_QUEUED_COMMANDS) {
+    showToast('Queue full', 'Let the current actions finish first.');
+    return;
+  }
+  queuedCommands += 1;
   const command = { id: crypto.randomUUID(), type, ...payload };
-  el.actionReadout.textContent = `Processing ${labelCommand(type)}...`;
+  el.actionReadout.textContent = queuedCommands > 1 ? `Queued: ${labelCommand(type)}` : `Processing ${labelCommand(type)}...`;
   commandQueue = commandQueue
     .then(() => runCommand(command))
     .catch((error) => {
       showToast('Command blocked', error.message || 'The command could not be applied.');
       el.actionReadout.textContent = 'Command blocked';
     })
-    .finally(() => render());
+    .finally(() => {
+      queuedCommands -= 1;
+      render();
+    });
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function busyRemainingMs() {
+  return Math.max(0, Number(state.busyUntil || 0) - Date.now());
+}
+
+// Hold a timed command until the current action finishes. The server keeps the
+// authoritative timer, so a small margin covers clock skew and a refused BUSY retries.
+async function waitUntilIdle(command) {
+  if (!TIMED_COMMANDS.has(command.type)) return;
+  const remaining = Math.min(BUSY_WAIT_CAP_MS, busyRemainingMs());
+  if (remaining <= 0) return;
+  el.actionReadout.textContent = `Queued: ${labelCommand(command.type)} in ${(remaining / 1000).toFixed(1)}s`;
+  await wait(remaining + 120);
+}
+
+function markWorking(command) {
+  if (command.type !== 'gather') return;
+  workingNodeId = command.nodeId || '';
+  clearTimeout(workingTimer);
+  const remaining = busyRemainingMs();
+  if (remaining > 0) {
+    workingTimer = setTimeout(() => {
+      workingNodeId = '';
+      renderMap();
+    }, Math.min(BUSY_WAIT_CAP_MS, remaining) + 50);
+  } else {
+    workingNodeId = '';
+  }
+}
+
+async function postCommand(command) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, command);
+    } catch (error) {
+      if (error.code !== 'BUSY' || attempt >= 2) throw error;
+      el.actionReadout.textContent = `Queued: ${labelCommand(command.type)}`;
+      await wait(650);
+    }
+  }
 }
 
 async function runCommand(command) {
+  await waitUntilIdle(command);
+  el.actionReadout.textContent = `Processing ${labelCommand(command.type)}...`;
   if (mode === 'online') {
     try {
-      const payload = await apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, command);
+      const payload = await postCommand(command);
       applyServerPayload(payload);
+      markWorking(command);
       el.actionReadout.textContent = 'Authority confirmed';
       saveLocalSoon(true);
       return;
@@ -481,6 +555,7 @@ async function runCommand(command) {
   }
   const result = applyCommand(state, command);
   state = publicState(result.state);
+  markWorking(command);
   pendingCommands.push(command);
   el.actionReadout.textContent = 'Local command applied';
   saveLocalSoon();
@@ -540,6 +615,7 @@ function renderStatus() {
   el.regionLabel.textContent = REGIONS[state.currentRegion]?.name || 'Landing Basin';
   el.authorityStatus.textContent = mode === 'online' ? `Server authority: ${sessionId.slice(0, 8)}` : 'Offline local fallback';
   el.authorityStatus.style.color = mode === 'online' ? 'var(--green)' : 'var(--ochre)';
+  el.appShell.classList.toggle('log-open', activeTab === 'log');
   el.pixelModeButton.textContent = `Pixel art: ${pixelMode ? 'On' : 'Off'}`;
   el.pixelModeButton.setAttribute('aria-pressed', String(pixelMode));
   for (const button of el.tabs.querySelectorAll('button')) {
@@ -663,11 +739,11 @@ function renderNode(node) {
       ? `${node.name} respawning`
       : `Gather ${node.name}, ${remainingCharges} of ${maxCharges} charges left`;
   return `
-    <button class="map-piece node ${locked ? 'locked' : ''} ${depleted ? 'depleted' : ''}"
+    <button class="map-piece node ${locked ? 'locked' : ''} ${depleted ? 'depleted' : ''} ${workingNodeId === node.id ? 'working' : ''}"
       type="button"
       data-command="gather"
       data-id="${escapeHtml(node.id)}"
-      style="left:${pos.x}px;top:${pos.y}px;--node-color:${ITEMS[node.item]?.color || "#d6d0c4"}"
+      style="left:${pos.x}px;top:${pos.y}px;--depth:${node.x + node.y};--node-color:${ITEMS[node.item]?.color || "#d6d0c4"}"
       ${locked || depleted ? 'disabled' : ''}
       aria-label="${escapeHtml(label)}">
       <span class="model"></span>
@@ -699,7 +775,7 @@ function renderBuilding(building) {
       data-command="${escapeHtml(online ? 'service' : 'build')}"
       data-id="${escapeHtml(building.id)}"
       data-model="${escapeHtml(building.model)}"
-      style="left:${pos.x}px;top:${pos.y}px"
+      style="left:${pos.x}px;top:${pos.y}px;--depth:${building.x + building.y}"
       aria-label="${online ? 'Service' : 'Plan'} ${escapeHtml(building.name)}">
       <span class="model"></span>
       <span class="label">${escapeHtml(building.name)}</span>
@@ -707,7 +783,9 @@ function renderBuilding(building) {
 }
 
 function renderPanel() {
-  const renderers = { skills: renderSkills, pack: renderPack, farm: renderFarm, depot: renderDepot, build: renderBuild, forge: renderForge, research: renderResearch, travel: renderTravel };
+  // `log` is the phone-only tab: the panel body steps aside and the Mission Log footer
+  // takes its place (see styles.css, max-width 768px).
+  const renderers = { skills: renderSkills, pack: renderPack, farm: renderFarm, depot: renderDepot, build: renderBuild, forge: renderForge, research: renderResearch, travel: renderTravel, log: () => '' };
   el.panelBody.innerHTML = renderers[activeTab]();
   el.panelBody.querySelectorAll('[data-action]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -1753,6 +1831,13 @@ function labelCommand(type) {
 
 function isInputBlocked() {
   return el.appShell.inert || el.appShell.getAttribute('aria-hidden') === 'true';
+}
+
+// The boot card reflects the colony being resumed, not a fresh landing.
+function renderBootMission() {
+  if (el.bootSol) el.bootSol.textContent = `Mission Sol ${state.sol}`;
+  const resuming = Number(state.seq || 0) > 0 || Number(state.sol || 1) > 1;
+  el.startButton.textContent = resuming ? 'Resume Expedition' : 'Start Expedition';
 }
 
 function setBootStatus(text) {
