@@ -20,9 +20,10 @@ const contentTypes = {
 
 /**
  * Serves the repo as a static site on an ephemeral loopback port, the same way
- * GitHub Pages does. Returns { origin, close }.
+ * GitHub Pages does. Optionally transform only the root HTML test fixture.
+ * Returns { origin, close }.
  */
-export async function startStaticServer() {
+export async function startStaticServer({ transformIndex } = {}) {
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
@@ -42,7 +43,7 @@ export async function startStaticServer() {
       response.writeHead(200, {
         'Content-Type': contentTypes[extname(finalPath)] || 'application/octet-stream',
       });
-      response.end(body);
+      response.end(path === '/index.html' && transformIndex ? transformIndex(body.toString('utf8')) : body);
     } catch {
       response.writeHead(404).end('Not found');
     }

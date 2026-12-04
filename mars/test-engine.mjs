@@ -291,3 +291,20 @@ test('a faulted structure blocks the storm instead of counting as online', () =>
   const after = applyCommand(serviced, { id: 'st3', type: 'startStorm' }, serviced.busyUntil + 1).state;
   assert.equal(after.storm.status, 'active');
 });
+
+test('no two Landing Basin map pieces share a tile', async () => {
+  // East Iron Seam once sat on the Greenhouse tile, and the building's button covered
+  // it so the seam could not be clicked at all.
+  const { NODES, BUILDINGS, EXPEDITION_NODE } = await import('./engine.mjs');
+  const pieces = [
+    ...NODES.filter((node) => !node.regionId || node.regionId === 'landing_basin'),
+    ...(EXPEDITION_NODE && (!EXPEDITION_NODE.regionId || EXPEDITION_NODE.regionId === 'landing_basin') ? [EXPEDITION_NODE] : []),
+    ...BUILDINGS,
+  ];
+  const seen = new Map();
+  for (const piece of pieces) {
+    const key = `${piece.x},${piece.y}`;
+    assert.equal(seen.has(key), false, `${piece.id} shares tile ${key} with ${seen.get(key)}`);
+    seen.set(key, piece.id);
+  }
+});
