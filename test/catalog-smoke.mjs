@@ -495,6 +495,17 @@ try {
     const { context, page } = await open('/mars/', mobile);
     await page.click('#startButton');
     await page.waitForTimeout(900);
+    // Phones keep the map tall: the Mission Log footer sits behind a Log tab.
+    const mapBeforeLog = await page.evaluate(() => ({
+      map: document.querySelector('#isoViewport').getBoundingClientRect().height,
+      footerHidden: getComputedStyle(document.querySelector('.command-log')).display === 'none',
+      pageScroll: document.documentElement.scrollHeight - window.innerHeight,
+    }));
+    assert.equal(mapBeforeLog.footerHidden, true, 'MS-110 the log footer waits behind the Log tab on phones');
+    assert.ok(mapBeforeLog.map >= 260, `MS-110 the phone map keeps a playable height (${Math.round(mapBeforeLog.map)}px)`);
+    assert.ok(mapBeforeLog.pageScroll <= 1, 'MS-110 the page itself never scrolls');
+    await page.click('[data-tab="log"]');
+    await page.waitForTimeout(150);
     const layout = await page.evaluate(() => ({
       vw: window.innerWidth,
       scrollWidth: document.documentElement.scrollWidth,

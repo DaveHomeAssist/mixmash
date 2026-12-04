@@ -1377,6 +1377,16 @@
       "open": null
     },
     {
+      "path": "mars/test-blob-store.mjs",
+      "project": "mars",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-blob-store.mjs",
+      "description": "Vercel Blob session storage under a cache that serves stale bodies, the behavior that lost moves on the live game.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-blob-store.mjs",
+      "open": null
+    },
+    {
       "path": "mars/test-client-contract.mjs",
       "project": "mars",
       "category": "tests",
@@ -1584,6 +1594,16 @@
       "title": "base_soil.aseprite",
       "description": "Layered Aseprite source for the DEC-79 paid-test base soil candidate, written by author-paid-test.mjs.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/terrain/base_soil.aseprite",
+      "open": null
+    },
+    {
+      "path": "mars/blob-store.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "blob-store.mjs",
+      "description": "MarsScape session storage on Vercel Blob. Why revisions instead of one overwritten file: Vercel Blob serves reads through a CDN, and an overwritten blob can keep serving its old body for about a minute. The first…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/blob-store.mjs",
       "open": null
     },
     {

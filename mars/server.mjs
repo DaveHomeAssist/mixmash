@@ -5,6 +5,7 @@ import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyCommand, createState, publicState, sanitizeState } from './engine.mjs';
 import { convertLegacySave, LegacyImportError } from './legacy-import.mjs';
+import { createBlobStore } from './blob-store.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = dirname(ROOT);
@@ -16,9 +17,6 @@ const ALLOW_ORIGIN = process.env.MARSSCAPE_ALLOW_ORIGIN || '';
 const PUBLIC_API_ORIGIN = process.env.MARSSCAPE_PUBLIC_API_ORIGIN || 'https://mixmash-marsscape-authority.vercel.app';
 const RATE_WINDOW_MS = 60_000;
 const RATE_LIMIT = 160;
-const STORAGE_TIMEOUT_MS = 8000;
-const SESSION_LOCK_TIMEOUT_MS = 7000;
-const SESSION_LOCK_STALE_MS = 15_000;
 const BODY_TIMEOUT_MS = 5000;
 
 let storePromise;
@@ -71,6 +69,7 @@ async function handleApi(request, response, apiPath, requestId) {
       ok: true,
       service: 'marsscape-authority',
       storage: store.kind,
+      storageLayout: store.layout || 'single-record',
       time: new Date().toISOString(),
     };
     return request.method === 'HEAD' ? send(response, 200) : sendJson(response, 200, health);
@@ -80,17 +79,12 @@ async function handleApi(request, response, apiPath, requestId) {
     const body = await readJson(request);
     const sessionId = validSessionId(body.sessionId) ? body.sessionId : randomUUID();
     const store = await getSessionStore();
-    let record = await store.get(sessionId);
-    if (!record) {
+    const output = await updateSession(store, sessionId, (existing) => {
+      if (existing) return { existing };
       const now = Date.now();
-      record = {
-        state: createState(now),
-        createdAt: now,
-        updatedAt: now,
-      };
-      await store.set(sessionId, record);
-    }
-    return sendSession(response, sessionId, record.state);
+      return { record: { state: createState(now), createdAt: now, updatedAt: now } };
+    });
+    return sendSession(response, sessionId, (output.existing || output.record).state);
   }
 
   // Legacy MarsScape import. Two-step by design: a preview never writes anything, and
@@ -146,20 +140,14 @@ async function handleApi(request, response, apiPath, requestId) {
 
   if (request.method === 'POST' && apiPath === `/sessions/${sessionId}/commands`) {
     const command = await readJson(request);
-    const output = await withSessionLock(store, sessionId, async () => {
-      let record = await store.get(sessionId);
-      if (!record) {
-        const now = Date.now();
-        record = {
-          state: createState(now),
-          createdAt: now,
-          updatedAt: now,
-        };
-      }
+    const output = await updateSession(store, sessionId, (existing) => {
+      const now = Date.now();
+      const record = existing
+        ? { ...existing }
+        : { state: createState(now), createdAt: now, updatedAt: now };
       const result = applyCommand(record.state, command);
       record.state = result.state;
       record.updatedAt = Date.now();
-      await store.set(sessionId, record);
       return { record, result };
     });
     return sendSession(response, sessionId, output.record.state, output.result.events);
@@ -328,9 +316,14 @@ async function getSessionStore() {
   return storePromise;
 }
 
-async function withSessionLock(store, sessionId, callback) {
-  if (!store.withSessionLock) return callback();
-  return store.withSessionLock(sessionId, callback);
+// Read, change and write one session. Stores that can race (Vercel Blob) supply an
+// atomic update that retries on a newer save; single-process stores read then write.
+async function updateSession(store, sessionId, mutate) {
+  if (store.update) return store.update(sessionId, mutate);
+  const record = await store.get(sessionId);
+  const output = await mutate(record);
+  if (output?.record?.state) await store.set(sessionId, output.record);
+  return output;
 }
 
 async function openSessionStore() {
@@ -341,7 +334,7 @@ async function openSessionStore() {
       error.code = 'STORAGE_UNAVAILABLE';
       throw error;
     }
-    return createBlobStore();
+    return createBlobStore({ token: process.env.BLOB_READ_WRITE_TOKEN });
   }
 
   await mkdir(dirname(DB_FILE), { recursive: true });
@@ -401,171 +394,6 @@ function createSqliteStore(db) {
   };
 }
 
-async function createBlobStore() {
-  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
-  const storeId = parseBlobStoreId(blobToken);
-  const client = createBlobClient(blobToken, storeId);
-  return {
-    kind: 'vercel-blob',
-    async get(sessionId) {
-      const record = await client.getJson(blobPath(sessionId));
-      if (!record?.state) return null;
-      return {
-        state: sanitizeState(record.state),
-        createdAt: Number(record.createdAt || Date.now()),
-        updatedAt: Number(record.updatedAt || Date.now()),
-        legacyOriginal: record.legacyOriginal ?? null,
-      };
-    },
-    async set(sessionId, record) {
-      const payload = {
-        state: sanitizeState(record.state),
-        createdAt: Number(record.createdAt || Date.now()),
-        updatedAt: Number(record.updatedAt || Date.now()),
-        legacyOriginal: record.legacyOriginal ?? null,
-      };
-      await client.putJson(blobPath(sessionId), payload, { allowOverwrite: true });
-    },
-    async withSessionLock(sessionId, callback) {
-      return withBlobSessionLock(client, sessionId, callback);
-    },
-  };
-}
-
-async function withBlobSessionLock(client, sessionId, callback) {
-  const owner = randomUUID();
-  const path = lockPath(sessionId);
-  const deadline = Date.now() + SESSION_LOCK_TIMEOUT_MS;
-  let locked = false;
-
-  while (!locked) {
-    try {
-      await client.putJson(path, { owner, createdAt: Date.now() }, { allowOverwrite: false });
-      locked = true;
-    } catch (error) {
-      await clearStaleBlobLock(client, path);
-      if (Date.now() >= deadline) {
-        const lockError = new Error('Session is busy. Retry the command.');
-        lockError.status = 503;
-        lockError.code = 'SESSION_BUSY';
-        throw lockError;
-      }
-      await sleep(80 + Math.floor(Math.random() * 90));
-    }
-  }
-
-  try {
-    return await callback();
-  } finally {
-    const lock = await client.getJson(path).catch(() => null);
-    if (lock?.owner === owner) {
-      await client.del(path).catch(() => {});
-    }
-  }
-}
-
-async function clearStaleBlobLock(client, path) {
-  const lock = await client.getJson(path).catch(() => null);
-  if (!lock?.createdAt || Date.now() - Number(lock.createdAt) < SESSION_LOCK_STALE_MS) return;
-  await client.del(path).catch(() => {});
-}
-
-async function withStorageTimeout(operation) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), STORAGE_TIMEOUT_MS);
-  try {
-    return await operation(controller.signal);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
-function blobPath(sessionId) {
-  return `sessions/${sessionId}.json`;
-}
-
-function lockPath(sessionId) {
-  return `locks/${sessionId}.json`;
-}
-
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function parseBlobStoreId(token) {
-  const storeId = String(token || '').split('_')[3] || '';
-  if (!storeId) {
-    const error = new Error('BLOB_READ_WRITE_TOKEN is malformed');
-    error.status = 503;
-    error.code = 'STORAGE_UNAVAILABLE';
-    throw error;
-  }
-  return storeId;
-}
-
-function createBlobClient(token, storeId) {
-  return {
-    async getJson(path) {
-      const response = await withStorageTimeout((abortSignal) => fetch(blobUrl(storeId, path), {
-        method: 'GET',
-        headers: { Authorization: `Bearer ${token}` },
-        signal: abortSignal,
-      }));
-      if (response.status === 404) return null;
-      if (!response.ok) throw blobError(response.status, `Blob get failed (${response.status})`);
-      return response.json();
-    },
-    async putJson(path, payload, { allowOverwrite }) {
-      const response = await blobApiFetch(token, storeId, `/?${new URLSearchParams({ pathname: path })}`, {
-        method: 'PUT',
-        headers: {
-          'content-type': 'application/json; charset=utf-8',
-          'x-vercel-blob-access': 'private',
-          'x-add-random-suffix': '0',
-          'x-allow-overwrite': allowOverwrite ? '1' : '0',
-          'x-content-type': 'application/json; charset=utf-8',
-          'x-cache-control-max-age': '60',
-        },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw blobError(response.status, `Blob put failed (${response.status})`);
-    },
-    async del(path) {
-      const response = await blobApiFetch(token, storeId, '/delete', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ urls: [blobUrl(storeId, path)] }),
-      });
-      if (!response.ok && response.status !== 404) throw blobError(response.status, `Blob delete failed (${response.status})`);
-    },
-  };
-}
-
-async function blobApiFetch(token, storeId, path, init) {
-  return withStorageTimeout((abortSignal) => fetch(`https://vercel.com/api/blob${path}`, {
-    ...init,
-    headers: {
-      'x-api-blob-request-id': `${storeId}:${Date.now()}:${Math.random().toString(16).slice(2)}`,
-      'x-vercel-blob-store-id': storeId,
-      'x-api-blob-request-attempt': '0',
-      'x-api-version': '12',
-      Authorization: `Bearer ${token}`,
-      ...init.headers,
-    },
-    signal: abortSignal,
-  }));
-}
-
-function blobUrl(storeId, path) {
-  return `https://${storeId}.private.blob.vercel-storage.com/${path}`;
-}
-
-function blobError(status, message) {
-  const error = new Error(message);
-  error.status = status === 409 || status === 412 ? 423 : 503;
-  error.code = status === 409 || status === 412 ? 'SESSION_BUSY' : 'STORAGE_UNAVAILABLE';
-  return error;
-}
 
 async function migrateLegacyJsonStore(db) {
   try {
