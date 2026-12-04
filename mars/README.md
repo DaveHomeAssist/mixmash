@@ -77,7 +77,7 @@ Required Vercel environment:
 - `MARSSCAPE_SECRET`: stable HMAC secret for server session signatures.
 - `MARSSCAPE_ALLOW_ORIGIN`: `https://mixmash.games` in production.
 
-The local server defaults to SQLite through `node:sqlite`. Vercel uses private Blob storage automatically when `VERCEL` is present. Blob writes use direct authenticated HTTP calls and are guarded by a short per-session lock so concurrent command requests serialize instead of overwriting the latest canonical state.
+The local server defaults to SQLite through `node:sqlite`. Vercel uses private Blob storage automatically when `VERCEL` is present. Blob writes use direct authenticated HTTP calls. Each write creates a new, never-overwritten revision (`sessions/<id>/rNNNNNNNNNNNN.json`), because Blob reads go through a CDN that can serve an overwritten file's old body for about a minute. The newest revision comes from the list API, and claiming the next revision with `allowOverwrite=false` acts as a compare-and-set, so concurrent commands retry on the fresh save instead of overwriting it. Sessions saved before revisions (`sessions/<id>.json`) are read once as revision 0 and kept. `/api/health` reports `storageLayout: revisions-v1` once this layout is live.
 
 ## Operating Limits
 
