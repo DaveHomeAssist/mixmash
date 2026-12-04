@@ -964,7 +964,7 @@ function smelt(state, recipeId, now) {
   }
   requireUnlocks(state, recipe);
   requireIdle(state, now);
-  if (state.meters.power < recipe.power) throw new GameError('POWER_LOW', 'Power too low to run the machine shop.');
+  if (state.meters.power < recipe.power) throw new GameError('POWER_LOW', 'Power too low to run the machine shop. Service the Habitat to restore power.');
   spendItems(state, recipe.input);
   const multiplier = state.research.loaders && Math.random() < 0.12 ? 2 : 1;
   addItems(state, scaleItems(recipe.output, multiplier));
