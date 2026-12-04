@@ -2971,6 +2971,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-festival-lineup.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-festival-lineup.mjs",
+      "description": "B1 (0.7.0, CT-DEC-49): Festival day lineup draft. Pure lineup rules plus engine integration: version 1 bills unchanged, version 2 slots validated, stage conservation and cash with N acts.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-lineup.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-festival-support.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3201,6 +3211,26 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-show-clock.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-show-clock.mjs",
+      "description": "Show clock (0.5.0): pause/resume arithmetic, speed changes, hidden-tab shift, seek clamps, monotonic minutes. Pure; no DOM.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-show-clock.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/test-show-timeline.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-show-timeline.mjs",
+      "description": "Show timeline (0.5.0): segments per room, curfew through setTiming, sorted beats. Pure.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-show-timeline.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-stage-accounts.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3391,6 +3421,16 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-journey-fixes-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-journey-fixes-smoke.mjs",
+      "description": "Front of House 0.4.8: fixes from the 2026-11-25 first-time-player walkthrough.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-journey-fixes-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "test/front-of-house-lighting-smoke.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3398,6 +3438,16 @@
       "title": "front-of-house-lighting-smoke.mjs",
       "description": "Lighting previews and inspection preserve state across themes, layouts and reload.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-lighting-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-lineup-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-lineup-smoke.mjs",
+      "description": "B1 (0.7.0): the Festival lineup board through player controls.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-lineup-smoke.mjs",
       "open": null
     },
     {
@@ -3531,6 +3581,26 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-polish-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-polish-smoke.mjs",
+      "description": "Front of House 0.4.9 polish: the phone Book sheet appears without a layout shift (CWV-01), a standard controller drives the menu and the build cursor through the key table, the menu lists the controller and links the…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-polish-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-ready.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-ready.mjs",
+      "description": "Shared waits for Front of House browser smokes. window.__frontOfHouse is assigned in game.js just before the first render, so a hook-only wait can still race the Book sheet (or a title screen on routes without…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-ready.mjs",
+      "open": null
+    },
+    {
       "path": "test/front-of-house-research-smoke.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3608,6 +3678,16 @@
       "title": "front-of-house-shell-3d-smoke.mjs",
       "description": "Loam Shell preview: real room controls, pick-through guides, recovery and seated two-night parity.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-shell-3d-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-show-clock-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-show-clock-smoke.mjs",
+      "description": "Front of House 0.5.0 show clock: a night runs on one clock (one game minute per second at 1x, four minutes doors to curfew) with Play/Pause, 1x/2x/4x and Skip to next decision; the clock pauses itself at the incident;…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-show-clock-smoke.mjs",
       "open": null
     },
     {
@@ -3796,7 +3876,7 @@
       "category": "source",
       "kind": "MJS",
       "title": "controls.mjs",
-      "description": "Front of House key bindings: the one table both key handlers in game.js read, the list the menu shows (index.html, \"Keys and mouse\") and what test-engine.mjs checks for clashes.",
+      "description": "Front of House key bindings: the one table both key handlers in game.js read, the list the menu shows (index.html, \"Keys, mouse and controller\") and what test-engine.mjs checks for clashes.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/controls.mjs",
       "open": null
     },
@@ -3848,6 +3928,16 @@
       "title": "equipment-cards.mjs",
       "description": "Presentation-only references to the existing equipment models; no game state or rules.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/equipment-cards.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/festival-lineup.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "festival-lineup.mjs",
+      "description": "Festival day lineup draft (B1, 0.7.0, CT-DEC-49). Pure: no DOM, no RNG, no state mutation.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/festival-lineup.mjs",
       "open": null
     },
     {
@@ -4088,6 +4178,26 @@
       "title": "services.mjs",
       "description": "Deterministic aggregate admission/bar service model for the optional live Lot pilot. Unselected careers retain their existing show and doors-snapshot rules.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/services.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/show-clock.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "show-clock.mjs",
+      "description": "Front of House show clock (0.5.0, docs/HUD.md \"2026-11-30 show clock\"). Pure: no DOM, no RNG, no timers.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/show-clock.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/show-timeline.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "show-timeline.mjs",
+      "description": "Front of House show timeline (0.5.0). Pure: no DOM, no RNG. Draws one night as segments on a 19:00 doors to 23:00 curfew axis, in game minutes from doors, plus the scripted feed beats.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/show-timeline.mjs",
       "open": null
     },
     {

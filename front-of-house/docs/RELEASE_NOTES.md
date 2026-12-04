@@ -5,13 +5,66 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.7.0 — 2026-12-01
+
+Festival day with a lineup draft: Split Acre now runs a whole day, 12:00 gates to 23:00 curfew, and you book the day acts on both stages. First milestone (B1) of the festival track, built ahead of the remaining longer-shows milestones (A2 to A7) at Dave's Dec 1 request.
+
+- Booking Split Acre now books a lineup. Your headliner closes the main stage (20:12 to 23:00) and your side act closes the side stage (19:15 to 22:30), on the same contracts as before.
+- **Lineup** (in Promote, and in the menu as **Festival lineup**) opens the board: stages as rows, the day as columns. The main stage has four day slots (12:30, 14:15, 16:00, 17:45) and the side stage three (13:00, 15:00, 17:00). Tap a slot, then a day act; drag an act onto a slot with a mouse; tap a booked act to move it (the acts swap). **Clear slot**, **Clear day** and **Suggest** (a draft that fits your cash and adds no clash) are beside the board. The lineup locks when the gates open.
+- Eight new fictional day acts across five scenes (Rock, Folk, Soul, Electronic, Pop). Each takes a flat fee, paid at opening with the site costs and shared between the stages by attendance, and adds day demand to the main act's. Price, ads and the 6,000 permit still cap tickets, so day acts help most under a weaker headliner.
+- Same scene, overlapping, on both stages is a clash: both acts draw half and the crowd score loses 3. Two same-scene closers clash too. Each scene beyond the closers' adds 1 to the crowd score (up to 4), and a warm-up in the closer's scene right before it adds 1 (up to 2).
+- Some day acts have riders that reuse the Festival touring support (CT-DEC-27): the VIP deck or the bus compound. Missing: half draw and −1.
+- Empty slots go to house DJs: no fee and no effect. A lineup with only the two closers settles exactly like the earlier bill.
+- Show: the day plays on the show clock from 12:00, about eleven minutes at 1× (under three at 4×), with one strip row per stage and a feed line as each act goes on. The evening model is unchanged: the incident, curfew, walk-ups and settlement still happen in the 19:00 to 23:00 night, and Skip to next decision still jumps to the incident.
+- Save: optional `booking.festival` version 2 (`slots: [{ stage, start, artistId, terms }]`), copied to `show.festival` at the gates; paid day fees stay authoritative on reload. Version 1 bills load and settle unchanged. Save schema stays 2 (CT-DEC-47).
+- Decision CT-DEC-49 (B1 scope) is provisional, with CT-DEC-46 A and CT-DEC-47 A, chosen under Dave's Dec 1 instruction; Dave can override.
+- Cache v105. `festival-lineup.mjs` joins the `sw.js` precache list. The sims still book version 1 bills, so the balance, tier and career baselines are byte-identical; FOH-BAL-02 pacing stays open for A7.
+
+## 0.5.0 — 2026-11-30
+
+The show clock: a night now lasts minutes instead of 12 seconds, and you control its pace. First slice (A1) of the longer-shows plan; one decision per night as before.
+
+- Show: the night runs on one clock, one game minute per second at 1×, so doors (19:00) to curfew (23:00) takes four minutes at 1×, two at 2× and one at 4×, in every room. **Pause**/**Play**, a **1× 2× 4×** switch and **Skip to next decision** sit on the Show card (in the Night tab on phones). The clock stops by itself at the incident and at the doors crew card.
+- A segment strip under the clock shows doors, the set and any curfew cut, with a playhead.
+- After your answer the act plays on to curfew on the same clock. The Settle sheet shows the clock, Play/Pause, the speeds and **Skip to curfew** beside **Open the settlement**; the settlement window opens when the night ends, as in 0.4.8.
+- Keys in a show: Space pauses or plays, [ and ] change the speed, N skips to the next decision (after the answer, to curfew). A controller's X pauses or plays and Y skips. The menu's key list has an "In a show" section.
+- The speed you pick is remembered on this device (with the other display preferences), not in the career save.
+- Reduced motion still opens the incident at once and the settlement right after the answer.
+- The opt-in Live services trial keeps its own clock (1×/4×/12×, +5 min) for now.
+- Decisions CT-DEC-42 (4 minutes at 1×) and CT-DEC-48 (Pause, 1×, 2×, 4× and Skip) are provisional, chosen under Dave's Nov 30 instruction; Dave can override.
+- Cache v104. `show-clock.mjs` and `show-timeline.mjs` join the `sw.js` precache list, like the other Front of House modules, so a first visit still works offline. Rules, balance, money movement and save schema 2 are unchanged; the balance, tier and career baselines are byte-identical.
+
+## 0.4.9 — 2026-11-30
+
+Presentation polish, a controller, and a steadier phone load, ported from #200 onto shipped 0.4.8 (0.4.6 save safety, 0.4.7 amenity advice and 0.4.8 journey fixes all kept).
+
+- Phones: the Book sheet no longer jumps when the game finishes loading. The loading note now floats over the lot, and the sheet appears once at its final height (lab CLS 0.27 → 0 at 375 and 390 px).
+- Look: the 3D lot has a deeper blue-hour night with a cool moon against the warm stage, and the stage wash drifts slowly between amber and warm red while an act plays (static with reduced motion). The board gets a soft vignette by day and a deeper edge during the show. Plates have a lit top edge and an accent line, fade in when a phase opens, and buttons ease between states. The strip ends in a thin house-light gradient, finished steps get a green number, and the cash, clock and readouts use fixed-width digits.
+- Controller: a standard gamepad (Xbox, PlayStation or similar) works in every phase. A presses the focused button (on the board in Build it places), B goes back like Esc, the D-pad or left stick moves between controls or moves the build cursor, LB/RB step through controls, X rotates, Y toggles the bulldozer, LT/RT zoom, View fits the lot, Start opens the menu, the left stick press focuses the lot and the right stick press turns the view. Every button sends the key from the same binding table, so pad and keyboard can't disagree. Nothing polls until a controller connects.
+- The menu's help is now "Keys, mouse and controller", with the controller list and a connected marker. The menu footer links the MixMash privacy note.
+- Cache v103. Rules, balance, money movement and save schema 2 are unchanged.
+
+## 0.4.8 — 2026-11-30
+
+Fixes from the 2026-11-25 first-time-player walkthrough, on top of 0.4.7's settlement amenity advice. Product questions from that walkthrough (night-one balance, build readiness, placement on phones, door-deal payouts, phone layout) are untouched and wait for Dave.
+
+- Show: answering the incident no longer jumps to the settlement about a second later. The act plays on to curfew at the same pace as before the incident, and the settlement window opens when the night ends. **Open the settlement** on the Settle sheet opens it at once. With reduced motion the settlement still opens straight away.
+- Build: a placement that worked says "Placed the stage at 9, 1." over the board instead of "Stage overlaps another object." (the armed tool's preview was being checked against the object it had just placed). Moving to another tile shows the usual preview and refusals again.
+- Build: the fence kit is required and its $150 is always part of Show cost so far, so the button now reads **Add fence** (its hint and spoken name say the cost is already counted) instead of "Fence +$150".
+- Build: pressing Escape, picking another tool or switching to Remove clears a placement refusal that belonged to the old tool.
+- Build: the "last used" or "answers last night's weakest part" ring on a tool is now a dashed amber outline, so it can't be mistaken for the selected tool (solid cyan).
+- Wording: object names keep their capitals inside sentences ("Placing the PA (small)", and in the settlement's amenity advice); touch screens say tap and mice say click; the Deals info button's spoken name starts with "Deals"; the bulldozer is the Remove tool in the help, status and messages, matching its button; save files are named by the player's local date, not UTC's.
+- Strip: below 1600 px a compact "Front of House" shows after the hub pills whenever the strip has room, and is read out only when it doesn't. The hub's own pills are unchanged.
+- Settlement: in the light theme, Sign & Continue uses white text on amber (6.85:1).
+- Cache v101. Rules, balance, money movement and save schema 2 are unchanged.
+
 ## 0.4.7: 2026-11-27
 
 Settlement explains measured bar service and restroom visits, uses effective bar capacity after a doors-rush reassignment, and flags when adding a facility would cut ticket capacity. Bar revenue, scoring and save schema 2 are unchanged. Cache v96.
 
 ## 0.4.6 — 2026-11-25
 
-Save safety and window fixes from the 2026-11-25 bug audit. (0.4.5 is the unmerged aesthetics draft, PR #200.)
+Save safety and window fixes from the 2026-11-25 bug audit. (PR #200's aesthetics, controller, phone-load and privacy-link work is planned as 0.4.9.)
 
 - A stored career this version cannot read is never loaded or overwritten. That covers a save from a newer version, a damaged save, a version 1 save whose conversion fails and a save the game fails to load. Its text is copied to `front_of_house_v1.backup` (or a timestamped backup key when that one is taken), autosave stays off, and a notice offers **Reload**, **Download the save** and **Start new**. Previously the page replaced it with a fresh game on load. When the shared save store reports its own `newer` or `corrupt` status (`loadResult()`, hub PR #206, now live), that also keeps the save; with an older store the game's own check decides.
 - A second tab that cannot read the save another tab wrote shows the same notice instead of writing its own game back. A tab whose notice is showing picks up a readable save written elsewhere.

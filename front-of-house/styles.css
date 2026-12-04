@@ -284,6 +284,37 @@ button.tile:hover:not(:disabled) { background: var(--border); }
 .crowd-now { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 #crowd-now { font-family: var(--font-mono); font-size: 1.3rem; font-weight: 800; color: var(--cyan); }
 
+/* Show clock (0.5.0): segment strip with a playhead, and Play/Pause, 1x/2x/4x, Skip. */
+.show-strip { position: relative; display: flex; height: 6px; margin: 4px 0 2px; border-radius: 3px; overflow: hidden; background: var(--border-strong); }
+.show-strip .seg { height: 100%; }
+.show-strip .seg-doors { background: color-mix(in srgb, var(--cyan) 45%, transparent); }
+.show-strip .seg-set { background: color-mix(in srgb, var(--amber) 70%, transparent); }
+.show-strip .seg-curfew, .show-strip .seg-after { background: repeating-linear-gradient(135deg, var(--border-strong) 0 3px, transparent 3px 6px); }
+.show-strip .playhead { position: absolute; top: -1px; bottom: -1px; left: 0; width: 2px; margin-left: -1px; background: var(--text); box-shadow: 0 0 0 1px var(--plate); }
+.show-clock { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+.show-clock .speed-set { display: inline-flex; gap: 0; }
+.show-clock .speed-set button { border-radius: 0; margin-left: -1px; min-width: 28px; font-family: var(--font-mono); }
+.show-clock .speed-set button:first-child { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.show-clock .speed-set button:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.show-clock button[aria-pressed='true'] { border-color: var(--cyan); background: rgba(0, 240, 255, 0.12); box-shadow: inset 0 0 0 1px var(--cyan); }
+.show-clock #show-play { min-width: 52px; }
+.show-clock button { min-height: 24px; padding: 1px 6px; font-size: 0.75rem; line-height: 1.2; white-space: nowrap; }
+/* .actions-plate button { padding: 10px } is more specific and would fatten Play/Pause,
+   1x/2x/4x and Skip, so the bottom-right plate covers more than 2% of the lot at
+   1024x700 (CI: 2.50%). Keep the compact clock chrome, and tighten it further at
+   the tightest desktop sizes where the diamond corners are smallest. */
+@media (min-width: 681px) { .actions-plate .show-clock button { padding: 1px 6px; min-height: 24px; } }
+@media (min-width: 681px) and (max-width: 1024px), (min-width: 681px) and (max-height: 700px) {
+  body[data-phase='show'] .actions-plate { gap: 4px; padding: 8px 10px; }
+  .actions-plate .show-clock { flex-wrap: nowrap; gap: 2px; }
+  .actions-plate .show-clock button { padding: 1px 5px; min-height: 22px; font-size: 0.7rem; }
+  .actions-plate .show-clock #show-play { min-width: 44px; }
+  .actions-plate .show-clock .speed-set button { min-width: 24px; }
+}
+.wind-down { display: grid; gap: 4px; margin: 4px 0; }
+.wind-down[hidden] { display: none; }
+.wind-down .timecode { font-size: 1.2rem; line-height: 1.3; }
+
 /* ---------- Windows ---------- */
 /* A document the player opens on purpose, over the dimmed board. */
 .win-layer {
@@ -558,6 +589,7 @@ figcaption { color: var(--text-muted); font-size: 0.75rem; margin-top: 4px; }
 #win[data-kind="settlement"] .settlement-change.cash { padding-left: 14px; border-left: 1px solid var(--settlement-line); }
 #win[data-kind="settlement"] .settlement-change.cash small { color: var(--settlement-muted); font-size: 0.65rem; }
 #win[data-kind="settlement"] .win-foot .primary { min-height: 44px; min-width: 150px; color: #171006; background: var(--amber); border-color: color-mix(in srgb, var(--amber) 70%, #000); }
+:root:not([data-theme='dark']) #win[data-kind="settlement"] .win-foot .primary { color: #fff; }
 .sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.05em; color: var(--text-muted); }
 .live { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); margin-right: 6px; }
 .meta-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; background: var(--panel); border: 1px solid var(--border); padding: 10px; border-radius: var(--radius); }
@@ -749,6 +781,9 @@ figcaption { color: var(--text-muted); font-size: 0.75rem; margin-top: 4px; }
   body[data-phase='show'] .card-plate h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   body[data-phase='show'] .panel { gap: 4px; padding: 6px 12px; }
   body[data-layout='hud'] .card-plate .show-status { font-size: 0.75rem; }
+  body[data-layout='hud'] .card-plate .show-strip { flex: 1 1 64px; align-self: center; height: 4px; margin: 0; }
+  .show-clock button { min-height: 44px; padding: 6px 8px; }
+  .show-clock .speed-set button { min-width: 44px; }
   body[data-layout='hud'] .sheet-controls:not([hidden]) {
     display: flex; gap: 2px; position: fixed; z-index: 15; right: 8px;
     bottom: calc(var(--board-bottom) + 8px);
@@ -1001,7 +1036,8 @@ body[data-phase='done'] .row.tight > button { min-width: 0; padding-inline: 4px;
   display: inline-block; padding: 0 6px; border: 1px solid var(--amber); border-radius: 999px;
   font-family: var(--font-mono); font-size: 0.66rem; letter-spacing: 0.03em; color: var(--amber); white-space: nowrap; vertical-align: middle;
 }
-.tile.ring:not(:has(input:checked)) { box-shadow: inset 0 0 0 2px var(--amber); }
+/* A suggestion ring is dashed so it never reads as a second selected tool (the selected tile is solid cyan). */
+.tile.ring:not(:has(input:checked)) { box-shadow: none; outline: 2px dashed var(--amber); outline-offset: -3px; }
 
 /* Equipment cards use the runtime PA model renders, with no independent scene or animation. */
 .pa-equipment-card { display: grid; grid-template-columns: minmax(100px, 42%) minmax(0, 1fr); align-items: center; gap: 16px; margin: 0 0 12px; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-alt); }
@@ -1068,6 +1104,74 @@ body[data-phase='done'] .row.tight > button { min-width: 0; padding-inline: 4px;
   body[data-phase='book'] .offer .choice { padding-block: 4px; }
 }
 
+/* ---------- 0.4.9 polish (docs/ART_DIRECTION.md section 5) ----------
+   Paint-only: colour, shadow, opacity and a grade over the board. Nothing here changes a
+   box's size or position, so the no-scroll fits and the HUD geometry are unchanged. */
+:root {
+  --accent-line: linear-gradient(90deg, var(--cyan), var(--coral) 55%, var(--amber));
+  --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+:root:not([data-theme='dark']) {
+  --plate-lift: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 8px 22px rgba(15, 23, 42, 0.18);
+}
+/* Numbers that tick (cash, clock, readouts) keep their width. */
+.meters dd, .timecode, .readouts dd, .count, .result-line { font-variant-numeric: tabular-nums; }
+
+/* The strip ends in a thin house-light gradient instead of a flat rule. */
+.topbar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: var(--accent-line); opacity: 0.55; pointer-events: none;
+}
+.stepper li { transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease; }
+.stepper li.done .num { color: var(--green); opacity: 1; }
+.stepper li[aria-current='step'] { background: color-mix(in srgb, var(--cyan) 10%, transparent); }
+
+/* Plates: a lit top edge, a softer drop, and a short fade when a phase mounts them. */
+.plate { box-shadow: var(--plate-lift); animation: foh-plate-in 180ms ease-out both; }
+.at-sheet { box-shadow: inset 0 2px 0 var(--cyan), var(--plate-lift); }
+.card-plate { box-shadow: inset 3px 0 0 var(--cyan), var(--plate-lift); }
+.incident-plate { box-shadow: inset 3px 0 0 var(--red), 0 0 0 1px rgba(239, 68, 68, 0.3), 0 10px 28px rgba(0, 0, 0, 0.5); }
+.win, .menu:not([hidden]) { animation: foh-plate-in 160ms ease-out both; }
+@keyframes foh-plate-in { from { opacity: 0; } }
+
+/* Buttons ease between states; the primary call to action glows a little more on hover. */
+button, .button { transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease, box-shadow 120ms ease; }
+button.primary:hover:not(:disabled) { box-shadow: 0 0 22px rgba(0, 240, 255, 0.38); }
+.choice:hover:not(:disabled) { border-color: var(--cyan); }
+
+/* A grade over the board, under every control: a soft vignette by day, a deeper blue-hour
+   edge during the show. One static layer that never takes a click. */
+.layout::before {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(ellipse 85% 80% at 50% 50%, transparent 62%, rgba(6, 10, 18, 0.28) 100%);
+}
+body[data-phase='show'] .layout::before {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 40%, rgba(255, 196, 120, 0.06), transparent 70%),
+    radial-gradient(ellipse 85% 80% at 50% 50%, transparent 55%, rgba(4, 6, 22, 0.42) 100%);
+}
+body[data-phase='loading'] .layout::before { background: none; }
+
+/* Boot: the loading note floats over the board, outside #panel. */
+.boot { position: fixed; z-index: 12; left: 50%; top: calc(var(--strip-h) + 24px); transform: translateX(-50%); pointer-events: none; }
+.boot .notice { margin: 0; padding: 8px 14px; background: var(--plate); border: 1px solid var(--plate-line); border-radius: 8px; font-family: var(--font-mono); font-size: 0.8rem; }
+body:not([data-phase='loading']) .boot { display: none; }
+
+/* Controller help in the menu. */
+.pad-note { margin: 0 0 4px; }
+.menu-keys .keys dt { font-variant-numeric: tabular-nums; }
+body[data-pad='on'] #pad-head::after { content: ' · connected'; color: var(--green); text-transform: none; letter-spacing: 0; }
+
+@media (max-width: 680px) {
+  /* CWV-01: until the first phase renders, the phone sheet stays out of layout, so it appears
+     once at its final height instead of growing from 44dvh (CLS 0.27 on every phone load). */
+  body[data-phase='loading'] .panel { display: none; }
+  .panel { box-shadow: inset 0 2px 0 color-mix(in srgb, var(--cyan) 70%, transparent), 0 -10px 28px rgba(0, 0, 0, 0.28); }
+  .plate, .at-sheet, .card-plate, .incident-plate { box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plate, .win, .menu:not([hidden]) { animation: none; }
+}
 /* Unreadable-save notice (#save-guard, game.js): non-blocking, above the HUD, below dialogs. */
 .save-guard {
   position: fixed; z-index: 24; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
@@ -1079,3 +1183,65 @@ body[data-phase='done'] .row.tight > button { min-width: 0; padding-inline: 4px;
 .save-guard .save-guard-backup { color: var(--text-muted); font-size: 0.85rem; }
 .save-guard-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .save-guard-actions button { min-height: 44px; }
+
+/* 0.4.8: a compact game name when the strip has room below 1600 px (fitBrand in game.js). */
+@media (min-width: 681px) and (max-width: 1599px) {
+  .topbar[data-brand='compact'] .brand { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; }
+  .topbar[data-brand='compact'] .brand h1 { font-size: 0.95rem; white-space: nowrap; }
+  .topbar[data-brand='compact'] .tagline { display: none; }
+}
+
+/* Festival lineup (B1, 0.7.0): a day strip with one row per stage, and the lineup board. */
+.show-strip.day { flex-direction: column; gap: 1px; background: transparent; }
+.show-strip.day .strip-row { display: flex; flex: 1 1 0; min-height: 0; border-radius: 2px; overflow: hidden; background: var(--border-strong); }
+.show-strip .seg-day { background: color-mix(in srgb, var(--green) 55%, transparent); }
+.show-strip .seg-gap { background: transparent; }
+.show-strip.day .row-second .seg-set { background: color-mix(in srgb, var(--amber) 45%, transparent); }
+.lineup-board { display: flex; flex-direction: column; gap: 6px; }
+.lineup-axis, .lineup-track { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 2px; }
+.lineup-axis { margin-left: 52px; font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted); }
+.lineup-row { display: flex; align-items: stretch; gap: 6px; }
+.lineup-stage { flex: none; width: 46px; align-self: center; font-size: 0.74rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+.lineup-track { flex: 1 1 auto; min-width: 0; }
+.lineup-slot, .lineup-act {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-width: 0; min-height: 44px;
+  padding: 4px 6px; text-align: left; line-height: 1.15; border-left-width: 3px;
+}
+.lineup-slot b { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; }
+.lineup-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; }
+.lineup-slot small, .lineup-act small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.66rem; opacity: 0.85; }
+.lineup-slot:not(.filled) { border-style: dashed; opacity: 0.8; }
+.lineup-slot.closer { background: color-mix(in srgb, var(--amber) 16%, var(--panel)); cursor: default; }
+.lineup-slot[aria-pressed='true'] { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.lineup-slot.warn { border-color: var(--red); }
+.lineup-slot.warn small { color: var(--red); opacity: 1; }
+.lineup-acts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.lineup-act[aria-current='true'] { opacity: 0.7; }
+.lineup-act .lineup-on { color: var(--cyan); opacity: 1; }
+.lineup-tools { align-items: center; flex-wrap: wrap; }
+.lineup-tools .hint { flex: 1 1 200px; margin: 0; font-size: 0.74rem; }
+.lineup-issues { margin: 6px 0 0; padding-left: 18px; color: var(--red); font-size: 0.8rem; }
+p.lineup-issues { padding-left: 0; }
+.scene-rock { border-left-color: #e0564b; }
+.scene-folk { border-left-color: #c8a24a; }
+.scene-soul { border-left-color: #c46bd6; }
+.scene-electronic { border-left-color: #3fb6e8; }
+.scene-pop { border-left-color: #5fcf7a; }
+.lineup-board.fixed .lineup-slot { cursor: default; }
+@media (max-width: 680px) {
+  .lineup-axis { display: none; }
+  .lineup-row { flex-direction: column; gap: 4px; }
+  .lineup-stage { width: auto; align-self: flex-start; }
+  .lineup-track { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .lineup-track .lineup-slot { grid-column: auto !important; }
+  .lineup-acts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+  .lineup-slot, .lineup-act { min-height: 44px; padding: 3px 6px; }
+  #win[data-kind='lineup'] .win-body { gap: 6px; padding: 6px 10px 8px; }
+}
+#win[data-kind='lineup'] .tab-off { display: none !important; }
+#win[data-kind='lineup'] .tabbar { display: flex; gap: 4px; flex: none; order: 0; }
+#win[data-kind='lineup'] .tabbar button { flex: 1; min-width: 0; min-height: 36px; padding: 6px 4px; }
+#win[data-kind='lineup'] .tabbar [aria-selected='true'] { color: var(--cyan); border-color: var(--cyan); background: var(--panel); }
+#win[data-kind='lineup'] .development-summary { margin: 0; font-family: var(--font-mono); font-size: 0.74rem; }
+#win[data-kind='lineup'] .lineup-board-tab { display: flex; flex-direction: column; gap: 8px; }
+@media (pointer: coarse) { #win[data-kind='lineup'] .drag-hint { display: none; } }

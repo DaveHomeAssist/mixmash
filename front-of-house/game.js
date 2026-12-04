@@ -7,7 +7,7 @@
 import * as D from './data.mjs';
 import { equipmentCardInfo, SITE_CARD_TYPES } from './equipment-cards.mjs';
 import {
-  amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor,
+  amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor, festivalLineupFor, lineupEffectsFor,
   careerProgress, completedShows, migrateSave, normalizeState, offersFor, presaleSplit, rollShow, settlementFor, liveServicesFor, liveIncidentMinute, liveArrivalPlan, liveAccessFor, liveEndMinute,
   settlementPayout, sanitationPlanFor, equipmentFor, equipmentPlanFor, careerLedgerFor, heldRunFor, seatingPlanFor, seatingForecastFor, ticketingPlanFor, ticketingForecastFor, researchFor, researchEffectsFor, researchNightFor, showPreview, sightlineTiles, termsFor, upfrontFor, validatePlacement, venueSpec,
 } from './engine.mjs';
@@ -18,16 +18,23 @@ import { RESEARCH_COMMAND_LIMIT, researchRefundFor } from './research.mjs';
 import { LOOK } from './board.js';
 import { createSiteMap } from './site-map.mjs';
 import { createBoardAdapter } from './board-adapter.mjs';
-import { binding, matches } from './controls.mjs';
+import { binding, matches, padIntent, PAD_BUTTONS } from './controls.mjs';
 import { FRONT_OF_HOUSE_RELEASE } from './version.mjs';
 import { advisoryFor, observedAmenityLines } from './advisory.mjs';
 import { bandArt, venueArt } from './menu-art.mjs';
 import { createOpening } from './opening.mjs';
-import { bumpHint, clearPrefs, defaultPrefs, loadPrefs, rememberAct, rememberIncident, rememberRoom, rememberTab, savePrefs, setSuggest, setView, TAB_PHASES } from './prefs.mjs';
+import { bumpHint, clearPrefs, defaultPrefs, loadPrefs, rememberAct, rememberIncident, rememberRoom, rememberTab, savePrefs, setShowSpeed, setSuggest, setView, TAB_PHASES } from './prefs.mjs';
+import { clockAt, createShowClock, pauseClock, resumeClock, seekClock, setClockSpeed, shiftClock } from './show-clock.mjs';
+import { showTimeline, festivalDayTimeline, clockLabel } from './show-timeline.mjs';
+import { lineupSlots, lineupSets, clashPenalty, genreFit, suggestLineup, sceneOf, actName, dayClock } from './festival-lineup.mjs';
 import { bookSuggestions, buildSuggestion, hasPlacementRule, incidentSuggestion, legalTiles, nextShowPreview, promoteSuggestion } from './anticipate.mjs';
 
-const PLAY_SECONDS = 12; // show-night playback length up to curfew
-const AFTER_SECONDS = 3; // playback after the incident is answered
+// Show night plays on one show clock (show-clock.mjs, D.SHOW_CLOCK): one game minute per second
+// at 1x, so doors to curfew is four minutes in every room, with Pause, 1x/2x/4x and Skip to the
+// next decision. After the incident the rest of the night plays on the same clock, so the act is
+// seen through to curfew; the settlement window waits for it (or for Skip to curfew or Open the
+// settlement). Presentation only: the engine has already decided the night.
+const NIGHT = D.SHOW_CLOCK.nightMinutes;
 const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const liveServicesPilot = new URLSearchParams(window.location.search).get('live-services') === '1';
 const lotNightSlice = new URLSearchParams(window.location.search).get('night-slice') === '1';
@@ -77,7 +84,7 @@ const SUGGEST_TEXT = {
   apply: 'Apply',
   applied: 'Applied last show’s price and ads. Nothing is paid until you open the doors.',
   backAddExits: 'Back to Build: add exits',
-  legalTiles: 'Outlined tiles accept it; nothing is placed until you click one.',
+  get legalTiles() { return `Outlined tiles accept it; nothing is placed until you ${tapWord()} one.`; },
   phoneRenderer: 'Switch between 3D and 2D in Menu → Camera.',
   nextShow: 'Next:',
   forgot: 'Forgot suggestions and view settings. Your game is unchanged.',
@@ -98,6 +105,15 @@ const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const adTotal = (ads) => D.AD_CHANNELS.reduce((s, c) => s + (ads[c] || 0), 0);
 const label = (type) => D.OBJECT_TYPES[type].label;
+// Save files are named by the player's own calendar day, not UTC's.
+const localDateStamp = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// A label inside a sentence: 'Stage' becomes 'stage', but 'PA (small)' and 'VIP deck' keep their capitals.
+const lowerLabel = (text) => /^[A-Z]{2}/.test(text) ? text : text.charAt(0).toLowerCase() + text.slice(1);
+const inline = (type) => lowerLabel(label(type));
+// Touch screens tap; mice click. Copy that tells the player what to do uses the right verb.
+const coarseQuery = window.matchMedia ? window.matchMedia('(pointer: coarse)') : { matches: false };
+const isTouch = () => coarseQuery.matches || (navigator.maxTouchPoints > 0 && window.matchMedia?.('(max-width: 680px)').matches);
+const tapWord = (capital = false) => { const w = isTouch() ? 'tap' : 'click'; return capital ? w[0].toUpperCase() + w.slice(1) : w; };
 
 const el = {
   panel: $('#panel'),
@@ -237,7 +253,7 @@ function showSaveGuard() {
       else if (kind === 'download' && saveLock) {
         const link = document.createElement('a');
         link.href = URL.createObjectURL(new Blob([saveLock.text + '\n'], { type: 'text/plain' }));
-        link.download = `front-of-house-unreadable-save-${new Date().toISOString().slice(0, 10)}.txt`;
+        link.download = `front-of-house-unreadable-save-${localDateStamp()}.txt`;
         document.body.append(link); link.click(); link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 1000);
       } else if (kind === 'new' && saveLock) {
@@ -367,6 +383,7 @@ function render() {
 function renderTop() {
   syncToolKeys();
   $('#stages-menu').hidden = state.venue.id !== 'festival' && !state.stagesNotice;
+  $('#lineup-menu').hidden = !festivalLineupFor(state);
   $('#seating-menu').hidden = !(seatingPlanFor(state) || state.seatingNotice || roomProfileFor(state.venue) || state.roomNotice || state.supportNotice || festivalSupportFor(state.venue) || state.venue.objects.some(o => o.type === 'delay'));
   $('#seating-menu').textContent = state.venue.id !== 'amphitheater' ? 'Sound and views' : 'Seats and lawn';
   $('#held-run-menu').hidden = !(state.booking.run || state.show?.run || state.runNotice);
@@ -419,7 +436,7 @@ function mount() {
   closeWindow({ focus: false });
   const heading = el.panel.querySelector('h2');
   if (heading) heading.setAttribute('tabindex', '-1');
-  if (state.phase === 'settle') openSettlement($('#open-settlement'));
+  if (state.phase === 'settle' && !ui.holdSettlement) openSettlement($('#open-settlement'));
   syncTabs(el.panel, state.phase);
   if (state.phase === 'build' && ui.pendingTool) {
     const type = ui.pendingTool;
@@ -478,7 +495,7 @@ function bookOpener() {
 function dealAction(artistId, deal, secondId = bookOpener() || undefined) {
   const room = state.venue.id;
   return { type: 'chooseDeal', deal, artistId, secondId, nights: state.booking.nights || 1,
-    ...(room === 'festival' ? { stagePolicy: 1, festivalPolicy: 1, roomPolicy: 1, curfewPolicy: 1, supportPolicy: 1 } : {}),
+    ...(room === 'festival' ? { stagePolicy: 1, festivalPolicy: 2, roomPolicy: 1, curfewPolicy: 1, supportPolicy: 1 } : {}),
     ...(room === 'club' ? { roomPolicy: 1 } : {}),
     ...(room === 'amphitheater' ? { seatingPolicy: 1, roomPolicy: 1, curfewPolicy: 1 } : {}),
     ...(room === 'amphitheater' && state.booking.nights > 1 ? { runPolicy: 1 } : {}) };
@@ -541,7 +558,7 @@ function bookPanel() {
         <p class="eyebrow">Show ${completedShows(state) + 1} · ${esc(spec.name)}</p>
         <h2>Book the act</h2>
       </div>
-      <button type="button" class="info-btn" data-act="deal-help" aria-label="How the deals work">ⓘ Deals</button>
+      <button type="button" class="info-btn" data-act="deal-help" aria-label="Deals: how the deals work">ⓘ Deals</button>
       ${spec.secondStage ? '<button type="button" class="info-btn" data-act="stages-open" id="stage-bill">Stage bill</button>' : ''}
     </div>
     <p id="msg" class="message" aria-live="polite"></p>
@@ -603,9 +620,9 @@ function syncToolKeys() {
 // Where a tool may go, for the tool card: the rules the engine would otherwise only refuse.
 function toolWhere(type) {
   const t = D.OBJECT_TYPES[type];
-  if (t.edge) return `Click a tile on the ${venueSpec(state.venue).id === 'lot' ? 'lot' : 'room'} edge.`;
-  if (t.paTier) return 'Click a tile touching the stage.';
-  return 'Click a tile for its top corner.';
+  if (t.edge) return `${tapWord(true)} a tile on the ${venueSpec(state.venue).id === 'lot' ? 'lot' : 'room'} edge.`;
+  if (t.paTier) return `${tapWord(true)} a tile touching the stage.`;
+  return `${tapWord(true)} a tile for its top corner.`;
 }
 
 function toolFacts(type) {
@@ -648,7 +665,7 @@ function buildPanel() {
     </div>
     <div class="plate at-bl tools-plate" role="group" aria-label="Object to place" data-tab="Tools">
       <div class="tiles"><button type="button" class="tile" data-act="select" id="select-btn" aria-pressed="false" title="Select · Escape cancels placement"><span class="tile-glyph" aria-hidden="true">↖</span><span class="tile-name">Select</span></button>${tiles}
-        <button type="button" class="tile" data-act="bulldoze" id="doze-btn" aria-pressed="false" title="Bulldoze · key ${binding('bulldoze').keysLabel}">
+        <button type="button" class="tile" data-act="bulldoze" id="doze-btn" aria-pressed="false" title="Remove · key ${binding('bulldoze').keysLabel}">
           <span class="tile-key" aria-hidden="true">${binding('bulldoze').keysLabel}</span><span class="tile-glyph" aria-hidden="true">✕</span><span class="tile-name">Remove</span>
         </button>
         <button type="button" class="tile" data-act="rotate" title="Rotate · key ${binding('rotate').keysLabel}">
@@ -740,8 +757,11 @@ function updateBuild() {
   $('#rot-glyph').textContent = ARROWS[ui.rot];
   const fence = state.venue.objects.some((o) => o.type === 'fence');
   const fenceBtn = $('#fence-btn');
-  fenceBtn.textContent = fence ? 'Fence ✓' : `Fence +${money(D.FENCE_KIT)}`;
-  fenceBtn.setAttribute('aria-label', fence ? 'Remove the fence kit' : `Add the fence kit, ${money(D.FENCE_KIT)}`);
+  // The fence kit is required and its cost is always in Show cost so far, so the button
+  // must not promise an extra charge that never appears.
+  fenceBtn.textContent = fence ? 'Fence ✓' : 'Add fence';
+  fenceBtn.title = `Fence kit, required: ${money(D.FENCE_KIT)}, already in Show cost so far.`;
+  fenceBtn.setAttribute('aria-label', fence ? 'Fence kit added. Remove the fence kit' : `Add fence: the required fence kit, ${money(D.FENCE_KIT)}, already in Show cost so far`);
   fenceBtn.setAttribute('aria-pressed', fence ? 'true' : 'false');
   $('#confirm-build').disabled = !v.ready;
   $('#undo-btn').disabled = !history.undo.length;
@@ -753,9 +773,9 @@ function updateBuild() {
   const selecting = ui.tool === 'select';
   $('#select-btn').setAttribute('aria-pressed', String(selecting));
   $('#select-btn').classList.toggle('on', selecting);
-  $('#tool-info').textContent = selecting ? 'Select: click an object to inspect it. Choose a tool to place; Escape returns here.' : dozing
-    ? 'Bulldozing: click or drag across anything you want gone. B places again.'
-    : `Placing the ${label(ui.tool).toLowerCase()}: ${toolFacts(ui.tool)}${ui.tool === 'stage' ? `, facing ${FACING[ui.rot]}` : ''}. ${toolWhere(ui.tool)}`;
+  $('#tool-info').textContent = selecting ? `Select: ${tapWord()} an object to inspect it. Choose a tool to place; Escape returns here.` : dozing
+    ? `Removing: ${tapWord()} or drag across anything you want gone. B places again.`
+    : `Placing the ${inline(ui.tool)}: ${toolFacts(ui.tool)}${ui.tool === 'stage' ? `, facing ${FACING[ui.rot]}` : ''}. ${toolWhere(ui.tool)}`;
   updateBuildSuggest();
   if (win.kind === 'lot') refreshWindow(lotDetailsHtml());
 }
@@ -812,7 +832,7 @@ function lotDetailsHtml() {
   const place = (o) => (D.OBJECT_TYPES[o.type].kit ? 'around the lot' : `${o.x}, ${o.y}${o.type === 'stage' ? `, facing ${FACING[o.rot]}` : ''}`);
   const rows = [...groups].map(([type, list]) => `
       <li><span class="obj-name">${esc(label(type))} <span class="count">×${list.length}</span></span>
-        <span class="obj-places">${list.map(({ o, i }) => `<button type="button" class="chip" data-act="remove" data-index="${i}" aria-label="Remove the ${esc(label(type).toLowerCase())} at ${place(o)}">${place(o)} ✕</button>`).join('')}</span></li>`).join('');
+        <span class="obj-places">${list.map(({ o, i }) => `<button type="button" class="chip" data-act="remove" data-index="${i}" aria-label="Remove the ${esc(inline(type))} at ${place(o)}">${place(o)} ✕</button>`).join('')}</span></li>`).join('');
   return `
     <section aria-labelledby="ready-title">
       <h3 id="ready-title">Readiness</h3>
@@ -837,7 +857,15 @@ function objectIndexAt(x, y) {
   return -1;
 }
 
+// A refusal belongs to the tool that was refused; leaving that tool clears it.
+function clearRefusal() {
+  const msg = $('#msg');
+  if (ui.refusal && msg && msg.textContent === ui.refusal) say('');
+  ui.refusal = null;
+}
+
 function selectTool() {
+  clearRefusal();
   ui.tool = 'select';
   ui.selection = null;
   ui.dozing = false;
@@ -892,13 +920,19 @@ function placeAt(tile) {
     // The tool stays chosen, so the next tap can try a better tile.
     const text = refusalText(error);
     say(text, 'error');
+    ui.refusal = text;
     el.boardStatus.textContent = text;
     document.querySelectorAll('input[name="tool"]').forEach((input) => { input.checked = input.value === ui.tool; });
     return false;
   }
+  // The tile just filled is not a refusal: until the pointer moves on, the board says what was
+  // placed instead of warning that the armed tool's ghost overlaps the new object.
+  ui.justPlaced = { x: tile.x, y: tile.y };
   act({ type: 'place', object: { type, x: tile.x, y: tile.y, rot: ui.rot } }, { quiet: true });
   const blocked = sight().blocked.size - blockedBefore;
-  say(`Placed the ${label(type).toLowerCase()} at ${tile.x}, ${tile.y}.${blocked > 0 ? ` It blocks the stage view from ${blocked} more tile${blocked === 1 ? '' : 's'}.` : ''}`);
+  const placed = `Placed the ${inline(type)} at ${tile.x}, ${tile.y}.`;
+  say(`${placed}${blocked > 0 ? ` It blocks the stage view from ${blocked} more tile${blocked === 1 ? '' : 's'}.` : ''}`);
+  el.boardStatus.textContent = placed;
   return true;
 }
 
@@ -908,10 +942,11 @@ function doze(tile) {
   const i = objectIndexAt(tile.x, tile.y);
   if (i < 0) return;
   const type = state.venue.objects[i].type;
-  if (act({ type: 'remove', index: i }, { quiet: true })) say(`Bulldozed the ${label(type).toLowerCase()}.`);
+  if (act({ type: 'remove', index: i }, { quiet: true })) say(`Removed the ${inline(type)}.`);
 }
 
 function toggleBulldoze() {
+  clearRefusal();
   ui.selection = null;
   if (ui.tool === 'bulldoze') ui.tool = ui.placeTool || 'stage';
   else {
@@ -920,7 +955,7 @@ function toggleBulldoze() {
   }
   document.querySelectorAll('input[name="tool"]').forEach((input) => { input.checked = input.value === ui.tool; });
   el.boardStatus.textContent = ui.tool === 'bulldoze'
-    ? 'Bulldozer. Click or drag across an object to remove it. B places again. The fence kit stays on its button.'
+    ? `Remove tool. ${tapWord(true)} or drag across an object to remove it. B places again. The fence kit stays on its button.`
     : ui.tool === 'select' ? 'Select an object to inspect it.' : `Placing: ${label(ui.tool)}.`;
   if (state.phase === 'build') updateBuild();
   draw();
@@ -943,7 +978,7 @@ function removeAt(tile) {
   const i = objectIndexAt(tile.x, tile.y);
   if (i < 0) { say('Nothing to remove on that tile.'); return; }
   const type = state.venue.objects[i].type;
-  if (act({ type: 'remove', index: i }, { quiet: true })) say(`Removed the ${label(type).toLowerCase()}.`);
+  if (act({ type: 'remove', index: i }, { quiet: true })) say(`Removed the ${inline(type)}.`);
 }
 
 function describeTile(tile) {
@@ -1005,6 +1040,7 @@ function promotePanel() {
       ${spec.id === 'lot' ? '<button type="button" data-act="live-settings" id="live-settings">Live services: Off</button>' : ''}
       ${seatingPlanFor(state) ? '<button type="button" data-act="seating-open" id="seating-settings">Seats and lawn</button>' : ''}
       ${stagePlanFor(state) ? '<button type="button" data-act="stages-open" id="stage-settings">Stage accounts</button>' : ''}
+      ${festivalLineupFor(state) ? `<button type="button" data-act="lineup-open" id="lineup-settings">Lineup ${lineupEffectsFor(state).filled}/${lineupSlots(state.venue).filter((x) => !x.closer).length}</button>` : ''}
       ${spec.id === 'club' ? '<button type="button" data-act="ticketing-open" id="ticketing-settings">Ticketing: Direct</button>' : ''}
       ${spec.id === 'lot' ? '<button type="button" data-act="food-settings" id="food-settings">Facilities</button>' : ''}
       <button type="button" class="primary" data-act="confirm-promo" id="confirm-promo">Open doors</button>
@@ -1106,6 +1142,7 @@ function showPanel() {
       <p class="eyebrow">Show night · ${esc(venueSpec(state.venue).name)}</p>
       <h2>Show night</h2>
       <p class="timecode" id="clock" aria-label="Show clock">19:00</p>
+      ${showStrip()}
       <p class="show-status" id="show-status"></p>
       <p id="msg" class="message" aria-live="polite"></p>
     </div>
@@ -1117,8 +1154,36 @@ function showPanel() {
         <button type="button" data-act="locate-incident" id="locate-incident" hidden>Locate equipment</button>
       </div>
       <p class="hint" id="rush-now" hidden></p>
-      <button type="button" data-act="skip" id="skip-btn">Skip to the problem</button>
+      ${showClockControls('show')}
     </div>`;
+}
+
+// The segment strip under the clock: doors, the set, and any curfew cut, 19:00 to 23:00, with a
+// playhead. Drawn from the timeline (show-timeline.mjs); decorative, the clock text is the value.
+function showStrip(timeline = ui.play?.timeline) {
+  const segments = timeline ? timeline.segments : [{ id: 'doors', start: 0, end: D.SET_SCHEDULE.start, label: 'Doors' }, { id: 'set', start: D.SET_SCHEDULE.start, end: NIGHT, label: 'Set' }];
+  const total = timeline?.minutes ?? NIGHT;
+  const segs = (list) => list.map((g) => `<span class="seg seg-${g.id}${g.scene ? ` scene-${g.scene}` : ''}" style="width:${((g.end - g.start) / total * 100).toFixed(2)}%" title="${esc(g.label)}"></span>`).join('');
+  // B1: a lineup day draws one thin row per stage (main above side) in the same strip height.
+  if (timeline?.rows) return `<div class="show-strip day" id="show-strip" aria-hidden="true">${timeline.rows.map((row) => `<span class="strip-row row-${row.stage}">${segs(row.segments)}</span>`).join('')}<span class="playhead" id="show-playhead"></span></div>`;
+  return `<div class="show-strip" id="show-strip" aria-hidden="true">${segs(segments)}<span class="playhead" id="show-playhead"></span></div>`;
+}
+
+// Play/Pause, 1x/2x/4x and the skip. In the show the skip goes to the next decision; in the
+// wind-down after the answer it goes to curfew.
+function showClockControls(context) {
+  const skip = context === 'show'
+    ? '<button type="button" data-act="skip" id="skip-btn">Skip to next decision</button>'
+    : '<button type="button" data-act="skip-curfew" id="skip-curfew">Skip to curfew</button>';
+  return `<div class="show-clock" role="group" aria-label="Show clock controls">
+        <button type="button" data-act="show-play" id="show-play" aria-pressed="false">Pause</button>
+        <span class="speed-set" role="group" aria-label="Show speed">${D.SHOW_CLOCK.speeds.map((n) => `<button type="button" data-act="show-speed" data-speed="${n}" aria-pressed="${n === showSpeed()}">${n}×</button>`).join('')}</span>
+        ${skip}
+      </div>`;
+}
+
+function showSpeed() {
+  return D.SHOW_CLOCK.speeds.includes(prefs.show?.speed) ? prefs.show.speed : D.SHOW_CLOCK.defaultSpeed;
 }
 
 function facilitySettings() {
@@ -1252,6 +1317,17 @@ function clock(p) {
   const minutes = 19 * 60 + Math.round(p * 240);
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 }
+// The playback clock text: a festival lineup day counts from 12:00 gates, a night from 19:00 doors.
+const playMinutes = (play = ui.play) => play?.timeline?.minutes ?? NIGHT;
+const playClock = (play = ui.play, minute = play.p * playMinutes(play)) => clockLabel(minute, play?.timeline?.base ?? 19 * 60);
+
+// B1: the show's timeline. A version 2 lineup plays the whole Split Acre day (festivalDayTimeline);
+// every other show plays the 19:00 to 23:00 night. Night facts (set time, incident) are shared.
+function playTimeline(incidentNightMinute, incidentLabel = null) {
+  const lineup = festivalLineupFor(state), setTime = setTimeFor(state);
+  if (lineup) return festivalDayTimeline({ sets: lineupSets(lineup), setTime, incidentMinute: incidentNightMinute, incidentLabel });
+  return showTimeline({ actName: artistFor(state.booking.artistId).name, setTime, incidentMinute: incidentNightMinute, incidentLabel });
+}
 
 function startPlayback() {
   stopPlayback();
@@ -1267,9 +1343,13 @@ function startPlayback() {
   const preview = showPreview(state);
   // The incident shown is the room's (incidentFor), so time it by that incident's window.
   const at = state.show ? incidentAtFor(state.show.incidentId, roll.timing) : roll.incidentAt;
-  ui.play = { start: performance.now(), at, p: 0, beats: 0, preview: preview.attendance, after: null };
+  const timeline = playTimeline(at * NIGHT, D.INCIDENTS[state.show?.incidentId]?.label);
+  ui.play = { clock: newShowClock(0, performance.now(), timeline.minutes), timeline, at, atMinute: (timeline.offset || 0) + at * NIGHT, endMinute: timeline.end, minute: 0, shown: -1,
+    p: 0, beats: 0, preview: preview.attendance, outlook: preview.satisfaction, after: null, userPaused: false };
+  const strip = $('#show-strip'); if (strip) strip.outerHTML = showStrip(timeline);
+  updateShowClock();
   $('#show-status').textContent = `Crowd outlook ${preview.satisfaction}/100 · before incidents`;
-  feedLine(`Doors open. ${preview.presale} people already hold tickets.`);
+  feedLine(timeline.base !== undefined ? `Gates open at ${dayClock(timeline.base)}. ${preview.presale} people already hold tickets.` : `Doors open. ${preview.presale} people already hold tickets.`);
   if (state.show && state.show.pilotCrew === null) { reachDoorsChoice(); return; }
   if (state.show && (state.show.pilotCrew === 'bar' || state.show.pilotCrew === 'gate')) {
     const r = preview.doorRush;
@@ -1277,11 +1357,105 @@ function startPlayback() {
     if (rush && r) { rush.hidden = false; rush.textContent = `Projected rush: ${r.waiting} queued · ${r.lostWalkups} leave · Bar cap: ${r.barCapacity}`; }
   }
   if (reduceMotion) {
-    ui.play.p = at;
+    setShowMinute(ui.play, ui.play.atMinute);
     reachIncident();
     return;
   }
+  syncShowClock();
   loop();
+}
+
+function newShowClock(minute, now = performance.now(), minutes = NIGHT) {
+  return createShowClock({ minutes, secondsPerMinute: D.SHOW_CLOCK.secondsPerMinute, speed: showSpeed(), now, minute, paused: true });
+}
+
+// The clock's reading now, held at the decision or curfew (frames may lag behind it).
+function liveShowMinute(play) {
+  const minute = clockAt(play.clock, performance.now()).minute;
+  if (state.phase === 'show' && !play.paused) return Math.min(play.atMinute, minute);
+  if (windingDown(play)) return Math.min(play.endMinute, minute);
+  return play.minute;
+}
+
+// The wind-down after the incident answer is still running (the settlement is held or not).
+const windingDown = (play = ui.play) => !!(play && !play.live && play.after && !play.after.done);
+
+// The clock runs unless a decision is open (play.paused), the player paused it, or the night is over.
+function syncShowClock(now = performance.now()) {
+  const play = ui.play;
+  if (!play || play.live || !play.clock) return;
+  const run = !play.userPaused && ((state.phase === 'show' && !play.paused) || windingDown(play));
+  play.clock = run ? resumeClock(play.clock, now) : pauseClock(play.clock, now);
+  updateShowClock();
+}
+
+// Move the presentation to a minute: share, feed beats, clock text (only when the minute changes).
+function setShowMinute(play, minute) {
+  play.minute = minute;
+  play.p = minute / playMinutes(play);
+  const beats = play.timeline.beats;
+  while (play.beats < beats.length && minute >= beats[play.beats].minute) {
+    const b = beats[play.beats];
+    if (b.text && state.phase === 'show' && b.id !== 'incident' && b.id !== 'curfew') feedLine(b.text);
+    play.beats += 1;
+  }
+  if (Math.floor(minute) !== play.shown) { play.shown = Math.floor(minute); updateShowClock(); }
+}
+
+// Clock text, playhead and control states. Runs on a new minute or a control change, not per frame.
+function updateShowClock() {
+  const play = ui.play;
+  if (!play || play.live) return;
+  const c = $('#clock'); if (c) c.textContent = playClock(play);
+  const head = $('#show-playhead'); if (head) head.style.left = `${(Math.min(1, play.p) * 100).toFixed(2)}%`;
+  const deciding = state.phase === 'show' && play.paused;
+  const over = state.phase !== 'show' && !windingDown(play);
+  const pause = $('#show-play');
+  if (pause) {
+    pause.textContent = play.userPaused ? 'Play' : 'Pause';
+    pause.setAttribute('aria-pressed', String(!!play.userPaused));
+    pause.disabled = deciding || over;
+  }
+  for (const b of el.panel.querySelectorAll('[data-act="show-speed"]')) b.setAttribute('aria-pressed', String(Number(b.dataset.speed) === play.clock.speed));
+  const skipCurfew = $('#skip-curfew'); if (skipCurfew) skipCurfew.disabled = over;
+  const wind = $('#wind-down');
+  if (wind && over) wind.hidden = true;
+  const status = $('#show-status');
+  if (status && state.phase === 'show' && !deciding) status.textContent = `${play.userPaused ? 'Paused' : `Running ${play.clock.speed}×`} · crowd outlook ${play.outlook}/100 before incidents`;
+  const windStatus = $('#wind-status');
+  if (windStatus && windingDown(play)) windStatus.textContent = `${play.userPaused ? 'Paused' : `Playing to curfew at ${play.clock.speed}×`} · ends ${playClock(play, play.endMinute)}`;
+}
+
+function toggleShowPause() {
+  const play = ui.play;
+  if (!play || play.live || (state.phase === 'show' && play.paused) || (state.phase !== 'show' && !windingDown(play))) return;
+  play.userPaused = !play.userPaused;
+  syncShowClock();
+  say(play.userPaused ? 'Show paused.' : `Show playing at ${play.clock.speed}×.`);
+  if (!ui.raf) loop();
+}
+
+function setShowSpeedTo(speed) {
+  if (!D.SHOW_CLOCK.speeds.includes(speed)) return;
+  updatePrefs(setShowSpeed(prefs, speed));
+  const play = ui.play;
+  if (play && !play.live && play.clock) play.clock = setClockSpeed(play.clock, speed, performance.now());
+  updateShowClock();
+  say(`Show speed ${speed}×.`);
+}
+
+function stepShowSpeed(step) {
+  const speeds = D.SHOW_CLOCK.speeds, at = speeds.indexOf(ui.play?.clock?.speed ?? showSpeed());
+  setShowSpeedTo(speeds[Math.min(speeds.length - 1, Math.max(0, at + step))]);
+}
+
+// After the answer: play the rest of the night at once and open the held settlement.
+function skipToCurfew() {
+  const play = ui.play;
+  if (!windingDown(play)) return;
+  play.clock = seekClock(play.clock, play.endMinute, performance.now());
+  play.after.start = -Infinity; // an explicit skip needs no minimum wind-down
+  if (!ui.raf) loop();
 }
 
 // Show-night clocks run on wall time; while the tab is hidden no frames run, so the hidden time
@@ -1295,7 +1469,7 @@ document.addEventListener('visibilitychange', () => {
   const play = ui.play;
   if (!play || !(away > 0)) return;
   if (play.live) { if (Number.isFinite(play.last)) play.last += away; }
-  else if (Number.isFinite(play.start)) play.start += away;
+  else if (play.clock) play.clock = shiftClock(play.clock, away);
   if (play.after && !play.after.done && Number.isFinite(play.after.start)) play.after.start += away;
 });
 
@@ -1308,9 +1482,11 @@ function stopPlayback() {
 // crowd transition, so the board rests on the signed attendance.
 function endPlayback() {
   stopPlayback();
+  ui.holdSettlement = false;
   if (ui.play && ui.play.after) {
     ui.play.after.done = true;
-    ui.play.p = ui.play.end ?? 1;
+    ui.play.p = ui.play.endMinute / playMinutes(ui.play);
+    ui.play.minute = ui.play.endMinute;
   }
 }
 
@@ -1328,22 +1504,27 @@ function loop() {
       if (state.phase === 'show' && !play.paused) loop();
       return;
     }
+    const now = performance.now(), minute = clockAt(play.clock, now).minute;
     if (state.phase === 'show' && !play.paused) {
-      play.p = Math.min(play.at, (performance.now() - play.start) / 1000 / PLAY_SECONDS);
-      const beats = [[0.15, 'Walk-up is buying at the gate.'], [D.ACT_ON_STAGE_AT, `${artistFor(state.booking.artistId).name} take the stage.`]];
-      while (play.beats < beats.length && play.p >= beats[play.beats][0]) { feedLine(beats[play.beats][1]); play.beats += 1; }
-      const c = $('#clock'); if (c) c.textContent = clock(play.p);
-      if (play.p >= play.at) reachIncident();
+      setShowMinute(play, Math.min(play.atMinute, minute));
+      if (minute >= play.atMinute) reachIncident();
     }
-    if (play.after) {
-      const k = Math.min(1, (performance.now() - play.after.start) / 1000 / AFTER_SECONDS);
-      play.p = play.at + ((play.end ?? 1) - play.at) * k;
-      play.after.progress = k;
-      if (k >= 1) play.after.done = true;
+    if (windingDown(play)) {
+      const span = play.endMinute - play.atMinute, at = Math.min(play.endMinute, minute);
+      setShowMinute(play, at);
+      play.after.progress = span > 0 ? Math.min(1, (at - play.atMinute) / span) : 1;
+      if (at >= play.endMinute && now - play.after.start >= D.SHOW_CLOCK.minWindDownSeconds * 1000) {
+        play.after.done = true;
+        play.after.progress = 1;
+        updateShowClock();
+      }
     }
     draw();
     if (state.phase === 'show' || (play.after && !play.after.done)) loop();
-    else ui.raf = 0;
+    else {
+      ui.raf = 0;
+      releaseSettlement();
+    }
   });
 }
 
@@ -1382,7 +1563,7 @@ function chooseDoorCrew(choice) {
   if (!play || !act({ type: 'chooseDoorCrew', choice })) return;
   const r = showPreview(state).doorRush;
   play.preview = showPreview(state).attendance;
-  $('#show-status').textContent = `Crowd outlook ${showPreview(state).satisfaction}/100 · before incidents`;
+  play.outlook = showPreview(state).satisfaction;
   feedLine(`Projected doors rush: ${r.waiting} in line after ${D.LOT_PILOT_RUSH_MINUTES} minutes; ${r.lostWalkups} walk-ups may leave. Bar can serve ${r.barCapacity}.`);
   const box = $('#incident-box'); if (box) box.hidden = true;
   const rush = $('#rush-now');
@@ -1390,20 +1571,21 @@ function chooseDoorCrew(choice) {
   syncTabs(el.panel, 'show', 'Night');
   play.paused = false;
   const skip = $('#skip-btn'); if (skip) { skip.hidden = false; skip.focus(); }
-  if (reduceMotion) { play.p = play.at; reachIncident(); }
-  else { play.start = performance.now(); loop(); }
+  if (reduceMotion) { setShowMinute(play, play.atMinute); reachIncident(); }
+  else { syncShowClock(); if (!ui.raf) loop(); }
 }
 
 function reachIncident() {
   const play = ui.play;
   if (play.paused) return;
   play.paused = true;
+  if (!play.live && play.clock) { play.clock = seekClock(play.clock, play.atMinute, performance.now()); syncShowClock(); }
   $('#show-status').textContent = 'Paused · incident response needed';
   setSheetSize('peek');
-  const c = $('#clock'); if (c) c.textContent = clock(play.p);
+  const c = $('#clock'); if (c) c.textContent = playClock(play);
   const id = state.show.incidentId;
   const incident = D.INCIDENTS[id];
-  feedLine(`${clock(play.p)}: ${incident.label}.`);
+  feedLine(`${playClock(play)}: ${incident.label}.`);
   const effect = (r) => {
     const bits = [];
     const time = id === 'curfew' ? setTimeFor(state, r.id) : null;
@@ -1440,9 +1622,10 @@ function reachIncident() {
   draw();
 }
 
+// Skip to next decision: jump the clock to the incident (A1 has one decision per night).
 function skipToIncident() {
-  if (!ui.play || ui.play.paused) return;
-  ui.play.p = ui.play.at;
+  if (!ui.play || ui.play.paused || ui.play.live || state.phase !== 'show') return;
+  setShowMinute(ui.play, ui.play.atMinute);
   reachIncident();
 }
 
@@ -1465,7 +1648,10 @@ function locateIncident() {
 function respond(responseId) {
   const play = ui.play;
   const incidentId = state.show?.incidentId;
-  if (!act({ type: 'respond', responseId })) return;
+  // The wind-down plays before the settlement window opens; mount() checks this flag.
+  ui.holdSettlement = !!play && !play.live && !reduceMotion;
+  if (!act({ type: 'respond', responseId })) { ui.holdSettlement = false; return; }
+  if (state.phase !== 'settle') ui.holdSettlement = false;
   updatePrefs(rememberIncident(prefs, incidentId, responseId));
   stopPlayback();
   if (play?.live) {
@@ -1474,12 +1660,19 @@ function respond(responseId) {
     if (state.phase === 'show') { syncTabs(el.panel, 'show', 'Controls'); updateLiveServices(); $('#live-play').focus(); }
     return;
   }
-  if (play) play.end = (setTimeFor(state)?.end ?? 240) / 240;
+  if (play) {
+    // The answer can end the set early (curfew): re-lay the night from the engine's set time.
+    play.timeline = playTimeline(play.atMinute - (play.timeline.offset || 0));
+    play.endMinute = Math.max(play.atMinute, play.timeline.end);
+    const strip = $('#show-strip'); if (strip) strip.outerHTML = showStrip(play.timeline);
+  }
   if (play && !reduceMotion) {
     play.after = { start: performance.now(), done: false, progress: 0 };
-    loop();
+    play.userPaused = false;
+    syncShowClock();
+    if (!ui.raf) loop();
   } else if (play) {
-    play.p = play.end ?? 1;
+    setShowMinute(play, play.endMinute);
   }
   focusHeading();
 }
@@ -1501,7 +1694,7 @@ function amenityGap(r, v) {
     const n = Math.ceil((attendance - capacity) / SERVES[unit]);
     const { label, w, h } = D.OBJECT_TYPES[unit];
     const floorCapacity = Math.floor((v.openFloorTiles - n * w * h) * v.density);
-    const addition = `${n} more ${label.toLowerCase()}${n === 1 ? '' : 's'}`;
+    const addition = `${n} more ${lowerLabel(label)}${n === 1 ? '' : 's'}`;
     const recommendation = floorCapacity < attendance ? `${addition} needed, but would cut ticket capacity` : `add ${addition}`;
     return `${name} capacity ${count(capacity)} of ${count(attendance)} · ${recommendation}`;
   };
@@ -1667,7 +1860,15 @@ function setTimeHtml(time) {
 
 // The settlement window: the sheet, with the stamp, the tip and the signature in its footer
 // (docs/HUD.md decision 9). Signed, it is the read-only copy the Done screen reopens.
+// The wind-down after the incident has finished: open the held settlement window.
+function releaseSettlement() {
+  if (!ui.holdSettlement) return;
+  ui.holdSettlement = false;
+  if (state.phase === 'settle' && el.win.hidden) { openSettlement($('#open-settlement')); focusHeading(); }
+}
+
 function openSettlement(opener, { signed: done = false } = {}) {
+  ui.holdSettlement = false;
   const r = settlementFor(state);
   if (!r) return;
   const { body, foot } = sheetParts(r, { signed: done });
@@ -1689,6 +1890,7 @@ function settlePanel() {
     <h2>Settlement</h2>
     <p id="msg" class="message" aria-live="polite"></p>
     <p class="lede">${r.attendance} people came. The promoter's net is <strong class="${r.net < 0 ? 'neg' : 'pos'}">${money(r.net)}</strong>.</p>
+    ${ui.holdSettlement && ui.play && !ui.play.live ? `<div class="wind-down" id="wind-down"><p class="timecode" id="clock" aria-label="Show clock">${playClock(ui.play)}</p>${showStrip()}<p class="show-status" id="wind-status" aria-live="polite">Playing to curfew</p>${showClockControls('wind-down')}</div>` : ''}
     <div class="actions"><button type="button" class="primary" data-act="open-settlement" id="open-settlement">Open the settlement</button></div>`;
 }
 
@@ -1842,6 +2044,132 @@ function openStages(opener) {
       ${field('Response paid',money(receipt.siteCosts.incident))}${field('Signing income',money(settlementPayout(result,state.booking.deal)))}${field('Cash after signing',money(cashAfter))}</dl><p>Response costs were already paid.</p>` : '<p>Cash receipts follow the show.</p>'}${receipt ? '<button data-act="food-back">Back to settlement</button>' : ''}</section>
     <section data-tab="Rules" data-always-tabs><h3>One ticket per guest</h3><p>The main act sets site demand.</p><p>The side act redistributes that audience.</p><p>Each stage pays its own production.</p><p>Shared site costs divide by attendance.</p><p>Empty shows divide costs by capacity.</p><p>Each door act gets 70% of its own positive balance.</p><p>Stage ranges are separate bounds.</p><p>Site quality uses the shared show model.</p></section>`,opener);
 }
+
+// B1 lineup board (CT-DEC-49): stages as rows, the day as columns (Two Point timeline pattern).
+// Tap a day slot, then tap an act (or drag an act onto a slot); closers are the booked acts.
+const LINEUP_STEP = 15; // minutes per board column
+const lineupKey = (stage, start) => `${stage}@${start}`;
+const lineupEditable = () => ['build', 'promote'].includes(state.phase) && !!festivalLineupFor(state);
+function lineupPicks(lineup = festivalLineupFor(state)) {
+  return lineupSets(lineup).filter((x) => !x.closer).map(({ stage, start, artistId }) => ({ stage, start, artistId }));
+}
+function lineupDraft(picks, { announce = null } = {}) {
+  if (!lineupEditable()) return false;
+  const ok = act({ type: 'draftLineup', slots: picks }, { quiet: true });
+  if (ok) { if (win.kind === 'lineup') openLineup(win.opener, { keepFocus: true }); if (announce) say(announce); }
+  return ok;
+}
+function lineupSelect(key) {
+  if (!lineupEditable()) return;
+  ui.lineupSlot = ui.lineupSlot === key ? null : key;
+  openLineup(win.opener, { keepFocus: true });
+  const slot = lineupSlots(state.venue).find((x) => lineupKey(x.stage, x.start) === ui.lineupSlot);
+  if (slot) say(`${slot.stage === 'main' ? 'Main' : 'Side'} stage ${dayClock(slot.start)} selected. Choose a day act.`);
+}
+// Place an act in the selected slot (or the first open one); null empties the selected slot. An
+// act already on the bill moves; an act in the target slot swaps into the mover's old slot.
+function lineupPick(artistId, key = ui.lineupSlot) {
+  if (!lineupEditable()) return;
+  const open = lineupSlots(state.venue).filter((x) => !x.closer);
+  let picks = lineupPicks();
+  const at = (k) => picks.find((x) => lineupKey(x.stage, x.start) === k);
+  const target = key || (artistId ? open.map((x) => lineupKey(x.stage, x.start)).find((k) => !at(k)) : null);
+  if (!target) { say(artistId ? 'Every day slot is full. Select a slot to replace its act.' : 'Select a day slot first.'); return; }
+  const [stage, start] = [target.split('@')[0], Number(target.split('@')[1])];
+  const from = artistId ? picks.find((x) => x.artistId === artistId) : null, current = at(target);
+  picks = picks.filter((x) => x !== from && x !== current);
+  if (artistId) picks.push({ stage, start, artistId });
+  if (from && current && lineupKey(from.stage, from.start) !== target) picks.push({ stage: from.stage, start: from.start, artistId: current.artistId });
+  ui.lineupSlot = null;
+  lineupDraft(picks, { announce: artistId ? `${actName(artistId)} booked ${stage === 'main' ? 'main' : 'side'} stage ${dayClock(start)}.` : `${stage === 'main' ? 'Main' : 'Side'} stage ${dayClock(start)} left to the house DJs.` });
+}
+function lineupSuggest() {
+  if (!lineupEditable()) return;
+  const site = evaluateVenue(state.venue);
+  const budget = state.mode === 'sandbox' ? Infinity : Math.max(0, state.cash - (upfrontFor(state) - (lineupEffectsFor(state)?.fees || 0)));
+  const picks = suggestLineup(state, { budget, site });
+  ui.lineupSlot = null;
+  lineupDraft(picks, { announce: picks.length ? `Suggested ${picks.length} day act${picks.length === 1 ? '' : 's'} with no new clashes.` : 'No day act fits the cash on hand.' });
+}
+function lineupHtml() {
+  const lineup = festivalLineupFor(state), editable = lineupEditable();
+  if (!lineup) return '<section><h3>Lineup</h3><p>This booking uses the original one-act-per-stage bill.</p><p>New Festival bookings draft a full day.</p></section>';
+  const fx = lineupEffectsFor(state), sets = lineupSets(lineup), field = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const clashing = new Set(fx.clashes.flatMap((c) => [c.a, c.b])), unmet = new Set(fx.unmet);
+  const gates = D.FEST_DAY.gates, cols = (D.FEST_DAY.close - gates) / LINEUP_STEP;
+  const col = (minute) => Math.round((minute - gates) / LINEUP_STEP) + 1;
+  const sceneLabel = (id) => D.FEST_SCENES[sceneOf(id)] || '';
+  const rows = ['main', 'second'].map((stage) => {
+    const slots = lineupSlots(state.venue).filter((x) => x.stage === stage);
+    const cells = slots.map((slot) => {
+      const key = lineupKey(slot.stage, slot.start), set = sets.find((x) => x.stage === stage && x.start === slot.start);
+      const flags = [set && clashing.has(set.artistId) ? 'Clash' : '', set && unmet.has(set.artistId) ? 'Rider missing' : ''].filter(Boolean);
+      const label = `${stage === 'main' ? 'Main' : 'Side'} stage ${dayClock(slot.start)} to ${dayClock(slot.end)}: ${set ? `${set.name}, ${sceneLabel(set.artistId)}${slot.closer ? ', booked closer' : ''}` : 'open, house DJs'}${flags.length ? `, ${flags.join(', ')}` : ''}`;
+      return `<button type="button" class="lineup-slot${slot.closer ? ' closer' : ''}${set ? ` filled scene-${set.scene}` : ''}${flags.length ? ' warn' : ''}" style="grid-column:${col(slot.start)} / ${col(slot.end)}"
+        ${slot.closer || !editable ? 'aria-disabled="true"' : `data-act="lineup-slot" data-slot="${key}" aria-pressed="${ui.lineupSlot === key}"`} aria-label="${esc(label)}" data-drop="${slot.closer ? '' : key}">
+        <b>${dayClock(slot.start)}</b><span class="lineup-name">${set ? esc(set.name) : 'House DJs'}</span><small>${slot.closer ? 'Closer' : set ? esc(sceneLabel(set.artistId)) : 'Open'}${flags.length ? ` · ${flags.join(' · ')}` : ''}</small></button>`;
+    }).join('');
+    return `<div class="lineup-row row-${stage}" role="group" aria-label="${stage === 'main' ? 'Main' : 'Side'} stage"><span class="lineup-stage">${stage === 'main' ? 'Main' : 'Side'}</span><div class="lineup-track" style="--cols:${cols}">${cells}</div></div>`;
+  }).join('');
+  const axis = [720, 900, 1080, 1260].map((m) => `<span style="grid-column:${col(m)} / span 8">${dayClock(m)}</span>`).join('');
+  const booked = new Map(sets.filter((x) => !x.closer).map((x) => [x.artistId, x]));
+  const acts = Object.entries(D.FEST_UNDERCARD).map(([id, a]) => {
+    const on = booked.get(id), rider = a.request ? (a.request === 'vip-deck' ? 'VIP deck' : 'Bus compound') : null, riderShort = a.request ? (a.request === 'vip-deck' ? 'VIP' : 'Buses') : null;
+    return `<button type="button" class="lineup-act scene-${a.scene}" ${editable ? `data-act="lineup-pick" data-artist="${id}" draggable="true"` : 'aria-disabled="true"'} ${on ? 'aria-current="true"' : ''}
+      aria-label="${esc(`${a.name}, ${D.FEST_SCENES[a.scene]}, fee ${money(a.fee)}, day draw ${a.draw}${rider ? `, needs ${rider}` : ''}${on ? `, booked ${on.stage === 'main' ? 'main' : 'side'} ${dayClock(on.start)}` : ''}`)}">
+      <span class="lineup-name">${esc(a.name)}</span><small>${D.FEST_SCENES[a.scene]} · ${money(a.fee)} · +${a.draw}${riderShort ? ` · ${riderShort}` : ''}</small>${on ? `<small class="lineup-on">${on.stage === 'main' ? 'Main' : 'Side'} ${dayClock(on.start)}</small>` : ''}</button>`;
+  }).join('');
+  const selected = ui.lineupSlot ? lineupSlots(state.venue).find((x) => lineupKey(x.stage, x.start) === ui.lineupSlot) : null;
+  const status = `Fees ${money(fx.fees)} · Day draw +${fx.draw} · Fit ${signed(fx.fit.points)} · ${fx.clashes.length} clash${fx.clashes.length === 1 ? '' : 'es'} · Crowd ${signed(fx.satisfaction)}`;
+  const quote = state.phase === 'promote' ? stageForecastFor(state) : null;
+  const clashList = fx.clashes.length ? `<ul class="lineup-issues">${fx.clashes.map((c) => `<li>${esc(actName(c.a))} and ${esc(actName(c.b))} split the ${D.FEST_SCENES[c.scene]} crowd, ${dayClock(c.start)} to ${dayClock(c.end)}.</li>`).join('')}</ul>` : '<p>No clashes: no two sets in one scene overlap.</p>';
+  return `<p class="development-summary" id="lineup-status" aria-live="polite">${status}</p>
+    <section data-tab="Board" data-always-tabs class="lineup-board-tab">
+      <div class="lineup-board${editable ? '' : ' fixed'}">
+        <div class="lineup-axis" aria-hidden="true" style="--cols:${cols}">${axis}</div>
+        ${rows}
+      </div>
+      ${editable ? `<div class="row tight lineup-tools">
+        <span class="hint">${selected ? `${selected.stage === 'main' ? 'Main' : 'Side'} ${dayClock(selected.start)} selected: tap an act` : 'Tap a slot, then an act.<span class="drag-hint"> Or drag an act onto a slot.</span>'}</span>
+        <button type="button" data-act="lineup-clear" ${selected ? '' : 'disabled'}>Clear slot</button>
+        <button type="button" data-act="lineup-suggest" id="lineup-suggest">Suggest</button>
+        <button type="button" data-act="lineup-reset" ${fx.filled ? '' : 'disabled'}>Clear day</button></div>`
+        : '<p class="hint">The lineup is fixed once the gates open.</p>'}
+      <div class="lineup-acts" role="group" aria-label="Day acts">${acts}</div>
+    </section>
+    <section data-tab="Day" data-always-tabs><h3>The day</h3><dl class="live-readouts">
+      ${field('Day acts', `${fx.filled} of ${fx.filled + fx.open} slots`)}${field('Day fees', money(fx.fees))}${field('Extra day demand', `+${fx.draw}`)}
+      ${field('Scenes', fx.fit.scenes.map((x) => D.FEST_SCENES[x]).join(', ') || 'none')}${field('Genre fit', `${fx.fit.score}/100 · ${signed(fx.fit.points)}`)}
+      ${field('Crowd score', signed(fx.satisfaction))}${quote ? field('Likely attendance', `${quote.attendance.low} to ${quote.attendance.high}`) + field('Opening cost', money(upfrontFor(state))) : ''}</dl>
+      ${clashList}${fx.unmet.length ? `<p class="lineup-issues">Rider missing: ${fx.unmet.map((id) => esc(actName(id))).join(', ')}. Place the VIP deck and bus compound in Build.</p>` : ''}
+      ${quote ? '' : '<p>Attendance forecasts open in Promote.</p>'}</section>
+    <section data-tab="Rules" data-always-tabs><h3>Festival day</h3><p>Gates 12:00. Evening doors 19:00. Curfew 23:00.</p><p>Your booked acts close each stage.</p><p>Day acts take a flat fee, paid at opening.</p><p>Each adds day demand; capacity still caps tickets.</p>
+      <p>Same scene, overlapping, on both stages: a clash. Both acts draw half and the crowd loses ${D.FEST_LINEUP.clashPoints}.</p>
+      <p>Each new scene adds 1 (up to ${D.FEST_LINEUP.sceneBonusMax}). A matching warm-up before a closer adds 1.</p><p>Riders need the VIP deck or bus compound. Missing: half draw, −${D.FEST_LINEUP.unmetRequestPoints}.</p><p>Empty slots go to house DJs: no fee, no effect.</p></section>`;
+}
+function openLineup(opener, { keepFocus = false } = {}) {
+  const focus = keepFocus && document.activeElement && el.win.contains(document.activeElement)
+    ? (document.activeElement.dataset.slot ? `[data-slot="${CSS.escape(document.activeElement.dataset.slot)}"]` : document.activeElement.dataset.artist ? `[data-artist="${CSS.escape(document.activeElement.dataset.artist)}"]` : document.activeElement.id ? `#${CSS.escape(document.activeElement.id)}` : null) : null;
+  const tab = keepFocus && win.kind === 'lineup' ? el.winBody.querySelector('.tabbar [aria-selected="true"]')?.dataset.tabName : null;
+  openWindow('lineup', 'Festival lineup', lineupHtml(), opener, { wide: true });
+  if (tab && tab !== 'Board') syncTabs(el.winBody, 'win:lineup', tab);
+  if (focus) el.win.querySelector(focus)?.focus({ preventScroll: true });
+}
+// Drag an act chip onto a day slot (pointer devices); tapping does the same on touch.
+document.addEventListener('dragstart', (e) => {
+  const chip = e.target.closest?.('.lineup-act[data-artist]');
+  if (!chip) return;
+  e.dataTransfer.setData('text/plain', chip.dataset.artist);
+  e.dataTransfer.effectAllowed = 'move';
+});
+document.addEventListener('dragover', (e) => { if (e.target.closest?.('.lineup-slot[data-drop]:not([data-drop=""])')) e.preventDefault(); });
+document.addEventListener('drop', (e) => {
+  const slot = e.target.closest?.('.lineup-slot[data-drop]:not([data-drop=""])');
+  if (!slot) return;
+  e.preventDefault();
+  const artistId = e.dataTransfer.getData('text/plain');
+  if (D.FEST_UNDERCARD[artistId]) lineupPick(artistId, slot.dataset.drop);
+});
 
 function roomProfileHtml() {
   const profile = roomProfileFor(state.venue);
@@ -2184,7 +2512,7 @@ function draw() {
     night,
     lightTower: state.venue.objects.some((o) => o.type === 'lights'),
     houseLights: !!roomProfileFor(state.venue)?.houseLights,
-    t: night && !reduceMotion && ui.raf && (!ui.play?.live || !ui.play.paused) ? performance.now() / 1000 : 0,
+    t: night && !reduceMotion && ui.raf && (!ui.play?.live || !ui.play.paused) && !ui.play?.userPaused ? performance.now() / 1000 : 0,
   };
   if (state.phase === 'settle' || state.phase === 'done') {
     if (state.show && state.show.incidentId !== 'rain') scene.incident = null;
@@ -2192,12 +2520,14 @@ function draw() {
   }
   if (state.phase === 'build') {
     const at = ui.hover || (ui.focused ? ui.cursor : null);
+    const fresh = at && ui.justPlaced && at.x === ui.justPlaced.x && at.y === ui.justPlaced.y;
+    if (!fresh) ui.justPlaced = null;
     if (at) {
       scene.cursor = at;
       scene.cursorColor = ui.tool === 'bulldoze' ? '#ef4444' : null;
-      if (ui.tool !== 'bulldoze' && ui.tool !== 'select') scene.ghost = ghostAt(at);
+      if (ui.tool !== 'bulldoze' && ui.tool !== 'select' && !fresh) scene.ghost = ghostAt(at);
     }
-  }
+  } else ui.justPlaced = null;
   // A red ghost says why before the tap, not only after it.
   const ghostReason = scene.ghost && !scene.ghost.valid && ui.hover ? refusalText(scene.ghost.reason) : '';
   if (ghostReason !== ui.ghostReason) {
@@ -2219,10 +2549,23 @@ function draw() {
 // into the part the top strip and the panel leave clear. On a phone the panel is a sheet
 // across the bottom, so the clear part is above it.
 let laidOut = '';
+// Below 1600 px the strip has no room for the full name and tagline. When the hub pills and
+// the strip's own controls leave room, a compact name sits after the pills (never under them);
+// when they don't, the name stays read out only.
+function fitBrand() {
+  const bar = el.topbar;
+  if (window.innerWidth >= 1600 || phoneQuery.matches) { delete bar.dataset.brand; return; }
+  bar.dataset.brand = 'compact';
+  const brand = bar.querySelector('.brand').getBoundingClientRect();
+  const nav = window.__mixmashNav && window.__mixmashNav.element;
+  const clearOfNav = !nav || brand.left >= nav.getBoundingClientRect().right;
+  if (bar.scrollWidth > bar.clientWidth + 1 || !clearOfNav || brand.height > 40) delete bar.dataset.brand;
+}
 function layoutBoard() {
   const root = document.documentElement.style;
   const nav = window.__mixmashNav && window.__mixmashNav.element;
   if (nav) root.setProperty('--nav-room', `${Math.ceil(nav.getBoundingClientRect().right) + 12}px`);
+  fitBrand();
   const strip = Math.ceil(el.topbar.getBoundingClientRect().bottom);
   root.setProperty('--strip-h', `${strip}px`);
   const width = window.innerWidth;
@@ -2353,7 +2696,7 @@ el.canvas.addEventListener('pointerup', (event) => {
   } else if (previewDrag && state.phase === 'build' && el.win.hidden && el.menu.hidden) {
     // A drag with a placement tool only previews; say so, and why that tile would be refused.
     const tile = board.tileAt(event.clientX, event.clientY), ghost = tile ? ghostAt(tile) : null;
-    el.boardStatus.textContent = ghost && !ghost.valid ? `${refusalText(ghost.reason)} Dragging only previews; tap to place.` : 'Dragging only previews; tap a tile to place.';
+    el.boardStatus.textContent = ghost && !ghost.valid ? `${refusalText(ghost.reason)} Dragging only previews; ${tapWord()} to place.` : `Dragging only previews; ${tapWord()} a tile to place.`;
   }
 }, true);
 for (const name of ['pointercancel', 'lostpointercapture']) el.canvas.addEventListener(name, () => { if (board.status().active) cancelLotGesture(); }, true);
@@ -2604,6 +2947,12 @@ function onAct(e) {
   if (a === 'advisory-review') { reviewAdvisory(target.dataset.advisoryCategory); return; }
   if (a === 'advisory-back') { const opener = advisoryReturn; advisoryReturn = null; openAdvisory(opener, { returning: true }); return; }
   if (a === 'stages-open') { openStages(target); return; }
+  if (a === 'lineup-open') { openLineup(target); return; }
+  if (a === 'lineup-slot') { lineupSelect(target.dataset.slot); return; }
+  if (a === 'lineup-pick') { lineupPick(target.dataset.artist); return; }
+  if (a === 'lineup-clear') { lineupPick(null); return; }
+  if (a === 'lineup-suggest') { lineupSuggest(); return; }
+  if (a === 'lineup-reset') { lineupDraft([]); return; }
   if (a === 'stage-select') {
     ui.mounted = null;
     if (act({ type: 'chooseSideAct', artistId: $('#stage-side-select').value })) { openStages($('#stage-bill')); $('#stage-side-select')?.focus(); }
@@ -2710,7 +3059,7 @@ function onAct(e) {
   } else if (a === 'remove') {
     const i = Number(target.dataset.index);
     const type = state.venue.objects[i] && state.venue.objects[i].type;
-    if (act({ type: 'remove', index: i }, { quiet: true }) && type) say(`Removed the ${label(type).toLowerCase()}.`);
+    if (act({ type: 'remove', index: i }, { quiet: true }) && type) say(`Removed the ${inline(type)}.`);
   } else if (a === 'back') {
     // Promote's Back can carry the Exit tool into Build when exits cap the show; it picks, never places.
     if (state.phase === 'promote' && target.dataset.tool) ui.pendingTool = target.dataset.tool;
@@ -2724,6 +3073,9 @@ function onAct(e) {
     if (act({ type: 'confirmPromotion', services, ...(services ? { flow: 1 } : {}), pilot: lotNightSlice && !services })) updatePrefs(rememberAct(prefs, opened.artistId, opened));
   }
   else if (a === 'skip') skipToIncident();
+  else if (a === 'skip-curfew') skipToCurfew();
+  else if (a === 'show-play') toggleShowPause();
+  else if (a === 'show-speed') setShowSpeedTo(Number(target.dataset.speed));
   else if (a === 'live-settings' && state.phase === 'promote') {
     const access = liveAccessFor(state), placed = evaluateVenue(state.venue);
     openWindow('live-settings', 'Live services trial', `<label class="live-optin"><input id="live-services" type="checkbox" data-input="services" ${(state.promotion.liveServices ?? liveServicesPilot) ? 'checked' : ''} /> Run live arrivals and bar queues</label>
@@ -2794,6 +3146,7 @@ el.panel.addEventListener('change', (e) => {
 });
 
 function pickTool(type) {
+  if (type !== ui.tool) clearRefusal();
   ui.selection = null;
   ui.tool = type;
   ui.placeTool = type;
@@ -2988,6 +3341,7 @@ function reviewAdvisory(category) {
   else if (target === 'ticketing') openTicketing(opener);
   else if (target === 'seating') openSeating(opener);
   else if (target === 'stages') openStages(opener);
+  else if (target === 'lineup') openLineup(opener);
   else if (target === 'settlement') openSettlement(opener, { signed: state.phase === 'done' });
 }
 // A resize rebuilds an open window only when its compact layout actually changes (the 560px
@@ -3021,6 +3375,7 @@ function reopenWindowForLayout() {
   if (win.kind === 'held-run') openHeldRun(win.opener);
   if (win.kind === 'seating') openSeating(win.opener);
   if (win.kind === 'stages') openStages(win.opener);
+  if (win.kind === 'lineup') openLineup(win.opener);
   if (win.kind === 'set-time') openWindow('set-time', 'Set time', setTimeHtml(setTimeFor(state)), win.opener);
   if (win.kind === 'deals') openWindow('deals', 'Deal terms', dealHelpHtml(), win.opener);
   if (win.kind === 'advisory') refreshAdvisory();
@@ -3119,6 +3474,7 @@ document.addEventListener('keydown', (e) => {
   }
   if (matches('close', e) && !el.menu.hidden) { e.preventDefault(); setMenu(false); return; }
   if (matches('menu', e) && !e.target.closest('input, textarea, select')) { e.preventDefault(); setMenu(el.menu.hidden); return; }
+  if (el.menu.hidden && !typing(e.target) && showKey(e)) return;
   if (state.phase !== 'build' || !el.menu.hidden || typing(e.target)) return;
   if (matches('close', e)) { e.preventDefault(); selectTool(); return; }
   if (matches('pick-tool', e)) {
@@ -3136,6 +3492,23 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('pointerdown', (e) => {
   if (!el.menu.hidden && !el.menu.contains(e.target) && !el.menuBtn.contains(e.target)) setMenu(false, { focus: false });
 });
+
+// Show clock keys (controls.mjs show-*): during the show and its wind-down only. A real Space on
+// a focused button outside the clock controls still presses that button.
+function showKey(e) {
+  const play = ui.play;
+  if (!play || play.live || !(state.phase === 'show' || windingDown(play))) return false;
+  const id = ['show-pause', 'show-slower', 'show-faster', 'show-next'].find((b) => matches(b, e));
+  if (!id) return false;
+  if (id === 'show-pause' && e.isTrusted && e.target.closest?.('button, a[href], summary, label') && !e.target.closest('.show-clock')) return false;
+  e.preventDefault();
+  if (id === 'show-pause') toggleShowPause();
+  else if (id === 'show-slower') stepShowSpeed(-1);
+  else if (id === 'show-faster') stepShowSpeed(1);
+  else if (state.phase === 'show') skipToIncident();
+  else skipToCurfew();
+  return true;
+}
 
 function syncFullscreen() {
   const on = !!document.fullscreenElement;
@@ -3164,7 +3537,7 @@ function currentSaveCode() {
 function downloadSave() {
   const code = currentSaveCode();
   if (!code) { setSaveStatus('Nothing saved yet.'); return; }
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = localDateStamp();
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([code + '\n'], { type: 'text/plain' }));
   link.download = `front-of-house-save-${stamp}.txt`;
@@ -3303,11 +3676,12 @@ window.render_game_to_text = () => {
     promotion: state.promotion,
     show: state.show,
     setTime: setTimeFor(state),
-    playback: ui.play ? { progress: Number(ui.play.p.toFixed(3)), paused: !!ui.play.paused } : null,
+    playback: ui.play ? { progress: Number(ui.play.p.toFixed(3)), paused: !!ui.play.paused, after: ui.play.after ? { progress: Number((ui.play.after.progress || 0).toFixed(3)), done: !!ui.play.after.done } : null, settlementHeld: !!ui.holdSettlement,
+      ...(ui.play.clock ? { clock: { minute: Number(liveShowMinute(ui.play).toFixed(2)), speed: ui.play.clock.speed, running: !ui.play.clock.paused, userPaused: !!ui.play.userPaused, incidentMinute: Number(ui.play.atMinute.toFixed(2)), endMinute: ui.play.endMinute, minutes: playMinutes(ui.play), startsAt: playClock(ui.play, 0) } } : {}) } : null,
     crowd: crowdNow(),
     services: liveServicesFor(state),
     serviceView: serviceView ? { coordinates: 'logical tiles; admission samples outside the grid', totals: serviceView.totals, shown: serviceView.shown, worker: serviceView.worker, representative: serviceView.representative, transitions: serviceView.transitions, diagnostic: serviceView.diagnostic } : null,
-    stages: state.venue.id === 'festival' ? { terms: stagePlanFor(state), bookingPolicy: festivalPolicyFor(state), eligibleOpeners: state.phase === 'book' ? stageOpenersFor(state) : null, forecast: state.phase === 'promote' ? stageForecastFor(state) : null, receipt: r?.stageAccounts || null, notice: state.stagesNotice || null } : null,
+    stages: state.venue.id === 'festival' ? { terms: stagePlanFor(state), bookingPolicy: festivalPolicyFor(state), eligibleOpeners: state.phase === 'book' ? stageOpenersFor(state) : null, forecast: state.phase === 'promote' ? stageForecastFor(state) : null, receipt: r?.stageAccounts || null, notice: state.stagesNotice || null, lineup: festivalLineupFor(state), lineupEffects: lineupEffectsFor(state) } : null,
     seating: seatingPlanFor(state) ? { terms: seatingPlanFor(state), forecast: state.phase === 'promote' ? seatingForecastFor(state) : null, receipt: r?.seating || null, notice: state.seatingNotice || null } : null,
     heldRun: held ? { terms: held.terms, feeEach: held.feeEach, completedNights: state.show ? state.show.night - (['settle', 'done'].includes(state.phase) ? 0 : 1) : 0, cancellationAfterCurrentNight: state.show ? { remaining: held.remaining, penalty: held.penalty } : null, cancelled: state.show?.cancelled === true, notice: state.runNotice || null } : null,
     ticketing: state.venue.id === 'club' ? { terms: ticketingPlanFor(state), forecast: state.phase === 'promote' ? ticketingForecastFor(state) : null, receipt: r?.ticketing || null, notice: state.ticketingNotice || null } : null,
@@ -3331,7 +3705,61 @@ function suggestionsSnapshot() {
     next: state.phase === 'done' ? nextShowPreview(state) : null,
   };
 }
+// Controller (controls.mjs, PAD_BINDINGS). Each button sends the key its binding names, so the
+// pad obeys the same phases and window rules as the keyboard. Polled once a frame only while a
+// pad is connected; with none connected nothing runs.
+const pad = { raf: 0, held: new Map(), presses: 0, connected: false };
+const PAD_REPEAT = { delay: 320, every: 120 };
+const PAD_REPEATS = new Set(['up', 'down', 'left', 'right', 'lt', 'rt']);
+const PAD_AXES = { left: [0, -1], right: [0, 1], up: [1, -1], down: [1, 1] };
+function padFocusables() {
+  const scope = document.querySelector('.opening') || (!el.win.hidden ? el.win : !el.menu.hidden ? el.menu : document);
+  return [...scope.querySelectorAll('button:not([disabled]), a[href], summary, label.button, input:not([disabled]):not([type="file"]), select:not([disabled]), textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(n => n.getClientRects().length && n.tabIndex >= 0 && !n.closest('[hidden], [inert]'));
+}
+function padFire(button) {
+  const intent = padIntent(button, { boardFocused: document.activeElement === el.canvas, build: state.phase === 'build', show: !!ui.play && !ui.play.live && (state.phase === 'show' || windingDown()) });
+  if (!intent) return;
+  pad.presses += 1;
+  if (intent.focus === 'board') { el.canvas.focus(); return; }
+  if (intent.focus) {
+    const list = padFocusables();
+    if (!list.length) return;
+    const at = list.indexOf(document.activeElement), step = intent.focus === 'next' ? 1 : -1;
+    const next = list[at < 0 ? (step > 0 ? 0 : list.length - 1) : (at + step + list.length) % list.length];
+    next.focus(); next.scrollIntoView?.({ block: 'nearest' });
+    return;
+  }
+  const active = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+  if (intent.click) { active?.click?.(); return; }
+  const target = intent.to === 'board' ? el.canvas : (active || document.body);
+  for (const type of ['keydown', 'keyup']) target.dispatchEvent(new KeyboardEvent(type, { key: intent.key, bubbles: true, cancelable: true }));
+}
+function padPoll(now) {
+  pad.raf = 0;
+  const gp = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected !== false);
+  if (pad.connected !== !!gp) {
+    pad.connected = !!gp;
+    document.body.dataset.pad = gp ? 'on' : 'off';
+    $('#pad-status').textContent = gp ? 'A controller is connected. Standard layout (Xbox names; on PlayStation A is ✕, B is ○, X is □, Y is △).' : 'Connect a controller and press any button. Standard layout (Xbox names; on PlayStation A is ✕, B is ○, X is □, Y is △).';
+  }
+  if (!gp) { pad.held.clear(); return; }
+  for (const [name, index] of Object.entries(PAD_BUTTONS)) {
+    const b = gp.buttons?.[index], axis = PAD_AXES[name];
+    const down = !!(b && (b.pressed || b.value > 0.5)) || (!!axis && (gp.axes?.[axis[0]] || 0) * axis[1] > 0.6);
+    const held = pad.held.get(name);
+    if (!down) { pad.held.delete(name); continue; }
+    if (!held) { pad.held.set(name, { next: now + PAD_REPEAT.delay }); padFire(name); }
+    else if (PAD_REPEATS.has(name) && now >= held.next) { held.next = now + PAD_REPEAT.every; padFire(name); }
+  }
+  if (!document.hidden) pad.raf = requestAnimationFrame(padPoll);
+}
+function padStart() { if (!pad.raf) pad.raf = requestAnimationFrame(padPoll); }
+window.addEventListener('gamepadconnected', padStart);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pad.connected) padStart(); });
+
 window.__frontOfHouse = {
+  gamepad: () => ({ connected: pad.connected, presses: pad.presses, polling: !!pad.raf }),
   state: () => JSON.parse(JSON.stringify(state)),
   prefs: () => JSON.parse(JSON.stringify(prefs)),
   suggestions: () => suggestionsSnapshot(),
@@ -3432,8 +3860,8 @@ if (!new URLSearchParams(location.search).has('renderer') && !new URLSearchParam
     if (play && (state.phase === 'show' || (play.after && !play.after.done))) {
       const now = performance.now();
       if (play.live) play.last = now;
-      else play.start = now - play.p * PLAY_SECONDS * 1000;
-      if (play.after && !play.after.done) play.after.start = now - (play.after.progress || 0) * AFTER_SECONDS * 1000;
+      else if (play.clock) { play.clock = seekClock(play.clock, play.minute, now); syncShowClock(now); }
+      if (play.after && !play.after.done) play.after.start = now;
       if (!ui.raf) loop();
     }
     focusHeading();

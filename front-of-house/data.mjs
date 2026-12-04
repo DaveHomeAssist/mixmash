@@ -355,6 +355,18 @@ export const ROOM_PROFILES = Object.freeze({
 export const SET_SCHEDULE = Object.freeze({ start: 72, close: 240, extension: 5 });
 export const ACT_ON_STAGE_AT = 0.3; // 20:12, when the feed says the act takes the stage
 
+// Show clock (0.5.0, CT-DEC-42 A and CT-DEC-48 C, provisional). Presentation pace only: one game
+// minute per real second at 1x, so doors to curfew (240 minutes) takes four minutes in every room.
+// Rules, money and saves never read these values.
+export const SHOW_CLOCK = Object.freeze({
+  nightMinutes: 240, // 19:00 doors to 23:00 curfew
+  secondsPerMinute: 1, // real seconds per game minute at 1x
+  speeds: Object.freeze([1, 2, 4]),
+  defaultSpeed: 1,
+  minWindDownSeconds: 3, // the 0.4.8 settlement hold never shows less than this
+  walkupBeatAt: 0.15, // feed: walk-ups buying at the gate (20:00)
+});
+
 // Incidents (R-11). Exactly one per show, chosen by the seeded generator. `window` is the share of
 // show night the incident can happen in (R-11a), so rain arrives at doors and a PA drops out mid-set.
 export const INCIDENTS = {
@@ -435,3 +447,39 @@ export const FESTIVAL_SUPPORT_LAYOUT = Object.freeze([
   Object.freeze({ type: 'vip-deck', x: 30, y: 3, rot: 0 }),
   Object.freeze({ type: 'bus-compound', x: 2, y: 1, rot: 0 }),
 ]);
+
+// Festival day and lineup draft (B1, 0.7.0, CT-DEC-49). A lineup booking (booking.festival
+// version 2) turns Split Acre into a day: gates 12:00, the evening model's doors 19:00, curfew
+// 23:00. Main stage 5 slots, side stage 4; the last slot on each stage is the booked act.
+// Minutes are minutes of the day (720 = 12:00). Set lengths include the changeover after.
+export const FEST_DAY = Object.freeze({ gates: 720, doors: 1140, close: 1380 });
+export const FEST_LINEUP = Object.freeze({
+  main: Object.freeze({ label: 'Main', starts: Object.freeze([750, 855, 960, 1065, 1212]), length: 75 }),
+  second: Object.freeze({ label: 'Side', starts: Object.freeze([780, 900, 1020, 1155]), length: 90, closerEnd: 1350 }),
+  clashPoints: 3, // satisfaction lost per same-scene overlap across stages
+  clashDrawShare: 0.5, // share of each clashing act's day draw that is lost
+  unmetRequestDrawShare: 0.5, // an act whose rider is missing promotes the day at half strength
+  unmetRequestPoints: 1,
+  sceneBonusMax: 4, // +1 satisfaction per scene beyond the closers', capped
+  warmupBonusMax: 2, // +1 when the slot before a closer matches its scene
+});
+// Scenes for genre fit and clashes. Earlier-tier acts keep their genre text; this maps it.
+export const FEST_SCENES = Object.freeze({ rock: 'Rock', folk: 'Folk', soul: 'Soul', electronic: 'Electronic', pop: 'Pop' });
+export const FEST_ARTIST_SCENES = Object.freeze({
+  'gravel-hymnal': 'folk', 'sodium-arcade': 'rock', 'juniper-switchboard': 'soul', 'salt-ledger': 'rock', 'pallet-chorus': 'pop',
+  'tin-relay': 'electronic', 'gutter-census': 'rock', 'hollow-census': 'folk', 'amber-turnout': 'pop',
+  'paper-voltage': 'electronic', 'north-kettle': 'folk',
+});
+// Day-slot undercard (fictional, CT-DEC-03; bounded name check in docs/WORLD.md). A flat fee,
+// paid at opening with the site costs; `draw` is extra day demand; `request` reuses the CT-DEC-27
+// touring support objects (vip-deck, bus-compound). No relationship is tracked for day slots.
+export const FEST_UNDERCARD = Object.freeze({
+  'quiet-tarmac': Object.freeze({ name: 'Quiet Tarmac', scene: 'rock', fee: 12000, draw: 420, request: null }),
+  'kiln-avenue': Object.freeze({ name: 'Kiln Avenue', scene: 'rock', fee: 28000, draw: 900, request: 'bus-compound' }),
+  'fennel-district': Object.freeze({ name: 'Fennel District', scene: 'folk', fee: 7000, draw: 260, request: null }),
+  'copper-almanac': Object.freeze({ name: 'Copper Almanac', scene: 'folk', fee: 18000, draw: 600, request: 'vip-deck' }),
+  'brass-lantern-union': Object.freeze({ name: 'Brass Lantern Union', scene: 'soul', fee: 21000, draw: 720, request: 'bus-compound' }),
+  'parlour-weather': Object.freeze({ name: 'Parlour Weather', scene: 'soul', fee: 9000, draw: 320, request: null }),
+  'gloss-margin': Object.freeze({ name: 'Gloss Margin', scene: 'electronic', fee: 24000, draw: 800, request: 'vip-deck' }),
+  'tangent-picnic': Object.freeze({ name: 'Tangent Picnic', scene: 'pop', fee: 14000, draw: 480, request: null }),
+});
