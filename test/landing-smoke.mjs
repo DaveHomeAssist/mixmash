@@ -6,7 +6,11 @@ import { join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { playableGames, studio } from '../src/hub/catalog.mjs';
 import { startStaticServer, trackPageFailures } from './static-server.mjs';
-const server = process.env.LANDING_BASE_URL ? null : await startStaticServer();
+// Keep the local fixture independent of the production analytics service.
+const analyticsBeacon = /<script\b[^>]*\bsrc="https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js"[^>]*><\/script>/;
+const server = process.env.LANDING_BASE_URL ? null : await startStaticServer({
+  transformIndex: html => html.replace(analyticsBeacon, ''),
+});
 const origin = process.env.LANDING_BASE_URL || server.origin;
 const output = process.env.LANDING_SCREENSHOT_DIR || await mkdtemp(join(tmpdir(), 'mixmash-landing-'));
 await mkdir(output, { recursive: true });
