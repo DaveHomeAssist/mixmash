@@ -2822,6 +2822,11 @@
     "decisions": "CT-DEC-42 A and CT-DEC-48 C, provisional under Dave's Nov 30 execute instruction",
     "state": "merged #221 as fa5855d; live 0.5.0 / v104"
   },
+  "lineupLabelCandidate20261203": {
+    "scope": "Presentation-only candidate: long act names wrap in Festival lineup tiles and the act picker. Fixed-width viewport and existing lineup controls remain covered by the browser smoke.",
+    "acceptance": "Full names visible on a filled draft. Chromium 1440x900 and 1024x700, WebKit 390x844 plus a separate 375x812 check passed on Dominic.",
+    "release": "0.7.1 candidate, cache v106, save schema 2. Verify final PR checks and deployment before treating it as live. Physical phone and human Festival acceptance remain separate."
+  },
   "festivalB1_20261201": {
     "version": "0.7.0",
     "cache": "v105",

@@ -5,6 +5,10 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.7.1: 2026-12-03
+
+Festival lineup tiles wrap long act names so the full name is visible when choosing or moving an act. Cache v106 delivers the updated layout. Save schema remains 2.
+
 ## 0.7.0 — 2026-12-01
 
 Festival day with a lineup draft: Split Acre now runs a whole day, 12:00 gates to 23:00 curfew, and you book the day acts on both stages. First milestone (B1) of the festival track, built ahead of the remaining longer-shows milestones (A2 to A7) at Dave's Dec 1 request.

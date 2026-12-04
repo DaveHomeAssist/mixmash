@@ -73,7 +73,8 @@ async function bounds(page, selector) {
         await page.setViewportSize({ width: 844, height: 390 });
         assert.ok(await page.locator('#game-menu').evaluate(el => el.open), 'resize must keep the game paused');
         assert.deepEqual(await page.evaluate(() => __horseshoes.getState().match), before);
-        assert.equal(await page.evaluate(() => document.activeElement.id), 'menu-resume');
+        // The media-query change handler restores focus after the resize returns.
+        await page.waitForFunction(() => document.activeElement.id === 'menu-resume');
         await page.keyboard.press('Escape');
         assert.equal(await page.locator('header nav a').count(), 2);
         await page.locator('header nav a').first().focus();
