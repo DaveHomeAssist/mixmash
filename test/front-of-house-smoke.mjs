@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { launchOptions, startStaticServer, trackPageFailures } from './static-server.mjs';
+import { waitForDealChoice, waitForFrontOfHouse } from './front-of-house-ready.mjs';
 import {
   applyAction, cheapestShowCost, createGame, nextSeed, nextShowCost, offersFor, rollShow, settlementFor, showPreview, termsFor,
 } from '../front-of-house/engine.mjs';
@@ -39,7 +40,7 @@ async function open(context) {
   const page = await context.newPage();
   const failures = trackPageFailures(page, appOrigin);
   await page.goto(`${url}?renderer=2d`);
-  await page.waitForFunction(() => typeof window.render_game_to_text === 'function');
+  await waitForFrontOfHouse(page);
   return { page, failures };
 }
 const game = async (page) => JSON.parse(await page.evaluate(() => window.render_game_to_text()));
@@ -177,7 +178,7 @@ try {
   assert.equal((await game(page)).phase, 'book');
   assert.match(await page.textContent('#panel'), /Suggested layout gives you a complete starter setup/, 'the first booking previews the guided starter layout');
   await checkNoScroll(page, 'book');
-  await page.click('[data-deal="guarantee"]');
+  await (await waitForDealChoice(page)).click();
   assert.equal((await game(page)).phase, 'build');
   assert.equal((await page.evaluate(() => __frontOfHouse.board().showGrid)), true, 'the placement grid is visible in Build');
   assert.equal(await page.textContent('#venue-stats .cost-readout dt'), 'Show cost so far', 'Build names the running venue and equipment cost');
@@ -209,7 +210,37 @@ try {
   const settling = await game(page);
   assert.equal(settling.phase, 'settle');
   assert.ok(settling.settlement && Number.isInteger(settling.settlement.net));
+  // 0.4.8 (journey B1): answering the incident no longer cuts straight to the settlement. The
+  // rest of the night plays first, at the pre-incident pace, and the window waits for it.
+  const windDown = JSON.parse(await page.evaluate(() => window.render_game_to_text())).playback;
+  assert.ok(windDown && windDown.after && !windDown.after.done && windDown.settlementHeld, 'the act plays on after the incident answer');
+  assert.equal(await page.isVisible('#win'), false, 'the settlement window waits for the wind-down');
+  // Poll until the night has visibly continued, rather than sleeping a fixed 1.5 s.
+  // Slow frames on the shared runner used to either stall progress in 1.5 s or, on
+  // the old 12-second night, let the wind-down finish and open the settlement.
+  // Fail if the window opens while we wait; 0.5.0 then skips to curfew below.
+  const later = await page.waitForFunction((start) => {
+    const play = JSON.parse(window.render_game_to_text()).playback || {};
+    const win = document.querySelector('#win');
+    const open = !!(win && !win.hidden && win.getClientRects().length);
+    if (open || play.settlementHeld === false || play.after?.done) {
+      return { released: true, progress: play.progress, after: play.after, settlementHeld: !!play.settlementHeld };
+    }
+    if (play.progress > start && (play.after?.progress ?? 1) < 1 && play.settlementHeld) {
+      return { released: false, progress: play.progress, after: play.after, settlementHeld: true };
+    }
+    return false;
+  }, windDown.progress, { timeout: 15000, polling: 50 }).then((handle) => handle.jsonValue());
+  assert.equal(later.released, false, 'the settlement stays held while the night keeps playing');
+  assert.ok(later.progress > windDown.progress && later.after.progress < 1, `the night keeps playing (${windDown.progress} -> ${later.progress})`);
+  // 0.5.0: the wind-down runs on the show clock (minutes at 1x), so the smoke skips to curfew
+  // instead of waiting for the natural end.
+  assert.equal(await page.isVisible('#skip-curfew'), true, 'Skip to curfew is offered during the wind-down');
+  await page.click('#skip-curfew');
+  await page.waitForSelector('#win:not([hidden])', { timeout: 20000 });
+  assert.equal(JSON.parse(await page.evaluate(() => window.render_game_to_text())).playback.after.done, true, 'the window opens once the wind-down ends');
   assert.equal(await page.isVisible('#win'), true, 'the settlement opens in its own window');
+  ok('the night plays on to curfew after the incident answer, then Skip to curfew opens the settlement');
   assert.equal(await page.getAttribute('#win-body > .tabbar [aria-selected="true"]', 'data-tab-name'), 'Summary', 'the settlement opens on its calm summary');
   const summary = await page.textContent('#win');
   assert.match(summary, new RegExp(`Promoter (profit|loss).*${Math.abs(settling.settlement.net).toLocaleString('en-US')}`, 's'), 'the summary shows the exact promoter result');
@@ -265,7 +296,7 @@ try {
   ok('in Build and Show the lot covers at least 30% of the window (35% at 1280x800 and 1440x900), the corner HUD covers at most 2% of it, and no plate scrolls');
 
   await page.reload();
-  await page.waitForFunction(() => typeof window.render_game_to_text === 'function');
+  await waitForFrontOfHouse(page);
   const reloaded = await game(page);
   assert.equal(reloaded.phase, 'done');
   assert.equal(reloaded.cash, done.cash);
@@ -401,7 +432,7 @@ try {
   await page2.mouse.down();
   await page2.mouse.move(sweepTo.x, sweepTo.y, { steps: 24 });
   await page2.mouse.up();
-  await page2.waitForTimeout(20);
+  await page2.waitForFunction((before) => window.__frontOfHouse.state().venue.objects.length <= before - 2, beforeSweep.length, { timeout: 5000 });
   const sweptLayout = await layoutNow();
   assert.ok(beforeSweep.length - sweptLayout.length >= 2, `the drag bulldozed ${beforeSweep.length - sweptLayout.length} objects`);
   await page2.keyboard.press('Control+z');
@@ -438,8 +469,10 @@ try {
     if (skip && !skip.hidden) skip.click();
   });
   await page2.click('[data-act="respond"]:not([disabled])');
+  // The settlement waits for the wind-down; Open the settlement skips the wait.
+  await page2.click('#open-settlement');
   await page2.click('[data-act="accept"]');
-  await page2.waitForTimeout(150);
+  await page2.waitForFunction(() => JSON.parse(window.render_game_to_text()).phase === 'done', null, { timeout: 5000 });
   const signedEarly = await game(page2);
   assert.equal(signedEarly.phase, 'done');
   assert.equal(signedEarly.crowd, signedEarly.settlement.attendance, 'the board crowd matches the signed attendance');
@@ -873,7 +906,7 @@ try {
     await newGame(mode);
     assert.equal(await shownCash(), cash, `${mode} redraws the cash meter at once`);
     await page4.reload();
-    await page4.waitForFunction(() => typeof window.render_game_to_text === 'function');
+    await waitForFrontOfHouse(page4);
     assert.equal((await game(page4)).cash, cash, `${mode} is saved across a reload`);
   }
   // A game with progress asks before a mode button erases it.
@@ -966,7 +999,7 @@ try {
   const pilotPage = await pilotDesktop.newPage();
   const pilotFailures = trackPageFailures(pilotPage, appOrigin);
   await pilotPage.goto(`${url}?renderer=2d&night-slice=1`);
-  await pilotPage.waitForFunction(() => typeof window.render_game_to_text === 'function');
+  await waitForFrontOfHouse(pilotPage);
   await loadCode(pilotPage, Buffer.from(JSON.stringify({ ns: SAVE_NAMESPACE, v: SCHEMA_VERSION, savedAt: 0, state: createGame(paSeed) })).toString('base64'));
   await pilotPage.click('[data-deal="guarantee"]');
   await pilotPage.click('[data-act="starter"]');
@@ -992,7 +1025,7 @@ try {
   const pilotMobile = await pilotPhone.newPage();
   const pilotPhoneFailures = trackPageFailures(pilotMobile, appOrigin);
   await pilotMobile.goto(`${url}?renderer=2d&night-slice=1`);
-  await pilotMobile.waitForFunction(() => typeof window.render_game_to_text === 'function');
+  await waitForFrontOfHouse(pilotMobile);
   await pilotMobile.locator('[data-deal="guarantee"]:visible').first().click();
   await pilotMobile.locator('#panel .tabbar [role="tab"]', { hasText: 'Actions' }).click();
   await pilotMobile.click('[data-act="starter"]');
@@ -1026,7 +1059,7 @@ try {
   await hud.click('#menu-btn');
   await hud.click('#theme-toggle');
   await hud.reload();
-  await hud.waitForFunction(() => !!window.__frontOfHouse);
+  await waitForFrontOfHouse(hud);
   assert.equal(await hud.getAttribute('html', 'data-theme'), 'dark', 'dark controls persist through reload');
   const save = (s) => Buffer.from(JSON.stringify({ ns: SAVE_NAMESPACE, v: SCHEMA_VERSION, savedAt: 0, state: s })).toString('base64');
   await loadCode(hud, save(createGame(paSeed)));
@@ -1190,7 +1223,7 @@ try {
     await selectionPage.keyboard.press('Control+z');
     assert.deepEqual(await layout(), before, 'one undo restores bulk Clear');
     await selectionPage.reload();
-    await selectionPage.waitForFunction(() => window.__frontOfHouse);
+    await waitForFrontOfHouse(selectionPage);
     assert.equal((await tools()).tool, 'select', 'reload defaults to safe Select');
     assert.equal((await tools()).selection, null, 'selection is not saved');
     assert.deepEqual(await layout(), before, 'reload preserves objects');

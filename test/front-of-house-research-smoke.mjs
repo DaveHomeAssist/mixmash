@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, webkit } from 'playwright';
 import { startStaticServer, launchOptions, trackPageFailures } from './static-server.mjs';
+import { waitForFrontOfHouse, waitForRenderer } from './front-of-house-ready.mjs';
 import { createGame, applyAction, settlementFor, settlementPayout } from '../front-of-house/engine.mjs';
 import { STARTER_LAYOUT, INCIDENTS, SAVE_NAMESPACE, SCHEMA_VERSION } from '../front-of-house/data.mjs';
 const server=await startStaticServer(), url=process.env.FRONT_OF_HOUSE_BASE_URL || `${server.origin}/front-of-house/`;
@@ -41,8 +42,8 @@ try{
    const context=await browser.newContext({viewport:{width,height},hasTouch:width===375,reducedMotion:'reduce',serviceWorkers:'block'}),page=await context.newPage();
    if(width===1024)await page.addInitScript(()=>localStorage.setItem('front_of_house_theme','dark'));
    const errors=trackPageFailures(page,new URL(url).origin);const imagesLoaded=trackImages(page,new URL(url).origin);
-   await page.goto(url+`?renderer=${three?'3d':'2d'}`);await page.waitForFunction(()=>window.__frontOfHouse);
-   await page.evaluate(c=>__frontOfHouse.importCode(c),code);if(three)await page.waitForFunction(()=>__frontOfHouse.rendererStatus().active);
+   await page.goto(url+`?renderer=${three?'3d':'2d'}`);await waitForFrontOfHouse(page);
+   await page.evaluate(c=>__frontOfHouse.importCode(c),code);if(three)await waitForRenderer(page);
    await page.locator('#panel [data-act="development"]').click();await fit(page);
    await page.locator('[data-act="research-enable"]').click();await fit(page);
    const cash=(await state(page)).cash;
@@ -55,7 +56,7 @@ try{
    await page.screenshot({path:join(output,`${name}-${width}-${three?'3d':'classic'}-development.png`)});
    // Finish dynamically requested equipment previews before navigation can cancel them.
    await imagesLoaded();
-   await page.reload();await page.waitForFunction(()=>window.__frontOfHouse);assert.equal((await state(page)).cash,cash-120);
+   await page.reload(); await waitForFrontOfHouse(page);assert.equal((await state(page)).cash,cash-120);
    assert.equal((await view(page)).development.active,'patch');
    await page.locator('[data-act="next"]').click();await page.locator('[data-deal="door"]:not([disabled]):visible').first().click();
    await tab(page,'Actions');await page.locator('[data-act="starter"]').click();await page.locator('[data-act="confirm-build"]').click();
@@ -74,7 +75,7 @@ try{
    await page.locator('#win [data-win="close"]').first().click();await page.locator('[data-act="next"]').click();await page.locator('[data-deal="door"]:not([disabled]):visible').first().click();
    assert.deepEqual((await view(page)).development.booked,['patch']);
    await imagesLoaded();
-   await page.reload();await page.waitForFunction(()=>window.__frontOfHouse);assert.deepEqual((await view(page)).development.booked,['patch']);assert.deepEqual(errors,[]);
+   await page.reload(); await waitForFrontOfHouse(page);assert.deepEqual((await view(page)).development.booked,['patch']);assert.deepEqual(errors,[]);
    await context.close();console.log(`  ok development ${name} ${width} ${three?'3d':'classic'}: projects, cash, reload, signed progress and next booking`);
   }}finally{await browser.close();}
  }

@@ -30,7 +30,8 @@ The client never changes state itself; it sends one of these to `applyAction(sta
 | `enableResearch` | Enable optional development after the first settled show; Sandbox starts learned | — | book, done (eligibility required) | stays | 3 |
 | `research` | Start, pause, resume or cancel a project between bookings; exact career cash delta | `command` | book, done (eligibility required) | stays | 4 |
 | `chooseSideAct` | Select an eligible Festival side act in Book without charging or freezing its contract | `artistId` | book | stays | 1 |
-| `chooseDeal` | Book an act on a deal; optional roomPolicy1 enables the shell rig and slope; festivalPolicy1 fixes sponsored Festival tickets; stagePolicy1 enables Festival accounts, seatingPolicy1 splits seat/lawn sales, runPolicy1 freezes held-night cancellation terms | `deal`, `artistId`, `roomPolicy`, `supportPolicy`, `nights`, `secondId`, `curfewPolicy`, `stagePolicy`, `festivalPolicy`, `seatingPolicy`, `runPolicy` | book | build | 15 |
+| `draftLineup` | Festival lineup booking: replace the day slots in Build or Promote; closers fixed, locks at doors | `slots` | any | stays | 3 |
+| `chooseDeal` | Book an act on a deal; optional roomPolicy1 enables the shell rig and slope; festivalPolicy1 fixes sponsored Festival tickets; festivalPolicy2 books a Festival lineup day (closers plus day slots); stagePolicy1 enables Festival accounts, seatingPolicy1 splits seat/lawn sales, runPolicy1 freezes held-night cancellation terms | `deal`, `artistId`, `roomPolicy`, `supportPolicy`, `nights`, `secondId`, `curfewPolicy`, `stagePolicy`, `festivalPolicy`, `seatingPolicy`, `runPolicy` | book | build | 15 |
 | `chooseVenue` | Switch room before booking; each room keeps its own layout | `venueId` | book | stays | 2 |
 | `place` | Place one object, checked against R-18 | `object` | build | stays | 2 |
 | `setLayout` | Replace the whole layout (Suggested layout, Clear) | `objects` | build | stays | 2 |
@@ -51,14 +52,14 @@ The client never changes state itself; it sends one of these to `applyAction(sta
 
 Each action sent from a reference game in each phase (seed 42, door deal, the suggested layout, $20, no ads, the incident answered with `wait`). → names the phase it moves to, ✓ means accepted without a phase change, ✗ means refused with one of the messages in section 4.
 
-| From | `enableEquipment` | `equipment` | `assignEquipment` | `enableResearch` | `research` | `chooseSideAct` | `chooseDeal` | `chooseVenue` | `place` | `setLayout` | `remove` | `confirmBuild` | `setPromotion` | `confirmPromotion` | `chooseDoorCrew` | `advanceLive` | `assignLiveWorker` | `respond` | `acceptSettlement` | `back` | `nextShow` | `retry` |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| book | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → build | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
-| build | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | → promote | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → book | ✗ | ✗ |
-| promote | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | → show | ✗ | ✗ | ✗ | ✗ | ✗ | → build | ✗ | ✗ |
-| show | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → settle | ✗ | ✗ | ✗ | ✗ |
-| settle | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → done | ✗ | ✗ | ✗ |
-| done | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → book | → book |
+| From | `enableEquipment` | `equipment` | `assignEquipment` | `enableResearch` | `research` | `chooseSideAct` | `draftLineup` | `chooseDeal` | `chooseVenue` | `place` | `setLayout` | `remove` | `confirmBuild` | `setPromotion` | `confirmPromotion` | `chooseDoorCrew` | `advanceLive` | `assignLiveWorker` | `respond` | `acceptSettlement` | `back` | `nextShow` | `retry` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| book | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → build | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+| build | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | ✓ | → promote | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → book | ✗ | ✗ |
+| promote | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✓ | → show | ✗ | ✗ | ✗ | ✗ | ✗ | → build | ✗ | ✗ |
+| show | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → settle | ✗ | ✗ | ✗ | ✗ |
+| settle | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → done | ✗ | ✗ | ✗ |
+| done | ✓ | ✗ | ✗ | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ | → book | → book |
 
 `chooseDoorCrew` is refused here because the reference show is not in the opt-in doors trial (`?night-slice=1`).
 
@@ -85,6 +86,9 @@ What the engine says when it refuses an action, as written in the source (`${…
 | `research` | Choose a development project action |
 | `research` | *The service, research or equipment model refusal, including eligibility, funds and duplicate identity conflicts* |
 | `chooseSideAct` | Choose an eligible Festival side act |
+| `draftLineup` | The lineup can only be drafted before doors |
+| `draftLineup` | Lineup drafting needs a Festival lineup booking |
+| `draftLineup` | *The lineup rule the draft breaks, from `festival-lineup.mjs` (an open day slot, a Festival day act, each act once)* |
 | `chooseDeal` | That room is still locked |
 | `chooseDeal` | Choose a guarantee or a door deal |
 | `chooseDeal` | This room does not take a sponsor |

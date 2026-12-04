@@ -142,3 +142,17 @@ test('the key is separate from the save namespace and the stored text holds no f
   const text = P.serializePrefs(prefs);
   assert.doesNotMatch(text, /\d{4}-\d{2}-\d{2}|seed|cash|history/);
 });
+
+test('0.5.0: the show clock speed is a remembered device choice, never the save', () => {
+  const storage = memoryStorage();
+  assert.equal(P.defaultPrefs().show.speed, 1);
+  let prefs = P.setShowSpeed(P.defaultPrefs(), 4);
+  assert.equal(prefs.show.speed, 4);
+  assert.equal(P.setShowSpeed(prefs, 3).show.speed, 4, 'an unknown speed is ignored');
+  assert.equal(P.setShowSpeed(prefs, '2').show.speed, 4, 'only the listed numbers are speeds');
+  P.savePrefs(storage, prefs);
+  assert.equal(P.loadPrefs(storage).show.speed, 4);
+  for (const junk of [12, 0, -1, null, '4', { speed: 4 }]) assert.equal(P.normalizePrefs({ v: 1, show: { speed: junk } }).show.speed, 1);
+  assert.equal(P.normalizePrefs({ v: 1, show: 'fast' }).show.speed, 1);
+  assert.equal(P.setSuggest(prefs, false).show.speed, 4, 'turning suggestions off keeps the speed');
+});
