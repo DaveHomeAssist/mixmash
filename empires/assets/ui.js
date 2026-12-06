@@ -109,8 +109,41 @@
       .replace(/\b(dark|feudal|castle) age\b/gi, function (m, a) { return capFirst(a) + ' Age'; })
       .replace(/\b(f5|f9|esc|wasd)\b/gi, function (m) { return m === 'esc' || m === 'Esc' ? 'Esc' : m.toUpperCase(); })
       .replace(/(^|\s)h(\s+toggle)/gi, '$1H$2')
-      .replace(/\bsave\.bin\b/gi, 'save.bin');
+      .replace(/\bsave\.bin\b/gi, 'save.bin')
+      .replace(/\btap cancel\b/gi, 'tap Cancel');
     return s;
+  }
+
+  // Touch wording. The engine words its hints for the input it last saw,
+  // but on this page taps on the banners and HUD buttons never reach it,
+  // so a phone player could be told to left-click. The page knows the
+  // pointer, so it rewords the engine's mouse hints the way the engine's
+  // own touchHint() does (aoe2-clone src/app/main.cpp).
+  var input = { touch: false };
+  try { input.touch = window.matchMedia('(pointer: coarse)').matches; } catch (e) { /* old browser */ }
+  window.addEventListener('pointerdown', function (e) {
+    if (e.pointerType) input.touch = e.pointerType === 'touch';
+  }, true);
+  var TOUCH_HINTS = {
+    'LEFT CLICK SELECT  RIGHT CLICK COMMAND  ACTION PANEL LOWER RIGHT  H TOGGLE HELP':
+      'TAP TO SELECT OR COMMAND  DRAG TO PAN  PINCH TO ZOOM  HOLD AND DRAG TO BOX SELECT',
+    'SELECT A UNIT WITH LEFT CLICK. USE THE ACTION PANEL OR HOTKEYS. RIGHT CLICK TO MOVE OR GATHER.':
+      'TAP A UNIT TO SELECT IT. TAP GROUND OR A RESOURCE TO MOVE OR GATHER. USE THE ACTION PANEL.',
+    'BUILD PREVIEW ACTIVE. LEFT CLICK TO PLACE. RIGHT CLICK OR ESC TO CANCEL.':
+      'BUILD PREVIEW ACTIVE. TAP A TILE, THEN TAP THE SAME TILE AGAIN TO PLACE. HOLD OR TAP CANCEL TO STOP.',
+    'BUILD PREVIEW ACTIVE. MOVE TO A PASSABLE TILE OR FIX THE REQUIREMENT, THEN LEFT CLICK TO PLACE.':
+      'BUILD PREVIEW ACTIVE. TAP A PASSABLE TILE OR FIX THE REQUIREMENT, THEN TAP IT AGAIN.',
+    'LEFT CLICK PLACE  |  RIGHT CLICK CANCEL':
+      'TAP A TILE, THEN TAP IT AGAIN TO PLACE  |  HOLD OR TAP CANCEL TO STOP',
+  };
+  function touchWords(text) {
+    if (!text || !input.touch) return text || '';
+    var raw = String(text);
+    if (TOUCH_HINTS[raw]) return TOUCH_HINTS[raw];
+    return raw.replace(/BOX DRAG TO GROUP/g, 'HOLD AND DRAG TO GROUP')
+      .replace(/LEFT CLICK|RIGHT CLICK/g, 'TAP')
+      .replace(/ OR USE HOTKEYS/g, '')
+      .replace(/ OR ESC\b/g, '');
   }
 
   function costText(cost) {
@@ -510,7 +543,7 @@
     setText('hud-civ', you.civName ? you.civName + ' · local skirmish' : 'Local skirmish');
 
     var placing = s.placing;
-    var hint = placing ? prose(placing.detail) : prose(s.hint);
+    var hint = placing ? prose(touchWords(placing.detail)) : prose(touchWords(s.hint));
     setText('hud-hint', hint || 'Select something of yours on the map to see what it can do.');
     $('hud-hint').classList.toggle('is-warning', !!(placing && !placing.valid));
     var hover = s.hoverTitle ? prose(s.hoverTitle) + (s.hoverDetail ? ' · ' + prose(s.hoverDetail) : '') : '';
@@ -521,7 +554,7 @@
     help.hidden = !s.help;
     $('hud-help-toggle').setAttribute('aria-pressed', s.help ? 'true' : 'false');
 
-    var toastText = performance.now() < hud.localToastUntil ? hud.localToast : prose(s.toast);
+    var toastText = performance.now() < hud.localToastUntil ? hud.localToast : prose(touchWords(s.toast));
     var toast = $('hud-toast');
     toast.hidden = !toastText;
     setText('hud-toast', toastText || '');
@@ -625,6 +658,9 @@
     $('match-end').hidden = name !== 'end';
     $('match-end').classList.toggle('is-open', name === 'end');
     if (name !== 'lobby') stopAllWaves();
+    if ((name === 'lobby' || name === 'end') && window.__mixmashNav && !window.__mixmashNav.isCollapsed()) {
+      window.__mixmashNav.collapse();
+    }
     return true;
   }
 
@@ -762,5 +798,6 @@
   if (typeof Module === 'object' && Module) {
     Module.empiresShell = shell;
   }
+  shell.input = input;
   window.__empiresShell = shell;
 })();

@@ -263,7 +263,11 @@ fs.mkdirSync(output, { recursive: true });
           { id: 5, name: 'Byzantines', bonuses: ['Buildings get +50 HP', 'Build 15% faster'] },
           { id: 6, name: 'Celts', bonuses: ['Wood gathered 20% faster', 'Build 15% faster'] }
         ];
-        var engine = window.__stubEngine = { codes: [], phase: 'lobby', player: 0, ai: 0, help: false, toast: '', tick: 0, result: '' };
+        var engine = window.__stubEngine = { codes: [], phase: 'lobby', player: 0, ai: 0, help: false, toast: '', tick: 0, result: '', placing: null,
+          selection: { count: 3, villagers: 3, military: 0, buildings: 0, focus: true, type: 'villager', own: true, hp: 25, maxHp: 25, farmFood: false, state: 'gathering', progress: '', progressPct: 0 } };
+        function build(id, key, title, hotkey, wood, stone, block, needAge) {
+          return { id: id, key: key, title: title, hotkey: hotkey, enabled: !block, cost: { food: 0, wood: wood, gold: 0, stone: stone || 0 }, block: block || '', needAge: needAge || 1, targetAge: 0, count: 3 };
+        }
         function tally(id, civ) {
           return { id: id, civ: civ, civName: civs[civ].name, age: id === 0 ? 2 : 1, techs: id === 0 ? 1 : 0,
             villagers: id === 0 ? 9 : 4, military: id === 0 ? 4 : 0, buildings: id === 0 ? 6 : (engine.result === 'victory' ? 0 : 3),
@@ -276,15 +280,21 @@ fs.mkdirSync(output, { recursive: true });
           s.you = { civ: engine.player, civName: civs[engine.player].name, food: 320, wood: 275, gold: 140, stone: 90, pop: 14, popCap: 20, age: 2, techs: 1 };
           s.players = [tally(0, engine.player), tally(1, engine.ai)];
           s.help = engine.help; s.mode = 'MODE LOCAL SKIRMISH'; s.status = 'AI OPPONENT ACTIVE';
-          s.hint = 'VILLAGER: RIGHT CLICK RESOURCES TO GATHER. BUILD FROM THE ACTION PANEL OR USE HOTKEYS.';
+          // Engine wording when its last input was a mouse: a phone that only
+          // tapped HTML buttons gets this too (preview QA, Dec 6).
+          s.hint = engine.placing ? 'BUILD PREVIEW ACTIVE. LEFT CLICK TO PLACE. RIGHT CLICK OR ESC TO CANCEL.'
+            : 'VILLAGER: RIGHT CLICK RESOURCES TO GATHER. BUILD FROM THE ACTION PANEL OR USE HOTKEYS.';
           s.hoverTitle = ''; s.hoverDetail = ''; s.toast = engine.toast; s.toastSeverity = engine.toast ? 'success' : '';
-          s.menu = 'build'; s.placing = null;
-          s.selection = { count: 3, villagers: 3, military: 0, buildings: 0, focus: true, type: 'villager', own: true, hp: 25, maxHp: 25, farmFood: false, state: 'gathering', progress: '', progressPct: 0 };
+          s.menu = 'build'; s.placing = engine.placing;
+          s.selection = engine.selection;
           s.actions = [
-            { id: 1, key: 'build-house', title: 'HOUSE', hotkey: 'B', enabled: true, cost: { food: 0, wood: 25, gold: 0, stone: 0 }, block: '', needAge: 1, targetAge: 0, count: 3 },
-            { id: 2, key: 'build-farm', title: 'FARM', hotkey: 'F', enabled: true, cost: { food: 0, wood: 60, gold: 0, stone: 0 }, block: '', needAge: 1, targetAge: 0, count: 3 },
-            { id: 3, key: 'build-barracks', title: 'BARRACKS', hotkey: 'R', enabled: true, cost: { food: 0, wood: 150, gold: 0, stone: 0 }, block: '', needAge: 1, targetAge: 0, count: 3 },
-            { id: 7, key: 'build-blacksmith', title: 'BLACKSMITH', hotkey: 'K', enabled: false, cost: { food: 0, wood: 150, gold: 0, stone: 0 }, block: 'age', needAge: 3, targetAge: 0, count: 3 }
+            build(1, 'build-house', 'HOUSE', 'B', 25),
+            build(2, 'build-farm', 'FARM', 'F', 60),
+            build(3, 'build-barracks', 'BARRACKS', 'R', 175),
+            build(4, 'build-mill', 'MILL', 'L', 100),
+            build(5, 'build-lumber-camp', 'LUMBER CAMP', 'N', 100),
+            build(6, 'build-mining-camp', 'MINING CAMP', 'G', 100),
+            build(7, 'build-blacksmith', 'BLACKSMITH', 'K', 150, 0, 'age', 3)
           ];
           if (engine.phase === 'over') { s.result = engine.result; s.winner = engine.result === 'victory' ? 0 : 1; }
           return s;
@@ -309,7 +319,11 @@ fs.mkdirSync(output, { recursive: true });
               else if (type === 2 && engine.phase === 'lobby') { engine.phase = 'playing'; engine.tick = 0; }
               else if (type === 3 && engine.phase === 'over') { engine.phase = 'playing'; engine.result = ''; engine.tick = 0; }
               else if (type === 4 && engine.phase === 'over') { engine.phase = 'lobby'; engine.result = ''; }
-              else if (type === 5) { engine.toast = 'HOUSE: LEFT CLICK TO PLACE'; }
+              else if (type === 5) {
+                engine.toast = 'PLACE HOUSE  |  LEFT CLICK CONFIRM  |  RIGHT CLICK CANCEL';
+                engine.placing = { type: 'house', valid: true, detail: 'LEFT CLICK PLACE  |  RIGHT CLICK CANCEL', x: 10, y: 12 };
+              }
+              else if (type === 7) { engine.placing = null; engine.toast = 'BUILD PLACEMENT CANCELED'; }
               else if (type === 6) { engine.help = !engine.help; }
             }
             if (engine.phase === 'playing') { engine.tick += 1; changed = true; }
@@ -318,6 +332,87 @@ fs.mkdirSync(output, { recursive: true });
           })();
         }, 0);
       })();`;
+
+      // Layout checks for the preview QA defects (Dec 6, real eca6fa9 engine).
+      // Each returns a list of problems; an empty list passes.
+      const layoutIssues = (page, stage) => page.evaluate((stage) => {
+        const vw = innerWidth, vh = innerHeight, issues = [];
+        const box = (el) => el.getBoundingClientRect();
+        const shown = (el) => { if (!el) return false; const r = box(el); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
+        const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        const round = (r) => [r.left, r.top, r.right, r.bottom].map(Math.round);
+        const inView = (el, name) => {
+          const r = box(el);
+          if (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1) issues.push(`${name} off screen ${round(r)}`);
+        };
+        const clear = (a, b, name) => { if (shown(a) && shown(b) && hit(box(a), box(b))) issues.push(`${name} overlap ${round(box(a))} ${round(box(b))}`); };
+        const clipped = (el, name) => { if (shown(el) && el.scrollWidth > el.clientWidth + 1) issues.push(`${name} clipped (${el.scrollWidth} > ${el.clientWidth}): ${el.textContent}`); };
+        const nav = document.querySelector('.mixnav');
+        const theme = document.getElementById('empires-theme');
+        if (stage === 'lobby' || stage === 'end') {
+          const root = document.getElementById(stage === 'lobby' ? 'lobby' : 'match-end');
+          root.querySelectorAll('h1, .prompt, .ribbon-switch, .scroll-foot button, .matchup, .foot-hint, .bonus-line, th, td, .end-banner')
+            .forEach((el, i) => { if (shown(el)) inView(el, `${stage} ${el.id || el.className || el.tagName} ${i}`); });
+          const title = root.querySelector('h1');
+          clear(title, nav, `${stage} title / hub bar`);
+          clear(title, theme, `${stage} title / theme switch`);
+          root.querySelectorAll('.ribbon-switch').forEach((b) => { clear(b, nav, 'side ribbon / hub bar'); clear(b, theme, 'side ribbon / theme switch'); });
+          const scroll = root.querySelector('.scroll');
+          if (scroll.scrollHeight > scroll.clientHeight + 1) issues.push(`${stage} scroll overflows by ${scroll.scrollHeight - scroll.clientHeight}px`);
+        }
+        if (stage === 'end') {
+          const foot = document.querySelector('#match-end .scroll-foot');
+          const rows = [...document.querySelectorAll('#end-tally tr')];
+          if (box(rows[rows.length - 1]).bottom > box(foot).top + 1) issues.push('end tally runs under the buttons');
+          document.querySelectorAll('#match-end .scroll-foot button').forEach((b) => {
+            rows.forEach((r, i) => clear(b, r, `end button / tally row ${i}`));
+            document.querySelectorAll('#match-end .end-banner').forEach((e) => clear(b, e, 'end button / banner'));
+            clear(b, document.querySelector('#match-end .tally caption'), 'end button / tally caption');
+          });
+        }
+        if (stage === 'hud') {
+          const top = document.querySelector('.hud-top');
+          const size = vw < 600 ? 128 : 184;
+          const minimap = { left: 16, right: 16 + size, top: vh - 16 - size, bottom: vh - 16 };
+          for (const id of ['hud-actions', 'hud-selection']) {
+            const el = document.getElementById(id);
+            if (!shown(el)) continue;
+            inView(el, id);
+            if (box(el).top < box(top).bottom - 1) issues.push(`${id} climbs over the top bar ${round(box(el))} / ${round(box(top))}`);
+            if (hit(box(el), minimap)) issues.push(`${id} covers the minimap ${round(box(el))} / ${round(minimap)}`);
+            document.querySelectorAll('.hud-ribbons .side-ribbon').forEach((r) => clear(el, r, `${id} / side ribbon`));
+          }
+          document.querySelectorAll('#hud-action-grid .action').forEach((a) => {
+            const name = a.querySelector('.action-name');
+            clipped(name, 'action name');
+            if (box(name).right > box(a).right + 1) issues.push(`action name ${name.textContent} runs past its button`);
+          });
+          const title = document.getElementById('hud-sel-title');
+          clipped(title, 'selection name');
+          if (shown(title) && box(title).right > box(document.getElementById('hud-selection')).right + 1) issues.push('selection name runs past its panel');
+          document.querySelectorAll('#hud button').forEach((b) => { if (shown(b)) inView(b, `HUD button ${b.id || b.dataset.key}`); });
+        }
+        if (stage === 'help') {
+          const help = document.getElementById('hud-help');
+          const dl = help.querySelector('dl');
+          inView(help, 'help panel');
+          if (dl.scrollHeight > dl.clientHeight + 1) issues.push(`help list hides ${dl.scrollHeight - dl.clientHeight}px`);
+          clear(document.getElementById('hud-help-close'), dl, 'help Close / list');
+        }
+        if (stage === 'guide') {
+          const ledger = document.getElementById('shortcuts-ledger');
+          const close = document.getElementById('shortcuts-close');
+          inView(close, 'guide Continue');
+          clear(close, ledger, 'guide Continue / ledger');
+          const touch = [...ledger.querySelectorAll('dd.touch-only')].filter(shown);
+          if (touch.length && ledger.scrollHeight > ledger.clientHeight + 1) issues.push(`guide shows ${touch.filter((d) => box(d).bottom <= box(ledger).bottom + 1).length} of ${touch.length} touch rows`);
+        }
+        return issues;
+      }, stage);
+      const assertLayout = async (page, stage, label) => {
+        const issues = await layoutIssues(page, stage);
+        assert.deepEqual(issues, [], `${label}: ${stage} layout`);
+      };
 
       const fitsViewport = (page) => page.evaluate(() => {
         const root = document.documentElement;
@@ -370,6 +465,29 @@ fs.mkdirSync(output, { recursive: true });
         }));
         for (const n of names) assert.ok(n.ok, `${label}: civ ${n.civ} name fits its banner ${JSON.stringify(n)}`);
         await page.screenshot({ path: `${output}/5-design-lobby-${label}.png` });
+        await assertLayout(page, 'lobby', label);
+        const press = async (locator) => {
+          if (!view.hasTouch) return locator.click();
+          const b = await locator.boundingBox();
+          return page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+        };
+        if (view.hasTouch) {
+          const hint = await page.evaluate(() => {
+            const line = document.querySelector('#lobby .foot-hint');
+            const touch = line.querySelector('.touch-only-inline');
+            const r = touch.getBoundingClientRect();
+            return { text: touch.textContent, w: r.width, bottom: r.bottom, full: line.scrollWidth <= line.clientWidth + 1 };
+          });
+          assert.ok(hint.w > 0 && hint.bottom <= view.viewport.height, `${label}: the lobby touch hint shows ${JSON.stringify(hint)}`);
+          assert.ok(hint.full, `${label}: the lobby touch hint is not cut off ${JSON.stringify(hint)}`);
+        }
+        // Command Basics from the lobby: Continue never covers the rows.
+        await press(page.locator('#lobby-controls'));
+        await page.locator('#shortcuts.is-open').waitFor({ state: 'visible' });
+        await assertLayout(page, 'guide', label);
+        await page.screenshot({ path: `${output}/5-design-guide-${label}.png` });
+        await press(page.locator('#shortcuts-close'));
+        await page.locator('#shortcuts').waitFor({ state: 'hidden' });
 
         // Pick Britons for P1, switch to the AI side, pick Franks.
         if (view.hasTouch) {
@@ -408,11 +526,21 @@ fs.mkdirSync(output, { recursive: true });
         assert.equal(await page.locator('#hud-age').textContent(), 'Feudal Age');
         assert.equal(await page.locator('#hud-sel-title').textContent(), '3 villagers');
         assert.equal(await page.locator('#hud-actions-title').textContent(), 'Build menu');
-        assert.match(await page.locator('#hud-hint').textContent(), /^Villager: right click resources to gather\./);
+        assert.match(await page.locator('#hud-hint').textContent(),
+          view.hasTouch ? /^Villager: tap resources to gather\./ : /^Villager: right click resources to gather\./);
         const actions = page.locator('#hud-action-grid .action');
-        assert.equal(await actions.count(), 4);
+        assert.equal(await actions.count(), 7);
         assert.match(await actions.nth(0).textContent(), /House25 wood · all 3/);
-        assert.match(await actions.nth(3).textContent(), /Needs the Castle Age/);
+        assert.equal(await actions.nth(2).locator('.action-name').textContent(), 'Barracks');
+        assert.match(await actions.nth(6).textContent(), /Needs the Castle Age/);
+        await assertLayout(page, 'hud', label);
+        // A long single building name must wrap or fit, never clip.
+        await page.evaluate(() => {
+          window.__stubEngine.selection = { count: 1, villagers: 0, military: 0, buildings: 1, focus: true, type: 'mining-camp', own: true, hp: 600, maxHp: 600, farmFood: false, state: 'idle', progress: '', progressPct: 0 };
+          window.__stubEngine.push();
+        });
+        await page.waitForFunction(() => document.getElementById('hud-sel-title').textContent === 'Mining camp');
+        await assertLayout(page, 'hud', label);
         assert.equal(await fitsViewport(page), true, `${label}: HUD fits the viewport`);
         const hudBoxes = await page.evaluate(() => [...document.querySelectorAll('#hud button')]
           .filter((b) => b.offsetParent !== null)
@@ -424,16 +552,32 @@ fs.mkdirSync(output, { recursive: true });
         await page.screenshot({ path: `${output}/5-design-hud-${label}.png` });
 
         const codesBefore = await page.evaluate(() => window.__stubEngine.codes.length);
-        await actions.nth(0).click();
+        await press(actions.nth(0));
         await page.waitForFunction((n) => window.__stubEngine.codes.slice(n).includes(50100), codesBefore);
         await page.locator('#hud-toast').waitFor({ state: 'visible' });
         assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'canvas', `${label}: focus returns to the map after an action`);
+        // Placement: the engine words it for a mouse; a phone must read tap instructions.
+        await page.locator('#hud-cancel').waitFor({ state: 'visible' });
+        const placing = { hint: await page.locator('#hud-hint').textContent(), toast: await page.locator('#hud-toast').textContent() };
+        if (view.hasTouch) {
+          assert.match(placing.hint, /tap/i, `${label}: placement hint speaks touch ${JSON.stringify(placing)}`);
+          assert.doesNotMatch(placing.hint + placing.toast, /click|esc\b/i, `${label}: no mouse words in placement ${JSON.stringify(placing)}`);
+        } else {
+          assert.match(placing.hint, /left click to place/i, `${label}: desktop keeps mouse placement words ${JSON.stringify(placing)}`);
+        }
+        await assertLayout(page, 'hud', label);
+        await page.screenshot({ path: `${output}/5-design-placing-${label}.png` });
+        await press(page.locator('#hud-cancel'));
+        await page.waitForFunction(() => window.__stubEngine.codes.includes(70000));
+        await page.locator('#hud-cancel').waitFor({ state: 'hidden' });
         // aria-disabled, so Playwright's actionability check would refuse it; a player can still press it to hear why.
-        await actions.nth(3).click({ force: true });
+        await actions.nth(6).click({ force: true });
         assert.match(await page.locator('#hud-toast').textContent(), /Blacksmith is not available · needs the castle age/);
         assert.equal(await page.evaluate(() => window.__stubEngine.codes.includes(50700)), false, `${label}: a blocked action is not sent`);
         await page.locator('#hud-help-toggle').click();
         await page.locator('#hud-help').waitFor({ state: 'visible' });
+        await assertLayout(page, 'help', label);
+        await page.screenshot({ path: `${output}/5-design-help-${label}.png` });
         await page.locator('#hud-help-close').click();
         await page.locator('#hud-help').waitFor({ state: 'hidden' });
 
@@ -448,6 +592,7 @@ fs.mkdirSync(output, { recursive: true });
         assert.deepEqual(await page.locator('#end-tally tr').evaluateAll((rows) => rows.map((r) => r.textContent)),
           ['Age reachedFeudalDark', 'Techs learned10', 'Villagers94', 'Military40', 'Buildings standing60']);
         assert.equal(await fitsViewport(page), true, `${label}: end scroll fits the viewport`);
+        await assertLayout(page, 'end', label);
         assert.equal(await page.evaluate(() => document.activeElement.id), 'end-again', `${label}: Play again has focus`);
         await page.screenshot({ path: `${output}/5-design-end-${label}.png` });
         await page.locator('#end-again').click();
@@ -455,6 +600,8 @@ fs.mkdirSync(output, { recursive: true });
         await page.evaluate(() => window.__stubEngine.finish('defeat'));
         await end.waitFor({ state: 'visible' });
         assert.equal(await page.locator('#end-title').textContent(), 'Defeat');
+        await assertLayout(page, 'end', label);
+        await page.screenshot({ path: `${output}/5-design-defeat-${label}.png` });
         await page.locator('#end-change').click();
         await lobby.waitFor({ state: 'visible' });
         assert.match(await page.locator('#lobby-matchup').textContent(), /P1 Britons · AI Franks/, `${label}: the engine's picks survive the match`);

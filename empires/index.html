@@ -295,6 +295,7 @@
         .shortcuts-card dl { grid-template-columns: 1fr; }
         .shortcuts-card dt { white-space: normal; padding: 9px 0 0; border-bottom: 0; }
         .shortcuts-card dd { padding-top: 4px; }
+        .shortcuts-card p.sub { display: none; }
       }
 
       /* EM-104: capability warning */
@@ -601,15 +602,24 @@
       }
       #hud-help {
         position: absolute; left: 50%; top: calc(var(--hud-top, 64px) + 10px); transform: translateX(-50%); z-index: 2;
-        width: min(calc(100% - 200px), 660px); max-height: calc(100dvh - 300px);
+        width: min(calc(100% - 200px), 700px); max-height: calc(100dvh - var(--hud-top, 64px) - 26px);
         display: flex; flex-direction: column; gap: 10px; padding: 18px 24px;
         box-shadow: inset 0 0 0 4px var(--parchment), inset 0 0 0 5px var(--rule), 0 10px 24px rgba(0, 0, 0, 0.55);
       }
-      #hud-help h2 { text-align: center; font-family: var(--caps); font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: 0.06em; color: var(--oxblood); }
+      #hud-help h2 { text-align: left; font-family: var(--caps); font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: 0.06em; color: var(--oxblood); }
       #hud-help dl { min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 120px 1fr; gap: 0 14px; }
-      #hud-help dt, #hud-help dd { padding: 8px 0; border-top: 1px solid var(--rule); }
+      #hud-help dt, #hud-help dd { padding: 6px 0; border-top: 1px solid var(--rule); }
+      #hud-help dd { font-size: 16px; line-height: 21px; }
       #hud-help dt { font-family: var(--caps); font-size: 12px; line-height: 22px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--umber); }
-      .help-foot { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 16px; font-style: italic; color: var(--ink-soft); }
+      /* Close sits in the heading row: nothing is drawn over the last line of the list. */
+      .help-head { flex: none; display: flex; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+      .help-head h2 { flex: 1 1 auto; min-width: 0; }
+      .help-key { font-size: 15px; font-style: italic; color: var(--ink-soft); white-space: nowrap; }
+      #hud-help .touch-only { display: none; }
+      @media (pointer: coarse) {
+        #hud-help .touch-only { display: block; }
+        #hud-help .fine-only { display: none; }
+      }
       .hud-bottom {
         position: absolute; bottom: max(16px, env(safe-area-inset-bottom));
         left: calc(16px + 184px + 16px); right: max(16px, env(safe-area-inset-right));
@@ -701,8 +711,18 @@
       }
 
       /* Victory and defeat. */
-      .end-sides { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px 56px; }
-      .end-banner { width: 200px; display: flex; flex-direction: column; color: var(--vellum); text-align: center; }
+      /* Banners and tally share the body. The tally never shrinks, so the
+         buttons below can never sit on the results; the banner cloth gives
+         way instead. Wide screens put the tally beside the banners. */
+      .end-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 24px); }
+      .end-sides { flex: 1 1 auto; min-height: 0; display: flex; justify-content: center; align-items: stretch; gap: 16px 56px; }
+      .end-body .tally-wrap { flex: none; overflow: visible; }
+      @media (min-width: 640px) {
+        .end-body { flex-direction: row; align-items: stretch; gap: 32px; }
+        .end-sides { flex: 1 1 auto; gap: 24px; }
+        .end-body .tally-wrap { flex: 0 1 320px; align-self: center; }
+      }
+      .end-banner { width: 200px; min-height: 0; display: flex; flex-direction: column; color: var(--vellum); text-align: center; }
       .end-banner.is-fallen { padding-top: 36px; }
       .end-banner .banner-tags { min-height: 28px; }
       .end-banner .tag { display: inline-block; background: var(--ink); color: var(--vellum); }
@@ -710,7 +730,7 @@
       .end-banner.is-victor .banner-rod { background: linear-gradient(#f0d488, #c9a227 55%, #8a6a1a); }
       .end-cloth {
         display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box;
-        height: clamp(130px, 22vh, 200px); padding: 22px 12px 60px; background: var(--tincture);
+        flex: 1 1 auto; min-height: 64px; max-height: 200px; padding: 22px 12px 60px; background: var(--tincture);
         box-shadow: inset 0 0 0 0 var(--gold-bright), inset 0 0 0 9px var(--tincture), inset 0 0 0 10px rgba(246, 236, 210, 0.55);
         clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 44px), 0 100%);
       }
@@ -744,15 +764,104 @@
         .end-banner { width: 150px; }
         .end-banner.is-fallen { padding-top: 0; }
         .end-banner .banner-tags { min-height: 24px; }
-        .end-cloth { height: 76px; padding: 6px 8px 24px; gap: 2px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 20px), 0 100%); }
+        .end-cloth { min-height: 56px; max-height: 110px; padding: 6px 8px 24px; gap: 2px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 20px), 0 100%); }
         .end-cloth .who, .end-cloth .fate { display: none; }
       }
       @media (max-width: 459px) {
         .end-sides { gap: 12px 16px; }
-        .end-cloth { height: 140px; }
+        .end-cloth { max-height: 150px; }
         .end-banner { width: 140px; }
         .end-cloth .civ { font-size: 16px; }
       }
+
+      /* ------------------------------------------------------------------
+         Preview QA, Dec 6 (real eca6fa9 engine at 1280x800, 390x844 and
+         844x390). The engine draws the minimap in the lower left: 128 px
+         below 600 px wide, 184 px otherwise, 16 px from the edges
+         (aoe2-clone renderer.cpp kShellMinimap*). The HUD keeps clear of it.
+         ------------------------------------------------------------------ */
+
+      /* Touch players get the lobby hint at every size, on one line. */
+      @media (pointer: coarse) {
+        #lobby .foot-hint { display: block !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; line-height: 20px; }
+        /* Hotkeys mean nothing on a touch screen; the room goes to the label. */
+        #hud .action .keycap { display: none; }
+        .action { padding-left: 10px; }
+      }
+
+      /* Phones: drop the decorative bunting so the hint and banners have the
+         height, and start the scroll below the hub handle and theme switch. */
+      @media (max-width: 719px), (max-height: 560px) {
+        .screen .bunting { display: none; }
+        .screen { padding-top: max(8px, env(safe-area-inset-top)); }
+      }
+      @media (max-width: 719px) {
+        .screen .scroll { padding-top: 38px; }
+      }
+
+      /* Phone portrait HUD: the action panel spans the width above the
+         minimap row; the selection sits beside the minimap. */
+      @media (max-width: 599px) {
+        .hud-bottom {
+          left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right));
+          display: grid; grid-template-columns: 136px minmax(0, 1fr); grid-template-rows: auto minmax(134px, auto);
+          grid-template-areas: "actions actions" ". left"; gap: 10px; align-items: end;
+        }
+        .hud-left { grid-area: left; }
+        #hud-actions { grid-area: actions; width: auto; margin-left: 0; }
+        #hud-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #hud-help {
+          left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); transform: none;
+          width: auto; max-height: calc(100dvh - var(--hud-top, 64px) - 20px - env(safe-area-inset-bottom));
+          padding: 12px 14px;
+        }
+      }
+
+      /* Short landscape (phones on their side): one row under the top bar,
+         three action columns, and a fixed selection column beside the
+         184 px minimap, so nothing climbs over the resources. */
+      @media (max-height: 560px) {
+        .hud-bottom { left: calc(16px + 184px + 16px); bottom: max(10px, env(safe-area-inset-bottom)); gap: 12px; }
+        .hud-left { flex: 0 0 200px; max-width: 200px; }
+        #hud-selection { min-height: 0; padding: 8px 10px; gap: 8px; }
+        #hud-sel-shield svg { width: 32px; height: 37px; }
+        #hud-sel-title { font-size: 15px; }
+        #hud-actions { flex: 1 1 auto; width: auto; max-width: 520px; padding: 8px 10px; gap: 6px; }
+        .actions-head { padding-bottom: 4px; }
+        #hud-cancel { min-height: 44px; }
+        #hud-action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        .action { min-height: 44px; padding: 2px 8px; gap: 6px; }
+        .action-note { font-size: 13px; line-height: 15px; }
+        .keycap { min-width: 24px; padding: 3px 4px 2px; font-size: 12px; }
+        #hud-help {
+          left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); transform: none; width: auto;
+          top: calc(var(--hud-top, 64px) + 6px); max-height: calc(100dvh - var(--hud-top, 64px) - 16px);
+          padding: 10px 16px; gap: 6px;
+        }
+        #hud-help dd { font-size: 15px; line-height: 20px; }
+        #hud-help dt, #hud-help dd { padding: 4px 0; }
+        /* Command Basics on its side: wider card, one-line title, no sub line,
+           so every touch row shows above Continue. */
+        #shortcuts { padding: 8px; }
+        .shortcuts-card { width: min(780px, 100%); padding: 8px 18px; border-top-width: 6px; border-bottom-width: 6px; }
+        .shortcuts-card h2 { font-size: 26px; margin-bottom: 2px; }
+        .shortcuts-card p.sub { display: none; }
+        .shortcuts-card dt, .shortcuts-card dd { padding: 4px 0; }
+        .shortcuts-card dd { font-size: 15px; line-height: 20px; }
+        .shortcuts-actions { margin-top: 8px; }
+        /* Victory and defeat: compact tally beside the banners. */
+        .tally { font-size: 15px; line-height: 20px; }
+        .tally caption { padding-bottom: 4px; }
+        .tally thead th { padding: 3px 0; }
+        .tally tbody th, .tally tbody td { padding: 2px 0; }
+        #match-end .prompt { font-size: 16px; line-height: 22px; }
+        /* Keep the heading row clear of the hub handle (left) and the theme switch (right). */
+        .screen .scroll-head { padding-left: 70px; padding-right: 70px; }
+      }
+
+      /* Selection names wrap instead of clipping. */
+      #hud-sel-title { min-width: 0; overflow-wrap: anywhere; }
+      .action-name { overflow-wrap: break-word; }
     </style>
     <script src="/src/kit/pwa.js" defer></script>
   </head>
@@ -856,7 +965,7 @@
           <footer class="scroll-foot">
             <div class="foot-text">
               <span class="matchup" id="lobby-matchup"></span>
-              <span class="foot-hint"><span class="fine-only-inline">Arrow keys move between banners · Enter assigns one · Space starts the game</span><span class="touch-only-inline">Tap a banner to assign it · tap P1 or AI to switch sides</span></span>
+              <span class="foot-hint"><span class="fine-only-inline">Arrow keys move between banners · Enter assigns one · Space starts the game</span><span class="touch-only-inline">Tap P1 or AI, then tap a banner</span></span>
               <span class="bonus-line" id="lobby-bonus"></span>
             </div>
             <div class="foot-actions">
@@ -894,17 +1003,23 @@
         <button type="button" class="side-ribbon" id="hud-help-toggle" aria-pressed="false"><span>Help · H</span></button>
         <button type="button" class="side-ribbon is-dark" id="hud-controls"><span>Controls</span></button>
       </div>
-      <section id="hud-help" class="parchment-panel" aria-label="Command reference" hidden>
-        <h2>Command reference</h2>
+      <section id="hud-help" class="parchment-panel" aria-labelledby="hud-help-title" hidden>
+        <div class="help-head">
+          <h2 id="hud-help-title">Command reference</h2>
+          <span class="help-key fine-only-inline">H closes</span>
+          <button type="button" class="quiet-button" id="hud-help-close">Close</button>
+        </div>
         <dl>
-          <dt>Economy</dt><dd>Select a villager, then right-click trees, berries, gold or stone to gather. Food goes to a Town Center or Mill, wood to a Town Center or Lumber camp, gold and stone to a Town Center or Mining camp.</dd>
-          <dt>Buildings</dt><dd>A build key opens the placement preview. Left-click places it; right-click or Esc cancels. With a Town Center or Barracks selected, right-click the ground to set a rally point.</dd>
-          <dt>Units and tech</dt><dd>V villager, M militia, X archer, C scout, P spearman. T advances the age at a Town Center. 1, 2 and 3 are the Blacksmith upgrades.</dd>
-          <dt>Camera</dt><dd>W A S D or the arrow keys pan. The mouse wheel zooms. Drag on the minimap to jump.</dd>
-          <dt>Touch</dt><dd>Tap to select, tap ground or a resource to command, drag to pan and pinch to zoom. Tap a tile twice to place a building.</dd>
-          <dt>Session</dt><dd>F5 saves. F9 loads.</dd>
+          <dt class="fine-only">Economy</dt><dd class="fine-only">Select a villager, then right-click trees, berries, gold or stone to gather. Food goes to a Town Center or Mill, wood to a Town Center or Lumber camp, gold and stone to a Town Center or Mining camp.</dd>
+          <dt class="fine-only">Buildings</dt><dd class="fine-only">A build key opens the placement preview. Left-click places it; right-click or Esc cancels. With a Town Center or Barracks selected, right-click the ground to set a rally point.</dd>
+          <dt class="fine-only">Units and tech</dt><dd class="fine-only">V villager, M militia, X archer, C scout, P spearman. T advances the age at a Town Center. 1, 2 and 3 are the Blacksmith upgrades.</dd>
+          <dt class="fine-only">Camera</dt><dd class="fine-only">W A S D or the arrow keys pan. The mouse wheel zooms. Drag on the minimap to jump.</dd>
+          <dt class="fine-only">Session</dt><dd class="fine-only">F5 saves. F9 loads.</dd>
+          <dt class="touch-only">Select</dt><dd class="touch-only">Tap a unit or building to select it. Hold, then drag to box-select.</dd>
+          <dt class="touch-only">Economy</dt><dd class="touch-only">Tap a villager, then tap trees, berries, gold or stone to gather. Food goes to a Town Center or Mill, wood to a Town Center or Lumber camp, gold and stone to a Town Center or Mining camp.</dd>
+          <dt class="touch-only">Buildings</dt><dd class="touch-only">Tap a build button, tap a tile to preview it, then tap the same tile again to place. Cancel stops placing. With a Town Center or Barracks selected, tap the ground to set a rally point.</dd>
+          <dt class="touch-only">Camera</dt><dd class="touch-only">Drag one finger to pan, pinch to zoom, or drag on the minimap to jump.</dd>
         </dl>
-        <div class="help-foot"><span>Press H to close this help</span><button type="button" class="quiet-button" id="hud-help-close">Close</button></div>
       </section>
       <div class="hud-bottom">
         <div class="hud-left">
@@ -941,6 +1056,7 @@
             <h1 class="end-title" id="end-title">Victory</h1>
             <p class="prompt" id="end-line" role="status"></p>
           </header>
+          <div class="end-body">
           <div class="end-sides">
             <div class="end-banner" id="end-p1">
               <span class="banner-tags"><span class="tag">Victor</span></span>
@@ -959,6 +1075,7 @@
               <thead><tr><th scope="col"><span class="sr-only">Measure</span></th><th scope="col">P1</th><th scope="col">AI</th></tr></thead>
               <tbody id="end-tally"></tbody>
             </table>
+          </div>
           </div>
           <footer class="scroll-foot">
             <button type="button" class="quiet-button" id="end-change">Change civilizations</button>
