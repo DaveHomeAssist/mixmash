@@ -23,7 +23,7 @@ intentional rebalance, review the new rates and run `npm run sim -- --accept`.
 npm run start:mars
 ```
 
-Open <http://localhost:8787/mars/>. Use `MARSSCAPE_PORT=8788 npm run start:mars` if 8787 is busy.
+Open <http://localhost:8787/mars/>. Use `MARSSCAPE_PORT=8788 npm run start:mars` if 8787 is busy. The Jezero crater is the default view. `?view=2d` keeps the classic board. The slice is recorded in `docs/JEZERO_3D.md`.
 
 ## Verification
 
@@ -35,7 +35,7 @@ npm test
 
 DEC-80 (2026-12-06) supersedes the DEC-79 sign-off gate. Art is AI-generated or procedural, and Dave approves it from in-game screenshots. The next target is 3D models (three.js, GLB). There is no 2D production pipeline and no golden-scene approval page.
 
-Until that renderer lands, the current board draws a commissioned PNG when the runtime index has one, then a code-owned sprite, then procedural art. A missing sprite does not block play. The measured board geometry still lives in `render-contract.mjs`. `docs/DECISIONS.md` is the decision record. `docs/ART_DIRECTION.md`, `docs/ART_ROADMAP.md`, and `docs/ART_AUDIT.md` are historical notes from the retired gate.
+The Jezero starting area is the first 3D view (`docs/JEZERO_3D.md`). `?view=2d` still draws a commissioned PNG when the runtime index has one, then a code-owned sprite, then procedural art. A missing sprite does not block play. The measured board geometry still lives in `render-contract.mjs`. `docs/DECISIONS.md` is the decision record. `docs/ART_DIRECTION.md`, `docs/ART_ROADMAP.md`, and `docs/ART_AUDIT.md` are historical notes from the retired gate.
 
 ## API
 

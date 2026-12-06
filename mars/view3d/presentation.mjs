@@ -96,6 +96,18 @@ export function resolvePresentation({ search = '', stored = '', region = HOME_RE
   return '3d';
 }
 
+/* The 2D map button drops a forcing ?view= so the stored choice applies.
+   ?view=2d with the classic board already showing stays a camera reset. */
+export function togglePresentation({ search = '', currently3d = false } = {}) {
+  const params = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
+  const query = params.get('view');
+  if (query === '2d' && !currently3d) return { action: 'reset', view: '2d', search };
+  const view = currently3d ? '2d' : '3d';
+  params.delete('view');
+  const next = params.toString();
+  return { action: 'switch', view, search: next ? `?${next}` : '' };
+}
+
 export function resolveQuality(search = '', hints = {}) {
   const query = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search).get('quality');
   if (query === 'low' || query === 'high') return query;

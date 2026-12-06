@@ -995,6 +995,16 @@
       "open": null
     },
     {
+      "path": "mars/docs/JEZERO_3D.md",
+      "project": "mars",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Jezero 3D slice",
+      "description": "Player-facing record for the first 3D MarsScape view. DEC-80 is the art ruling: procedural or AI-generated art, approved from in-game screenshots, with no production gate. This file is the feature brief for the Jezero…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/JEZERO_3D.md",
+      "open": null
+    },
+    {
       "path": "mars/docs/MANUAL.md",
       "project": "mars",
       "category": "docs",

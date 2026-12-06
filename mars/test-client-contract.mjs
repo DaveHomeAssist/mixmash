@@ -107,6 +107,7 @@ test('the opening map shows unlocked resources and hides unbuilt structure names
   assert.match(source, /function nodeUnlocked\(/);
   assert.ok((source.match(/visibleNodes\(\)\.filter\(nodeOnMap\)/g) || []).length >= 2,
     'the canvas, hit targets, and 3D map use the unlocked-node filter');
+  assert.match(source, /activeTab = 'farm';\s*render\(\)/, 'a growing crop opens the Greenhouse panel immediately');
   assert.match(css, /\.map-piece\.building\.ghost \.label/);
 });
 
