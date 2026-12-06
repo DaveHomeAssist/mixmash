@@ -471,6 +471,18 @@ fs.mkdirSync(output, { recursive: true });
           const b = await locator.boundingBox();
           return page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
         };
+        // An operator opens the hub bar over a design scroll: the heading and
+        // side ribbons stay clear while it is open (Mickey retest, 844x390).
+        const withHubOpen = async (stage) => {
+          await press(page.locator('.mixnav-handle'));
+          await page.waitForFunction(() => document.querySelector('.mixnav').dataset.state === 'expanded');
+          await page.screenshot({ path: `${output}/5-design-${stage}-hub-open-${label}.png` });
+          const issues = await layoutIssues(page, stage);
+          await press(page.locator('.mixnav-handle'));
+          await page.waitForFunction(() => document.querySelector('.mixnav').dataset.state === 'collapsed');
+          assert.deepEqual(issues, [], `${label}: ${stage} layout with the hub bar open`);
+        };
+        await withHubOpen('lobby');
         if (view.hasTouch) {
           const hint = await page.evaluate(() => {
             const line = document.querySelector('#lobby .foot-hint');
@@ -596,6 +608,7 @@ fs.mkdirSync(output, { recursive: true });
         await assertLayout(page, 'end', label);
         assert.equal(await page.evaluate(() => document.activeElement.id), 'end-again', `${label}: Play again has focus`);
         await page.screenshot({ path: `${output}/5-design-end-${label}.png` });
+        await withHubOpen('end');
         await page.locator('#end-again').click();
         await page.locator('#hud').waitFor({ state: 'visible' });
         await page.evaluate(() => window.__stubEngine.finish('defeat'));

@@ -789,10 +789,13 @@
         .action { padding-left: 10px; }
       }
 
-      /* Phones: drop the decorative bunting so the hint and banners have the
-         height, and start the scroll below the hub handle and theme switch. */
-      @media (max-width: 719px), (max-height: 560px) {
+      /* Phones in portrait: drop the decorative bunting so the hint and
+         banners have the height; the scroll starts below the hub handle and
+         theme switch. In landscape the bunting stays (see max-height below). */
+      @media (max-width: 719px) and (min-height: 561px) {
         .screen .bunting { display: none; }
+      }
+      @media (max-width: 719px), (max-height: 560px) {
         .screen { padding-top: max(8px, env(safe-area-inset-top)); }
       }
       @media (max-width: 719px) {
@@ -857,6 +860,14 @@
         #match-end .prompt { font-size: 16px; line-height: 22px; }
         /* Keep the heading row clear of the hub handle (left) and the theme switch (right). */
         .screen .scroll-head { padding-left: 70px; padding-right: 70px; }
+        /* The hub bar opens across the top 56 px of the screen (12 px inset,
+           44 px controls). The bunting fills that band, so the heading starts
+           below it even while an operator has the bar open; thinner rollers
+           and gaps pay for the band. */
+        .screen .bunting { margin-bottom: 10px; }
+        .screen .roller { height: 10px; border-radius: 5px; }
+        .screen .scroll { gap: 6px; }
+        .tally tbody th, .tally tbody td { padding: 1px 0; }
       }
 
       /* Selection names wrap instead of clipping. */
