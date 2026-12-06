@@ -324,6 +324,10 @@ export const FILE_NOTES = {
   'front-of-house/vendor/three/LICENSE': { title: 'Three.js MIT license', description: 'Retained upstream license for the pinned, locally served Three.js browser modules.' },
   'front-of-house/vendor/three/three.core.min.js': { title: 'Three.js core 0.184.0', description: 'Pinned upstream core module; vendor-three.mjs verifies exact npm package byte parity.' },
   'front-of-house/vendor/three/three.module.min.js': { title: 'Three.js WebGL 0.184.0', description: 'Pinned upstream WebGL browser module with a local core import; no CDN requests.' },
+  'mars/vendor/three/LICENSE': { title: 'Three.js MIT license', description: 'Retained upstream license for the Three.js modules MarsScape serves from its own origin.' },
+  'mars/vendor/three/three.core.min.js': { title: 'Three.js core 0.184.0', description: 'Pinned upstream core module for the Jezero crater view. Same bytes as the npm package; no CDN.' },
+  'mars/vendor/three/three.module.min.js': { title: 'Three.js WebGL 0.184.0', description: 'Pinned upstream WebGL module for the Jezero crater view, imported locally so the Mars page CSP stays script-src self.' },
+  'mars/view3d/budget-report.json': { title: 'Jezero 3D budget', description: 'Headless SwiftShader draw calls and triangle counts for the desktop and phone Jezero frames. Art bytes are zero; the meshes are procedural.' },
   'front-of-house/docs/NEXT_STEPS.json': { title: 'Front of House next steps', description: 'Public-safe project snapshot: open decisions, feature briefs, current evidence and remaining acceptance; consumed by the private workspace board.' },
   // Studio root and hosting
   '.github/workflows/ci.yml': { title: 'CI workflow', description: 'Unit tests, syntax checks, art and balance drift gates, the admin catalog check, then every Playwright rail. Runs on pull requests and on every push to gh-pages.' },

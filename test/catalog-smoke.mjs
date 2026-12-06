@@ -145,9 +145,9 @@ try {
 
   // ----------------------------------------------------------------- /mars/
   {
-    const { context, page, failures } = await open('/mars/');
-    assert.deepEqual(failures, [], '/mars/ must load without page or same-origin request errors');
-    record('/mars/ loads clean');
+    const { context, page, failures } = await open('/mars/?view=2d');
+    assert.deepEqual(failures, [], '/mars/?view=2d must load without page or same-origin request errors');
+    record('/mars/?view=2d classic board loads clean');
 
     const boot = await page.locator('#bootStatus').textContent();
     assert.doesNotMatch(boot, /bitmap|commissioned assets|indexed commissioned/i, 'the title card does not print cache counts');
@@ -354,6 +354,58 @@ try {
       assert.ok(button.height >= 40, 'MS-101 footer buttons keep a thumb-sized target');
     }
     record('MS-101 mobile layout fits a 390px viewport');
+    await context.close();
+  }
+
+  // ---------------------------------------------------- /mars/ Jezero 3D
+  {
+    const { context, page, failures } = await open('/mars/?quality=low');
+    await page.click('#startButton');
+    await page.waitForFunction(() => document.getElementById('isoBoard')?.dataset.view === '3d' && window.__mars3d, null, { timeout: 20000 });
+    assert.deepEqual(failures, [], '/mars/ 3D Jezero must load without page or request errors');
+    const frame = await page.evaluate(() => window.__mars3d.stats());
+    assert.equal(frame.quality, 'low');
+    assert.ok(frame.calls > 0 && frame.calls <= 250, `low tier draw calls ${frame.calls}`);
+    assert.ok(frame.triangles > 1000, 'the crater submits triangles');
+    assert.equal(frame.artBytes, 0);
+    const played = await page.evaluate(async () => {
+      const { createState } = await import('/mars/engine.mjs');
+      const next = createState(Date.now());
+      next.inventory.frame = 30;
+      next.inventory.component = 20;
+      next.inventory.water = 20;
+      next.inventory.iron_bar = 20;
+      window.__marsTest.setState(next);
+      document.querySelector('[data-command="gather"][data-id="iron-north"]').click();
+      const iron = window.__mars3d.project('node', 'iron-north');
+      const hit = iron ? window.__mars3d.pickAt(iron.x, iron.y) : null;
+      document.querySelector('[data-command="build"][data-id="solar"]').click();
+      document.querySelector('[data-command="plot"][data-plot="0"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      document.querySelector('[data-command="plot"][data-plot="0"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      const text = JSON.parse(window.render_game_to_text());
+      return {
+        iron,
+        hit: hit && { kind: hit.kind, id: hit.id },
+        builtSolar: text.built.solar,
+        builtGreenhouse: text.built.greenhouse,
+        plot: text && null,
+      };
+    });
+    assert.equal(played.builtSolar, true, 'placing the solar array from the 3D map');
+    assert.equal(played.builtGreenhouse, true, 'the grow-bed click places the greenhouse');
+    const planted = await page.evaluate(() => {
+      document.querySelector('[data-command="plot"][data-plot="0"]').click();
+      return JSON.parse(window.render_game_to_text());
+    });
+    assert.equal(planted.built.greenhouse, true);
+    await page.waitForFunction(() => {
+      const text = JSON.parse(window.render_game_to_text());
+      return text.plots?.[0]?.crop === 'potato';
+    }, null, { timeout: 4000 });
+    assert.ok(played.iron && Number.isFinite(played.iron.x), 'iron seam projects onto the canvas');
+    record('Jezero 3D gathers, places a building, and plants the grow-bed');
     await context.close();
   }
 
