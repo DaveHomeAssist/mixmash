@@ -3,7 +3,7 @@
    is the engine's farm plots, laid out as a raised grid in front of the glass. */
 
 import * as THREE from '../vendor/three/three.module.min.js';
-import { MARS, NODE_COLORS, REVIEW_CAMERA } from './presentation.mjs';
+import { MARS, NODE_COLORS, REVIEW_CAMERA, WIDE_CAMERA } from './presentation.mjs';
 import {
   FLAT_RADIUS,
   craterHeight,
@@ -86,35 +86,37 @@ function ico(radius, x, y, z, hex, scale = [1, 1, 1]) {
   return geo;
 }
 
-function gable(w, h, d, x, y, z, slope, end, eave) {
-  const hw = w / 2;
-  const hd = d / 2;
-  const y0 = 0;
-  const y1 = h;
-  const positions = [
-    -hw, y0, hd, hw, y0, hd, hw, y0, -hd, -hw, y0, hd, hw, y0, -hd, -hw, y0, -hd,
-    -hw, y0, -hd, 0, y1, -hd, 0, y1, hd, -hw, y0, -hd, 0, y1, hd, -hw, y0, hd,
-    hw, y0, hd, 0, y1, hd, 0, y1, -hd, hw, y0, hd, 0, y1, -hd, hw, y0, -hd,
-    -hw, y0, hd, 0, y1, hd, -hw, y0, -hd, -hw, y0, -hd, 0, y1, hd, 0, y1, -hd,
-    hw, y0, -hd, 0, y1, -hd, hw, y0, hd, hw, y0, hd, 0, y1, -hd, 0, y1, hd,
-  ];
-  const faceColors = [eave, slope, slope, end, end];
-  const arr = new Float32Array(positions.length);
-  for (let i = 0; i < positions.length; i += 1) arr[i] = positions[i];
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-  const colors = new Float32Array(positions.length);
-  for (let v = 0; v < positions.length / 3; v += 1) {
-    const tri = Math.floor(v / 3);
-    const face = tri < 2 ? 0 : tri < 4 ? 1 : tri < 6 ? 2 : tri < 8 ? 3 : 4;
-    const c = colorOf(faceColors[face]);
-    colors[v * 3] = c.r;
-    colors[v * 3 + 1] = c.g;
-    colors[v * 3 + 2] = c.b;
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+function dome(radius, x, y, z, hex) {
+  const geo = triangles(new THREE.SphereGeometry(radius, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2));
+  paint(geo, hex, 0.03);
   geo.translate(x, y, z);
   return geo;
+}
+
+function tiltedDisc(radius, x, y, z, hex, tilt) {
+  const geo = triangles(new THREE.CylinderGeometry(radius, radius, 0.06, 12));
+  paint(geo, hex, 0.02);
+  geo.rotateX(tilt);
+  geo.translate(x, y, z);
+  return geo;
+}
+
+function along(radius, length, x, y, z, hex, axis) {
+  const geo = triangles(new THREE.CylinderGeometry(radius, radius, length, 8));
+  paint(geo, hex, 0.02);
+  if (axis === 'x') geo.rotateZ(Math.PI / 2);
+  if (axis === 'z') geo.rotateX(Math.PI / 2);
+  geo.translate(x, y, z);
+  return geo;
+}
+
+function bags(radius, y, count, hex) {
+  const parts = [];
+  for (let i = 0; i < count; i += 1) {
+    const a = (i / count) * Math.PI * 2;
+    parts.push(box(0.42, 0.26, 0.24, Math.cos(a) * radius, y, Math.sin(a) * radius, Array(6).fill(hex)));
+  }
+  return parts;
 }
 
 function merge(geos) {
@@ -146,119 +148,155 @@ function litMesh(geo, material, shadows) {
   return mesh;
 }
 
-const SIDE = [MARS.wallShade, MARS.wall, MARS.roof, MARS.trim, MARS.wall, MARS.wallShade];
+const HULL = [MARS.hullShade, MARS.hull, MARS.hull, MARS.hatch, MARS.hull, MARS.hullShade];
 
 function habitatGeometry() {
   return merge([
-    box(2.5, 1.45, 2.15, 0, 0.78, 0, [MARS.wallShade, MARS.wall, MARS.roofLight, MARS.trim, MARS.wall, MARS.wallShade]),
-    gable(2.85, 0.85, 2.4, 0, 1.5, 0, MARS.roof, MARS.roofLight, MARS.trim),
-    box(0.52, 0.92, 0.08, 0, 0.5, 1.12, [MARS.trim, MARS.trim, MARS.trim, MARS.trim, MARS.trim, MARS.trim]),
-    box(0.7, 0.1, 0.42, 0, 0.08, 1.32, [MARS.trim, MARS.trim, MARS.wallShade, MARS.trim, MARS.trim, MARS.trim]),
-    box(0.34, 0.72, 0.34, 0.72, 2.05, -0.35, [MARS.trim, MARS.trim, MARS.rockLight, MARS.trim, MARS.trim, MARS.trim]),
-    box(0.06, 0.85, 0.06, -0.85, 2.15, -0.2, [MARS.metal, MARS.metal, MARS.metal, MARS.metal, MARS.metal, MARS.metal]),
-    box(0.22, 0.08, 0.22, -0.85, 2.55, -0.2, [MARS.metal, MARS.metal, MARS.visor, MARS.metal, MARS.metal, MARS.metal]),
-    box(0.55, 0.16, 0.16, -0.72, 0.95, 1.16, [MARS.wood, MARS.wood, MARS.cropLight, MARS.wood, MARS.wood, MARS.wood]),
-    box(0.55, 0.16, 0.16, 0.72, 0.95, 1.16, [MARS.wood, MARS.wood, MARS.copper, MARS.wood, MARS.wood, MARS.wood]),
+    cylinder(1.05, 1.12, 0.72, 10, 0, 0.4, 0, MARS.hull),
+    dome(1.18, 0, 0.72, 0, MARS.hull),
+    ...bags(1.35, 0.16, 8, MARS.floorDark),
+    box(0.62, 0.7, 0.42, 0, 0.42, 1.15, [MARS.habAccent, MARS.habAccent, MARS.hull, MARS.hatch, MARS.habAccent, MARS.hatch]),
+    cylinder(0.28, 0.28, 0.08, 8, 0, 0.55, 1.38, MARS.hatch),
+    along(0.22, 0.9, 1.35, 0.55, 0, MARS.panel, 'x'),
+    cylinder(0.04, 0.04, 1.15, 6, -0.85, 1.7, -0.15, MARS.panel),
+    cylinder(0.16, 0.16, 0.06, 8, -0.85, 2.28, -0.15, MARS.dish),
   ]);
 }
 
-function habitatGlass() {
+function habitatGlow() {
   return merge([
-    box(0.38, 0.3, 0.06, -0.72, 0.95, 1.14, Array(6).fill(MARS.glass)),
-    box(0.38, 0.3, 0.06, 0.72, 0.95, 1.14, Array(6).fill(MARS.glass)),
-    box(0.28, 0.28, 0.06, 1.28, 0.9, 0.2, Array(6).fill(MARS.glass)),
+    box(0.26, 0.2, 0.06, 0.62, 0.95, 0.95, Array(6).fill(MARS.windowGlow)),
+    box(0.26, 0.2, 0.06, -0.55, 0.95, 0.95, Array(6).fill(MARS.windowGlow)),
+    box(0.18, 0.18, 0.06, 0, 1.2, 0.85, Array(6).fill(MARS.windowGlow)),
   ]);
 }
 
 function depotGeometry() {
   return merge([
-    box(1.5, 0.7, 1.1, -0.2, 0.4, 0.1, SIDE),
-    box(1.05, 0.55, 0.85, 0.45, 1.0, -0.15, [MARS.wall, MARS.wallShade, MARS.roofLight, MARS.trim, MARS.wall, MARS.wallShade]),
-    box(0.7, 0.4, 0.6, -0.55, 0.95, 0.35, [MARS.roof, MARS.trim, MARS.wallShade, MARS.trim, MARS.roofLight, MARS.roof]),
+    along(0.42, 1.7, -0.15, 0.55, 0.05, MARS.panel, 'x'),
+    along(0.34, 1.25, 0.35, 0.95, -0.15, MARS.hullShade, 'z'),
+    cylinder(0.46, 0.46, 0.12, 8, -0.85, 0.55, 0.05, MARS.hatch),
+    cylinder(0.46, 0.46, 0.12, 8, 0.7, 0.55, 0.05, MARS.habAccent),
+    box(0.55, 0.35, 0.4, 0.15, 0.28, 0.55, HULL),
   ]);
 }
 
 function solarGeometry() {
-  const panel = box(1.7, 0.06, 0.85, 0, 0, 0, [MARS.metal, MARS.metal, MARS.titanium, MARS.trim, MARS.metal, MARS.metal]);
-  panel.rotateX(-0.55);
-  panel.translate(0, 1.15, 0);
-  const panelB = box(1.7, 0.06, 0.85, 0, 0, 0, [MARS.metal, MARS.metal, MARS.iridium, MARS.trim, MARS.metal, MARS.metal]);
-  panelB.rotateX(-0.55);
-  panelB.translate(0, 1.15, 1.15);
+  const panel = box(2.15, 0.05, 1.05, 0, 0, 0, [MARS.solarFrame, MARS.solarFrame, MARS.solarPanel, MARS.hatch, MARS.solarFrame, MARS.solarFrame]);
+  panel.rotateX(-0.62);
+  panel.translate(0, 1.05, -0.15);
+  const panelB = box(2.15, 0.05, 1.05, 0, 0, 0, [MARS.solarFrame, MARS.solarFrame, MARS.solarPanel, MARS.hatch, MARS.solarFrame, MARS.solarFrame]);
+  panelB.rotateX(-0.62);
+  panelB.translate(0, 1.05, 1.25);
   return merge([
     panel,
     panelB,
-    box(0.08, 1.05, 0.08, -0.7, 0.52, -0.2, Array(6).fill(MARS.metal)),
-    box(0.08, 1.05, 0.08, 0.7, 0.52, -0.2, Array(6).fill(MARS.metal)),
-    box(0.08, 0.85, 0.08, -0.7, 0.42, 1.15, Array(6).fill(MARS.metal)),
-    box(0.08, 0.85, 0.08, 0.7, 0.42, 1.15, Array(6).fill(MARS.metal)),
+    box(0.08, 0.85, 0.08, -0.85, 0.45, -0.35, Array(6).fill(MARS.solarFrame)),
+    box(0.08, 0.85, 0.08, 0.85, 0.45, -0.35, Array(6).fill(MARS.solarFrame)),
+    box(0.08, 0.7, 0.08, -0.85, 0.38, 1.25, Array(6).fill(MARS.solarFrame)),
+    box(0.08, 0.7, 0.08, 0.85, 0.38, 1.25, Array(6).fill(MARS.solarFrame)),
+    box(2.15, 0.04, 0.06, 0, 1.28, -0.15, Array(6).fill(MARS.solarFrame)),
+    box(2.15, 0.04, 0.06, 0, 1.28, 1.25, Array(6).fill(MARS.solarFrame)),
   ]);
 }
 
 function waterGeometry() {
   return merge([
-    cylinder(0.55, 0.62, 1.3, 8, 0, 0.7, 0, MARS.metal),
-    cone(0.4, 0.45, 8, 0, 1.55, 0, MARS.roof),
-    cylinder(0.08, 0.08, 1.5, 6, 0.85, 0.75, 0.1, MARS.trim),
-    box(0.7, 0.35, 0.5, 0.9, 0.22, 0.45, SIDE),
+    cylinder(0.62, 0.68, 1.7, 10, 0, 0.9, 0, MARS.panel),
+    cylinder(0.7, 0.7, 0.16, 10, 0, 1.35, 0, MARS.waterAccent),
+    cylinder(0.55, 0.55, 0.08, 10, 0, 1.78, 0, MARS.hull),
+    along(0.08, 1.3, 0.85, 0.7, 0.15, MARS.waterAccent, 'z'),
+    box(0.4, 0.28, 0.35, 0.9, 0.2, 0.45, HULL),
   ]);
 }
 
 function machineGeometry() {
   return merge([
-    box(2.1, 1.2, 1.5, 0, 0.65, 0, [MARS.wallShade, MARS.trim, MARS.roof, MARS.trim, MARS.wall, MARS.metal]),
-    box(0.4, 0.9, 0.4, 0.55, 1.65, -0.3, Array(6).fill(MARS.trim)),
-    box(0.7, 0.45, 0.08, 0, 0.7, 0.78, [MARS.roof, MARS.roof, MARS.roofLight, MARS.trim, MARS.copper, MARS.roof]),
-    cylinder(0.16, 0.16, 0.5, 8, -0.7, 1.35, 0.3, MARS.metal),
+    along(0.55, 2.2, 0, 0.62, 0, MARS.hullShade, 'x'),
+    box(0.9, 0.16, 0.7, 0.15, 1.15, 0, [MARS.workshop, MARS.workshop, MARS.hatch, MARS.hull, MARS.workshop, MARS.workshop]),
+    box(0.7, 0.55, 0.12, 0, 0.62, 0.58, [MARS.workshop, MARS.hatch, MARS.workshop, MARS.hatch, MARS.workshop, MARS.workshop]),
+    cylinder(0.1, 0.1, 0.45, 6, -0.7, 1.15, 0.15, MARS.hatch),
+    cylinder(0.1, 0.1, 0.35, 6, 0.55, 1.1, -0.1, MARS.hatch),
+    dome(0.28, 0.7, 1.12, -0.05, MARS.panel),
   ]);
 }
 
 function greenhouseFrame() {
   return merge([
-    box(0.1, 1.55, 0.1, -1.15, 0.78, -0.7, Array(6).fill(MARS.wood)),
-    box(0.1, 1.55, 0.1, 1.15, 0.78, -0.7, Array(6).fill(MARS.wood)),
-    box(0.1, 1.35, 0.1, -1.15, 0.68, 0.85, Array(6).fill(MARS.wood)),
-    box(0.1, 1.35, 0.1, 1.15, 0.68, 0.85, Array(6).fill(MARS.wood)),
-    gable(2.5, 0.55, 1.7, 0, 1.5, 0.05, MARS.roofLight, MARS.wood, MARS.wood),
-    box(2.4, 0.08, 0.08, 0, 1.5, -0.75, Array(6).fill(MARS.wood)),
-    box(2.4, 0.08, 0.08, 0, 0.08, -0.75, Array(6).fill(MARS.trim)),
+    cylinder(1.15, 1.22, 0.28, 10, 0, 0.16, 0, MARS.panel),
+    box(0.9, 0.08, 0.55, 0, 0.22, 0, Array(6).fill(MARS.soil)),
+    ico(0.16, -0.28, 0.38, 0.05, MARS.crop, [1, 0.7, 1]),
+    ico(0.2, 0.22, 0.42, -0.08, MARS.cropLight, [1, 0.75, 1]),
+    ico(0.12, 0.05, 0.34, 0.22, MARS.cropDark, [1, 0.7, 1]),
+    along(0.38, 1.5, 0, 0.42, 1.15, MARS.panel, 'z'),
+    box(0.7, 0.08, 0.9, 0, 0.2, 1.35, Array(6).fill(MARS.soilLight)),
   ]);
 }
 
 function greenhouseGlass() {
   return merge([
-    box(2.2, 1.25, 0.04, 0, 0.85, -0.78, Array(6).fill(MARS.glass)),
-    box(0.04, 1.2, 1.4, -1.15, 0.8, 0.05, Array(6).fill(MARS.glass)),
-    box(0.04, 1.2, 1.4, 1.15, 0.8, 0.05, Array(6).fill(MARS.glass)),
-    box(1.0, 1.05, 0.04, -0.55, 0.7, 0.88, Array(6).fill(MARS.glass)),
+    dome(1.2, 0, 0.28, 0, MARS.glass),
+    along(0.42, 1.35, 0, 0.48, 1.2, MARS.glass, 'z'),
   ]);
 }
 
 function labGeometry() {
   return merge([
-    box(1.6, 1.05, 1.3, 0, 0.55, 0, SIDE),
-    cylinder(0.7, 0.75, 0.45, 8, 0, 1.25, 0, MARS.wall),
-    cylinder(0.08, 0.08, 0.7, 6, 0.85, 1.15, -0.2, MARS.metal),
-    ico(0.22, 0.85, 1.6, -0.2, MARS.visor, [1.4, 0.45, 1.4]),
+    cylinder(0.72, 0.78, 0.7, 10, 0, 0.4, 0, MARS.hull),
+    dome(0.55, 0, 0.72, 0, MARS.panel),
+    cylinder(0.06, 0.06, 0.85, 6, 0.55, 1.15, -0.1, MARS.hatch),
+    tiltedDisc(0.48, 0.55, 1.62, -0.15, MARS.dish, 1.05),
+    cylinder(0.08, 0.08, 0.2, 6, 0.55, 1.55, 0.22, MARS.hatch),
+    box(0.4, 0.45, 0.28, 0, 0.4, 0.78, [MARS.hatch, MARS.hatch, MARS.hull, MARS.hatch, MARS.habAccent, MARS.hatch]),
   ]);
 }
 
 function reactorGeometry() {
+  const ring = triangles(new THREE.TorusGeometry(0.72, 0.1, 6, 12));
+  paint(ring, MARS.reactorAccent, 0.02);
+  ring.rotateX(Math.PI / 2);
+  ring.translate(0, 0.95, 0);
   return merge([
-    cylinder(0.7, 0.85, 1.15, 8, 0, 0.6, 0, MARS.metal),
-    cylinder(0.95, 0.95, 0.12, 8, 0, 1.2, 0, MARS.roofLight),
-    cylinder(0.2, 0.2, 0.8, 6, 0, 1.55, 0, MARS.trim),
-    box(0.35, 0.5, 0.35, 1.05, 0.3, 0.2, Array(6).fill(MARS.copper)),
+    cylinder(0.58, 0.7, 1.15, 10, 0, 0.62, 0, MARS.hullShade),
+    cylinder(0.78, 0.78, 0.12, 10, 0, 0.35, 0, MARS.hatch),
+    ring,
+    cylinder(0.22, 0.22, 0.4, 8, 0, 1.35, 0, MARS.reactorAccent),
+    dome(0.32, 0, 1.15, 0, MARS.panel),
   ]);
 }
 
 function landerGeometry() {
   return merge([
-    cone(0.55, 0.7, 7, 0, 1.15, 0, MARS.wall),
-    cylinder(0.28, 0.42, 0.7, 7, 0, 0.55, 0, MARS.metal),
-    box(0.08, 0.7, 0.08, 0.45, 0.35, 0.25, Array(6).fill(MARS.trim)),
-    box(0.08, 0.7, 0.08, -0.4, 0.35, 0.3, Array(6).fill(MARS.trim)),
-    box(0.08, 0.7, 0.08, 0.05, 0.35, -0.48, Array(6).fill(MARS.trim)),
+    cylinder(0.34, 0.48, 0.55, 8, 0, 0.7, 0, MARS.hull),
+    dome(0.4, 0, 0.95, 0, MARS.hull),
+    box(0.08, 0.7, 0.08, 0.48, 0.35, 0.22, Array(6).fill(MARS.hatch)),
+    box(0.08, 0.7, 0.08, -0.42, 0.35, 0.28, Array(6).fill(MARS.hatch)),
+    box(0.08, 0.7, 0.08, 0.05, 0.35, -0.5, Array(6).fill(MARS.hatch)),
+    cylinder(0.1, 0.1, 0.55, 6, 0.15, 1.35, 0, MARS.panel),
+  ]);
+}
+
+function padGeometry() {
+  const disc = triangles(new THREE.CircleGeometry(2.2, 16));
+  paint(disc, MARS.pad, 0.02);
+  disc.rotateX(-Math.PI / 2);
+  return merge([
+    disc,
+    box(3.2, 0.03, 0.14, 0, 0.04, 0, Array(6).fill(MARS.padMark)),
+    box(0.14, 0.03, 3.2, 0, 0.05, 0, Array(6).fill(MARS.padMark)),
+  ]);
+}
+
+function roverGeometry() {
+  return merge([
+    box(1.15, 0.28, 0.62, 0, 0.46, 0, HULL),
+    box(0.42, 0.2, 0.36, -0.12, 0.66, 0, [MARS.hullShade, MARS.hull, MARS.panel, MARS.hatch, MARS.hull, MARS.hullShade]),
+    box(0.16, 0.1, 0.06, -0.12, 0.68, 0.2, Array(6).fill(MARS.windowGlow)),
+    along(0.16, 0.1, 0.42, 0.28, 0.32, MARS.hatch, 'z'),
+    along(0.16, 0.1, -0.42, 0.28, 0.32, MARS.hatch, 'z'),
+    along(0.16, 0.1, 0.42, 0.28, -0.32, MARS.hatch, 'z'),
+    along(0.16, 0.1, -0.42, 0.28, -0.32, MARS.hatch, 'z'),
+    cylinder(0.03, 0.03, 0.45, 5, 0.2, 0.85, 0, MARS.panel),
   ]);
 }
 
@@ -462,13 +500,20 @@ function makeMaterials(shadows) {
     depthWrite: false,
   });
   const glass = new THREE.MeshStandardMaterial({
-    color: MARS.glass,
-    roughness: 0.08,
+    color: '#d7eee4',
+    roughness: 0.06,
     metalness: 0.02,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.28,
     side: THREE.DoubleSide,
     depthWrite: false,
+  });
+  const glow = new THREE.MeshStandardMaterial({
+    color: MARS.windowGlow,
+    emissive: MARS.windowGlow,
+    emissiveIntensity: 0.9,
+    roughness: 0.35,
+    metalness: 0,
   });
   const crop = new THREE.MeshStandardMaterial({
     color: MARS.crop,
@@ -502,7 +547,7 @@ function makeMaterials(shadows) {
     sizeAttenuation: true,
   });
   lit.userData.shadows = shadows;
-  return { lit, ghost, glass, crop, disease, sky, sun, cloud, dust };
+  return { lit, ghost, glass, glow, crop, disease, sky, sun, cloud, dust };
 }
 
 function place(mesh, x, z) {
@@ -515,17 +560,23 @@ function tag(mesh, data) {
   return mesh;
 }
 
-function addBuilding(parent, id, geometry, glassGeo, materials, shadows, x, z) {
+function addBuilding(parent, id, parts, materials, shadows, x, z) {
   const group = new THREE.Group();
   group.name = id;
-  const body = tag(litMesh(geometry, materials.lit, shadows), { kind: 'building', id, role: 'body' });
+  const body = tag(litMesh(parts.geo, materials.lit, shadows), { kind: 'building', id, role: 'body' });
   group.add(body);
-  if (glassGeo) {
-    const glass = tag(litMesh(glassGeo, materials.glass, false), { kind: 'building', id, role: 'glass' });
+  if (parts.glass) {
+    const glass = tag(litMesh(parts.glass, materials.glass, false), { kind: 'building', id, role: 'glass' });
     glass.castShadow = false;
     group.add(glass);
   }
+  if (parts.glow) {
+    const glow = tag(litMesh(parts.glow, materials.glow, false), { kind: 'building', id, role: 'glow' });
+    glow.castShadow = false;
+    group.add(glow);
+  }
   place(group, x, z);
+  group.scale.setScalar(1.5);
   parent.add(group);
   return group;
 }
@@ -546,7 +597,8 @@ function buildBeds(parent, materials, shadows, count) {
     group.add(soil, plant);
     cells.push({ soil, plant });
   }
-  group.position.set(GREENHOUSE_AT.x, craterHeight(GREENHOUSE_AT.x, GREENHOUSE_AT.z), GREENHOUSE_AT.z + 2.15);
+  group.position.set(GREENHOUSE_AT.x, craterHeight(GREENHOUSE_AT.x, GREENHOUSE_AT.z), GREENHOUSE_AT.z + 2.7);
+  group.scale.setScalar(1.45);
   parent.add(group);
   return { group, cells };
 }
@@ -660,7 +712,7 @@ function dustPoints(parent, material, count) {
 }
 
 const BUILDING_FACTORIES = {
-  habitat: () => ({ geo: habitatGeometry(), glass: habitatGlass() }),
+  habitat: () => ({ geo: habitatGeometry(), glow: habitatGlow() }),
   depot: () => ({ geo: depotGeometry() }),
   solar: () => ({ geo: solarGeometry() }),
   water: () => ({ geo: waterGeometry() }),
@@ -677,7 +729,7 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
   scene.fog = new THREE.FogExp2(MARS.horizon, 0.011);
   const materials = makeMaterials(shadows);
 
-  const sun = new THREE.DirectionalLight(MARS.sun, 5.4);
+  const sun = new THREE.DirectionalLight(MARS.sun, 4.1);
   const polar = REVIEW_CAMERA.polar;
   const azimuth = REVIEW_CAMERA.azimuth - 0.85;
   sun.position.set(
@@ -750,15 +802,26 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
     if (!factory) continue;
     const made = factory();
     const at = gridToWorld(def.x, def.y);
-    const group = addBuilding(scene, def.id, made.geo, made.glass, materials, shadows, at.x, at.z);
+    const group = addBuilding(scene, def.id, made, materials, shadows, at.x, at.z);
     buildingGroups.set(def.id, group);
   }
 
   const landerAt = gridToWorld(5, 10.15);
   const lander = litMesh(landerGeometry(), materials.lit, shadows);
   lander.name = 'lander';
-  place(lander, landerAt.x + 1.8, Math.min(16, landerAt.z));
+  place(lander, landerAt.x + 2.4, Math.min(16, landerAt.z));
+  lander.scale.setScalar(1.35);
   scene.add(lander);
+  const pad = litMesh(padGeometry(), materials.lit, false);
+  pad.name = 'landing-pad';
+  pad.position.set(lander.position.x, lander.position.y + 0.02, lander.position.z);
+  pad.receiveShadow = shadows;
+  scene.add(pad);
+  const rover = litMesh(roverGeometry(), materials.lit, shadows);
+  rover.name = 'rover';
+  place(rover, lander.position.x - 1.6, lander.position.z + 1.5);
+  rover.rotation.y = 0.6;
+  scene.add(rover);
 
   const beds = buildBeds(scene, materials, shadows, 4);
   const nodeApi = buildNodes(scene, materials, shadows);
@@ -766,23 +829,23 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
   const crew = buildColonist(scene, materials, shadows, HAB_AT.x + 1.5, HAB_AT.z + 0.4, 'surveyor');
   const dust = dustPoints(scene, materials.dust, quality === 'low' ? 90 : 220);
 
-  if (!shadows) {
+  {
     const disc = new THREE.CircleGeometry(1, 10);
     paint(disc, MARS.shadow, 0);
     disc.rotateX(-Math.PI / 2);
     const contacts = new THREE.InstancedMesh(disc, new THREE.MeshBasicMaterial({
       color: MARS.shadow,
       transparent: true,
-      opacity: 0.28,
+      opacity: shadows ? 0.34 : 0.5,
       depthWrite: false,
-    }), buildingGroups.size + 2);
+    }), buildingGroups.size + 4);
     contacts.name = 'contact-shadows';
     const dummy = new THREE.Object3D();
     let i = 0;
-    const spots = [...buildingGroups.values(), player.group, crew.group];
+    const spots = [...buildingGroups.values(), player.group, crew.group, lander, rover];
     for (const group of spots) {
       dummy.position.set(group.position.x, group.position.y + 0.03, group.position.z);
-      dummy.scale.setScalar(group === player.group || group === crew.group ? 0.55 : 1.6);
+      dummy.scale.setScalar(group === player.group || group === crew.group ? 0.7 : 2.15);
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix();
       contacts.setMatrixAt(i, dummy.matrix);
@@ -813,6 +876,10 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
         child.visible = true;
         return;
       }
+      if (child.userData.role === 'glow') {
+        child.material = online ? materials.glow : materials.ghost;
+        return;
+      }
       if (child.userData.role === 'body') child.material = online ? materials.lit : materials.ghost;
     });
   }
@@ -829,7 +896,7 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
       mesh.visible = true;
       mesh.userData.disabled = locked || depleted;
       mesh.userData.label = def.name;
-      const resting = depleted ? 0.6 : locked ? 1.15 : 1.75;
+      const resting = depleted ? 0.55 : locked ? 1 : 1.3;
       mesh.scale.setScalar(resting);
       mesh.userData.working = snapshot.workingNodeId === def.id;
     }
@@ -932,7 +999,7 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
     for (const mesh of nodeApi.nodes.values()) {
       if (!mesh.visible || !mesh.userData.working || clock.reducedMotion) continue;
       const pulse = 1 + Math.sin(time * 0.012) * 0.06;
-      const baseScale = mesh.userData.disabled ? 0.6 : 1.75;
+      const baseScale = mesh.userData.disabled ? 0.55 : 1.3;
       mesh.scale.setScalar(baseScale * pulse);
     }
   }
@@ -982,12 +1049,16 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
   };
 }
 
-export function reviewCamera(aspect) {
-  const camera = new THREE.PerspectiveCamera(REVIEW_CAMERA.fov, aspect, REVIEW_CAMERA.near, REVIEW_CAMERA.far);
-  const polar = REVIEW_CAMERA.polar;
-  const azimuth = REVIEW_CAMERA.azimuth;
-  const distance = REVIEW_CAMERA.distance;
-  const target = new THREE.Vector3(...REVIEW_CAMERA.target);
+export function cameraSpec(name = 'close') {
+  return name === 'wide' ? WIDE_CAMERA : REVIEW_CAMERA;
+}
+
+export function reviewCamera(aspect, spec = REVIEW_CAMERA) {
+  const camera = new THREE.PerspectiveCamera(spec.fov, aspect, spec.near, spec.far);
+  const polar = spec.polar;
+  const azimuth = spec.azimuth;
+  const distance = spec.distance;
+  const target = new THREE.Vector3(...spec.target);
   camera.position.set(
     target.x + Math.sin(polar) * Math.sin(azimuth) * distance,
     target.y + Math.cos(polar) * distance,

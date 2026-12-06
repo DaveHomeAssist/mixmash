@@ -13,9 +13,9 @@ export const MARS = Object.freeze({
   rim: '#ffc896',
   hemiSky: '#e7b48a',
   hemiGround: '#8a4e32',
-  floor: '#c47848',
+  floor: '#b4633c',
   floorLight: '#d49262',
-  floorDark: '#8d4a30',
+  floorDark: '#7a3c28',
   delta: '#b08968',
   path: '#d2b48c',
   rimRock: '#a05a3c',
@@ -34,6 +34,20 @@ export const MARS = Object.freeze({
   salvage: '#8a7868',
   wall: '#e6d4b6',
   wallShade: '#c4a888',
+  hull: '#e7e1d4',
+  hullShade: '#c8c3b6',
+  panel: '#d7dadf',
+  hatch: '#5c5348',
+  habAccent: '#d08a45',
+  solarPanel: '#3d4c58',
+  solarFrame: '#e4e0d6',
+  waterAccent: '#7eb8c4',
+  workshop: '#c46a3a',
+  dish: '#eee8dc',
+  reactorAccent: '#e08a3c',
+  windowGlow: '#ffc07a',
+  pad: '#6e4636',
+  padMark: '#f0e6d4',
   roof: '#7a4634',
   roofLight: '#a86448',
   trim: '#6b4030',
@@ -64,9 +78,20 @@ export const NODE_COLORS = Object.freeze({
   component: MARS.salvage,
 });
 
-/* Locked review orbit. Azimuth 0 looks from +Z. Polar is radians from +Y.
-   Elevation is about 35 degrees, the isometric band. */
+/* Azimuth 0 looks from +Z. Polar is radians from +Y.
+   The close orbit is the play camera. The wide orbit is the earlier crater frame,
+   kept so before/after shots share a camera. */
 export const REVIEW_CAMERA = Object.freeze({
+  target: [1.6, 1.35, 8.2],
+  distance: 27,
+  azimuth: 0.46,
+  polar: 1.06,
+  fov: 38,
+  near: 0.08,
+  far: 420,
+});
+
+export const WIDE_CAMERA = Object.freeze({
   target: [1.2, 0.8, 3.6],
   distance: 48,
   azimuth: 0.48,
