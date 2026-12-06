@@ -33,6 +33,13 @@ import {
   researchTierOpen,
   sanitizeState,
 } from './engine.mjs';
+import {
+  resolvePresentation,
+  resolveQuality,
+  stormAmount,
+  stormPreviewRequested,
+  togglePresentation,
+} from './view3d/presentation.mjs';
 
 const STORAGE_KEY = 'marsscape.session.v4';
 const SESSION_KEY = 'marsscape.sessionId.v4';
@@ -44,6 +51,7 @@ const LEGACY_STORAGE_KEY = 'marsscape.session.v3';
 const LEGACY_SESSION_KEY = 'marsscape.sessionId.v3';
 const ASSET_MANIFEST = './assets/manifest.json';
 const PIXEL_MODE_KEY = 'marsscape.pixelMode.v1';
+const VIEW_KEY = 'marsscape.view.v1';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '']);
 const API_BASE = resolveApiBase();
 const CANVAS_W = RENDER_CONTRACT.board.canvasWidth;
@@ -80,6 +88,9 @@ let assetsReady = false;
 let spriteBitmapsReady = 0;
 let commissionedBitmapsReady = 0;
 let pixelMode = readPixelMode();
+let view3d = null;
+let view3dPromise = null;
+let webglOk = true;
 let commissionedWarnings = [];
 let artAnimationFrame = 0;
 let renderTelemetry = {
@@ -103,6 +114,8 @@ const el = {
   authorityStatus: document.querySelector('#authorityStatus'),
   isoViewport: document.querySelector('#isoViewport'),
   isoBoard: document.querySelector('#isoBoard'),
+  jezeroCanvas: document.querySelector('#jezeroCanvas'),
+  mapA11y: document.querySelector('#mapA11y'),
   viewReset: document.querySelector('#viewReset'),
   panelBody: document.querySelector('#panelBody'),
   eventLog: document.querySelector('#eventLog'),
@@ -350,8 +363,7 @@ function applyViewTransform() {
   el.isoBoard.style.setProperty('--user-scale', String(viewTransform.scale));
   el.isoBoard.style.setProperty('--pan-x', `${viewTransform.x}px`);
   el.isoBoard.style.setProperty('--pan-y', `${viewTransform.y}px`);
-  const moved = viewTransform.scale !== 1 || viewTransform.x !== 0 || viewTransform.y !== 0;
-  if (el.viewReset) el.viewReset.hidden = !moved;
+  syncViewChrome();
 }
 
 function setViewScale(nextScale) {
@@ -365,11 +377,48 @@ function panView(dx, dy) {
   applyViewTransform();
 }
 
+function viewQuery() {
+  return new URLSearchParams(window.location.search).get('view');
+}
+
+function syncViewChrome() {
+  if (!el.viewReset) return;
+  const moved = viewTransform.scale !== 1 || viewTransform.x !== 0 || viewTransform.y !== 0;
+  if (viewQuery() === '2d') {
+    el.viewReset.hidden = !moved;
+    el.viewReset.textContent = 'Reset view';
+    return;
+  }
+  el.viewReset.hidden = false;
+  el.viewReset.textContent = el.isoViewport.classList.contains('is-3d') ? '2D map' : '3D Jezero';
+}
+
 function resetView() {
+  if (el.isoViewport.classList.contains('is-3d') && view3d) {
+    view3d.resetCamera();
+    return;
+  }
   viewTransform.scale = 1;
   viewTransform.x = 0;
   viewTransform.y = 0;
   applyViewTransform();
+}
+
+function onViewResetClick() {
+  const next = togglePresentation({
+    search: window.location.search,
+    currently3d: el.isoViewport.classList.contains('is-3d'),
+  });
+  if (next.action === 'reset') {
+    resetView();
+    return;
+  }
+  writeStorage(VIEW_KEY, next.view);
+  const url = new URL(window.location.href);
+  url.search = next.search;
+  history.replaceState(null, '', url);
+  if (next.view === '3d') ensure3d();
+  render();
 }
 
 function pointerDistance() {
@@ -383,6 +432,7 @@ function setupViewportControls() {
   if (!viewport) return;
 
   viewport.addEventListener('pointerdown', (event) => {
+    if (el.isoViewport.classList.contains('is-3d')) return;
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (activePointers.size === 1) {
       panStart = { x: event.clientX, y: event.clientY };
@@ -395,6 +445,7 @@ function setupViewportControls() {
   });
 
   viewport.addEventListener('pointermove', (event) => {
+    if (el.isoViewport.classList.contains('is-3d')) return;
     if (!activePointers.has(event.pointerId)) return;
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
@@ -435,12 +486,13 @@ function setupViewportControls() {
   }, true);
 
   viewport.addEventListener('wheel', (event) => {
+    if (el.isoViewport.classList.contains('is-3d')) return;
     event.preventDefault();
     setViewScale(viewTransform.scale * (event.deltaY < 0 ? 1.12 : 1 / 1.12));
   }, { passive: false });
 
   viewport.addEventListener('dblclick', resetView);
-  if (el.viewReset) el.viewReset.addEventListener('click', resetView);
+  if (el.viewReset) el.viewReset.addEventListener('click', onViewResetClick);
   applyViewTransform();
 }
 
@@ -463,6 +515,8 @@ function startGame() {
   el.boot.classList.add('hide');
   el.appShell.inert = false;
   el.appShell.removeAttribute('aria-hidden');
+  if (presentationMode() === '3d') ensure3d();
+  else render();
   setTimeout(() => {
     el.boot.style.display = 'none';
     document.querySelector('#colony')?.focus();
@@ -610,7 +664,9 @@ function renderStatus() {
   el.powerMeter.setAttribute('aria-valuenow', String(power));
   el.solValue.textContent = String(state.sol);
   renderObjective();
-  el.regionLabel.textContent = REGIONS[state.currentRegion]?.name || 'Landing Basin';
+  el.regionLabel.textContent = presentationMode() === '3d' && state.currentRegion === 'landing_basin'
+    ? 'Jezero Crater'
+    : (REGIONS[state.currentRegion]?.name || 'Landing Basin');
   el.authorityStatus.textContent = mode === 'online' ? `Server authority: ${sessionId.slice(0, 8)}` : 'Offline local fallback';
   el.authorityStatus.style.color = mode === 'online' ? 'var(--green)' : 'var(--ochre)';
   el.appShell.classList.toggle('log-open', activeTab === 'log');
@@ -672,7 +728,171 @@ function nodeOnMap(node) {
   return nodeInCurrentRegion(node) && nodeUnlocked(node);
 }
 
+function presentationMode() {
+  return resolvePresentation({
+    search: window.location.search,
+    stored: readStorage(VIEW_KEY),
+    region: state.currentRegion,
+    webgl: webglOk,
+  });
+}
+
+function qualityHints() {
+  return {
+    coarsePointer: !!window.matchMedia?.('(pointer: coarse)').matches,
+    smallScreen: window.innerWidth <= 760,
+    deviceMemory: Number(navigator.deviceMemory) || 0,
+  };
+}
+
+function viewSnapshot() {
+  return {
+    nodes: visibleNodes().filter(nodeOnMap),
+    nodeState: state.nodes,
+    built: state.built,
+    fault: state.fault,
+    plots: state.farm?.plots || [],
+    player: state.player,
+    workingNodeId,
+    now: Date.now(),
+    stormAmount: stormAmount(state, stormPreviewRequested(window.location.search)),
+    cropNeed: (plot) => cropNeed(state, plot),
+  };
+}
+
+function ensure3d() {
+  if (view3d || view3dPromise || !el.jezeroCanvas || !el.isoViewport) return view3dPromise;
+  view3dPromise = import('./view3d/jezero-view.mjs').then((mod) => {
+    view3d = mod.mountJezeroView({
+      canvas: el.jezeroCanvas,
+      viewport: el.isoViewport,
+      quality: resolveQuality(window.location.search, qualityHints()),
+      reducedMotion: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      stormPreview: stormPreviewRequested(window.location.search),
+      buildings: BUILDINGS,
+      onPick: handle3dPick,
+      onHover: handle3dHover,
+    });
+    if (LOCAL_HOSTS.has(window.location.hostname)) window.__mars3d = view3d;
+    render();
+  }).catch((error) => {
+    webglOk = false;
+    view3d = null;
+    view3dPromise = null;
+    console.warn('Jezero 3D unavailable, classic map kept.', error);
+    render();
+  });
+  return view3dPromise;
+}
+
+function handle3dHover(label) {
+  const current = el.actionReadout.textContent;
+  if (current === 'Ready' || el.actionReadout.dataset.hover === '1') {
+    el.actionReadout.textContent = label || 'Ready';
+    el.actionReadout.dataset.hover = label ? '1' : '0';
+  }
+}
+
+function handle3dPick(pick) {
+  if (isInputBlocked() || !pick) return;
+  if (pick.kind === 'node') enqueueCommand('gather', { nodeId: pick.id });
+  if (pick.kind === 'building') {
+    if (state.built[pick.id]) enqueueCommand('service', { buildingId: pick.id });
+    else enqueueCommand('build', { buildingId: pick.id });
+  }
+  if (pick.kind === 'plot') tendPlot(pick.index);
+}
+
+function tendPlot(index) {
+  if (!state.built.greenhouse) {
+    activeTab = 'build';
+    enqueueCommand('build', { buildingId: 'greenhouse' });
+    return;
+  }
+  const plot = state.farm?.plots?.[index];
+  if (!plot) return;
+  if (plot.disease) enqueueCommand('treat', { plotIndex: index });
+  else if (plot.crop) {
+    if (plot.t >= cropNeed(state, plot)) enqueueCommand('harvest', { plotIndex: index });
+    else {
+      activeTab = 'farm';
+      render();
+    }
+  } else {
+    activeTab = 'farm';
+    enqueueCommand('plant', { plotIndex: index, cropId: 'potato', useFertilizer: false });
+  }
+}
+
+function renderMapA11y() {
+  if (!el.mapA11y) return;
+  const buttons = [];
+  for (const node of visibleNodes().filter(nodeOnMap)) {
+    const nodeState = state.nodes[node.id] || {};
+    const locked = node.requiresBuilding && !state.built[node.requiresBuilding];
+    const depleted = nodeState.charges <= 0 || nodeState.cooldownUntil > Date.now();
+    buttons.push(`<button type="button" class="map-a11y-btn" data-command="gather" data-id="${escapeHtml(node.id)}" ${locked || depleted ? 'disabled' : ''}>Gather ${escapeHtml(node.name)}</button>`);
+  }
+  if (state.currentRegion === 'landing_basin') {
+    for (const building of BUILDINGS) {
+      const online = !!state.built[building.id];
+      buttons.push(`<button type="button" class="map-a11y-btn" data-command="${online ? 'service' : 'build'}" data-id="${escapeHtml(building.id)}">${online ? 'Service' : 'Build'} ${escapeHtml(building.name)}</button>`);
+    }
+    (state.farm?.plots || []).forEach((plot, index) => {
+      const label = !plot.crop ? `Plant plot ${index + 1}` : plot.disease ? `Treat plot ${index + 1}` : `Tend plot ${index + 1}`;
+      buttons.push(`<button type="button" class="map-a11y-btn" data-command="plot" data-plot="${index}">${escapeHtml(label)}</button>`);
+    });
+  }
+  el.mapA11y.innerHTML = buttons.join('');
+  el.mapA11y.querySelectorAll('[data-command]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (isInputBlocked()) return;
+      const type = button.dataset.command;
+      if (type === 'gather') enqueueCommand('gather', { nodeId: button.dataset.id });
+      if (type === 'service') enqueueCommand('service', { buildingId: button.dataset.id });
+      if (type === 'build') enqueueCommand('build', { buildingId: button.dataset.id });
+      if (type === 'plot') tendPlot(Number(button.dataset.plot));
+    });
+  });
+}
+
+function renderMap3d() {
+  el.isoViewport.classList.add('is-3d');
+  el.isoViewport.classList.remove('is-2d-choice');
+  if (!view3d) {
+    if (!el.appShell?.inert) ensure3d();
+    el.isoBoard.dataset.view = '3d';
+    el.isoBoard.dataset.renderMode = '3d';
+    syncViewChrome();
+    return;
+  }
+  if (el.jezeroCanvas) el.jezeroCanvas.hidden = false;
+  view3d.resume();
+  el.isoBoard.innerHTML = '';
+  el.isoBoard.dataset.view = '3d';
+  el.isoBoard.dataset.renderMode = '3d';
+  view3d.sync(viewSnapshot());
+  renderMapA11y();
+  if (LOCAL_HOSTS.has(window.location.hostname)) window.__mars3d = view3d;
+  syncViewChrome();
+}
+
+function showBoard2d() {
+  el.isoViewport.classList.remove('is-3d');
+  const forced2d = new URLSearchParams(window.location.search).get('view') === '2d';
+  el.isoViewport.classList.toggle('is-2d-choice', !forced2d && readStorage(VIEW_KEY) === '2d');
+  if (el.jezeroCanvas) el.jezeroCanvas.hidden = true;
+  view3d?.pause();
+  if (el.mapA11y) el.mapA11y.innerHTML = '';
+}
+
 function renderMap() {
+  syncViewChrome();
+  if (presentationMode() === '3d') {
+    renderMap3d();
+    return;
+  }
+  showBoard2d();
   const fragments = [];
   fragments.push(`<canvas class="terrain-canvas" width="${CANVAS_W}" height="${CANVAS_H}" aria-hidden="true"></canvas>`);
   for (const node of visibleNodes().filter(nodeOnMap)) fragments.push(renderNode(node));
@@ -1588,6 +1808,14 @@ async function apiPost(path, body) {
 }
 
 
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, value);
@@ -1910,6 +2138,7 @@ function exposeTestHooks() {
     sol: state.sol,
     meters: state.meters,
     player: state.player,
+    plots: (state.farm?.plots || []).map((plot) => ({ crop: plot.crop, t: plot.t, disease: !!plot.disease })),
     inventory: state.inventory,
     built: state.built,
     currentRegion: state.currentRegion,

@@ -995,6 +995,16 @@
       "open": null
     },
     {
+      "path": "mars/docs/JEZERO_3D.md",
+      "project": "mars",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Jezero 3D slice",
+      "description": "Player-facing record for the first 3D MarsScape view. DEC-80 is the art ruling: procedural or AI-generated art, approved from in-game screenshots, with no production gate. This file is the feature brief for the Jezero…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/JEZERO_3D.md",
+      "open": null
+    },
+    {
       "path": "mars/docs/MANUAL.md",
       "project": "mars",
       "category": "docs",
@@ -1355,6 +1365,16 @@
       "open": null
     },
     {
+      "path": "mars/test-view3d.mjs",
+      "project": "mars",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-view3d.mjs",
+      "description": "Jezero 3D slice: view choice, Mars palette roles, crater shape, and triangle budgets. Draw-call numbers from a real WebGL frame are recorded by tools/capture-jezero.mjs.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-view3d.mjs",
+      "open": null
+    },
+    {
       "path": "mars/parity/build-ledger.mjs",
       "project": "mars",
       "category": "tooling",
@@ -1472,6 +1492,106 @@
       "title": "styles.css",
       "description": "Styles for the MarsScape client.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/styles.css",
+      "open": null
+    },
+    {
+      "path": "mars/tools/capture-jezero.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "capture-jezero.mjs",
+      "description": "Headless Jezero frames for the style review and the draw-call budget. Desktop 1280x800 and phone 390x844 at deviceScaleFactor 2, SwiftShader. Low tier is the phone capture. Art bytes stay 0: the scene is procedural.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/tools/capture-jezero.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/tools/vendor-three.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "vendor-three.mjs",
+      "description": "Copy the pinned Three.js browser build into mars/vendor/three. The page imports these files from the same origin. CSP script-src is 'self', so a CDN build would not run. npm ci checks the package tarball first.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/tools/vendor-three.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/vendor/three/LICENSE",
+      "project": "mars",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Three.js MIT license",
+      "description": "Retained upstream license for the Three.js modules MarsScape serves from its own origin.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/vendor/three/LICENSE",
+      "open": null
+    },
+    {
+      "path": "mars/vendor/three/three.core.min.js",
+      "project": "mars",
+      "category": "source",
+      "kind": "JS",
+      "title": "Three.js core 0.184.0",
+      "description": "Pinned upstream core module for the Jezero crater view. Same bytes as the npm package; no CDN.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/vendor/three/three.core.min.js",
+      "open": null
+    },
+    {
+      "path": "mars/vendor/three/three.module.min.js",
+      "project": "mars",
+      "category": "source",
+      "kind": "JS",
+      "title": "Three.js WebGL 0.184.0",
+      "description": "Pinned upstream WebGL module for the Jezero crater view, imported locally so the Mars page CSP stays script-src self.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/vendor/three/three.module.min.js",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/budget-report.json",
+      "project": "mars",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Jezero 3D budget",
+      "description": "Headless SwiftShader draw calls and triangle counts for the desktop and phone Jezero frames. Art bytes are zero; the meshes are procedural.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/budget-report.json",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/jezero-view.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "jezero-view.mjs",
+      "description": "WebGL owner for the Jezero crater. One renderer, created on first show, paused while the 2D board or a hidden tab is up. Pointer: one finger pans, wheel or pinch zooms, right-drag or two-finger twist rotates. Pitch…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/jezero-view.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/layout.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "layout.mjs",
+      "description": "Jezero crater layout. Grid coordinates match the engine board (habitat at 5,9). World units are metres. +Z is south, the side the review camera sits on.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/layout.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/presentation.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "presentation.mjs",
+      "description": "Jezero 3D presentation: Mars palette, review camera, quality tier, and view choice.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/presentation.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/scene.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "scene.mjs",
+      "description": "Procedural low-poly Jezero Crater. One shared lit material, vertex colours, instanced rim rocks. No textures, no glTF, no wasm. The greenhouse grow-bed is the engine's farm plots, laid out as a raised grid in front of…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/scene.mjs",
       "open": null
     },
     {
