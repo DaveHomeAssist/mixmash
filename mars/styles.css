@@ -535,8 +535,10 @@ a:focus-visible {
 }
 
 .colony-actions button,
-.job-row button {
-  min-height: 2.75rem;
+.job-row button,
+.card button {
+  min-width: 44px;
+  min-height: 44px;
 }
 
 @media (max-width: 768px) {
@@ -783,7 +785,7 @@ a:focus-visible {
 
 .card button {
   width: 100%;
-  min-height: 2.75rem;
+  min-height: 44px;
   border-color: #8f6539;
   font-family: var(--mono);
   font-size: 0.74rem;
@@ -1039,7 +1041,7 @@ a:focus-visible {
   .footer-actions button,
   .card button {
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 44px;
   }
 
   /* Phones: the Mission Log footer moves behind a Log tab so the map keeps the
