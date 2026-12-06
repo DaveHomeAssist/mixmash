@@ -560,10 +560,11 @@ fs.mkdirSync(output, { recursive: true });
         await page.locator('#hud-cancel').waitFor({ state: 'visible' });
         const placing = { hint: await page.locator('#hud-hint').textContent(), toast: await page.locator('#hud-toast').textContent() };
         if (view.hasTouch) {
-          assert.match(placing.hint, /tap/i, `${label}: placement hint speaks touch ${JSON.stringify(placing)}`);
+          assert.equal(placing.hint, 'Tap a tile, then tap it again to place · Hold or tap Cancel to stop', `${label}: placement hint speaks touch ${JSON.stringify(placing)}`);
           assert.doesNotMatch(placing.hint + placing.toast, /click|esc\b/i, `${label}: no mouse words in placement ${JSON.stringify(placing)}`);
         } else {
-          assert.match(placing.hint, /left click to place/i, `${label}: desktop keeps mouse placement words ${JSON.stringify(placing)}`);
+          // Desktop shows the engine's own placement detail, sentence cased.
+          assert.equal(placing.hint, 'Left click place · Right click cancel', `${label}: desktop keeps the engine's mouse placement words ${JSON.stringify(placing)}`);
         }
         await assertLayout(page, 'hud', label);
         await page.screenshot({ path: `${output}/5-design-placing-${label}.png` });

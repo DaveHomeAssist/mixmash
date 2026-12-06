@@ -648,6 +648,17 @@
   // --- screens ---------------------------------------------------------------
   var screen = '';
 
+  // The MixMash hub bar (src/kit/nav.js) opens expanded and spans the top of
+  // the screen, right where the lobby and end scroll headings sit on a phone
+  // on its side. Fold it to its handle whenever one of those scrolls is up.
+  // The bar is built on DOMContentLoaded, which a fast engine can beat, so
+  // this also runs once the page has loaded (see wiring below).
+  function tuckNav() {
+    var nav = window.__mixmashNav;
+    if (!nav || (screen !== 'lobby' && screen !== 'end')) return;
+    if (!nav.isCollapsed()) nav.collapse();
+  }
+
   function show(name) {
     if (name === screen) return false;
     screen = name;
@@ -658,9 +669,7 @@
     $('match-end').hidden = name !== 'end';
     $('match-end').classList.toggle('is-open', name === 'end');
     if (name !== 'lobby') stopAllWaves();
-    if ((name === 'lobby' || name === 'end') && window.__mixmashNav && !window.__mixmashNav.isCollapsed()) {
-      window.__mixmashNav.collapse();
-    }
+    tuckNav();
     return true;
   }
 
@@ -764,6 +773,8 @@
 
   // --- wiring ----------------------------------------------------------------
   window.addEventListener('DOMContentLoaded', function () {
+    // nav.js registered its DOMContentLoaded builder first, so the bar exists now.
+    tuckNav();
     fillBunting($('lobby-bunting'), 18);
     fillBunting($('end-bunting'), 18);
     document.querySelectorAll('[data-tear]').forEach(function (node) {
