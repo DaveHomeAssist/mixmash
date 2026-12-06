@@ -75,7 +75,7 @@ const COMMISSIONED_BUILDING_IDS = Object.freeze({
 let state = createState();
 let sessionId = getOrCreateSessionId();
 let mode = 'checking';
-let activeTab = 'colony';
+let activeTab = new URLSearchParams(window.location.search).get('view') === '2d' ? 'skills' : 'colony';
 let selectedCrop = 'potato';
 let colonyClock = 0;
 let pulseBusy = false;
@@ -2425,6 +2425,8 @@ function exposeTestHooks() {
     meters: state.meters,
     player: state.player,
     plots: (state.farm?.plots || []).map((plot) => ({ crop: plot.crop, t: plot.t, disease: !!plot.disease })),
+    colonyPlots: (state.colony?.grid || []).map((cell) => ({ crop: cell.crop, progress: cell.progress })),
+    colonyAge: state.colony?.age || null,
     inventory: state.inventory,
     built: state.built,
     currentRegion: state.currentRegion,
