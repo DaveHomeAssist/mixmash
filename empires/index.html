@@ -503,9 +503,16 @@
         .bunting span { width: 24px; }
         .roller { height: 20px; margin: 0 -10px; border-radius: 10px; }
         .scroll { padding-left: 14px; padding-right: 14px; }
-        .seal-button { padding: 0 28px; }
+        .seal-button { padding: 0 28px; min-height: 48px; }
+        .quiet-button { min-height: 44px; }
         .foot-actions { width: 100%; justify-content: space-between; }
         .foot-hint, #lobby .kicker, #lobby .prompt { display: none; }
+        /* Phones in portrait: give the three rows of banners the height. */
+        .scroll { gap: 10px; }
+        .scroll h1 { font-size: clamp(28px, 8vw, 44px); }
+        .scroll-head, .scroll-foot { padding-top: 10px; padding-bottom: 10px; }
+        .scroll-foot { padding-bottom: 0; gap: 8px; }
+        .bonus-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       }
       @media (max-height: 560px) {
         .bunting { height: 22px; margin-bottom: 4px; }
