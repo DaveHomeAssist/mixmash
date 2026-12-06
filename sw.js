@@ -11,7 +11,7 @@
  * first successful fetch rather than force-installed.
  */
 
-const VERSION = 'v107';
+const VERSION = 'v108';
 const CACHE = `mixmash-${VERSION}`;
 
 const PRECACHE = [
@@ -84,6 +84,7 @@ const PRECACHE = [
   './empires/',
   './empires/index.html',
   './empires/assets/shell.js',
+  './empires/assets/ui.js',
   './front-of-house/',
   './front-of-house/index.html',
   './front-of-house/styles.css',

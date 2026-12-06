@@ -5,6 +5,10 @@
 //     -sUSE_WEBGL2=1), not offered "Continue anyway".
 //  3. A tab that is hidden while the wasm/data loads starts with the engine
 //     loop paused.
+//  5. The design screens (assets/ui.js) against the web shell bridge
+//     contract: banner lobby, HUD, victory and defeat, with a stand-in engine.
+//  6. The published engine: a bridge build drives a real skirmish from the
+//     design lobby; an older build keeps the classic screens.
 // Usage: node test/empires-shell-smoke.mjs   (EMPIRES_BASE_URL to test a deploy)
 import { createRequire } from 'node:module';
 import { startStaticServer } from './static-server.mjs';
@@ -20,6 +24,9 @@ fs.mkdirSync(output, { recursive: true });
   try {
     server = process.env.EMPIRES_BASE_URL ? null : await startStaticServer();
     const url = process.env.EMPIRES_BASE_URL || `${server.origin}/empires/`;
+    // Sections 1 to 4 cover the classic canvas lobby and start hint, so they
+    // force it; sections 5 and 6 cover the design screens (assets/ui.js).
+    const classicUrl = `${url}?shell=classic`;
     browser = await chromium.launch({ args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 
     // 1. Shortcut guide swallows keys.
@@ -34,7 +41,7 @@ fs.mkdirSync(output, { recursive: true });
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.goto(classicUrl, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => window.__empiresShortcuts);
       await page.evaluate(() => window.__empiresShortcuts.open());
       await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
@@ -69,7 +76,7 @@ fs.mkdirSync(output, { recursive: true });
       });
 
       try {
-        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await page.goto(classicUrl, { waitUntil: 'domcontentloaded' });
         await page.locator('#loading').waitFor();
         assert.equal(await page.locator('.load-pennants span').count(), 7);
         assert.equal(await page.locator('#loading button').count(), 0);
@@ -153,7 +160,7 @@ fs.mkdirSync(output, { recursive: true });
       const page = await context.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
-      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.goto(classicUrl, { waitUntil: 'domcontentloaded' });
       const guide = page.getByRole('dialog', { name: 'Command Basics' });
       const continueButton = guide.getByRole('button', { name: 'Continue' });
       await continueButton.waitFor({ timeout: 30000 });
@@ -236,6 +243,278 @@ fs.mkdirSync(output, { recursive: true });
       assert.deepEqual(errors, []);
       await page.screenshot({ path: `${output}/4-phone-touch.png` });
       console.log('empires phone touch:', JSON.stringify({ touches, titleWrites: await page.evaluate(() => window.__titleWrites) }));
+      await context.close();
+    }
+
+    // 5. Design screens (ui.js) against the web shell bridge contract
+    //    (aoe2-clone docs/web_shell_bridge.md). The engine script is replaced
+    //    by a small stand-in that speaks the bridge, so this checks the page's
+    //    side only: the real engine's side is covered by aoe2-clone's web smoke
+    //    and by section 6 below once a bridge build is published.
+    {
+      const stub = String.raw`(function () {
+        var M = window.Module;
+        var civs = [
+          { id: 0, name: 'Generic', bonuses: ['No special bonuses'] },
+          { id: 1, name: 'Britons', bonuses: ['Archers get +1 range', 'Wood gathered 10% faster'] },
+          { id: 2, name: 'Franks', bonuses: ['Infantry get +10 HP', 'Food gathered 5% faster'] },
+          { id: 3, name: 'Vikings', bonuses: ['Infantry get +20 HP', 'Buildings 10% cheaper'] },
+          { id: 4, name: 'Mongols', bonuses: ['Scouts +2 speed', 'All gathering 10% faster'] },
+          { id: 5, name: 'Byzantines', bonuses: ['Buildings get +50 HP', 'Build 15% faster'] },
+          { id: 6, name: 'Celts', bonuses: ['Wood gathered 20% faster', 'Build 15% faster'] }
+        ];
+        var engine = window.__stubEngine = { codes: [], phase: 'lobby', player: 0, ai: 0, help: false, toast: '', tick: 0, result: '' };
+        function tally(id, civ) {
+          return { id: id, civ: civ, civName: civs[civ].name, age: id === 0 ? 2 : 1, techs: id === 0 ? 1 : 0,
+            villagers: id === 0 ? 9 : 4, military: id === 0 ? 4 : 0, buildings: id === 0 ? 6 : (engine.result === 'victory' ? 0 : 3),
+            townCenter: !(id === 1 && engine.result === 'victory'), alive: true };
+        }
+        function snapshot() {
+          var s = { v: 1, phase: engine.phase, local: 0, lobby: { player: engine.player, ai: engine.ai } };
+          if (engine.phase === 'lobby') return s;
+          s.tick = engine.tick; s.seconds = Math.floor(engine.tick / 20);
+          s.you = { civ: engine.player, civName: civs[engine.player].name, food: 320, wood: 275, gold: 140, stone: 90, pop: 14, popCap: 20, age: 2, techs: 1 };
+          s.players = [tally(0, engine.player), tally(1, engine.ai)];
+          s.help = engine.help; s.mode = 'MODE LOCAL SKIRMISH'; s.status = 'AI OPPONENT ACTIVE';
+          s.hint = 'VILLAGER: RIGHT CLICK RESOURCES TO GATHER. BUILD FROM THE ACTION PANEL OR USE HOTKEYS.';
+          s.hoverTitle = ''; s.hoverDetail = ''; s.toast = engine.toast; s.toastSeverity = engine.toast ? 'success' : '';
+          s.menu = 'build'; s.placing = null;
+          s.selection = { count: 3, villagers: 3, military: 0, buildings: 0, focus: true, type: 'villager', own: true, hp: 25, maxHp: 25, farmFood: false, state: 'gathering', progress: '', progressPct: 0 };
+          s.actions = [
+            { id: 1, key: 'build-house', title: 'HOUSE', hotkey: 'B', enabled: true, cost: { food: 0, wood: 25, gold: 0, stone: 0 }, block: '', needAge: 1, targetAge: 0, count: 3 },
+            { id: 2, key: 'build-farm', title: 'FARM', hotkey: 'F', enabled: true, cost: { food: 0, wood: 60, gold: 0, stone: 0 }, block: '', needAge: 1, targetAge: 0, count: 3 },
+            { id: 3, key: 'build-barracks', title: 'BARRACKS', hotkey: 'R', enabled: true, cost: { food: 0, wood: 150, gold: 0, stone: 0 }, block: '', needAge: 1, targetAge: 0, count: 3 },
+            { id: 7, key: 'build-blacksmith', title: 'BLACKSMITH', hotkey: 'K', enabled: false, cost: { food: 0, wood: 150, gold: 0, stone: 0 }, block: 'age', needAge: 3, targetAge: 0, count: 3 }
+          ];
+          if (engine.phase === 'over') { s.result = engine.result; s.winner = engine.result === 'victory' ? 0 : 1; }
+          return s;
+        }
+        function push() { M.empiresShell.state(JSON.parse(JSON.stringify(snapshot()))); }
+        engine.finish = function (result) { engine.result = result; engine.phase = 'over'; push(); };
+        engine.push = push;
+        M.setStatus('Running...');
+        setTimeout(function () {
+          var shell = M.empiresShell;
+          if (!shell || shell.bridge !== 1) { engine.classic = true; return; }
+          shell.ready(1, civs);
+          push();
+          (function loop() {
+            var changed = false;
+            while (shell.queue.length) {
+              var code = shell.queue.shift();
+              engine.codes.push(code);
+              var type = Math.floor(code / 10000), a = Math.floor(code / 100) % 100, b = code % 100;
+              changed = true;
+              if (type === 1 && engine.phase === 'lobby') { if (a === 1) engine.ai = b; else engine.player = b; }
+              else if (type === 2 && engine.phase === 'lobby') { engine.phase = 'playing'; engine.tick = 0; }
+              else if (type === 3 && engine.phase === 'over') { engine.phase = 'playing'; engine.result = ''; engine.tick = 0; }
+              else if (type === 4 && engine.phase === 'over') { engine.phase = 'lobby'; engine.result = ''; }
+              else if (type === 5) { engine.toast = 'HOUSE: LEFT CLICK TO PLACE'; }
+              else if (type === 6) { engine.help = !engine.help; }
+            }
+            if (engine.phase === 'playing') { engine.tick += 1; changed = true; }
+            if (changed) push();
+            requestAnimationFrame(loop);
+          })();
+        }, 0);
+      })();`;
+
+      const fitsViewport = (page) => page.evaluate(() => {
+        const root = document.documentElement;
+        return root.scrollHeight <= root.clientHeight && root.scrollWidth <= root.clientWidth;
+      });
+      const views = [
+        { viewport: { width: 1280, height: 800 } },
+        { viewport: { width: 1440, height: 900 } },
+        { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+        { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true },
+      ];
+      for (const view of views) {
+        const label = `${view.viewport.width}x${view.viewport.height}`;
+        const context = await browser.newContext(view);
+        await context.addInitScript(() => {
+          localStorage.setItem('empires.shortcutsSeen.v1', '1');
+          window.__sdlKeys = 0;
+          window.addEventListener('keydown', () => { window.__sdlKeys++; });
+        });
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.route('**/aoe2-clone.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: stub }));
+        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        const lobby = page.locator('#lobby');
+        await lobby.waitFor({ state: 'visible', timeout: 15000 });
+        assert.equal(await page.locator('html').getAttribute('data-empires-shell'), 'bridge', `${label}: bridge mode`);
+        assert.equal(await page.locator('#start-hint').evaluate((el) => getComputedStyle(el).display), 'none', `${label}: no start hint over the design lobby`);
+        const banners = page.locator('#lobby-banners .banner');
+        assert.equal(await banners.count(), 7, `${label}: seven banners`);
+        assert.deepEqual(await banners.evaluateAll((els) => els.map((b) => b.querySelector('.banner-name').textContent)),
+          ['Generic', 'Britons', 'Franks', 'Vikings', 'Mongols', 'Byzantines', 'Celts'], `${label}: banner names come from the engine`);
+        assert.equal(await page.locator('#lobby-banners .banner:first-child .strip').count(), 25, `${label}: banner cloth has 25 strips`);
+        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+        assert.equal(await fitsViewport(page), true, `${label}: lobby fits the viewport with no page scroll`);
+        const geometry = await page.evaluate(() => {
+          const r = (el) => el.getBoundingClientRect();
+          const start = r(document.getElementById('lobby-start'));
+          const last = r(document.querySelector('#lobby-banners .banner:last-child .banner-cloth'));
+          return { start, last, vh: innerHeight, vw: innerWidth };
+        });
+        assert.ok(geometry.start.bottom <= geometry.vh + 1 && geometry.start.right <= geometry.vw + 1, `${label}: Start game is on screen ${JSON.stringify(geometry.start)}`);
+        assert.ok(geometry.last.height >= 40, `${label}: banners keep a visible cloth (${geometry.last.height}px)`);
+        // Each banner's name sits on the cloth above the swallowtail notch, inside its column.
+        const names = await banners.evaluateAll((els) => els.map((b) => {
+          const cloth = b.querySelector('.banner-cloth').getBoundingClientRect();
+          const name = b.querySelector('.strip .banner-name').getBoundingClientRect();
+          return { civ: b.dataset.civ, ok: name.height > 0 && name.top >= cloth.top && name.bottom <= cloth.bottom - 10
+            && name.left >= cloth.left - 1 && name.right <= cloth.right + 1, name: [name.left, name.top, name.right, name.bottom].map(Math.round), cloth: [cloth.left, cloth.top, cloth.right, cloth.bottom].map(Math.round) };
+        }));
+        for (const n of names) assert.ok(n.ok, `${label}: civ ${n.civ} name fits its banner ${JSON.stringify(n)}`);
+        await page.screenshot({ path: `${output}/5-design-lobby-${label}.png` });
+
+        // Pick Britons for P1, switch to the AI side, pick Franks.
+        if (view.hasTouch) {
+          const tap = async (locator) => { const b = await locator.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); };
+          await tap(banners.nth(1));
+          await tap(page.locator('#lobby .ribbon-switch[data-side="1"]'));
+          await tap(banners.nth(2));
+        } else {
+          await banners.nth(1).click();
+          await page.locator('#lobby .ribbon-switch[data-side="1"]').click();
+          await banners.nth(2).click();
+        }
+        await page.waitForFunction(() => window.__stubEngine.player === 1 && window.__stubEngine.ai === 2);
+        assert.equal(await banners.nth(2).getAttribute('aria-pressed'), 'true', `${label}: AI pick pressed`);
+        assert.match(await page.locator('#lobby-matchup').textContent(), /P1 Britons · AI Franks/);
+        assert.equal(await page.locator('#lobby-banners .banner.is-p1').count(), 1);
+
+        if (!view.hasTouch) {
+          // Arrow keys move focus between banners; no lobby key reaches the engine.
+          await banners.nth(2).focus();
+          await page.keyboard.press('ArrowRight');
+          assert.equal(await page.evaluate(() => document.activeElement.dataset.civ), '3', `${label}: ArrowRight moves to the next banner`);
+          await page.keyboard.press('ArrowLeft');
+          assert.equal(await page.evaluate(() => window.__sdlKeys), 0, `${label}: lobby keys stay with the page`);
+          await page.keyboard.press('Space');
+        } else {
+          const b = await page.locator('#lobby-start').boundingBox();
+          await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+        }
+
+        // The HUD replaces the lobby and shows the engine's numbers.
+        await page.locator('#hud').waitFor({ state: 'visible', timeout: 10000 });
+        await lobby.waitFor({ state: 'hidden' });
+        assert.equal(await page.locator('#hud-food').textContent(), '320');
+        assert.equal(await page.locator('#hud-pop').textContent(), '14/20');
+        assert.equal(await page.locator('#hud-age').textContent(), 'Feudal Age');
+        assert.equal(await page.locator('#hud-sel-title').textContent(), '3 villagers');
+        assert.equal(await page.locator('#hud-actions-title').textContent(), 'Build menu');
+        assert.match(await page.locator('#hud-hint').textContent(), /^Villager: right click resources to gather\./);
+        const actions = page.locator('#hud-action-grid .action');
+        assert.equal(await actions.count(), 4);
+        assert.match(await actions.nth(0).textContent(), /House25 wood · all 3/);
+        assert.match(await actions.nth(3).textContent(), /Needs the Castle Age/);
+        assert.equal(await fitsViewport(page), true, `${label}: HUD fits the viewport`);
+        const hudBoxes = await page.evaluate(() => [...document.querySelectorAll('#hud button')]
+          .filter((b) => b.offsetParent !== null)
+          .map((b) => { const r = b.getBoundingClientRect(); return { id: b.id || b.dataset.key, w: r.width, h: r.height, r: r.right, b: r.bottom }; }));
+        for (const box of hudBoxes) {
+          assert.ok(box.w >= 43.5 && box.h >= 43.5, `${label}: HUD target ${box.id} is at least 44x44 (${box.w}x${box.h})`);
+          assert.ok(box.r <= view.viewport.width + 1 && box.b <= view.viewport.height + 1, `${label}: HUD target ${box.id} is on screen`);
+        }
+        await page.screenshot({ path: `${output}/5-design-hud-${label}.png` });
+
+        const codesBefore = await page.evaluate(() => window.__stubEngine.codes.length);
+        await actions.nth(0).click();
+        await page.waitForFunction((n) => window.__stubEngine.codes.slice(n).includes(50100), codesBefore);
+        await page.locator('#hud-toast').waitFor({ state: 'visible' });
+        assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'canvas', `${label}: focus returns to the map after an action`);
+        await actions.nth(3).click();
+        assert.match(await page.locator('#hud-toast').textContent(), /Blacksmith is not available · needs the castle age/);
+        assert.equal(await page.evaluate(() => window.__stubEngine.codes.includes(50700)), false, `${label}: a blocked action is not sent`);
+        await page.locator('#hud-help-toggle').click();
+        await page.locator('#hud-help').waitFor({ state: 'visible' });
+        await page.locator('#hud-help-close').click();
+        await page.locator('#hud-help').waitFor({ state: 'hidden' });
+
+        // Victory scroll, then Play again and Change civilizations.
+        await page.evaluate(() => window.__stubEngine.finish('victory'));
+        const end = page.locator('#match-end');
+        await end.waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#end-title').textContent(), 'Victory');
+        assert.equal(await page.locator('#end-line').textContent(), 'The Britons hold the field. The Franks are broken.');
+        assert.equal(await page.locator('#end-p1 .tag').textContent(), 'Victor');
+        assert.equal(await page.locator('#end-ai .fate').textContent(), 'Town Center lost');
+        assert.deepEqual(await page.locator('#end-tally tr').evaluateAll((rows) => rows.map((r) => r.textContent)),
+          ['Age reachedFeudalDark', 'Techs learned10', 'Villagers94', 'Military40', 'Buildings standing60']);
+        assert.equal(await fitsViewport(page), true, `${label}: end scroll fits the viewport`);
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'end-again', `${label}: Play again has focus`);
+        await page.screenshot({ path: `${output}/5-design-end-${label}.png` });
+        await page.locator('#end-again').click();
+        await page.locator('#hud').waitFor({ state: 'visible' });
+        await page.evaluate(() => window.__stubEngine.finish('defeat'));
+        await end.waitFor({ state: 'visible' });
+        assert.equal(await page.locator('#end-title').textContent(), 'Defeat');
+        await page.locator('#end-change').click();
+        await lobby.waitFor({ state: 'visible' });
+        assert.match(await page.locator('#lobby-matchup').textContent(), /P1 Britons · AI Franks/, `${label}: the engine's picks survive the match`);
+        assert.deepEqual(errors, [], `${label}: no page errors`);
+        await context.close();
+      }
+
+      // Reduced motion: hovering a banner leaves the cloth still. Otherwise it waves.
+      for (const reducedMotion of ['reduce', 'no-preference']) {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion });
+        await context.addInitScript(() => localStorage.setItem('empires.shortcutsSeen.v1', '1'));
+        const page = await context.newPage();
+        await page.route('**/aoe2-clone.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: stub }));
+        await page.goto(url, { waitUntil: 'domcontentloaded' });
+        await page.locator('#lobby').waitFor({ state: 'visible', timeout: 15000 });
+        await page.locator('#lobby-banners .banner').nth(4).hover();
+        await page.waitForTimeout(600);
+        const moved = await page.locator('#lobby-banners .banner').nth(4).evaluate((b) =>
+          [...b.querySelectorAll('.strip')].some((s) => s.style.transform && s.style.transform !== 'none'));
+        assert.equal(moved, reducedMotion !== 'reduce', `banner wave with reduced motion ${reducedMotion}`);
+        if (reducedMotion !== 'reduce') await page.screenshot({ path: `${output}/5-design-wave.png` });
+        await context.close();
+      }
+
+      // ?shell=classic keeps the classic canvas screens on a bridge engine.
+      {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+        const page = await context.newPage();
+        await page.route('**/aoe2-clone.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: stub }));
+        await page.goto(`${url}?shell=classic`, { waitUntil: 'domcontentloaded' });
+        await page.waitForFunction(() => window.__stubEngine && window.__stubEngine.classic === true);
+        assert.equal(await page.locator('#lobby').isVisible(), false, 'classic mode keeps the design lobby hidden');
+        await context.close();
+      }
+    }
+
+    // 6. The published engine. With a bridge build the design lobby opens and
+    //    a real skirmish starts from it; an older build keeps the classic path.
+    {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      await context.addInitScript(() => localStorage.setItem('empires.shortcutsSeen.v1', '1'));
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(url, { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => (window.__empiresShell && window.__empiresShell.mode === 'bridge' && !document.getElementById('lobby').hidden)
+        || getComputedStyle(document.getElementById('start-hint')).display !== 'none', null, { timeout: 60000 });
+      const mode = await page.evaluate(() => window.__empiresShell.mode);
+      if (mode === 'bridge') {
+        assert.equal(await page.locator('#lobby-banners .banner').count(), 7, 'real engine: seven banners');
+        await page.locator('#lobby-banners .banner').nth(6).click();
+        await page.locator('#lobby-start').click();
+        await page.locator('#hud').waitFor({ state: 'visible', timeout: 20000 });
+        await page.waitForFunction(() => Number(document.getElementById('hud-food').textContent) > 0, null, { timeout: 10000 });
+        assert.match(await page.locator('#hud-civ').textContent(), /^Celts/, 'real engine: P1 plays the picked civ');
+        await page.screenshot({ path: `${output}/6-real-engine-hud.png` });
+        console.log('empires real engine: design screens drive a skirmish');
+      } else {
+        console.log('empires real engine: no web shell bridge in this build, classic screens');
+      }
+      assert.deepEqual(errors, []);
       await context.close();
     }
 

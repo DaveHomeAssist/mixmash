@@ -4711,6 +4711,16 @@
       "open": null
     },
     {
+      "path": "empires/assets/ui.js",
+      "project": "empires",
+      "category": "source",
+      "kind": "JS",
+      "title": "ui.js",
+      "description": "EMPIRES design screens over the canvas: the waving banner civ picker, the parchment HUD and the victory and defeat scroll, drawn from the engine's web shell bridge snapshots.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/assets/ui.js",
+      "open": null
+    },
+    {
       "path": "empires/assets/aoe2-clone.js",
       "project": "empires",
       "category": "build",

@@ -322,6 +322,427 @@
         border-radius: 2px;
         font-family: var(--caps); font-weight: 700; text-transform: uppercase;
       }
+
+      /* ------------------------------------------------------------------
+         Design screens (ui.js): banner lobby, HUD, victory and defeat.
+         Shown only when the engine speaks the web shell bridge.
+         ------------------------------------------------------------------ */
+      [data-empires-shell="bridge"] #help-pill,
+      [data-empires-shell="bridge"] #start-hint { display: none !important; }
+      .screen[hidden], #hud[hidden], #hud [hidden] { display: none !important; }
+      .screen {
+        position: fixed; inset: 0; z-index: 12;
+        display: flex; flex-direction: column; align-items: center;
+        padding: 0 clamp(8px, 3vw, 40px) max(clamp(8px, 2.6vh, 32px), env(safe-area-inset-bottom));
+        background: radial-gradient(ellipse at 50% 0, var(--shell-glow), transparent 60%), var(--shell-ground);
+        color: var(--ink); font-family: var(--text); font-size: 18px; line-height: 26px;
+        touch-action: manipulation; overflow: hidden;
+      }
+      .bunting {
+        flex: none; width: 100%; max-width: 1320px; height: 42px;
+        display: flex; justify-content: space-between; overflow: hidden;
+        border-top: 2px solid var(--rule); margin-bottom: clamp(6px, 1.6vh, 18px);
+      }
+      .bunting span { flex: none; width: 34px; height: 100%; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+      .scroll-wrap {
+        flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1200px;
+        display: flex; flex-direction: column;
+      }
+      .scroll-wrap.is-narrow { max-width: 880px; }
+      .roller {
+        position: relative; z-index: 1; flex: none; height: 32px; margin: 0 -24px; border-radius: 16px;
+        background: linear-gradient(#7a5530, #b08a52 35%, #5a3d20 80%, #3a2614);
+        box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5);
+      }
+      .scroll {
+        position: relative; isolation: isolate;
+        flex: 1 1 auto; min-height: 0;
+        display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 24px);
+        padding: clamp(14px, 3.4vh, 40px) clamp(16px, 4.6vw, 60px) clamp(14px, 3.4vh, 44px);
+        background:
+          linear-gradient(rgba(60,35,10,0.42), rgba(60,35,10,0) 38px),
+          linear-gradient(0deg, rgba(60,35,10,0.42), rgba(60,35,10,0) 38px),
+          linear-gradient(90deg, rgba(70,40,12,0.4), rgba(70,40,12,0) 46px),
+          linear-gradient(270deg, rgba(70,40,12,0.4), rgba(70,40,12,0) 46px),
+          radial-gradient(ellipse 200px 130px at 11% 16%, rgba(120,80,30,0.24), rgba(120,80,30,0) 70%),
+          radial-gradient(ellipse 280px 170px at 90% 64%, rgba(110,70,25,0.2), rgba(110,70,25,0) 70%),
+          radial-gradient(ellipse 240px 130px at 20% 92%, rgba(100,60,20,0.22), rgba(100,60,20,0) 70%),
+          linear-gradient(90deg, rgba(90,55,20,0) calc(50% - 2px), rgba(90,55,20,0.2) 50%, rgba(255,246,218,0.4) calc(50% + 1px), rgba(255,246,218,0) calc(50% + 4px)),
+          var(--parchment);
+        box-shadow: inset 0 0 90px rgba(110,70,25,0.4);
+      }
+      .scroll > .mottle { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      .scroll-head {
+        flex: none; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1vh, 8px);
+        text-align: center; padding-bottom: clamp(10px, 2vh, 20px);
+        border-bottom: 1px solid var(--rule); box-shadow: 0 3px 0 var(--parchment), 0 4px 0 var(--rule);
+      }
+      .kicker {
+        font-family: var(--caps); font-size: 12px; line-height: 16px; font-weight: 700;
+        letter-spacing: 0.24em; text-transform: uppercase; color: var(--umber);
+      }
+      .scroll h1, .scroll .end-title {
+        font-family: var(--blackletter); font-size: clamp(32px, 6.2vh, 56px); line-height: 1.05; font-weight: 700;
+        color: var(--oxblood);
+      }
+      .prompt { font-style: italic; color: var(--ink-soft); }
+      .sides { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 4px; }
+      .ribbon-switch { padding: 0; border: 0; background: none; cursor: pointer; color: inherit; font: inherit; }
+      .ribbon-switch > span {
+        min-height: 48px; padding: 0 34px 0 18px; display: flex; align-items: center; gap: 10px;
+        background: var(--parchment-fold); color: var(--ink);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 50%, 100% 100%, 0 100%);
+        font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase;
+      }
+      .ribbon-switch[aria-pressed="true"] > span { background: var(--seal); color: var(--vellum); }
+      .ribbon-switch .civ {
+        font-family: var(--text); font-style: italic; font-weight: 500; letter-spacing: 0;
+        text-transform: none; font-size: 18px;
+      }
+      .ribbon-switch:focus-visible { outline: none; }
+      .ribbon-switch:focus-visible > span { box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 5px var(--gold-bright); }
+      .screen button:hover { filter: brightness(1.08); }
+      .screen button:focus-visible { outline: 3px solid var(--seal); outline-offset: 4px; }
+
+      /* Banners: rod, tags and a cloth cut into 25 strips (ui.js waves them). */
+      .banners {
+        --cols: 7; --bh: 400px; --sh: 16px;
+        flex: 1 1 auto; min-height: 0;
+        display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+        gap: clamp(8px, 2.4vh, 28px) clamp(8px, 1.8vw, 26px); padding: 0 8px;
+      }
+      .banner {
+        display: flex; flex-direction: column; align-items: stretch; min-height: 0; min-width: 0;
+        padding: 0; border: 0; background: none; color: var(--vellum); cursor: pointer; text-align: center;
+        font: inherit;
+      }
+      .banner-tags { flex: none; display: flex; align-items: flex-end; gap: 6px; min-height: 26px; padding: 0 6px 2px; }
+      .tag {
+        display: none; padding: 4px 20px 4px 10px;
+        clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+        font-family: var(--caps); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.14em;
+      }
+      .tag-p1 { background: var(--gold); color: var(--night-oak); }
+      .tag-ai { background: var(--ink); color: var(--vellum); }
+      .banner.is-p1 .tag-p1, .banner.is-ai .tag-ai { display: inline-block; }
+      .banner-rod {
+        position: relative; z-index: 1; flex: none; height: 10px; margin: 0 -10px; border-radius: 5px;
+        background: linear-gradient(#7a5530, #a07a48 40%, #3a2614); box-shadow: 0 3px 4px rgba(40, 25, 10, 0.45);
+      }
+      .banner.is-selected .banner-rod { background: linear-gradient(#f0d488, #c9a227 55%, #8a6a1a); }
+      .banner-cloth { position: relative; display: block; flex: 1 1 auto; min-height: 0; }
+      .strip {
+        position: absolute; left: 0; right: 0; overflow: hidden; transform-origin: 0 0; will-change: transform;
+        top: calc(var(--i) * var(--sh)); height: calc(var(--sh) + 1px);
+      }
+      .face {
+        position: absolute; left: 0; right: 0; top: calc(var(--i) * var(--sh) * -1); height: var(--bh);
+        display: flex; flex-direction: column; align-items: center; gap: 10px; box-sizing: border-box;
+        padding: 11px 11px 70px; background: var(--tincture);
+        box-shadow: inset 0 0 0 0 var(--gold-bright), inset 0 0 0 9px var(--tincture), inset 0 0 0 10px rgba(246, 236, 210, 0.55);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 44px), 0 100%);
+      }
+      .banner.is-selected .face {
+        box-shadow: inset 0 0 0 5px var(--gold-bright), inset 0 0 0 9px var(--tincture), inset 0 0 0 10px rgba(246, 236, 210, 0.55);
+      }
+      .field {
+        align-self: stretch; flex: none; height: clamp(56px, calc(var(--bh) * 0.29), 116px); display: flex; align-items: center; justify-content: center;
+        background-position: center; border-bottom: 2px solid;
+      }
+      .field .shield { width: clamp(36px, calc(var(--bh) * 0.16), 64px); height: auto; aspect-ratio: 32 / 37; }
+      .banner-name {
+        font-family: var(--caps); font-size: var(--name-size, 20px); line-height: 1.15; font-weight: 700;
+        letter-spacing: 0.05em; overflow-wrap: anywhere;
+      }
+      .ledger { align-self: stretch; margin: 0 8px; display: flex; flex-direction: column; border-top: 1px solid rgba(246, 236, 210, 0.5); }
+      .ledger span { padding: 6px 0; border-bottom: 1px solid rgba(246, 236, 210, 0.3); font-size: 17px; line-height: 22px; }
+      .banners.is-narrow-cols .face { padding-bottom: 52px; gap: 8px; }
+      .banners.is-narrow-cols .ledger { margin: 0 2px; }
+      .banners.is-narrow-cols .ledger span { padding: 4px 0; font-size: 14px; line-height: 18px; }
+      .banners.is-short .face { padding-bottom: 44px; gap: 6px; }
+      .banners.is-short .field { height: 72px; }
+      .banners.is-short .field .shield { width: 40px; height: 46px; }
+      .banners.is-short .ledger { display: none; }
+      .banners.is-tiny .face { padding: 6px 4px 16px; gap: 4px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 14px), 0 100%); }
+      .banners.is-tiny .field { height: 30px; border-bottom-width: 1px; }
+      .banners.is-tiny .field .shield { width: 22px; height: 26px; }
+      .banners.is-tiny .banner-name { font-size: 12px; letter-spacing: 0; }
+
+      .scroll-foot {
+        flex: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px;
+        padding-top: clamp(10px, 2vh, 20px); border-top: 1px solid var(--rule);
+      }
+      .foot-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 260px; }
+      .matchup {
+        font-family: var(--caps); font-size: clamp(16px, 2.6vh, 20px); line-height: 26px; font-weight: 700;
+        letter-spacing: 0.04em; color: var(--oxblood);
+      }
+      .foot-hint, .bonus-line { font-size: 16px; line-height: 22px; font-style: italic; color: var(--ink-soft); }
+      .bonus-line { display: none; }
+      #lobby.is-compact .bonus-line { display: block; }
+      .foot-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .seal-button, .quiet-button {
+        min-height: 56px; padding: 0 44px; cursor: pointer; border: 1px solid var(--ink); border-radius: 2px;
+        font-family: var(--caps); font-size: 15px; line-height: 18px; font-weight: 700;
+        letter-spacing: 0.18em; text-transform: uppercase;
+      }
+      .seal-button { background: var(--seal); color: var(--vellum); box-shadow: inset 0 0 0 3px var(--seal), inset 0 0 0 4px var(--gold-leaf); }
+      .quiet-button { min-height: 48px; padding: 0 22px; background: transparent; color: var(--ink); font-size: 13px; line-height: 16px; letter-spacing: 0.14em; }
+      .scroll .note {
+        flex: none; padding: 10px 16px; border: 1px solid var(--rule); border-radius: 2px;
+        background: var(--parchment-shade); font-style: italic; color: var(--ink);
+      }
+      .touch-only-inline { display: none; }
+      @media (pointer: coarse) {
+        .fine-only-inline { display: none; }
+        .touch-only-inline { display: inline; }
+      }
+      @media (max-width: 719px) {
+        .bunting { height: 28px; }
+        .bunting span { width: 24px; }
+        .roller { height: 20px; margin: 0 -10px; border-radius: 10px; }
+        .scroll { padding-left: 14px; padding-right: 14px; }
+        .seal-button { padding: 0 28px; }
+        .foot-actions { width: 100%; justify-content: space-between; }
+        .foot-hint, #lobby .kicker { display: none; }
+      }
+      @media (max-height: 560px) {
+        .bunting { height: 22px; margin-bottom: 4px; }
+        .bunting span { width: 20px; }
+        .roller { height: 16px; }
+        .kicker, #lobby .prompt, .foot-hint { display: none; }
+        .scroll { gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+        .scroll-head { padding-bottom: 8px; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 16px; }
+        .sides { margin-top: 0; }
+        .seal-button { min-height: 48px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .strip { transform: none !important; will-change: auto; }
+      }
+
+      /* In-match HUD: the canvas keeps the world and the minimap (lower left). */
+      #hud { position: fixed; inset: 0; z-index: 11; pointer-events: none; font-family: var(--text); font-size: 17px; line-height: 22px; color: var(--ink); }
+      #hud > * { pointer-events: auto; }
+      .hud-top {
+        position: absolute; top: 0; left: 0; right: 0;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px;
+        padding: max(8px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 8px calc(max(12px, env(safe-area-inset-left)) + 56px);
+        background: linear-gradient(#7a5530, #8f6a3c 30%, #5a3d20 85%, #3a2614);
+        border-bottom: 2px solid var(--night-oak); box-shadow: 0 6px 10px rgba(0, 0, 0, 0.5);
+      }
+      .chip {
+        display: flex; align-items: center; gap: 10px; min-width: 96px; min-height: 44px;
+        padding: 4px 12px 4px 0; background: var(--parchment); border: 1px solid var(--ink); border-radius: 2px;
+      }
+      .chip-stripe { align-self: stretch; width: 10px; }
+      .chip-words { display: flex; flex-direction: column; }
+      .chip-label {
+        font-family: var(--caps); font-size: 12px; line-height: 14px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft);
+      }
+      .chip-value { font-family: var(--caps); font-size: 20px; line-height: 22px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .chip-pop { flex-direction: column; align-items: stretch; justify-content: center; gap: 3px; min-width: 132px; padding: 4px 12px; }
+      .chip-pop .chip-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .chip-pop .chip-value { font-size: 16px; line-height: 18px; }
+      .meter { display: block; height: 6px; background: var(--parchment-fold); border: 1px solid var(--ink); }
+      .meter > span { display: block; height: 100%; width: 0; background: var(--ink); }
+      .age-ribbon {
+        display: flex; flex-direction: column; justify-content: center; min-height: 44px;
+        padding: 4px 26px 4px 12px; background: var(--gold); color: var(--night-oak);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%);
+      }
+      .age-ribbon b { font-family: var(--caps); font-size: 12px; line-height: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+      .age-ribbon span { font-size: 15px; line-height: 18px; font-style: italic; }
+      .muster { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; color: var(--vellum); }
+      .muster-counts {
+        display: flex; align-items: baseline; gap: 14px;
+        font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      }
+      .muster-counts b { margin-left: 6px; font-size: 18px; color: var(--gold-bright); }
+      .muster-line { font-size: 15px; line-height: 18px; font-style: italic; }
+      .hud-banner {
+        position: absolute; left: 50%; top: calc(var(--hud-top, 64px) + 10px); transform: translateX(-50%);
+        display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: min(640px, calc(100vw - 200px));
+        pointer-events: none !important;
+      }
+      #hud-hint {
+        padding: 8px 30px; background: var(--ink); color: var(--vellum); text-align: center; font-style: italic;
+        clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 50%, 100% 100%, 0 100%, 14px 50%);
+      }
+      #hud-hint.is-warning { background: var(--seal); }
+      #hud-hover { padding: 2px 10px; background: rgba(23, 18, 13, 0.6); color: var(--parchment); font-size: 15px; font-style: italic; text-align: center; }
+      @media (pointer: coarse) { #hud-hover { display: none !important; } }
+      .hud-ribbons {
+        position: absolute; right: 0; top: calc(var(--hud-top, 64px) + 10px);
+        display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+      }
+      .side-ribbon { padding: 0; border: 0; background: none; cursor: pointer; font: inherit; }
+      .side-ribbon > span {
+        min-height: 48px; padding: 0 max(16px, env(safe-area-inset-right)) 0 30px; display: flex; align-items: center;
+        background: var(--gold); color: var(--night-oak);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 14px 50%);
+        font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      }
+      .side-ribbon.is-dark > span { background: var(--ink); color: var(--vellum); }
+      .side-ribbon[aria-pressed="true"] > span { background: var(--seal); color: var(--vellum); }
+      .side-ribbon:focus-visible { outline: none; }
+      .side-ribbon:focus-visible > span { box-shadow: inset 0 0 0 3px var(--night-oak), inset 0 0 0 5px var(--gold-bright); }
+      .parchment-panel {
+        background: var(--parchment); border: 1px solid var(--ink); border-radius: 2px;
+        box-shadow: inset 0 0 0 4px var(--parchment), inset 0 0 0 5px var(--rule), 0 6px 10px rgba(0, 0, 0, 0.5);
+      }
+      #hud-help {
+        position: absolute; left: 50%; top: calc(var(--hud-top, 64px) + 10px); transform: translateX(-50%); z-index: 2;
+        width: min(calc(100% - 200px), 660px); max-height: calc(100dvh - 300px);
+        display: flex; flex-direction: column; gap: 10px; padding: 18px 24px;
+        box-shadow: inset 0 0 0 4px var(--parchment), inset 0 0 0 5px var(--rule), 0 10px 24px rgba(0, 0, 0, 0.55);
+      }
+      #hud-help h2 { text-align: center; font-family: var(--caps); font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: 0.06em; color: var(--oxblood); }
+      #hud-help dl { min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: 120px 1fr; gap: 0 14px; }
+      #hud-help dt, #hud-help dd { padding: 8px 0; border-top: 1px solid var(--rule); }
+      #hud-help dt { font-family: var(--caps); font-size: 12px; line-height: 22px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--umber); }
+      .help-foot { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 16px; font-style: italic; color: var(--ink-soft); }
+      .hud-bottom {
+        position: absolute; bottom: max(16px, env(safe-area-inset-bottom));
+        left: calc(16px + 184px + 16px); right: max(16px, env(safe-area-inset-right));
+        display: flex; align-items: flex-end; gap: 16px; pointer-events: none !important;
+      }
+      .hud-bottom > * { pointer-events: auto; }
+      .hud-left { flex: 1 1 0; min-width: 0; max-width: 460px; display: flex; flex-direction: column; gap: 10px; }
+      #hud-toast {
+        padding: 10px 18px; text-align: center; color: var(--vellum); background: var(--seal);
+        border: 1px solid var(--night-oak); border-radius: 2px;
+        box-shadow: inset 0 0 0 3px var(--seal), inset 0 0 0 4px var(--gold-leaf), 0 6px 10px rgba(0, 0, 0, 0.5);
+      }
+      #hud-toast[data-severity="warning"], #hud-toast[data-severity="error"] { background: var(--ink); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 4px var(--gold-leaf), 0 6px 10px rgba(0, 0, 0, 0.5); }
+      #hud-selection { display: flex; gap: 16px; align-items: center; min-height: 112px; padding: 14px 18px; }
+      #hud-sel-shield { flex: none; display: flex; }
+      .sel-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+      .sel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; }
+      #hud-sel-title { font-family: var(--caps); font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: 0.06em; color: var(--oxblood); }
+      #hud-sel-tag {
+        padding: 2px 18px 2px 8px; background: var(--gold); color: var(--night-oak);
+        clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+        font-family: var(--caps); font-size: 12px; line-height: 16px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      }
+      #hud-sel-tag.is-enemy { background: var(--ink); color: var(--vellum); }
+      .sel-hp { display: flex; align-items: center; gap: 10px; }
+      .sel-hp .meter { flex: 1; height: 10px; }
+      .sel-hp .meter > span { background: #2f6b2f; }
+      #hud-sel-hp { font-family: var(--caps); font-size: 13px; font-weight: 700; letter-spacing: 0.06em; font-variant-numeric: tabular-nums; }
+      #hud-sel-detail { font-style: italic; color: var(--ink-soft); }
+      #hud-actions {
+        flex: none; margin-left: auto; width: 452px; max-width: 100%;
+        display: flex; flex-direction: column; gap: 10px; padding: 14px 18px;
+      }
+      .actions-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+      #hud-actions-title { font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--umber); }
+      #hud-cancel { min-height: 44px; padding: 0 16px; }
+      #hud-action-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .action {
+        min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 8px;
+        border: 1px solid var(--ink); border-radius: 2px; background: var(--parchment-fold); color: var(--ink);
+        cursor: pointer; text-align: left; font: inherit;
+      }
+      .action.is-off { border-style: dashed; background: transparent; }
+      .keycap {
+        flex: none; min-width: 30px; padding: 5px 6px 4px; text-align: center;
+        border: 1px solid var(--ink); border-radius: 2px; background: var(--vellum); box-shadow: 0 2px 0 var(--ink);
+        font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700;
+      }
+      .action.is-off .keycap { background: var(--parchment); box-shadow: none; }
+      .action-words { display: flex; flex-direction: column; min-width: 0; }
+      .action-name { font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700; letter-spacing: 0.06em; }
+      .action-note { font-size: 15px; line-height: 18px; color: var(--ink-soft); }
+      .action.is-off .action-note { font-style: italic; }
+      #hud button:focus-visible { outline: 3px solid var(--seal); outline-offset: 3px; }
+      #hud .side-ribbon:focus-visible { outline: none; }
+      body[data-empires-screen="hud"] #empires-theme { display: none; }
+      @media (max-width: 899px) {
+        .muster-counts { display: none; }
+        .chip { min-width: 0; }
+      }
+      @media (max-width: 599px) {
+        .hud-top { gap: 6px; padding-right: 10px; }
+        .chip { padding-right: 8px; gap: 6px; }
+        .chip-stripe { width: 6px; }
+        .chip-value { font-size: 16px; }
+        .chip-pop { min-width: 0; }
+        .age-ribbon span, .muster { display: none; }
+        .hud-banner { max-width: calc(100vw - 150px); left: 12px; transform: none; font-size: 15px; line-height: 20px; }
+        #hud-hint { padding: 6px 22px; }
+        #hud-help { left: 12px; transform: none; width: calc(100% - 24px - 120px); max-height: calc(100dvh - 330px); }
+        #hud-help dl { grid-template-columns: 1fr; }
+        #hud-help dd { border-top: 0; padding-top: 0; }
+        .hud-bottom { left: calc(16px + 128px + 12px); right: max(10px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); flex-direction: column; align-items: stretch; gap: 8px; }
+        .hud-left { max-width: none; }
+        #hud-selection { min-height: 0; padding: 8px 10px; gap: 8px; }
+        #hud-sel-shield svg { width: 32px; height: 37px; }
+        #hud-sel-title { font-size: 15px; }
+        #hud-actions { width: auto; padding: 8px 10px; gap: 6px; }
+        #hud-action-grid { gap: 6px; }
+        .action { min-height: 48px; padding: 2px 6px; gap: 6px; }
+        .action-note { font-size: 13px; line-height: 15px; }
+        .keycap { min-width: 24px; padding: 3px 4px 2px; font-size: 12px; }
+      }
+
+      @media (max-height: 560px) {
+        .hud-ribbons { flex-direction: row; }
+        #hud-help { max-height: calc(100dvh - var(--hud-top, 64px) - 40px); }
+      }
+
+      /* Victory and defeat. */
+      .end-sides { flex: none; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 16px 56px; }
+      .end-banner { width: 200px; display: flex; flex-direction: column; color: var(--vellum); text-align: center; }
+      .end-banner.is-fallen { padding-top: 36px; }
+      .end-banner .banner-tags { min-height: 28px; }
+      .end-banner .tag { display: inline-block; background: var(--ink); color: var(--vellum); }
+      .end-banner.is-victor .tag { background: var(--gold); color: var(--night-oak); }
+      .end-banner.is-victor .banner-rod { background: linear-gradient(#f0d488, #c9a227 55%, #8a6a1a); }
+      .end-cloth {
+        display: flex; flex-direction: column; align-items: center; gap: 8px; box-sizing: border-box;
+        height: clamp(130px, 22vh, 200px); padding: 22px 12px 60px; background: var(--tincture);
+        box-shadow: inset 0 0 0 0 var(--gold-bright), inset 0 0 0 9px var(--tincture), inset 0 0 0 10px rgba(246, 236, 210, 0.55);
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 44px), 0 100%);
+      }
+      .end-banner.is-victor .end-cloth { box-shadow: inset 0 0 0 5px var(--gold-bright), inset 0 0 0 9px var(--tincture), inset 0 0 0 10px rgba(246, 236, 210, 0.55); }
+      .end-cloth .who { font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+      .end-cloth .civ { font-family: var(--caps); font-size: 20px; line-height: 1.15; font-weight: 700; letter-spacing: 0.06em; }
+      .end-cloth .fate { font-size: 17px; line-height: 22px; font-style: italic; }
+      .tally-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+      .tally { width: 100%; border-collapse: collapse; font-size: 17px; line-height: 22px; }
+      .tally caption {
+        padding-bottom: 8px; text-align: left; font-family: var(--caps); font-size: 13px; line-height: 16px; font-weight: 700;
+        letter-spacing: 0.14em; text-transform: uppercase; color: var(--umber);
+      }
+      .tally thead th {
+        padding: 8px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); text-align: right;
+        font-family: var(--caps); font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      }
+      .tally thead th:first-child { text-align: left; }
+      .tally tbody th, .tally tbody td { padding: 7px 0; border-bottom: 1px solid rgba(138, 106, 58, 0.45); }
+      .tally tbody th { text-align: left; font-weight: 400; }
+      .tally tbody td { text-align: right; font-family: var(--caps); font-weight: 700; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+      @media (max-height: 700px) {
+        .end-sides { gap: 10px 32px; }
+        .end-banner { width: 168px; }
+        .end-banner.is-fallen { padding-top: 18px; }
+        .end-cloth { padding: 12px 10px 48px; gap: 4px; }
+      }
+      @media (max-height: 560px) {
+        .end-sides { gap: 8px 24px; }
+        .end-banner { width: 150px; }
+        .end-banner.is-fallen { padding-top: 0; }
+        .end-banner .banner-tags { min-height: 24px; }
+        .end-cloth { height: 76px; padding: 6px 8px 24px; gap: 2px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 20px), 0 100%); }
+        .end-cloth .who, .end-cloth .fate { display: none; }
+      }
+      @media (max-width: 459px) {
+        .end-banner { width: 140px; }
+        .end-cloth .civ { font-size: 16px; }
+      }
     </style>
     <script src="/src/kit/pwa.js" defer></script>
   </head>
@@ -359,7 +780,7 @@
         <p class="sub">EMPIRES plays like a classic RTS. These are the only bindings you need to start.</p>
         <dl id="shortcuts-ledger" tabindex="0" aria-label="Command reference">
           <dt class="touch-only">Touch: lobby</dt>
-          <dd class="touch-only">Tap a civ card, tap Player or AI to switch sides, and swipe the list to scroll. Tap Start to begin.</dd>
+          <dd class="touch-only" id="guide-lobby-touch">Tap a civ card, tap Player or AI to switch sides, and swipe the list to scroll. Tap Start to begin.</dd>
           <dt class="touch-only">Touch: tap</dt>
           <dd class="touch-only">Tap a unit or building to select it. With a selection, tap ground, a resource, or an enemy to move, gather, or attack (sets the rally point for a building).</dd>
           <dt class="touch-only">Touch: drag and pinch</dt>
@@ -368,8 +789,8 @@
           <dd class="touch-only">Hold, then drag to box-select. Hold, then lift to add or drop a unit, or clear the selection on empty ground.</dd>
           <dt class="touch-only">Touch: build</dt>
           <dd class="touch-only">Tap a tile to preview, tap the same tile again to place. Hold to cancel.</dd>
-          <dt class="fine-only"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> / <kbd>Tab</kbd> / <kbd>Enter</kbd></dt>
-          <dd class="fine-only">In the lobby: move the highlight, switch P1 or AI, then assign the highlighted civilization.</dd>
+          <dt class="fine-only" id="guide-lobby-keys"><kbd>&uarr;</kbd> <kbd>&darr;</kbd> / <kbd>Tab</kbd> / <kbd>Enter</kbd></dt>
+          <dd class="fine-only" id="guide-lobby-keys-text">In the lobby: move the highlight, switch P1 or AI, then assign the highlighted civilization.</dd>
           <dt class="fine-only"><kbd>Space</kbd></dt>
           <dd class="fine-only">Start the skirmish from the lobby.</dd>
           <dt class="fine-only"><kbd>Left-Click</kbd></dt>
@@ -400,9 +821,149 @@
     <button id="help-pill" type="button">Controls</button>
     <div id="telemetry" role="status" aria-live="off"></div>
 
+    <!-- Design screens (assets/ui.js). Hidden until the engine speaks the web shell bridge. -->
+    <section id="lobby" class="screen" aria-labelledby="lobby-title" hidden>
+      <div class="bunting" id="lobby-bunting" aria-hidden="true"></div>
+      <div class="scroll-wrap">
+        <div class="roller" aria-hidden="true"></div>
+        <div class="scroll" data-tear="41">
+          <svg class="mottle" aria-hidden="true" focusable="false">
+            <filter id="lobby-mottle" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="7"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.26  0 0 0 0 0.09  1.5 0 0 0 -0.52"></feColorMatrix></filter>
+            <filter id="lobby-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.18  0 0 0 0 0.06  0.7 0 0 0 -0.2"></feColorMatrix></filter>
+            <rect width="100%" height="100%" filter="url(#lobby-mottle)"></rect>
+            <rect width="100%" height="100%" filter="url(#lobby-grain)"></rect>
+          </svg>
+          <header class="scroll-head">
+            <p class="kicker">Empires · A new campaign</p>
+            <h1 id="lobby-title">Choose your civilization</h1>
+            <p class="prompt" id="lobby-prompt">Pick a civilization for Player 1.</p>
+            <div class="sides" role="group" aria-label="Side to assign">
+              <button type="button" class="ribbon-switch" data-side="0" aria-pressed="true"><span><span>P1</span><span class="civ"></span></span></button>
+              <button type="button" class="ribbon-switch" data-side="1" aria-pressed="false"><span><span>AI</span><span class="civ"></span></span></button>
+            </div>
+          </header>
+          <div class="banners" id="lobby-banners" role="group" aria-label="Civilizations"></div>
+          <footer class="scroll-foot">
+            <div class="foot-text">
+              <span class="matchup" id="lobby-matchup"></span>
+              <span class="foot-hint"><span class="fine-only-inline">Arrow keys move between banners · Enter assigns one · Space starts the game</span><span class="touch-only-inline">Tap a banner to assign it · tap P1 or AI to switch sides</span></span>
+              <span class="bonus-line" id="lobby-bonus"></span>
+            </div>
+            <div class="foot-actions">
+              <button type="button" class="quiet-button" id="lobby-controls">Controls</button>
+              <button type="button" class="seal-button" id="lobby-start">Start game</button>
+            </div>
+          </footer>
+          <p class="note" id="lobby-note" role="status" hidden></p>
+        </div>
+        <div class="roller" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <div id="hud" hidden>
+      <header class="hud-top" aria-label="Your realm">
+        <div class="chip"><span class="chip-stripe" style="background:#9c2a22" aria-hidden="true"></span><span class="chip-words"><span class="chip-label">Food</span><span class="chip-value" id="hud-food">0</span></span></div>
+        <div class="chip"><span class="chip-stripe" style="background:#2f6b2f" aria-hidden="true"></span><span class="chip-words"><span class="chip-label">Wood</span><span class="chip-value" id="hud-wood">0</span></span></div>
+        <div class="chip"><span class="chip-stripe" style="background:#c9a227" aria-hidden="true"></span><span class="chip-words"><span class="chip-label">Gold</span><span class="chip-value" id="hud-gold">0</span></span></div>
+        <div class="chip"><span class="chip-stripe" style="background:#4a5560" aria-hidden="true"></span><span class="chip-words"><span class="chip-label">Stone</span><span class="chip-value" id="hud-stone">0</span></span></div>
+        <div class="chip chip-pop">
+          <span class="chip-row"><span class="chip-label">Population</span><span class="chip-value" id="hud-pop">0/0</span></span>
+          <span class="meter" id="hud-pop-meter" role="img" aria-label="0 of 0 population used"><span id="hud-pop-bar"></span></span>
+        </div>
+        <div class="age-ribbon"><b id="hud-age">Dark Age</b><span id="hud-techs">0 techs learned</span></div>
+        <div class="muster">
+          <span class="muster-counts"><span>Villagers<b id="hud-villagers">0</b></span><span>Military<b id="hud-military">0</b></span><span>Buildings<b id="hud-buildings">0</b></span></span>
+          <span class="muster-line" id="hud-civ">Local skirmish</span>
+        </div>
+      </header>
+      <div class="hud-banner">
+        <p id="hud-hint" role="status"></p>
+        <p id="hud-hover" hidden></p>
+      </div>
+      <div class="hud-ribbons" role="group" aria-label="Help">
+        <button type="button" class="side-ribbon" id="hud-help-toggle" aria-pressed="false"><span>Help · H</span></button>
+        <button type="button" class="side-ribbon is-dark" id="hud-controls"><span>Controls</span></button>
+      </div>
+      <section id="hud-help" class="parchment-panel" aria-label="Command reference" hidden>
+        <h2>Command reference</h2>
+        <dl>
+          <dt>Economy</dt><dd>Select a villager, then right-click trees, berries, gold or stone to gather. Food goes to a Town Center or Mill, wood to a Town Center or Lumber camp, gold and stone to a Town Center or Mining camp.</dd>
+          <dt>Buildings</dt><dd>A build key opens the placement preview. Left-click places it; right-click or Esc cancels. With a Town Center or Barracks selected, right-click the ground to set a rally point.</dd>
+          <dt>Units and tech</dt><dd>V villager, M militia, X archer, C scout, P spearman. T advances the age at a Town Center. 1, 2 and 3 are the Blacksmith upgrades.</dd>
+          <dt>Camera</dt><dd>W A S D or the arrow keys pan. The mouse wheel zooms. Drag on the minimap to jump.</dd>
+          <dt>Touch</dt><dd>Tap to select, tap ground or a resource to command, drag to pan and pinch to zoom. Tap a tile twice to place a building.</dd>
+          <dt>Session</dt><dd>F5 saves. F9 loads.</dd>
+        </dl>
+        <div class="help-foot"><span>Press H to close this help</span><button type="button" class="quiet-button" id="hud-help-close">Close</button></div>
+      </section>
+      <div class="hud-bottom">
+        <div class="hud-left">
+          <p id="hud-toast" role="status" hidden></p>
+          <section id="hud-selection" class="parchment-panel" aria-label="Selection" hidden>
+            <span id="hud-sel-shield" aria-hidden="true"></span>
+            <div class="sel-body">
+              <span class="sel-head"><span id="hud-sel-title"></span><span id="hud-sel-tag">You</span></span>
+              <span class="sel-hp"><span class="meter" id="hud-sel-meter" role="img" aria-label=""><span id="hud-sel-hp-bar"></span></span><span id="hud-sel-hp"></span></span>
+              <span id="hud-sel-detail"></span>
+            </div>
+          </section>
+        </div>
+        <section id="hud-actions" class="parchment-panel" aria-labelledby="hud-actions-title" hidden>
+          <div class="actions-head"><h2 id="hud-actions-title">Actions</h2><button type="button" class="quiet-button" id="hud-cancel" hidden>Cancel</button></div>
+          <div id="hud-action-grid"></div>
+        </section>
+      </div>
+    </div>
+
+    <section id="match-end" class="screen" aria-labelledby="end-title" hidden>
+      <div class="bunting" id="end-bunting" aria-hidden="true"></div>
+      <div class="scroll-wrap is-narrow">
+        <div class="roller" aria-hidden="true"></div>
+        <div class="scroll" data-tear="89">
+          <svg class="mottle" aria-hidden="true" focusable="false">
+            <filter id="end-mottle" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="5" seed="29"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.42  0 0 0 0 0.26  0 0 0 0 0.09  1.5 0 0 0 -0.52"></feColorMatrix></filter>
+            <filter id="end-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="13"></feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.18  0 0 0 0 0.06  0.7 0 0 0 -0.2"></feColorMatrix></filter>
+            <rect width="100%" height="100%" filter="url(#end-mottle)"></rect>
+            <rect width="100%" height="100%" filter="url(#end-grain)"></rect>
+          </svg>
+          <header class="scroll-head">
+            <p class="kicker">Empires · The skirmish is over</p>
+            <h1 class="end-title" id="end-title">Victory</h1>
+            <p class="prompt" id="end-line" role="status"></p>
+          </header>
+          <div class="end-sides">
+            <div class="end-banner" id="end-p1">
+              <span class="banner-tags"><span class="tag">Victor</span></span>
+              <span class="banner-rod" aria-hidden="true"></span>
+              <span class="end-cloth"><span class="who">P1</span><span class="civ"></span><span class="fate"></span></span>
+            </div>
+            <div class="end-banner" id="end-ai">
+              <span class="banner-tags"><span class="tag">Fallen</span></span>
+              <span class="banner-rod" aria-hidden="true"></span>
+              <span class="end-cloth"><span class="who">AI</span><span class="civ"></span><span class="fate"></span></span>
+            </div>
+          </div>
+          <div class="tally-wrap">
+            <table class="tally">
+              <caption>The tally · <span id="end-time">0:00</span></caption>
+              <thead><tr><th scope="col"><span class="sr-only">Measure</span></th><th scope="col">P1</th><th scope="col">AI</th></tr></thead>
+              <tbody id="end-tally"></tbody>
+            </table>
+          </div>
+          <footer class="scroll-foot">
+            <button type="button" class="quiet-button" id="end-change">Change civilizations</button>
+            <button type="button" class="seal-button" id="end-again">Play again</button>
+          </footer>
+          <p class="note" id="end-note" role="status" hidden></p>
+        </div>
+        <div class="roller" aria-hidden="true"></div>
+      </div>
+    </section>
+
     <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
     <script src="../src/kit/nav.js"></script>
     <script src="./assets/shell.js"></script>
+    <script src="./assets/ui.js"></script>
     <script src="./assets/aoe2-clone.js?v=67e805a"></script>
   </body>
 </html>

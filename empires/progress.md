@@ -52,3 +52,11 @@ The scope is the loading, compatibility and Command Basics shell, including keyb
 - Refreshed the Empires engine copy from `bc573b3` to aoe2-clone `main` at `67e805a`, which includes #31 (`fff7481`): the lobby touch hint copy now survives a finger down and the shell's synthetic Space, which previously cleared `lobbyTouch` and flipped phones back to the keyboard footer. Files come from main's self-hosted CI `web-build` artifact, run 47617781615 (green): `aoe2-clone.wasm` 1,308,651 B, `.js` 216,560 B, `.data` 4,018,018 B (unchanged from `bc573b3`).
 - Shell: `EMPIRES_ENGINE_BUILD` and the script tag now use `?v=67e805a`. No other shell or page change; the #218 touch fixes stay as merged.
 - Cache v107 (gh-pages was at v106 after #218, #215 and #217).
+
+## 2026-12-06 | Full Medieval design: banner lobby, HUD, victory and defeat
+
+Brief. Players should meet the whole Empires Medieval design, not only the loading scroll: choose a civilization from waving heraldic banners, play with a parchment HUD, and end on a victory or defeat scroll that shows the tally and offers a rematch. Smallest scope: the three screens in HTML over the canvas, all fed by the engine. Exclusions: game rules, balance, key bindings, saves, multiplayer (local skirmish only). Data: no new storage; the engine holds the lobby picks so a rematch or the next match reuses them. Dependency: aoe2-clone web shell bridge (#32). Risk: a stale engine build without the bridge, handled by keeping the classic canvas screens until `ready()` arrives. Acceptance: the lobby, HUD and end scroll fit 1280x800, 1440x900, 390x844 and 844x390 with no page scroll; picks reach the engine; Start reaches play; an action press issues the engine's own command; a blocked action says why; reduced motion leaves banners still; touch targets stay at least 44 px.
+
+- `empires/assets/ui.js` opts into the bridge (`Module.empiresShell`), renders the snapshots and sends command codes. `test/empires-shell-smoke.mjs` section 5 checks the page against the bridge contract with a stand-in engine; section 6 drives a real skirmish once a bridge build is published (classic builds log and pass).
+- Engine side: aoe2-clone PR #32. Publishing it here needs that PR's CI `web-build` artifact copied into `empires/assets/` with the build id bumped, as for #227.
+
