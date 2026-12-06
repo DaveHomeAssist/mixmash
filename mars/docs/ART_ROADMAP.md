@@ -1,6 +1,8 @@
 # MarsScape Art Roadmap
 
-DEC-79 resolves the endpoint: full isometric pixel art on the playable board, elevated procedural fallback, and painted art limited to the horizon beyond the board. The old PR #8 endpoint decision is no longer open.
+> **Superseded 2026-12-06 by DEC-80.** The phases and gates below are retired. Do not run them, and do not block art on them. Art is AI-generated or procedural, approved from in-game screenshots, and the next target is 3D models.
+
+DEC-79 resolved the 2D endpoint: full isometric pixel art on the playable board, elevated procedural fallback, and painted art limited to the horizon beyond the board. The old PR #8 endpoint decision is no longer open. DEC-80 retires the approval gate that this roadmap used to enforce.
 
 ## Current gate status
 

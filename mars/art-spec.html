@@ -24,12 +24,11 @@
   <a class="skip-link" href="#contract">Skip to render contract</a>
   <header class="spec-header">
     <div class="spec-links">
-      <p class="eyebrow" id="contractVersion">Render contract v3 · DEC-79 locked</p>
+      <p class="eyebrow" id="contractVersion">Render contract v3 · current board geometry</p>
       <h1>MarsScape art specification</h1>
-      <p>One measured source of truth for every generated sprite, building, actor, and tile.</p>
+      <p>Measured geometry for the current 2D board. DEC-80 retired the production gate; new art is approved from in-game screenshots and the next target is 3D.</p>
     </div>
     <div>
-      <a class="game-link" href="./golden-scene.html">Open golden scene</a>
       <a class="game-link" href="./">Return to MarsScape</a>
     </div>
   </header>
@@ -37,7 +36,7 @@
   <main id="contract">
     <section class="decision" aria-labelledby="decision-title">
       <div>
-        <p class="eyebrow">DEC-79 production decision</p>
+        <p class="eyebrow">Current board</p>
         <h2 id="decision-title">2:1 dimetric, preserving the shipped board</h2>
       </div>
       <p>The grid advances 42px east/west and 21px south per axis. A logical tile occupies an 84×42 diamond; the terrain face remains the shipped 66×34 inset diamond. This choice avoids asset and input-coordinate churn.</p>
