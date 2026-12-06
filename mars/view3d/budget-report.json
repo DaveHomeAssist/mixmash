@@ -1,0 +1,56 @@
+{
+  "title": "Jezero 3D budget",
+  "description": "Headless SwiftShader frames of the procedural Jezero crater. Draw calls include shadow passes on the high tier. Art bytes are zero because meshes are vertex-coloured and Three.js is a vendored script, not a texture payload.",
+  "measuredAt": "2026-12-06T09:08:58.181Z",
+  "renderer": "three.js 0.184.0 WebGL, NeutralToneMapping, procedural vertex colours",
+  "shots": [
+    {
+      "name": "jezero-desktop",
+      "file": "jezero-desktop.png",
+      "viewport": "1280x800@1x",
+      "quality": "high",
+      "storm": false,
+      "calls": 79,
+      "triangles": 15960,
+      "points": 0,
+      "geometries": 41,
+      "textures": 3,
+      "artBytes": 0,
+      "drawLimit": 450,
+      "withinDrawBudget": true,
+      "withinArtBudget": true
+    },
+    {
+      "name": "jezero-desktop-storm",
+      "file": "jezero-desktop-storm.png",
+      "viewport": "1280x800@1x",
+      "quality": "high",
+      "storm": true,
+      "calls": 80,
+      "triangles": 15960,
+      "points": 220,
+      "geometries": 42,
+      "textures": 4,
+      "artBytes": 0,
+      "drawLimit": 450,
+      "withinDrawBudget": true,
+      "withinArtBudget": true
+    },
+    {
+      "name": "jezero-phone",
+      "file": "jezero-phone.png",
+      "viewport": "390x844@2x",
+      "quality": "low",
+      "storm": false,
+      "calls": 44,
+      "triangles": 6466,
+      "points": 0,
+      "geometries": 42,
+      "textures": 1,
+      "artBytes": 0,
+      "drawLimit": 250,
+      "withinDrawBudget": true,
+      "withinArtBudget": true
+    }
+  ]
+}

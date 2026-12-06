@@ -93,8 +93,10 @@
           <div class="action-readout" id="actionReadout" role="status">Ready</div>
         </div>
         <div class="iso-viewport" id="isoViewport">
-          <p class="sr-only" id="map-help">Use Tab to reach resource and building controls on the isometric colony map. Drag or pinch the map to pan and zoom; double-tap to reset the view.</p>
-          <div class="iso-board" id="isoBoard" aria-label="Interactive isometric Mars map" aria-describedby="map-help"></div>
+          <p class="sr-only" id="map-help">Use Tab to reach resource and building controls. In the 3D crater, drag to pan, scroll or pinch to zoom, and right-drag or twist two fingers to rotate. Double-tap resets the camera. The 2D map button returns to the classic board. Open ?view=2d to start there.</p>
+          <canvas id="jezeroCanvas" class="jezero-canvas" hidden aria-hidden="true"></canvas>
+          <nav id="mapA11y" class="map-a11y" aria-label="Colony map actions"></nav>
+          <div class="iso-board" id="isoBoard" aria-label="Interactive Mars map" aria-describedby="map-help"></div>
           <button class="view-reset" id="viewReset" type="button" hidden>Reset view</button>
         </div>
       </section>
