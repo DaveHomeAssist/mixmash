@@ -21,10 +21,10 @@ The studio hub at **[mixmash.games](https://mixmash.games)**, served from this r
 | `src/kit/` | **MixKit**, the shared game layer: `nav.js` (hub, mute all, fullscreen), `input.js`, `lifecycle.js`, `viewport.css`, `stage.js`, `save.js`, `pwa.js`. See "MixKit" below. |
 | `src/combat.js` | Canonical, tested knockback math for the fighter (`finite()` guard + `calcKnockback`) |
 | `mars/engine.mjs`, `mars/server.mjs` | Shared MarsScape game engine + the Node authority server (SQLite locally) |
-| `mars/commissioned-art.mjs`, `mars/golden-scene.html` | DEC-79 validated commissioned-art cache and in-renderer golden-scene review surface |
+| `mars/commissioned-art.mjs` | Current-board PNG cache. DEC-80 retired the golden-scene sign-off gate; a missing sprite falls back and does not block play |
 | `api/` | Vercel serverless functions — the production authority API (Blob-backed sessions) |
 | `test/*.test.{js,mjs}`, `mars/test-*.mjs`, `mars/parity/parity.test.mjs` | Node's built-in test runner (`node --test`) — fighter combat math, the inline combat parity guard, public roster/arena count guard, extracted play modules, MixKit save, MarsScape engine/API/handler/art/parity tests |
-| `.github/workflows/ci.yml` | CI — on pull requests, manual dispatch, and pushes to `gh-pages` touching any game route, `api/`, `src/`, `test/`, the hub pages, the PWA shell, or package files: runs `npm test`, `vercel-build`, the DEC-79 art validation/report/contact-sheet drift gates, `sim`, then the Playwright rails (`art:visual`, `smoke:play`, `smoke:catalog`, `smoke:landing`, `smoke:zelda2mario`, `smoke:front-of-house`, `smoke:admin`, `smoke:mobile`), plus the Front of House balance baseline drift gate (`sim:front-of-house`) |
+| `.github/workflows/ci.yml` | CI — on pull requests, manual dispatch, and pushes to `gh-pages`: runs `npm test`, `vercel-build`, `sim`, then the Playwright rails (`smoke:play`, `smoke:catalog`, `smoke:landing`, `smoke:zelda2mario`, `smoke:front-of-house`, `smoke:admin`, `smoke:mobile`), plus the Front of House balance baseline drift gate (`sim:front-of-house`). The DEC-79 art validation rails were removed with DEC-80 |
 
 ## Commands
 
@@ -42,10 +42,6 @@ npm run smoke:admin     # admin index: no page scroll at six widths, themes, key
 npm run smoke:mobile    # MixKit mobile and tablet touch rail: 12 touch configs (WebKit and Chromium) across every game plus the kit itself
 npm run start:mars      # run the MarsScape authority server locally (SQLite) — http://localhost:8787/mars/
 npm run vercel-build    # syntax-check all api/ and mars/ server files (what Vercel's build runs)
-npm run art:validate    # validate DEC-79 and verify the runtime index plus strict-report parity
-npm run art:report      # refresh normal, paid-test, and full-golden machine evidence
-npm run art:visual      # capture game, fallback, contract, contact-sheet, and golden-scene evidence
-npm run art:approve     # strict paid-test gate: 4 assets, 8 PNGs, 4 editable sources
 ```
 
 > **Windows note:** `mars/test-vercel-handler.mjs` can fail with `EBUSY: resource busy or locked` deleting a temp `.sqlite-shm` file — a Windows file-locking quirk in test teardown (`node:sqlite` WAL mode), not a real defect. All assertion-level tests pass; only the cleanup hook is affected.
@@ -121,7 +117,7 @@ The configs, games and checks are exported tables in the file: later phases add 
 `/mars/` stopped being a build snapshot of the `marsscape` source repo — it was rebuilt in place as a server-authoritative game:
 
 - **Client:** `mars/index.html` + `mars/game.js` (canvas isometric board) + `mars/styles.css`. Valid commissioned PNGs are discovered only through `mars/assets/commissioned/index.json`, decoded to cached `ImageBitmap` objects, and fall back through code-owned maps and procedural rendering without blocking play.
-- **Art production:** `mars/render-contract.mjs` v3 owns geometry, states, animation, lighting, accessibility, and performance values. `/mars/golden-scene.html` renders the eight-beat DEC-79 review sequence. Deterministic strict reports bind every PNG and structurally valid layered source by SHA-256 and prove runtime-index readiness. Full approval also requires all 24 canonical beat/zoom/lighting tuples, the four 1.0x lighting profiles, 1.0x fallback and reduced-motion reviews, and 300 commissioned 1.0x performance samples before Dave can attest and create a package-bound receipt in the final 1.0x view. Its client integrity digest detects drift but does not authenticate a reviewer; canonical approval requires the exported receipt plus external Git/review identity in the repo decision record.
+- **Art:** DEC-80 (2026-12-06) retires the DEC-79 sign-off gate. Art is AI-generated or procedural and approved from in-game screenshots; the next target is 3D models. The current board still draws a PNG from `mars/assets/commissioned/index.json` when one is listed, then a code-owned sprite, then procedural art. `mars/render-contract.mjs` still holds the measured 2D geometry. It is not a gate for new art.
 - **Authority API:** `mars/engine.mjs` (shared game rules) served two ways — `mars/server.mjs` (Node/SQLite, for local dev via `npm run start:mars`) and `api/*.mjs` (Vercel functions, for production). The client picks the API base from a `<meta name="marsscape-api-base">` tag in `mars/index.html`, currently pointed at `https://mixmash-marsscape-authority.vercel.app/api/`.
 - **Trust model:** the server is authoritative — submitted client resource totals are ignored; new sessions always start from server state, and commands (`gather`, `build`, `smelt`, `craft`, `research`, `startStorm`) are applied server-side.
 - **Offline fallback:** if the authority API is unreachable, the client runs a local, HMAC-signed offline mode (WebCrypto/IndexedDB) and replays queued commands once the API returns; tampered offline saves are rejected on restore.

@@ -493,6 +493,17 @@ a:focus-visible {
   z-index: 60;
 }
 
+/* Unbuilt structures stay clickable. Their names live in the Build tab and on
+   hover or keyboard focus, so seven ghost labels do not cover the basin. */
+.map-piece.building.ghost .label {
+  display: none;
+}
+
+.map-piece.building.ghost:hover .label,
+.map-piece.building.ghost:focus-visible .label {
+  display: block;
+}
+
 .map-piece .label {
   display: block;
   width: max-content;
