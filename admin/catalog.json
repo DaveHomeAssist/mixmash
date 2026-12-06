@@ -4485,6 +4485,16 @@
       "open": null
     },
     {
+      "path": "empires/assets/engine.json",
+      "project": "empires",
+      "category": "source",
+      "kind": "JSON",
+      "title": "engine.json",
+      "description": "Release manifest for the aoe2-clone engine copy: the build sha, the CI run, and the byte size and SHA-256 of aoe2-clone.js, .wasm and .data. Written only by empires/tools/release-engine.mjs.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/assets/engine.json",
+      "open": null
+    },
+    {
       "path": "empires/assets/shell.js",
       "project": "empires",
       "category": "source",
@@ -4502,6 +4512,16 @@
       "title": "ui.js",
       "description": "EMPIRES design screens over the canvas: the waving banner civ picker, the parchment HUD and the victory and defeat scroll, drawn from the engine's web shell bridge snapshots.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/assets/ui.js",
+      "open": null
+    },
+    {
+      "path": "empires/tools/release-engine.mjs",
+      "project": "empires",
+      "category": "source",
+      "kind": "MJS",
+      "title": "release-engine.mjs",
+      "description": "Engine release tool: copies the three aoe2-clone web build files in as one set, writes engine.json, sets the ?v= cache tag in shell.js and index.html and bumps the service worker version.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/tools/release-engine.mjs",
       "open": null
     },
     {
@@ -5532,6 +5552,16 @@
       "title": "csp-smoke.mjs",
       "description": "Publisher pages load under their meta CSP with zero violations (Chromium and WebKit), the Cloudflare beacon is allowed, the Garden OS wrapper iframe loads and the fighter guide still launches the game.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/csp-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/empires-engine.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "empires-engine.test.mjs",
+      "description": "Checks that the shipped engine files match engine.json and that every EMPIRES cache tag names the same aoe2-clone build.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/empires-engine.test.mjs",
       "open": null
     },
     {
