@@ -38,6 +38,7 @@ import {
   resolveQuality,
   stormAmount,
   stormPreviewRequested,
+  togglePresentation,
 } from './view3d/presentation.mjs';
 
 const STORAGE_KEY = 'marsscape.session.v4';
@@ -404,13 +405,19 @@ function resetView() {
 }
 
 function onViewResetClick() {
-  if (viewQuery() === '2d') {
+  const next = togglePresentation({
+    search: window.location.search,
+    currently3d: el.isoViewport.classList.contains('is-3d'),
+  });
+  if (next.action === 'reset') {
     resetView();
     return;
   }
-  const next = el.isoViewport.classList.contains('is-3d') ? '2d' : '3d';
-  writeStorage(VIEW_KEY, next);
-  if (next === '3d') ensure3d();
+  writeStorage(VIEW_KEY, next.view);
+  const url = new URL(window.location.href);
+  url.search = next.search;
+  history.replaceState(null, '', url);
+  if (next.view === '3d') ensure3d();
   render();
 }
 
@@ -807,7 +814,10 @@ function tendPlot(index) {
   if (plot.disease) enqueueCommand('treat', { plotIndex: index });
   else if (plot.crop) {
     if (plot.t >= cropNeed(state, plot)) enqueueCommand('harvest', { plotIndex: index });
-    else activeTab = 'farm';
+    else {
+      activeTab = 'farm';
+      render();
+    }
   } else {
     activeTab = 'farm';
     enqueueCommand('plant', { plotIndex: index, cropId: 'potato', useFertilizer: false });

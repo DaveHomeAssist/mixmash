@@ -11,6 +11,7 @@ import {
   resolvePresentation,
   resolveQuality,
   stormAmount,
+  togglePresentation,
 } from './view3d/presentation.mjs';
 import { craterHeight, gridToWorld, RIM_RADIUS } from './view3d/layout.mjs';
 import { createJezeroScene } from './view3d/scene.mjs';
@@ -24,6 +25,20 @@ test('3D is the Jezero default and the classic board stays on ?view=2d', () => {
   assert.equal(resolvePresentation({ region: 'dune_sea' }), '2d');
   assert.equal(resolvePresentation({ webgl: false }), '2d');
   assert.equal(resolvePresentation({ search: '?view=3d', region: 'dune_sea' }), '2d');
+});
+
+test('the 2D map button clears a forcing ?view=3d so the stored choice applies', () => {
+  const toggled = togglePresentation({ search: '?view=3d&quality=low', currently3d: true });
+  assert.equal(toggled.action, 'switch');
+  assert.equal(toggled.view, '2d');
+  assert.equal(toggled.search, '?quality=low');
+  assert.equal(resolvePresentation({ search: toggled.search, stored: toggled.view }), '2d');
+  const back = togglePresentation({ search: toggled.search, currently3d: false });
+  assert.equal(back.view, '3d');
+  assert.equal(resolvePresentation({ search: back.search, stored: back.view }), '3d');
+  assert.deepEqual(togglePresentation({ search: '?view=2d', currently3d: false }), {
+    action: 'reset', view: '2d', search: '?view=2d',
+  });
 });
 
 test('quality tier follows the query, then memory and coarse phones', () => {
