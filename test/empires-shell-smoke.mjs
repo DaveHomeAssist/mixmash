@@ -428,7 +428,8 @@ fs.mkdirSync(output, { recursive: true });
         await page.waitForFunction((n) => window.__stubEngine.codes.slice(n).includes(50100), codesBefore);
         await page.locator('#hud-toast').waitFor({ state: 'visible' });
         assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'canvas', `${label}: focus returns to the map after an action`);
-        await actions.nth(3).click();
+        // aria-disabled, so Playwright's actionability check would refuse it; a player can still press it to hear why.
+        await actions.nth(3).click({ force: true });
         assert.match(await page.locator('#hud-toast').textContent(), /Blacksmith is not available · needs the castle age/);
         assert.equal(await page.evaluate(() => window.__stubEngine.codes.includes(50700)), false, `${label}: a blocked action is not sent`);
         await page.locator('#hud-help-toggle').click();
