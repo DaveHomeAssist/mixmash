@@ -46,3 +46,9 @@ The scope is the loading, compatibility and Command Basics shell, including keyb
 - Shell: on touch devices Command Basics leads with the touch rows and hides the key/mouse rows. The overlay and card use `touch-action: pan-y` so a pinch does not zoom the page; the card still scrolls. Desktop rows are unchanged. Agreed with Scaler (3D), Nov 30.
 - The lobby civ-picker footer ("Up/Down select Enter confirm / Tab player/AI") is drawn by the aoe2-clone engine (`src/render/renderer.cpp`, `lobby.touch` from `src/app/main.cpp`), not this shell. Not patched here.
 - Command Basics: touch rows now describe the #30 gestures; the "lobby civ choice still needs a keyboard" note is gone. Desktop bindings unchanged.
+
+## 2026-12-06 | aoe2-clone 67e805a (lobby touch hints), draft
+
+- Refreshed the Empires engine copy from `bc573b3` to aoe2-clone `main` at `67e805a`, which includes #31 (`fff7481`): the lobby touch hint copy now survives a finger down and the shell's synthetic Space, which previously cleared `lobbyTouch` and flipped phones back to the keyboard footer. Files come from main's self-hosted CI `web-build` artifact, run 47617781615 (green): `aoe2-clone.wasm` 1,308,651 B, `.js` 216,560 B, `.data` 4,018,018 B (unchanged from `bc573b3`).
+- Shell: `EMPIRES_ENGINE_BUILD` and the script tag now use `?v=67e805a`. No other shell or page change; the #218 touch fixes stay as merged.
+- Cache v107 (gh-pages was at v106 after #218, #215 and #217).

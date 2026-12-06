@@ -11,7 +11,7 @@
  * first successful fetch rather than force-installed.
  */
 
-const VERSION = 'v106';
+const VERSION = 'v107';
 const CACHE = `mixmash-${VERSION}`;
 
 const PRECACHE = [
