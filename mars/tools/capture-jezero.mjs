@@ -12,7 +12,7 @@ const { origin, close } = await startStaticServer();
 const browser = await chromium.launch(launchOptions());
 const shots = [];
 
-async function shoot({ name, width, height, dpr, quality, storm }) {
+async function shoot({ name, width, height, dpr, quality, storm, camera = 'close' }) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: dpr,
@@ -38,7 +38,8 @@ async function shoot({ name, width, height, dpr, quality, storm }) {
     next.player = { x: 7, y: 6 };
     window.__marsTest.setState(next);
   });
-  await page.waitForTimeout(400);
+  await page.evaluate((preset) => window.__mars3d.setCamera(preset), camera);
+  await page.waitForTimeout(250);
   const stats = await page.evaluate(() => window.__mars3d.stats());
   const file = `${outDir}/${name}.png`;
   await page.locator('#isoViewport').screenshot({ path: file });
@@ -50,6 +51,7 @@ async function shoot({ name, width, height, dpr, quality, storm }) {
     viewport: `${width}x${height}@${dpr}x`,
     quality,
     storm: !!storm,
+    camera,
     calls: stats.calls,
     triangles: stats.triangles,
     points: stats.points,
@@ -64,9 +66,12 @@ async function shoot({ name, width, height, dpr, quality, storm }) {
 
 try {
   await mkdir(outDir, { recursive: true });
-  shots.push(await shoot({ name: 'jezero-desktop', width: 1280, height: 800, dpr: 1, quality: 'high' }));
-  shots.push(await shoot({ name: 'jezero-desktop-storm', width: 1280, height: 800, dpr: 1, quality: 'high', storm: true }));
-  shots.push(await shoot({ name: 'jezero-phone', width: 390, height: 844, dpr: 2, quality: 'low' }));
+  shots.push(await shoot({ name: 'jezero-desktop-wide', width: 1280, height: 800, dpr: 1, quality: 'high', camera: 'wide' }));
+  shots.push(await shoot({ name: 'jezero-desktop', width: 1280, height: 800, dpr: 1, quality: 'high', camera: 'close' }));
+  shots.push(await shoot({ name: 'jezero-desktop-storm-wide', width: 1280, height: 800, dpr: 1, quality: 'high', storm: true, camera: 'wide' }));
+  shots.push(await shoot({ name: 'jezero-desktop-storm', width: 1280, height: 800, dpr: 1, quality: 'high', storm: true, camera: 'close' }));
+  shots.push(await shoot({ name: 'jezero-phone-wide', width: 390, height: 844, dpr: 2, quality: 'low', camera: 'wide' }));
+  shots.push(await shoot({ name: 'jezero-phone', width: 390, height: 844, dpr: 2, quality: 'low', camera: 'close' }));
   const report = {
     title: 'Jezero 3D budget',
     description: 'Headless SwiftShader frames of the procedural Jezero crater. Draw calls include shadow passes on the high tier. Art bytes are zero because meshes are vertex-coloured and Three.js is a vendored script, not a texture payload.',

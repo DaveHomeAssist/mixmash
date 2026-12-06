@@ -5,7 +5,7 @@
 
 import * as THREE from '../vendor/three/three.module.min.js';
 import { REVIEW_CAMERA } from './presentation.mjs';
-import { createJezeroScene, reviewCamera } from './scene.mjs';
+import { cameraSpec, createJezeroScene, reviewCamera } from './scene.mjs';
 
 const MIN_DISTANCE = 14;
 const MAX_DISTANCE = 68;
@@ -308,6 +308,24 @@ export function mountJezeroView({
       orbit.distance = home.distance;
       orbit.azimuth = home.azimuth;
       orbit.polar = home.polar;
+      applyOrbit();
+    },
+    setCamera(name) {
+      const spec = cameraSpec(name);
+      orbit.target.set(spec.target[0], spec.target[1], spec.target[2]);
+      orbit.distance = spec.distance;
+      orbit.azimuth = spec.azimuth;
+      orbit.polar = spec.polar;
+      camera.fov = spec.fov;
+      camera.near = spec.near;
+      camera.far = spec.far;
+      camera.updateProjectionMatrix();
+      camera.userData.home = {
+        target: orbit.target.clone(),
+        distance: spec.distance,
+        azimuth: spec.azimuth,
+        polar: spec.polar,
+      };
       applyOrbit();
     },
     project,

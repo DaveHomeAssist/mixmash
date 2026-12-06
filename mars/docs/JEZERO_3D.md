@@ -8,7 +8,7 @@ The colony is still a flat board. The intended game is a greenhouse and terrafor
 
 ## Flow
 
-1. Open `/mars/`. After Start Expedition the Landing Basin is Jezero Crater: low-poly terrain, the habitat, ghost structures, resource seams the player can use, two colonist figures, and the greenhouse grow-bed.
+1. Open `/mars/`. After Start Expedition the Landing Basin is Jezero Crater, framed close on the colony with the rim as backdrop. Structures are pressurized modules: a domed hab with an airlock and regolith bags, cylindrical depot tanks, an angled solar array, a glass greenhouse dome with grow-beds, a dish on the lab, and a reactor ring. No pitched roofs or porches. Resource seams the player can use, two colonist figures, a rover, and a marked landing pad sit with them.
 2. Click a seam to gather. Click a ghost structure to place it. Click an empty grow-bed to plant a potato once the greenhouse is built. A growing crop opens the Greenhouse panel. A ready crop harvests. A blighted crop is treated. Those clicks send the existing engine commands.
 3. Drag to pan, scroll or pinch to zoom, right-drag or twist two fingers to rotate. Double-click resets the camera. The 2D map button stores the choice and drops a forcing `?view=` so the classic board can come back, including from `?view=3d`.
 4. `?view=2d` opens the classic board and keeps that button as Reset view. Dune Sea, and any region that is not the Landing Basin, stays on the classic board. If WebGL fails, the page stays on the classic board.
