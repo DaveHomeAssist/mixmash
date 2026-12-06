@@ -247,7 +247,7 @@ function resolveApiBase() {
 }
 
 async function boot() {
-  setBootStatus('Preloading terrain, commissioned art, and fallback sprite bitmaps...');
+  setBootStatus('Preparing the expedition...');
   const [assetResult, spriteResult, commissionedResult] = await Promise.allSettled([
     assetLoader.load(),
     spriteCache.prime(spriteIds()),
@@ -256,12 +256,10 @@ async function boot() {
   assetsReady = assetResult.status === 'fulfilled';
   spriteBitmapsReady = spriteResult.status === 'fulfilled' ? spriteResult.value : 0;
   commissionedBitmapsReady = commissionedResult.status === 'fulfilled' ? commissionedResult.value.prime.loaded : 0;
-  if (assetsReady || spriteBitmapsReady > 0 || commissionedResult.status === 'fulfilled') {
-    const indexed = commissionedCache.getTelemetry().indexedAssets;
-    setBootStatus(`Assets ready. ${commissionedBitmapsReady} commissioned and ${spriteBitmapsReady}/${spriteIds().length} fallback bitmaps cached from ${indexed} indexed commissioned assets. Checking colony authority...`);
-  } else {
-    setBootStatus('Asset preload failed. Procedural fallback active.');
+  if (!(assetsReady || spriteBitmapsReady > 0 || commissionedResult.status === 'fulfilled')) {
+    console.warn('[MarsScape] Asset preload failed. Procedural fallback active.');
   }
+  setBootStatus('Checking colony authority...');
 
   const local = await readLocalEnvelope();
   if (local?.state) {
@@ -661,10 +659,23 @@ function nodeInCurrentRegion(node) {
   return (node.regionId || 'landing_basin') === state.currentRegion;
 }
 
+// Skill-gated and building-gated nodes stay off the map until the player can use them.
+// Showing every seam and structure name at sol 1 stacked the labels on top of each other.
+function nodeUnlocked(node) {
+  const level = state.skills?.[node.skill]?.level || 1;
+  if (node.lvl && level < node.lvl) return false;
+  if (node.requiresBuilding && !state.built?.[node.requiresBuilding]) return false;
+  return true;
+}
+
+function nodeOnMap(node) {
+  return nodeInCurrentRegion(node) && nodeUnlocked(node);
+}
+
 function renderMap() {
   const fragments = [];
   fragments.push(`<canvas class="terrain-canvas" width="${CANVAS_W}" height="${CANVAS_H}" aria-hidden="true"></canvas>`);
-  for (const node of visibleNodes().filter(nodeInCurrentRegion)) fragments.push(renderNode(node));
+  for (const node of visibleNodes().filter(nodeOnMap)) fragments.push(renderNode(node));
   // Buildings live only at the Landing Basin — hidden (and, server-side, rejected)
   // while away, same as MarsScape v0.4.0.
   if (state.currentRegion === 'landing_basin') {
@@ -1132,7 +1143,7 @@ function drawTerrain(canvas) {
       drawTerrainCell(ctx, x, y);
     }
   }
-  for (const node of visibleNodes().filter(nodeInCurrentRegion)) drawNodeModel(ctx, node);
+  for (const node of visibleNodes().filter(nodeOnMap)) drawNodeModel(ctx, node);
   if (state.currentRegion === 'landing_basin') {
     for (const building of BUILDINGS) drawBuildingModel(ctx, building);
   }

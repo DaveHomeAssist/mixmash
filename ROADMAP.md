@@ -1,6 +1,6 @@
 # MIXMASH Product Upgrade Roadmap
 
-Updated 2026-10-09. Scope: the MIXMASH fighter at `/play/`. Studio hub pages and the other games in this repo are tracked separately unless a roadmap item explicitly names them; a short studio snapshot and the open decisions are recorded below so this file is not read as the whole picture.
+Updated 2026-12-06. Scope: the MIXMASH fighter at `/play/`. Studio hub pages and the other games in this repo are tracked separately unless a roadmap item explicitly names them; a short studio snapshot and the open decisions are recorded below so this file is not read as the whole picture. The 2026-10-09 snapshot below is unchanged except the PR #11 row and the art-gate CI steps, which were stale.
 
 Cross-catalog UX/mobile/performance polish for every game — including `/play/` tickets MM-101 through MM-105 — is tracked separately in [`docs/SPRINT_BOARDS.md`](docs/SPRINT_BOARDS.md).
 
@@ -11,7 +11,7 @@ Cross-catalog UX/mobile/performance polish for every game — including `/play/`
 - Combat math has a pure testable core in `src/combat.js`; stage data, fighter data, input binding data, mode rules, snapshot schema, seed/share validation, and catalog tests are now split from `play/index.html` while the renderer/game loop remains a static page.
 - Fighter rails: `npm test` (combat math, extracted play core/catalog/system modules, alongside the MarsScape, Front of House, hub and admin catalog suites), `npm run smoke:play` (title, menu, controls, training, resume, Platform Rush, progression, share links, content pack, async ghosts), and `npm run smoke:mobile` (touch start and on-screen pad on phone and tablet configs).
 - This repo is a multi-game studio and also ships serverless functions on Vercel (`vercel.json`, `api/**`) alongside the GitHub Pages deploy.
-- CI (`.github/workflows/ci.yml`) runs on every push to `gh-pages` with no path filter (the admin catalog check covers every tracked file), on every pull request, and on manual dispatch. The `test` job runs `npm ci`, the Front of House vendor/asset checks, `npm test`, `npm run vercel-build`, the MarsScape art validate/report/contact-sheet drift checks, the MarsScape and Front of House simulation and docs drift checks, then installs Chromium and WebKit and runs the landing, Front of House, art visual, play, catalog, zelda2mario, admin and mobile touch smokes. Separate jobs handle Front of House performance calibration (manual) and paired performance regression (pull requests that touch the renderer).
+- CI (`.github/workflows/ci.yml`) runs on every push to `gh-pages` with no path filter (the admin catalog check covers every tracked file), on every pull request, and on manual dispatch. The `test` job runs `npm ci`, the Front of House vendor/asset checks, `npm test`, `npm run vercel-build`, the MarsScape and Front of House simulation and docs drift checks, then installs Chromium and WebKit and runs the landing, Front of House, play, catalog, zelda2mario, admin and mobile touch smokes. The MarsScape art validate, report, contact-sheet, and visual-regression steps were removed on 2026-12-06 with DEC-80. Separate jobs handle Front of House performance calibration (manual) and paired performance regression (pull requests that touch the renderer).
 - Live host: `https://mixmash.games/play/`.
 
 ## Studio Snapshot (2026-10-09)
@@ -26,7 +26,7 @@ Cross-catalog UX/mobile/performance polish for every game — including `/play/`
 | Decision | State | Where |
 |---|---|---|
 | Real DJ/festival names | Open. The base roster and the Encore content (Printworks, Electric Forest, Flume, Zomboy) use real DJ/festival names as parody; whether to keep them or rename is not decided (see D1). | `/play/` fighter and stage data |
-| PR #11 art review (DEC-79 paid-test candidate) | Open, not merged. The PR itself says not to merge until Dave reviews the paid-test scene in game at 1.0x, completes the seven acceptance checks, and records the receipt in `mars/docs/DECISIONS.md`. | `dec79-paid-test-candidate` |
+| PR #11 art review (DEC-79 paid-test candidate) | Merged 2026-10-17 (`70a1a6d`). The PR text said not to merge until an in-game receipt; that receipt was never the merge condition that shipped. DEC-80 (2026-12-06) retires the sign-off gate. Art is AI-generated or procedural and approved from in-game screenshots, and the next target is 3D models. | `mars/docs/DECISIONS.md` |
 | Age of Dave control groups | Open. No control-group binding exists in the shipped WASM build; adding one is an engine change in the `aoe2-clone` repo, not this one. | `docs/SPRINT_BOARDS.md` EMPIRES notes |
 
 ## Product Direction

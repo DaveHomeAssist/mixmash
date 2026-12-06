@@ -107,11 +107,6 @@ jobs:
       - run: node --test test/front-of-house-performance*.test.mjs
       - run: npm test
       - run: npm run vercel-build
-      - run: npm run art:validate
-      - run: npm run art:report
-      - run: git diff --exit-code -- mars/art/reports/art-validation.json mars/art/reports/artist-test-approval.json mars/art/reports/golden-approval.json
-      - run: npm run art:contact-sheet
-      - run: git diff --exit-code -- mars/art/reports/golden-contact-sheet.html
       - run: npm run sim
       - run: npm run sim:front-of-house
       - run: git diff --exit-code -- front-of-house/docs/BALANCE_BASELINE.md
@@ -180,8 +175,6 @@ jobs:
         run: .github/scripts/box-browser.sh npm run smoke:front-of-house-festival
       - name: npm run smoke:front-of-house-navigation
         run: .github/scripts/box-browser.sh npm run smoke:front-of-house-navigation
-      - name: npm run art:visual
-        run: .github/scripts/box-browser.sh npm run art:visual
       - name: npm run smoke:play
         run: .github/scripts/box-browser.sh npm run smoke:play
       - name: npm run smoke:catalog

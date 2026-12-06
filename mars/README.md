@@ -31,32 +31,11 @@ Open <http://localhost:8787/mars/>. Use `MARSSCAPE_PORT=8788 npm run start:mars`
 npm test
 ```
 
-## Art production
+## Art
 
-DEC-79 locks full isometric pixel art for the playable board while preserving the procedural renderer as a failure-safe fallback. Renderer measurements live in `render-contract.mjs`; the production contract, audit, decisions, and golden-slice gates live in:
+DEC-80 (2026-12-06) supersedes the DEC-79 sign-off gate. Art is AI-generated or procedural, and Dave approves it from in-game screenshots. The next target is 3D models (three.js, GLB). There is no 2D production pipeline and no golden-scene approval page.
 
-- `docs/ART_DIRECTION.md`
-- `docs/ART_ROADMAP.md`
-- `docs/ART_AUDIT.md`
-- `docs/DECISIONS.md`
-- `art/golden-slice.json`
-- `art/golden-scene.json`
-- `commissioned-art.mjs`
-- `golden-scene.html`
-
-Validate a candidate package and generate its review surfaces with:
-
-```bash
-npm run art:index
-npm run art:validate
-npm run art:report
-npm run art:contact-sheet
-npm run art:visual
-npm run art:approve
-npm run art:approve:golden
-```
-
-`art:index` regenerates network-safe runtime index v2 from valid present frames and binds each frame path to the exact exported PNG SHA-256. `art:report` refreshes the normal report plus fail-closed paid-test and full-golden reports; `art:validate` reports planned missing art and rejects index or report drift. `art:approve` is the deliberately small paid-test gate (four assets, eight PNG exports, four structurally valid layered sources); `art:approve:golden` is the full 26-asset/108-export machine gate. Neither command records human approval. `/mars/golden-scene.html` consumes their `machineReady` evidence. The full-golden v3 receipt additionally requires the v3 condition ledger: all 24 canonical beat/zoom/lighting tuples, four commissioned 1.0x lighting profiles, 1.0x fallback and reduced-motion reviews, 300 commissioned animated 1.0x performance samples, and the final human attestations in a commissioned 1.0x view. Its client integrity digest detects drift but is not authentication; canonical approval requires the exported receipt plus an external Git/review identity linked from `docs/DECISIONS.md`.
+Until that renderer lands, the current board draws a commissioned PNG when the runtime index has one, then a code-owned sprite, then procedural art. A missing sprite does not block play. The measured board geometry still lives in `render-contract.mjs`. `docs/DECISIONS.md` is the decision record. `docs/ART_DIRECTION.md`, `docs/ART_ROADMAP.md`, and `docs/ART_AUDIT.md` are historical notes from the retired gate.
 
 ## API
 
@@ -77,7 +56,9 @@ Required Vercel environment:
 - `MARSSCAPE_SECRET`: stable HMAC secret for server session signatures.
 - `MARSSCAPE_ALLOW_ORIGIN`: `https://mixmash.games` in production.
 
-The local server defaults to SQLite through `node:sqlite`. Vercel uses private Blob storage automatically when `VERCEL` is present. Blob writes use direct authenticated HTTP calls. Each write creates a new, never-overwritten revision (`sessions/<id>/rNNNNNNNNNNNN.json`), because Blob reads go through a CDN that can serve an overwritten file's old body for about a minute. The newest revision comes from the list API, and claiming the next revision with `allowOverwrite=false` acts as a compare-and-set, so concurrent commands retry on the fresh save instead of overwriting it. Sessions saved before revisions (`sessions/<id>.json`) are read once as revision 0 and kept. `/api/health` reports `storageLayout: revisions-v1` once this layout is live.
+The local server defaults to SQLite through `node:sqlite`. Vercel uses private Blob storage automatically when `VERCEL` is present. Blob writes use direct authenticated HTTP calls. Each write creates a new, never-overwritten revision (`sessions/<id>/rNNNNNNNNNNNN.json`), because Blob reads go through a CDN that can serve an overwritten file's old body for about a minute. The newest revision comes from the list API, and claiming the next revision with `allowOverwrite=false` acts as a compare-and-set, so concurrent commands retry on the fresh save instead of overwriting it. Sessions saved before revisions (`sessions/<id>.json`) are read once as revision 0 and kept.
+
+`GET /api/health` in this repository returns `ok`, `service`, `storage`, `storageLayout`, and `time`. `storage` is `sqlite` locally and `vercel-blob` when Blob storage is selected. `storageLayout` is `revisions-v1` for that Blob store and `single-record` otherwise. The public authority at `https://mixmash-marsscape-authority.vercel.app/api/health`, checked 2026-12-06, still returns only `ok`, `service`, `storage` (`vercel-blob`), and `time`. That deployment predates `storageLayout`. The field appears there after the next authority deploy; it is not on the live check today.
 
 ## Operating Limits
 

@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const source = readFileSync(join(HERE, 'game.js'), 'utf8');
 const html = readFileSync(join(HERE, 'index.html'), 'utf8');
+const css = readFileSync(join(HERE, 'styles.css'), 'utf8');
 const manifest = readFileSync(join(HERE, 'assets', 'manifest.json'), 'utf8');
 const artSpec = readFileSync(join(HERE, 'art-spec.html'), 'utf8');
 
@@ -73,7 +74,9 @@ test('the canvas ImageBitmap pipeline and persisted fallback toggle are shipped'
   assert.match(source, /function drawStateTreatment\(/, 'renderer-owned state treatment backs missing state exports');
   assert.match(source, /marsscape\.pixelMode\.v1/, 'the renderer preference has an isolated storage key');
   assert.match(html, /id="pixelModeButton"[^>]+aria-pressed="true"/, 'the renderer toggle is a real control');
-  assert.match(source, /\$\{spriteBitmapsReady\}\/\$\{spriteIds\(\)\.length\}/, 'boot telemetry must use the live registry count');
+  assert.match(source, /Preparing the expedition/);
+  assert.doesNotMatch(source, /fallback bitmaps cached/, 'the title card does not print cache counts');
+  assert.doesNotMatch(source, /indexed commissioned assets/);
 });
 
 test('the unused settlement atlas no longer gates boot', () => {
@@ -86,7 +89,8 @@ test('the measured render-contract page is a deployable surface', () => {
   assert.match(artSpec, /id="specCanvas"/);
   assert.match(artSpec, /id="spriteCanvas"/);
   assert.match(artSpec, /src="\.\/art-spec\.js"/);
-  assert.match(artSpec, /Render contract v3 · DEC-79 locked/);
+  assert.match(artSpec, /Render contract v3 · current board geometry/);
+  assert.doesNotMatch(artSpec, /golden-scene\.html/);
   assert.match(artSpec, /id="spriteCanvas" width="940" height="540"/, 'the full 33-map proof must not be clipped');
 });
 
@@ -97,6 +101,13 @@ test('the v3 storage keys are still read so a key bump cannot orphan a colony', 
   assert.match(source, /LEGACY_SESSION_KEY = 'marsscape\.sessionId\.v3'/);
   assert.ok(source.includes('localStorage.getItem(LEGACY_SESSION_KEY)'), 'the v3 session id must be adopted');
   assert.ok(source.includes('readEnvelopeAt(LEGACY_STORAGE_KEY)'), 'the v3 envelope must be read');
+});
+
+test('the opening map shows unlocked resources and hides unbuilt structure names', () => {
+  assert.match(source, /function nodeUnlocked\(/);
+  assert.equal(source.match(/visibleNodes\(\)\.filter\(nodeOnMap\)/g)?.length, 2,
+    'both the hit targets and the canvas use the unlocked-node filter');
+  assert.match(css, /\.map-piece\.building\.ghost \.label/);
 });
 
 test('the client renders the state-dependent postgame nodes, not the static array', () => {

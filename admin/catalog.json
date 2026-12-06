@@ -118,7 +118,7 @@
       "kind": "Mars colony skiller",
       "lifecycle": "Live + API",
       "route": "/mars/",
-      "summary": "An isometric canvas client over a server-authoritative engine: Vercel functions with private Blob storage in production, Node and SQLite locally, and a signed offline mode. The DEC-79 pipeline gates commissioned art behind machine reports and a human receipt. It has diverged from the private marsscape repository; never copy one over the other.",
+      "summary": "An isometric canvas client over a server-authoritative engine: Vercel functions with private Blob storage in production, Node and SQLite locally, and a signed offline mode. DEC-80 retires the DEC-79 art sign-off gate; art is approved from in-game screenshots and the next target is 3D. It has diverged from the private marsscape repository; never copy one over the other.",
       "pinned": [
         "mars/README.md",
         "mars/docs/DECISIONS.md",
@@ -128,7 +128,6 @@
       "statusSources": [
         "mars/progress.md",
         "mars/docs/ART_ROADMAP.md",
-        "mars/art/reports/art-validation.json",
         "mars/parity/LEDGER.md"
       ],
       "references": [
@@ -138,13 +137,6 @@
           "label": "Play MarsScape",
           "url": "/mars/",
           "kind": "live route"
-        },
-        {
-          "private": false,
-          "note": null,
-          "label": "Golden scene review",
-          "url": "/mars/golden-scene.html",
-          "kind": "review surface"
         },
         {
           "private": false,
@@ -163,7 +155,7 @@
         {
           "private": false,
           "note": null,
-          "label": "PR #11: DEC-79 paid-test candidate",
+          "label": "PR #11: DEC-79 paid-test candidate, merged 2026-10-17",
           "url": "https://github.com/DaveHomeAssist/mixmash/pull/11",
           "kind": "pull request"
         },
@@ -176,34 +168,6 @@
         }
       ],
       "commands": [
-        {
-          "name": "npm run art:index",
-          "description": "Regenerate the commissioned-art runtime index from valid present frames."
-        },
-        {
-          "name": "npm run art:validate",
-          "description": "Validate DEC-79 assets and verify the runtime index and strict-report parity."
-        },
-        {
-          "name": "npm run art:report",
-          "description": "Refresh the normal, paid-test and full-golden machine reports."
-        },
-        {
-          "name": "npm run art:contact-sheet",
-          "description": "Regenerate the golden contact sheet. CI fails on drift."
-        },
-        {
-          "name": "npm run art:visual",
-          "description": "Capture game, fallback, contract, contact-sheet and golden-scene visual evidence."
-        },
-        {
-          "name": "npm run art:approve",
-          "description": "Strict paid-test machine gate: four assets, eight PNG exports, four layered sources."
-        },
-        {
-          "name": "npm run art:approve:golden",
-          "description": "Full-golden machine gate: 26 assets and 108 exports. Records no human approval."
-        },
         {
           "name": "npm run start:mars",
           "description": "Run the authority server locally with SQLite at http://localhost:8787/mars/."
@@ -1001,16 +965,6 @@
       "open": "/mars/art-spec.html"
     },
     {
-      "path": "mars/golden-scene.html",
-      "project": "mars",
-      "category": "surface",
-      "kind": "HTML",
-      "title": "MarsScape Golden Scene Review",
-      "description": "Review the MarsScape DEC-79 golden scene, commissioned assets, renderer fallbacks, animation, and performance at normal gameplay zoom.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/golden-scene.html",
-      "open": "/mars/golden-scene.html"
-    },
-    {
       "path": "mars/index.html",
       "project": "mars",
       "category": "surface",
@@ -1026,7 +980,7 @@
       "category": "docs",
       "kind": "MD",
       "title": "MarsScape Renderer and Asset Audit",
-      "description": "Audit of every runtime sprite map and renderer surface, classifying each as fallback, reference or production art against the DEC-79 gates.",
+      "description": "Historical 2026-08-27 audit of runtime sprite maps. DEC-80 retired the gate these classifications enforced.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/ART_AUDIT.md",
       "open": null
     },
@@ -1036,7 +990,7 @@
       "category": "docs",
       "kind": "MD",
       "title": "MarsScape Art Bible",
-      "description": "The MarsScape art bible: renderer-native isometric pixel art, palette, lighting, states, animation and export rules, bound to the render contract.",
+      "description": "Historical art bible for the 2D board. DEC-80 retired its production gate; the next art target is 3D.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/ART_DIRECTION.md",
       "open": null
     },
@@ -1096,49 +1050,9 @@
       "category": "planning",
       "kind": "MD",
       "title": "MarsScape progress log",
-      "description": "Session log for the authority rebuild, audits, the render contract and the DEC-79 art pipeline.",
+      "description": "Session log for the authority rebuild, audits, the render contract, and DEC-80 retiring the art sign-off gate.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/progress.md",
       "open": null
-    },
-    {
-      "path": "mars/art/reports/art-validation.json",
-      "project": "mars",
-      "category": "evidence",
-      "kind": "JSON",
-      "title": "art-validation.json",
-      "description": "Strict machine report for the current commissioned-art state. CI fails if it drifts.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/reports/art-validation.json",
-      "open": null
-    },
-    {
-      "path": "mars/art/reports/artist-test-approval.json",
-      "project": "mars",
-      "category": "evidence",
-      "kind": "JSON",
-      "title": "artist-test-approval.json",
-      "description": "Fail-closed paid-test approval report (four assets, eight exports). CI fails if it drifts.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/reports/artist-test-approval.json",
-      "open": null
-    },
-    {
-      "path": "mars/art/reports/golden-approval.json",
-      "project": "mars",
-      "category": "evidence",
-      "kind": "JSON",
-      "title": "golden-approval.json",
-      "description": "Fail-closed full-golden approval report (26 assets, 108 exports). CI fails if it drifts.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/reports/golden-approval.json",
-      "open": null
-    },
-    {
-      "path": "mars/art/reports/golden-contact-sheet.html",
-      "project": "mars",
-      "category": "evidence",
-      "kind": "HTML",
-      "title": "MarsScape DEC-79 Golden Contact Sheet",
-      "description": "Generated contact sheet of every golden-slice asset slot. CI fails if it drifts.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/reports/golden-contact-sheet.html",
-      "open": "/mars/art/reports/golden-contact-sheet.html"
     },
     {
       "path": "mars/docs/BALANCE_BASELINE.md",
@@ -1201,32 +1115,12 @@
       "open": null
     },
     {
-      "path": "mars/art/golden-scene.json",
-      "project": "mars",
-      "category": "art",
-      "kind": "JSON",
-      "title": "golden-scene.json",
-      "description": "The eight-beat golden-scene review script: terrain, beats and review checks.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/golden-scene.json",
-      "open": null
-    },
-    {
-      "path": "mars/art/golden-slice.json",
-      "project": "mars",
-      "category": "art",
-      "kind": "JSON",
-      "title": "golden-slice.json",
-      "description": "DEC-79 golden-slice asset list, lighting profiles and export and source roots.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/golden-slice.json",
-      "open": null
-    },
-    {
       "path": "mars/assets/commissioned/index.json",
       "project": "mars",
       "category": "art",
       "kind": "JSON",
       "title": "index.json",
-      "description": "Generated runtime index of valid commissioned PNGs (art:index). The client loads commissioned art only through this file.",
+      "description": "Runtime index of commissioned PNGs already on disk. The current board draws these and falls back when a sprite is missing. DEC-80 retired the generator that used to rebuild it.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/index.json",
       "open": null
     },
@@ -1236,7 +1130,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "astronaut__active__f01.png",
-      "description": "DEC-79 paid-test candidate: astronaut walk frame 1 of 4, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime astronaut frame 1 of 4. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/actor/astronaut__active__f01.png",
       "open": "/mars/assets/commissioned/sprites/actor/astronaut__active__f01.png"
     },
@@ -1246,7 +1140,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "astronaut__active__f02.png",
-      "description": "DEC-79 paid-test candidate: astronaut walk frame 2 of 4, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime astronaut frame 2 of 4. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/actor/astronaut__active__f02.png",
       "open": "/mars/assets/commissioned/sprites/actor/astronaut__active__f02.png"
     },
@@ -1256,7 +1150,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "astronaut__active__f03.png",
-      "description": "DEC-79 paid-test candidate: astronaut walk frame 3 of 4, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime astronaut frame 3 of 4. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/actor/astronaut__active__f03.png",
       "open": "/mars/assets/commissioned/sprites/actor/astronaut__active__f03.png"
     },
@@ -1266,7 +1160,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "astronaut__active__f04.png",
-      "description": "DEC-79 paid-test candidate: astronaut walk frame 4 of 4, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime astronaut frame 4 of 4. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/actor/astronaut__active__f04.png",
       "open": "/mars/assets/commissioned/sprites/actor/astronaut__active__f04.png"
     },
@@ -1276,7 +1170,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "habitat__active__f01.png",
-      "description": "DEC-79 paid-test candidate: habitat, active state, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime habitat sprite. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/building/habitat__active__f01.png",
       "open": "/mars/assets/commissioned/sprites/building/habitat__active__f01.png"
     },
@@ -1286,7 +1180,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "habitat__damaged__f01.png",
-      "description": "DEC-79 paid-test candidate: habitat, damaged state, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime damaged-habitat sprite. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/building/habitat__damaged__f01.png",
       "open": "/mars/assets/commissioned/sprites/building/habitat__damaged__f01.png"
     },
@@ -1296,7 +1190,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "blue_crystal__active__f01.png",
-      "description": "DEC-79 paid-test candidate: blue crystal resource, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime ice-node sprite. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/resource/blue_crystal__active__f01.png",
       "open": "/mars/assets/commissioned/sprites/resource/blue_crystal__active__f01.png"
     },
@@ -1306,7 +1200,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "base_soil__active__f01.png",
-      "description": "DEC-79 paid-test candidate: base soil terrain tile, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime base-soil tile. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/terrain/base_soil__active__f01.png",
       "open": "/mars/assets/commissioned/sprites/terrain/base_soil__active__f01.png"
     },
@@ -1371,16 +1265,6 @@
       "open": null
     },
     {
-      "path": "mars/test-art-assets.mjs",
-      "project": "mars",
-      "category": "tests",
-      "kind": "MJS",
-      "title": "test-art-assets.mjs",
-      "description": "Asset validator tests: PNG integrity, layered sources, symlink containment, reports and index parity.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-art-assets.mjs",
-      "open": null
-    },
-    {
       "path": "mars/test-blob-store.mjs",
       "project": "mars",
       "category": "tests",
@@ -1418,16 +1302,6 @@
       "title": "test-engine.mjs",
       "description": "Engine rule tests: gathering, building, smelting, crafting, research, storms and gear stats.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-engine.mjs",
-      "open": null
-    },
-    {
-      "path": "mars/test-golden-scene.mjs",
-      "project": "mars",
-      "category": "tests",
-      "kind": "MJS",
-      "title": "test-golden-scene.mjs",
-      "description": "Golden-scene ledger, receipt and review-surface tests.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-golden-scene.mjs",
       "open": null
     },
     {
@@ -1481,36 +1355,6 @@
       "open": null
     },
     {
-      "path": "mars/art/author-paid-test.mjs",
-      "project": "mars",
-      "category": "tooling",
-      "kind": "MJS",
-      "title": "author-paid-test.mjs",
-      "description": "Reproducible generator for the DEC-79 paid-test candidate: draws the four test assets in independent layers and exports layered Aseprite sources plus flat runtime PNGs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/author-paid-test.mjs",
-      "open": null
-    },
-    {
-      "path": "mars/art/validate-assets.mjs",
-      "project": "mars",
-      "category": "tooling",
-      "kind": "MJS",
-      "title": "validate-assets.mjs",
-      "description": "DEC-79 asset validator: PNG and layered-source integrity, runtime index generation, strict approval reports and the contact sheet (the art:* scripts).",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/validate-assets.mjs",
-      "open": null
-    },
-    {
-      "path": "mars/art/visual-regression.mjs",
-      "project": "mars",
-      "category": "tooling",
-      "kind": "MJS",
-      "title": "visual-regression.mjs",
-      "description": "Playwright visual evidence for the game, fallback, contract, contact sheet and golden scene (art:visual).",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/visual-regression.mjs",
-      "open": null
-    },
-    {
       "path": "mars/parity/build-ledger.mjs",
       "project": "mars",
       "category": "tooling",
@@ -1561,46 +1405,6 @@
       "open": null
     },
     {
-      "path": "mars/art/sources/actor/astronaut.aseprite",
-      "project": "mars",
-      "category": "source",
-      "kind": "TXT",
-      "title": "astronaut.aseprite",
-      "description": "Layered Aseprite source for the DEC-79 paid-test astronaut candidate, written by author-paid-test.mjs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/actor/astronaut.aseprite",
-      "open": null
-    },
-    {
-      "path": "mars/art/sources/building/habitat.aseprite",
-      "project": "mars",
-      "category": "source",
-      "kind": "TXT",
-      "title": "habitat.aseprite",
-      "description": "Layered Aseprite source for the DEC-79 paid-test habitat candidate, written by author-paid-test.mjs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/building/habitat.aseprite",
-      "open": null
-    },
-    {
-      "path": "mars/art/sources/resource/blue_crystal.aseprite",
-      "project": "mars",
-      "category": "source",
-      "kind": "TXT",
-      "title": "blue_crystal.aseprite",
-      "description": "Layered Aseprite source for the DEC-79 paid-test blue crystal candidate, written by author-paid-test.mjs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/resource/blue_crystal.aseprite",
-      "open": null
-    },
-    {
-      "path": "mars/art/sources/terrain/base_soil.aseprite",
-      "project": "mars",
-      "category": "source",
-      "kind": "TXT",
-      "title": "base_soil.aseprite",
-      "description": "Layered Aseprite source for the DEC-79 paid-test base soil candidate, written by author-paid-test.mjs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/terrain/base_soil.aseprite",
-      "open": null
-    },
-    {
       "path": "mars/blob-store.mjs",
       "project": "mars",
       "category": "source",
@@ -1638,26 +1442,6 @@
       "title": "game.js",
       "description": "Canvas isometric client: board rendering, panels, the authority API client and the signed offline mode.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/game.js",
-      "open": null
-    },
-    {
-      "path": "mars/golden-scene.css",
-      "project": "mars",
-      "category": "source",
-      "kind": "CSS",
-      "title": "golden-scene.css",
-      "description": "Styles for the golden-scene review surface.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/golden-scene.css",
-      "open": null
-    },
-    {
-      "path": "mars/golden-scene.js",
-      "project": "mars",
-      "category": "source",
-      "kind": "JS",
-      "title": "golden-scene.js",
-      "description": "Golden-scene review surface: beat playback, condition ledger and the human approval receipt.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/golden-scene.js",
       "open": null
     },
     {

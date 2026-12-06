@@ -1,6 +1,8 @@
 # MarsScape Art Bible
 
-Status: DEC-79 accepted and implemented as an executable production contract. Artist production remains gated by the paid test and the human in-renderer approvals in `ART_ROADMAP.md`.
+> **Superseded 2026-12-06 by DEC-80.** The sign-off gate below is retired. Art is AI-generated or procedural and approved by Dave from in-game screenshots. The next target is 3D models. This file is historical and is not a production gate.
+
+Status: historical. DEC-79 was accepted on 2026-08-27 and superseded on 2026-12-06.
 
 Authority order:
 
