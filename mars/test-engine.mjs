@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyCommand, createState, equipStats, levelForXp, sanitizeState } from './engine.mjs';
+import { createHash } from 'node:crypto';
+import { applyCommand, createState, equipStats, levelForXp, sanitizeState, v4SignedState } from './engine.mjs';
 
 function withFuel(state, count = 1) {
   state.inventory.fuel = count;
@@ -228,6 +229,33 @@ test('sanitizer falls back to safe defaults for tampered region/rover/equip/trav
   assert.equal(clean.rover, 'buggy');
   assert.equal(clean.equip.suit, null);
   assert.equal(clean.travel, null);
+});
+
+test('a v4 save still hashes to the bytes it was signed with', () => {
+  const now = 1_700_000_000_000;
+  const raw = {
+    version: 4,
+    sol: 12,
+    seq: 4,
+    inventory: { iron_ore: 7 },
+    skills: { mining: { xp: 80 } },
+    events: [{ tone: 'good', text: 'Kept the seam.' }],
+    built: { habitat: true, solar: true },
+    meters: { oxygen: 80, power: 40 },
+    gear: { pickaxe: 'steel' },
+    currentRegion: 'landing_basin',
+  };
+  const signed = v4SignedState(raw, now);
+  assert.equal(signed.version, 4);
+  assert.equal(signed.colony, undefined);
+  assert.equal(signed.inventory.iron_ore, 7);
+  assert.equal(signed.events[0].text, 'Kept the seam.');
+  const hash = createHash('sha256').update(JSON.stringify(signed)).digest('hex');
+  assert.equal(hash, '573eea2ab515ed304d31a98cecc4d2d014af13413fd9b77a12047eea0e054dce');
+  const play = sanitizeState(raw, now);
+  assert.equal(play.version, 5);
+  assert.ok(play.colony);
+  assert.equal(play.inventory.iron_ore, 7);
 });
 
 test('v3 colony state migrates an in-progress farm plot instead of resetting it', () => {

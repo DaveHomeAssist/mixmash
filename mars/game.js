@@ -32,6 +32,7 @@ import {
   publicState,
   researchTierOpen,
   sanitizeState,
+  v4SignedState,
 } from './engine.mjs';
 import { colonyReport, MARS_CROPS, JOBS } from './colony.mjs';
 import { gridToWorld } from './view3d/layout.mjs';
@@ -288,7 +289,7 @@ async function boot() {
   render();
   try {
     const payload = await apiPost('sessions', { sessionId, state });
-    if (payload?.state && !payload.state.colony) {
+    if (!authorityServesColony(payload)) {
       mode = 'offline';
       setBootStatus('Colony loop is local until the authority is updated.');
     } else {
@@ -648,10 +649,18 @@ async function flushPendingCommands() {
   saveLocalSoon(true);
 }
 
+function authorityServesColony(payload) {
+  return !!(payload?.state && payload.state.colony);
+}
+
 async function reconnectIfNeeded() {
   if (mode === 'online') return;
   try {
     const payload = await apiPost('sessions', { sessionId, state });
+    if (!authorityServesColony(payload)) {
+      mode = 'offline';
+      return;
+    }
     applyServerPayload(payload);
     mode = 'online';
     await flushPendingCommands();
@@ -1328,17 +1337,22 @@ function renderColonyHud() {
   }
 }
 
-function colonyBeat() {
-  const beforeSol = state.sol;
-  const beforeEvent = state.colony?.event?.id || '';
-  state = publicState(state);
+function refreshColonySurface(before = {}) {
   renderStatus();
   renderColonyHud();
   if (presentationMode() === '3d' && view3d) view3d.sync(viewSnapshot());
-  if (state.sol !== beforeSol || (state.colony?.event?.id || '') !== beforeEvent) {
+  const solChanged = state.sol !== before.sol;
+  const eventChanged = (state.colony?.event?.id || '') !== (before.event || '');
+  if (solChanged || eventChanged) {
     renderPanel();
     renderLog();
   }
+}
+
+function colonyBeat() {
+  const before = { sol: state.sol, event: state.colony?.event?.id || '' };
+  state = publicState(state);
+  refreshColonySurface(before);
 }
 
 function startColonyClock() {
@@ -1353,15 +1367,14 @@ function startColonyClock() {
     pulseBusy = true;
     apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, { id: crypto.randomUUID(), type: 'pulse' })
       .then((payload) => {
-        if (payload?.state && !payload.state.colony) {
+        if (!authorityServesColony(payload)) {
           mode = 'offline';
           colonyBeat();
           return;
         }
+        const before = { sol: state.sol, event: state.colony?.event?.id || '' };
         applyServerPayload(payload);
-        renderStatus();
-        renderColonyHud();
-        if (presentationMode() === '3d' && view3d) view3d.sync(viewSnapshot());
+        refreshColonySurface(before);
       })
       .catch((error) => {
         if (error.code === 'UNKNOWN_COMMAND' || error.status >= 500 || !error.status) {
@@ -2127,7 +2140,7 @@ async function readEnvelopeAt(key) {
     if (!envelope?.state) return null;
     const valid = key === LEGACY_STORAGE_KEY
       ? await verifyLegacyLocalEnvelope(envelope)
-      : await verifyLocalEnvelope(envelope);
+      : await verifySavedEnvelope(envelope);
     if (!valid) return null;
     return envelope;
   } catch {
@@ -2191,9 +2204,7 @@ async function importSave() {
 
   const { envelope } = validation;
   try {
-    const valid = Number(envelope.state?.version) === 3
-      ? await verifyLegacyLocalEnvelope(envelope)
-      : await verifyLocalEnvelope(envelope);
+    const valid = await verifySavedEnvelope(envelope);
     if (!valid) {
       throw new Error('Unsigned or tampered envelope');
     }
@@ -2232,8 +2243,25 @@ function getOrCreateSessionId(force = false) {
   return next;
 }
 
+function envelopeStateVersion(envelope) {
+  return Number(envelope?.state?.version) || 0;
+}
+
+async function verifySavedEnvelope(envelope) {
+  const version = envelopeStateVersion(envelope);
+  if (version === 3) return verifyLegacyLocalEnvelope(envelope);
+  if (version < 5) return verifyV4LocalEnvelope(envelope);
+  return verifyLocalEnvelope(envelope);
+}
+
 async function verifyLocalEnvelope(envelope) {
   const payload = localEnvelopePayload(envelope);
+  if (envelope.localHmac) return localSigner.verify(payload, envelope.localHmac);
+  return !!envelope.checksum && envelope.checksum === checksum(payload);
+}
+
+async function verifyV4LocalEnvelope(envelope) {
+  const payload = v4LocalEnvelopePayload(envelope);
   if (envelope.localHmac) return localSigner.verify(payload, envelope.localHmac);
   return !!envelope.checksum && envelope.checksum === checksum(payload);
 }
@@ -2250,6 +2278,18 @@ function localEnvelopePayload(envelope) {
     mode: typeof envelope.mode === 'string' ? envelope.mode : '',
     signature: typeof envelope.signature === 'string' ? envelope.signature : '',
     state: sanitizeState(envelope.state),
+    pendingCommands: cleanPendingCommands(envelope.pendingCommands),
+  });
+}
+
+// v4 signed sanitizeState as it existed before the colony block. Re-sanitizing
+// with v5 changes those bytes and rejects the save.
+function v4LocalEnvelopePayload(envelope) {
+  return JSON.stringify({
+    sessionId: typeof envelope.sessionId === 'string' ? envelope.sessionId : '',
+    mode: typeof envelope.mode === 'string' ? envelope.mode : '',
+    signature: typeof envelope.signature === 'string' ? envelope.signature : '',
+    state: v4SignedState(envelope.state),
     pendingCommands: cleanPendingCommands(envelope.pendingCommands),
   });
 }

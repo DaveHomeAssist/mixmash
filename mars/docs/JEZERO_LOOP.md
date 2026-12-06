@@ -57,7 +57,7 @@ Settlement requires a survived dust storm, one greenhouse harvest, 12 food in st
 
 Level 99, the backpack slot puzzle, and the gear forge still run on the legacy board. They are not the Jezero loop. The Skills, Pack, and Forge tabs say so. `?view=2d` opens that board and labels the return path Legacy 2D. Dune Sea stays on it. Commands `gather`, `craft`, `smelt`, and the Great Storm still exist for that board and for the old tests. New commands are `raise`, `plantBed`, `planBed`, `harvestBed`, `assign`, `mend`, `advanceAge`, and a silent `pulse` the clock uses when the authority is current.
 
-Saves are engine v5. An older save keeps its buildings and inventory and gains a fresh colony block.
+Saves are engine v5. A v4 local envelope is checked against the bytes it was signed with, then gains a colony block beside its buildings and inventory. An authority that does not know the colony yet leaves that local game in place.
 
 ## Clock
 

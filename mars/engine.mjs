@@ -499,6 +499,25 @@ export function sanitizeState(raw, now = Date.now()) {
   return state;
 }
 
+// Key order of an engine v4 save. Local envelopes signed that exact JSON.
+// Verifying them with the v5 sanitizer inserts `colony` and bumps `version`,
+// so the HMAC no longer matches a genuine pre-colony save.
+const V4_STATE_KEYS = [
+  'version', 'seq', 'createdAt', 'updatedAt', 'lastTickAt', 'sol', 'tickCount',
+  'meters', 'inventory', 'bank', 'skills', 'built', 'tier', 'fault', 'overclock',
+  'research', 'nodes', 'gear', 'farm', 'storm', 'victory', 'postgame', 'drones',
+  'extraNodes', 'objective', 'stats', 'beaconSol', 'busyUntil', 'player',
+  'currentRegion', 'rover', 'travel', 'equip', 'commandIds', 'events',
+];
+
+export function v4SignedState(raw, now = Date.now()) {
+  const next = sanitizeState(raw, now);
+  const ordered = {};
+  for (const key of V4_STATE_KEYS) ordered[key] = next[key];
+  ordered.version = 4;
+  return ordered;
+}
+
 /* -------------------------------------------------------------------- systems */
 
 export function passiveRates(state, opts = {}) {

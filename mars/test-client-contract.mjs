@@ -98,6 +98,29 @@ test('the measured render-contract page is a deployable surface', () => {
   assert.match(artSpec, /id="spriteCanvas" width="940" height="540"/, 'the full 33-map proof must not be clipped');
 });
 
+test('a v4 envelope is verified before the colony block is added', () => {
+  assert.match(source, /function v4LocalEnvelopePayload\(/);
+  assert.match(source, /state: v4SignedState\(envelope\.state\)/);
+  assert.match(source, /if \(version < 5\) return verifyV4LocalEnvelope\(envelope\)/);
+  assert.match(source, /const valid = await verifySavedEnvelope\(envelope\)/);
+});
+
+test('an old authority cannot replace a local colony on reconnect', () => {
+  const reconnect = source.slice(source.indexOf('async function reconnectIfNeeded'), source.indexOf('function render('));
+  assert.match(reconnect, /if \(!authorityServesColony\(payload\)\)/);
+  const guard = reconnect.indexOf('authorityServesColony');
+  const apply = reconnect.indexOf('applyServerPayload');
+  assert.ok(guard >= 0 && apply > guard, 'the colony check has to win before the server state is accepted');
+});
+
+test('an online colony pulse refreshes the panel when the sol changes', () => {
+  const clock = source.slice(source.indexOf('function startColonyClock'), source.indexOf('function renderSkills'));
+  assert.match(clock, /refreshColonySurface\(before\)/);
+  const refresh = source.slice(source.indexOf('function refreshColonySurface'), source.indexOf('function colonyBeat'));
+  assert.match(refresh, /renderPanel\(\)/);
+  assert.match(refresh, /renderLog\(\)/);
+});
+
 test('the v3 storage keys are still read so a key bump cannot orphan a colony', () => {
   // Review finding 1: bumping both keys to v4 with no fallback abandoned existing
   // progress and minted a fresh session id.
