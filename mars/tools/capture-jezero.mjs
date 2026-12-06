@@ -12,7 +12,7 @@ const { origin, close } = await startStaticServer();
 const browser = await chromium.launch(launchOptions());
 const shots = [];
 
-async function shoot({ name, width, height, dpr, quality, storm, camera = 'close' }) {
+async function shoot({ name, width, height, dpr, quality, storm, camera = 'close', loop = false }) {
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: dpr,
@@ -23,26 +23,40 @@ async function shoot({ name, width, height, dpr, quality, storm, camera = 'close
   await page.goto(`${origin}/mars/?${query}`, { waitUntil: 'load' });
   await page.click('#startButton');
   await page.waitForFunction(() => window.__mars3d && document.getElementById('isoBoard')?.dataset.view === '3d', null, { timeout: 30000 });
-  await page.evaluate(async () => {
-    const { createState } = await import('/mars/engine.mjs');
-    const next = createState(Date.now());
-    next.built.solar = true;
-    next.built.depot = true;
-    next.built.greenhouse = true;
-    next.built.water = true;
-    next.farm.plots = [
-      { crop: 'potato', t: 11, disease: false, fert: false, rolled: false },
-      { crop: 'potato', t: 4, disease: false, fert: false, rolled: false },
-      { crop: null, t: 0, disease: false, fert: false, rolled: false },
-    ];
-    next.player = { x: 7, y: 6 };
-    window.__marsTest.setState(next);
-  });
+  await page.evaluate(async (opts) => {
+    const { createState, applyCommand, TICK_MS, TICKS_PER_SOL } = await import('/mars/engine.mjs');
+    let now = Date.now();
+    let state = createState(now);
+    const command = (type, payload = {}) => {
+      state = applyCommand(state, { id: `${type}-${Math.random()}`, type, ...payload }, now).state;
+    };
+    command('raise', { buildingId: 'solar' });
+    command('raise', { buildingId: 'greenhouse' });
+    command('raise', { buildingId: 'depot' });
+    command('raise', { buildingId: 'water' });
+    for (let i = 0; i < 8; i += 1) {
+      command('plantBed', { plotIndex: i, cropId: i % 2 === 0 ? 'potato' : 'soy' });
+    }
+    command('assign', { colonistId: 'ada', job: 'farming' });
+    command('assign', { colonistId: 'ben', job: 'mining' });
+    if (opts.loop) {
+      for (let sol = 0; sol < 3; sol += 1) {
+        now += TICKS_PER_SOL * TICK_MS;
+        state = applyCommand(state, { id: `pulse-${now}`, type: 'pulse' }, now).state;
+      }
+    }
+    if (opts.storm) {
+      state.colony.event = { id: 'storm', name: 'Dust storm', solsLeft: 2, breached: false };
+    }
+    state.lastTickAt = Date.now();
+    window.__marsSnap = true;
+    window.__marsTest.setState(state);
+  }, { storm: !!storm, loop });
   await page.evaluate((preset) => window.__mars3d.setCamera(preset), camera);
   await page.waitForTimeout(250);
   const stats = await page.evaluate(() => window.__mars3d.stats());
   const file = `${outDir}/${name}.png`;
-  await page.locator('#isoViewport').screenshot({ path: file });
+  await page.screenshot({ path: file });
   await context.close();
   const limit = quality === 'low' ? BUDGETS.lowDraws : BUDGETS.highDraws;
   return {
@@ -72,6 +86,10 @@ try {
   shots.push(await shoot({ name: 'jezero-desktop-storm', width: 1280, height: 800, dpr: 1, quality: 'high', storm: true, camera: 'close' }));
   shots.push(await shoot({ name: 'jezero-phone-wide', width: 390, height: 844, dpr: 2, quality: 'low', camera: 'wide' }));
   shots.push(await shoot({ name: 'jezero-phone', width: 390, height: 844, dpr: 2, quality: 'low', camera: 'close' }));
+  shots.push(await shoot({ name: 'loop-desktop', width: 1280, height: 800, dpr: 1, quality: 'high', camera: 'greenhouse', loop: true }));
+  shots.push(await shoot({ name: 'loop-desktop-storm', width: 1280, height: 800, dpr: 1, quality: 'high', camera: 'greenhouse', loop: true, storm: true }));
+  shots.push(await shoot({ name: 'loop-phone', width: 390, height: 844, dpr: 2, quality: 'low', camera: 'greenhouse', loop: true }));
+  shots.push(await shoot({ name: 'loop-phone-storm', width: 390, height: 844, dpr: 2, quality: 'low', camera: 'greenhouse', loop: true, storm: true }));
   const report = {
     title: 'Jezero 3D budget',
     description: 'Headless SwiftShader frames of the procedural Jezero crater. Draw calls include shadow passes on the high tier. Art bytes are zero because meshes are vertex-coloured and Three.js is a vendored script, not a texture payload.',

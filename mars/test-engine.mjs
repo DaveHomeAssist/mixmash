@@ -236,7 +236,7 @@ test('v3 colony state migrates an in-progress farm plot instead of resetting it'
   legacy.version = 3;
   legacy.farm = { plantedAt: now - 45_000, ready: false };
   const migrated = sanitizeState(legacy, now);
-  assert.equal(migrated.version, 4);
+  assert.equal(migrated.version, 5);
   assert.equal(migrated.farm.plots[0].crop, 'potato');
   assert.ok(migrated.farm.plots[0].t > 0, 'the elapsed crop progress survives');
   assert.ok(migrated.farm.plots[0].t < 14, 'a half-grown crop is not marked ready');

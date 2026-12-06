@@ -98,12 +98,17 @@ export function mountJezeroView({
     ndc({ clientX, clientY });
     raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects(world.pickables(), false);
+    const usable = [];
     for (const hit of hits) {
       const data = hit.object.userData;
       if (!data?.kind || data.disabled) continue;
-      return { ...data, point: hit.point };
+      if (data.role === 'glass' || data.role === 'grow' || data.role === 'rows') continue;
+      usable.push(hit);
     }
-    return null;
+    const plot = usable.find((hit) => hit.object.userData.kind === 'plot');
+    const hit = plot || usable[0];
+    if (!hit) return null;
+    return { ...hit.object.userData, point: hit.point };
   }
 
   function pan(dx, dy) {

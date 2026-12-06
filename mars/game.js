@@ -33,6 +33,8 @@ import {
   researchTierOpen,
   sanitizeState,
 } from './engine.mjs';
+import { colonyReport, MARS_CROPS, JOBS } from './colony.mjs';
+import { gridToWorld } from './view3d/layout.mjs';
 import {
   resolvePresentation,
   resolveQuality,
@@ -72,7 +74,10 @@ const COMMISSIONED_BUILDING_IDS = Object.freeze({
 let state = createState();
 let sessionId = getOrCreateSessionId();
 let mode = 'checking';
-let activeTab = 'skills';
+let activeTab = 'colony';
+let selectedCrop = 'potato';
+let colonyClock = 0;
+let pulseBusy = false;
 let commandQueue = Promise.resolve();
 // Commands the engine runs on the action timer (requireIdle). A click while the
 // colonist is still working waits for the timer instead of being refused.
@@ -283,10 +288,15 @@ async function boot() {
   render();
   try {
     const payload = await apiPost('sessions', { sessionId, state });
-    applyServerPayload(payload);
-    mode = 'online';
-    setBootStatus('Authority online. Server state loaded.');
-    await flushPendingCommands();
+    if (payload?.state && !payload.state.colony) {
+      mode = 'offline';
+      setBootStatus('Colony loop is local until the authority is updated.');
+    } else {
+      applyServerPayload(payload);
+      mode = 'online';
+      setBootStatus('Authority online. Server state loaded.');
+      await flushPendingCommands();
+    }
   } catch (error) {
     mode = 'offline';
     setBootStatus('Authority unavailable. Running local offline mode.');
@@ -390,7 +400,7 @@ function syncViewChrome() {
     return;
   }
   el.viewReset.hidden = false;
-  el.viewReset.textContent = el.isoViewport.classList.contains('is-3d') ? '2D map' : '3D Jezero';
+  el.viewReset.textContent = el.isoViewport.classList.contains('is-3d') ? 'Legacy 2D' : '3D Jezero';
 }
 
 function resetView() {
@@ -517,6 +527,7 @@ function startGame() {
   el.appShell.removeAttribute('aria-hidden');
   if (presentationMode() === '3d') ensure3d();
   else render();
+  startColonyClock();
   setTimeout(() => {
     el.boot.style.display = 'none';
     document.querySelector('#colony')?.focus();
@@ -600,9 +611,15 @@ async function runCommand(command) {
       saveLocalSoon(true);
       return;
     } catch (error) {
-      if (error.status && error.status < 500) throw error;
-      mode = 'offline';
-      showToast('Authority offline', 'Local fallback is active until the API returns.');
+      const colonyCommand = ['raise', 'plantBed', 'planBed', 'harvestBed', 'assign', 'mend', 'advanceAge', 'pulse'].includes(command.type);
+      if (colonyCommand && (error.code === 'UNKNOWN_COMMAND' || !error.status || error.status >= 500)) {
+        mode = 'offline';
+        showToast('Local colony', 'The authority does not have this loop yet. Playing locally.');
+      } else if (error.status && error.status < 500) throw error;
+      else {
+        mode = 'offline';
+        showToast('Authority offline', 'Local fallback is active until the API returns.');
+      }
     }
   }
   const result = applyCommand(state, command);
@@ -647,6 +664,7 @@ async function reconnectIfNeeded() {
 function render() {
   state = publicState(state);
   renderStatus();
+  renderColonyHud();
   renderMap();
   renderPanel();
   renderLog();
@@ -654,8 +672,13 @@ function render() {
 }
 
 function renderStatus() {
-  const oxygen = Math.round(state.meters.oxygen);
-  const power = Math.round(state.meters.power);
+  const colonyView = presentationMode() === '3d' && state.colony;
+  const oxygen = colonyView
+    ? Math.round(100 * state.colony.stocks.oxygen / state.colony.caps.oxygen)
+    : Math.round(state.meters.oxygen);
+  const power = colonyView
+    ? Math.round(100 * state.colony.stocks.power / state.colony.caps.power)
+    : Math.round(state.meters.power);
   el.oxygenValue.textContent = `${oxygen}%`;
   el.powerValue.textContent = `${power}%`;
   el.oxygenBar.style.width = `${oxygen}%`;
@@ -691,10 +714,14 @@ function renderObjective() {
     bar.className = 'objective-bar';
     host.insertBefore(bar, el.eventLog);
   }
+  if (presentationMode() === '3d' && state.colony) {
+    bar.textContent = colonyReport(state).next;
+    return;
+  }
   const done = state.objective >= OBJECTIVES.length;
   bar.textContent = done
-    ? `All ${OBJECTIVES.length} objectives complete — New Expedition+ is open.`
-    : `Objective ${state.objective + 1}/${OBJECTIVES.length}: ${OBJECTIVES[state.objective].text}`;
+    ? `Legacy arc complete — New Expedition+ is open.`
+    : `Legacy objective ${state.objective + 1}/${OBJECTIVES.length}: ${OBJECTIVES[state.objective].text}`;
 }
 
 // The node set is state-dependent: the Expedition Beacon and any discovered rich
@@ -745,18 +772,42 @@ function qualityHints() {
   };
 }
 
+function colonistSpot(person, index) {
+  const spread = (index - 0.5) * 0.85;
+  let at = gridToWorld(5, 9);
+  if (person.job === 'farming') at = gridToWorld(8, 6.7);
+  else if (person.job === 'mining') at = gridToWorld(2, 2);
+  else if (person.job === 'research') at = state.built?.lab ? gridToWorld(5, 5) : gridToWorld(5, 8.4);
+  else if (person.job === 'building') {
+    const focus = BUILDINGS.find((building) => building.id === state.colony?.buildFocus);
+    at = focus ? gridToWorld(focus.x, focus.y) : gridToWorld(6, 9);
+  }
+  return { x: at.x + spread, z: at.z + 0.4 };
+}
+
 function viewSnapshot() {
+  const colonyPlots = (state.colony?.grid || []).map((cell) => ({
+    crop: cell.crop,
+    t: cell.progress || 0,
+    need: cell.crop ? (MARS_CROPS[cell.crop]?.sols || 3) : 1,
+    disease: false,
+  }));
   return {
     nodes: visibleNodes().filter(nodeOnMap),
     nodeState: state.nodes,
     built: state.built,
     fault: state.fault,
-    plots: state.farm?.plots || [],
+    plots: colonyPlots.length ? colonyPlots : (state.farm?.plots || []),
+    colonists: (state.colony?.colonists || []).map((person, index) => ({
+      ...person,
+      ...colonistSpot(person, index),
+    })),
+    snapCrew: !!window.__marsSnap,
     player: state.player,
     workingNodeId,
     now: Date.now(),
     stormAmount: stormAmount(state, stormPreviewRequested(window.location.search)),
-    cropNeed: (plot) => cropNeed(state, plot),
+    cropNeed: (plot) => plot.need || cropNeed(state, plot),
   };
 }
 
@@ -795,12 +846,44 @@ function handle3dHover(label) {
 
 function handle3dPick(pick) {
   if (isInputBlocked() || !pick) return;
-  if (pick.kind === 'node') enqueueCommand('gather', { nodeId: pick.id });
-  if (pick.kind === 'building') {
-    if (state.built[pick.id]) enqueueCommand('service', { buildingId: pick.id });
-    else enqueueCommand('build', { buildingId: pick.id });
+  if (pick.kind === 'node') {
+    showToast('Crew job', 'Seams belong to a miner. Assign someone to mining.');
+    return;
   }
-  if (pick.kind === 'plot') tendPlot(pick.index);
+  if (pick.kind === 'building') {
+    if (state.colony?.event?.buildingId === pick.id && state.fault?.[pick.id]) {
+      enqueueCommand('mend', { buildingId: pick.id });
+      return;
+    }
+    if (state.built[pick.id]) {
+      activeTab = 'colony';
+      render();
+      return;
+    }
+    enqueueCommand('raise', { buildingId: pick.id });
+    return;
+  }
+  if (pick.kind === 'plot') tendBed(pick.index);
+}
+
+function tendBed(index) {
+  const cell = state.colony?.grid?.[index];
+  if (!cell) return;
+  if (!state.built.greenhouse) {
+    enqueueCommand('raise', { buildingId: 'greenhouse' });
+    return;
+  }
+  activeTab = 'colony';
+  if (!cell.crop) {
+    enqueueCommand('plantBed', { plotIndex: index, cropId: selectedCrop });
+    return;
+  }
+  const crop = MARS_CROPS[cell.crop];
+  if (crop && cell.progress >= crop.sols) {
+    enqueueCommand('harvestBed', { plotIndex: index });
+    return;
+  }
+  render();
 }
 
 function tendPlot(index) {
@@ -826,6 +909,29 @@ function tendPlot(index) {
 
 function renderMapA11y() {
   if (!el.mapA11y) return;
+  if (presentationMode() === '3d' && state.colony) {
+    const buttons = [];
+    for (const building of BUILDINGS) {
+      if (building.id === 'reactor') continue;
+      const online = !!state.built[building.id];
+      buttons.push(`<button type="button" class="map-a11y-btn" data-command="${online ? 'focus' : 'raise'}" data-id="${escapeHtml(building.id)}">${online ? 'Inspect' : 'Raise'} ${escapeHtml(building.name)}</button>`);
+    }
+    (state.colony.grid || []).forEach((cell, index) => {
+      const crop = cell.crop ? (MARS_CROPS[cell.crop]?.name || cell.crop) : 'empty';
+      buttons.push(`<button type="button" class="map-a11y-btn" data-command="bed" data-plot="${index}">Bed ${index + 1} ${escapeHtml(crop)}</button>`);
+    });
+    el.mapA11y.innerHTML = buttons.join('');
+    el.mapA11y.querySelectorAll('[data-command]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (isInputBlocked()) return;
+        const type = button.dataset.command;
+        if (type === 'raise') enqueueCommand('raise', { buildingId: button.dataset.id });
+        if (type === 'bed') tendBed(Number(button.dataset.plot));
+        if (type === 'focus') { activeTab = 'colony'; render(); }
+      });
+    });
+    return;
+  }
   const buttons = [];
   for (const node of visibleNodes().filter(nodeOnMap)) {
     const nodeState = state.nodes[node.id] || {};
@@ -1016,7 +1122,11 @@ function renderBuilding(building) {
 function renderPanel() {
   // `log` is the phone-only tab: the panel body steps aside and the Mission Log footer
   // takes its place (see styles.css, max-width 768px).
-  const renderers = { skills: renderSkills, pack: renderPack, farm: renderFarm, depot: renderDepot, build: renderBuild, forge: renderForge, research: renderResearch, travel: renderTravel, log: () => '' };
+  const renderers = {
+    colony: renderColony, skills: renderSkills, pack: renderPack, farm: renderFarm,
+    depot: renderDepot, build: renderBuild, forge: renderForge, research: renderResearch,
+    travel: renderTravel, log: () => '',
+  };
   el.panelBody.innerHTML = renderers[activeTab]();
   el.panelBody.querySelectorAll('[data-action]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -1039,6 +1149,13 @@ function renderPanel() {
       if (action === 'ration') enqueueCommand('ration', { itemId: button.dataset.id });
       if (action === 'storm') enqueueCommand('startStorm');
       if (action === 'travel') enqueueCommand('travel', { destRegion: button.dataset.id });
+      if (action === 'raise') enqueueCommand('raise', { buildingId: button.dataset.id });
+      if (action === 'plantBed') enqueueCommand('plantBed', { plotIndex: Number(button.dataset.plot), cropId: button.dataset.crop });
+      if (action === 'planBed') enqueueCommand('planBed', { plotIndex: Number(button.dataset.plot), cropId: button.dataset.crop });
+      if (action === 'harvestBed') enqueueCommand('harvestBed', { plotIndex: Number(button.dataset.plot) });
+      if (action === 'assign') enqueueCommand('assign', { colonistId: button.dataset.id, job: button.dataset.job });
+      if (action === 'advanceAge') enqueueCommand('advanceAge');
+      if (action === 'selectCrop') { selectedCrop = button.dataset.crop; render(); }
     });
   });
   wireSkillRows();
@@ -1128,6 +1245,134 @@ function skillTooltip(skillId, skill) {
   return lines.join('\n');
 }
 
+const LEGACY_NOTE = '<p class="legacy-note">Legacy grind. Jezero does not use level 99, pack slots, or gear. ?view=2d keeps this board.</p>';
+
+function renderColony() {
+  const report = colonyReport(state);
+  if (!report) return '<div class="card"><h3>Colony</h3><p>No colony on this save.</p></div>';
+  const crops = Object.values(MARS_CROPS).map((crop) => {
+    const locked = crop.age === 'settlement' && state.colony.age !== 'settlement';
+    const on = selectedCrop === crop.id ? ' is-on' : '';
+    return `<button type="button" data-action="selectCrop" data-crop="${crop.id}" ${locked ? 'disabled' : ''} class="crop-chip${on}">${escapeHtml(crop.name)}</button>`;
+  }).join('');
+  const beds = report.grid.map((cell) => {
+    const crop = cell.crop ? MARS_CROPS[cell.crop] : null;
+    const name = crop ? crop.name : 'Empty';
+    const ready = crop && cell.progress >= crop.sols;
+    const factors = cell.factors
+      ? Object.entries(cell.factors).map(([key, value]) => `${key} ${Number(value).toFixed(1)}`).join(' · ')
+      : 'Open soil. The lamp row is brighter. Soy likes potatoes. Algae fights potatoes.';
+    const action = !crop
+      ? `<button data-action="plantBed" data-plot="${cell.index}" data-crop="${escapeHtml(selectedCrop)}">Plant ${escapeHtml(MARS_CROPS[selectedCrop]?.name || selectedCrop)}</button>`
+      : ready
+        ? `<button data-action="harvestBed" data-plot="${cell.index}">Harvest</button>`
+        : `<button data-action="planBed" data-plot="${cell.index}" data-crop="${escapeHtml(selectedCrop)}">Next: ${escapeHtml(MARS_CROPS[selectedCrop]?.name || 'fallow')}</button>`;
+    return `<div class="card"><h3>Bed ${cell.index + 1} — ${escapeHtml(name)}</h3><p>${crop ? `${cell.progress.toFixed(1)} / ${cell.need} sols · score ${Number(cell.score).toFixed(1)} · fatigue ${Number(cell.fatigue).toFixed(2)}` : 'Fallow recovers the soil.'}</p><p class="muted">${escapeHtml(factors)}</p>${action}</div>`;
+  }).join('');
+  const crew = report.colonists.map((person) => {
+    const jobs = JOBS.map((job) => `<button data-action="assign" data-id="${escapeHtml(person.id)}" data-job="${job}" ${person.job === job ? 'disabled' : ''}>${job}</button>`).join('');
+    return `<div class="card"><h3>${escapeHtml(person.name)}</h3><p>On ${escapeHtml(person.job)}.</p><div class="job-row">${jobs}</div></div>`;
+  }).join('');
+  const raise = Object.entries({
+    solar: 'Solar Array', greenhouse: 'Greenhouse', water: 'Water Extractor', depot: 'Depot bunk', machine: 'Workshop', lab: 'Research Lab',
+  }).map(([id, name]) => {
+    if (state.built[id]) return '';
+    const locked = (id === 'machine' || id === 'lab') && state.colony.age !== 'settlement';
+    return `<button data-action="raise" data-id="${id}" ${locked ? 'disabled' : ''}>Raise ${escapeHtml(name)}</button>`;
+  }).join('');
+  const age = report.age === 'settlement'
+    ? '<p>Settlement age. The workshop, the lab, and glasswheat are unlocked.</p>'
+    : `<p>${escapeHtml(report.ageReady ? 'The gate is open.' : report.missing.join(', '))}</p><button data-action="advanceAge" ${report.ageReady ? '' : 'disabled'}>Advance to Settlement</button>`;
+  const event = report.event ? `<p class="warn-line">${escapeHtml(report.event.name)} — ${report.event.solsLeft} sol${report.event.solsLeft === 1 ? '' : 's'} left.</p>` : '<p>No event this sol.</p>';
+  return `<div class="card"><h3>${escapeHtml(report.age)} · sol ${report.sol}</h3><p>${report.population} colonists, housing ${report.housing}. Research ${report.research}. Harvests ${report.harvests}. Storms held ${report.stormsSurvived}.</p>${event}${age}</div><div class="card"><h3>Crop brush</h3><p>Click a bed in the dome, or plant from here. Lamp row scores light. Pair potato with soy. Repeat planting fatigues the soil.</p><div class="job-row">${crops}</div></div>${beds}<div class="card"><h3>Crew</h3>${crew}</div><div class="card"><h3>Raise</h3><div class="job-row">${raise}</div></div>`;
+}
+
+function renderColonyHud() {
+  const hud = document.getElementById('colonyHud');
+  if (!hud) return;
+  const show = presentationMode() === '3d' && state.colony && !el.appShell.inert;
+  hud.hidden = !show;
+  if (!show) return;
+  const report = colonyReport(state);
+  const stocks = document.getElementById('colonyStocks');
+  const banner = document.getElementById('colonyEvent');
+  const actions = document.getElementById('colonyActions');
+  if (stocks) {
+    const order = ['power', 'water', 'oxygen', 'food', 'regolith', 'metals'];
+    const labels = { power: 'Pwr', water: 'H2O', oxygen: 'O2', food: 'Food', regolith: 'Reg', metals: 'Fe' };
+    stocks.innerHTML = order.map((key) => `<span><b>${labels[key]}</b> ${Math.round(report.stocks[key])}</span>`).join('')
+      + `<span><b>Pop</b> ${report.population}/${report.housing}</span><span><b>${escapeHtml(report.age)}</b> sol ${report.sol}</span>`;
+  }
+  if (banner) {
+    banner.hidden = !report.event;
+    banner.textContent = report.event ? `${report.event.name} · ${report.event.solsLeft} sol${report.event.solsLeft === 1 ? '' : 's'}` : '';
+  }
+  if (actions) {
+    const crops = ['potato', 'soy', 'algae'].concat(state.colony.age === 'settlement' ? ['glasswheat'] : []).map((id) => {
+      const on = selectedCrop === id ? ' is-on' : '';
+      return `<button type="button" data-crop="${id}" class="crop-chip${on}">${escapeHtml(MARS_CROPS[id].name)}</button>`;
+    }).join('');
+    const jobs = JOBS.map((job) => `<button type="button" data-job="${job}">${job}</button>`).join('');
+    const age = report.ageReady ? '<button type="button" data-age="1">Settlement</button>' : '';
+    actions.innerHTML = `<div class="job-row">${crops}</div><div class="job-row">${jobs}${age}</div>`;
+    actions.querySelectorAll('[data-crop]').forEach((button) => {
+      button.addEventListener('click', () => { selectedCrop = button.dataset.crop; renderColonyHud(); });
+    });
+    actions.querySelectorAll('[data-job]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const person = state.colony.colonists.find((crew) => crew.job !== button.dataset.job) || state.colony.colonists[0];
+        if (person) enqueueCommand('assign', { colonistId: person.id, job: button.dataset.job });
+      });
+    });
+    actions.querySelector('[data-age]')?.addEventListener('click', () => enqueueCommand('advanceAge'));
+  }
+}
+
+function colonyBeat() {
+  const beforeSol = state.sol;
+  const beforeEvent = state.colony?.event?.id || '';
+  state = publicState(state);
+  renderStatus();
+  renderColonyHud();
+  if (presentationMode() === '3d' && view3d) view3d.sync(viewSnapshot());
+  if (state.sol !== beforeSol || (state.colony?.event?.id || '') !== beforeEvent) {
+    renderPanel();
+    renderLog();
+  }
+}
+
+function startColonyClock() {
+  if (colonyClock) return;
+  colonyClock = window.setInterval(() => {
+    if (el.appShell.inert || document.hidden) return;
+    if (mode !== 'online') {
+      colonyBeat();
+      return;
+    }
+    if (pulseBusy) return;
+    pulseBusy = true;
+    apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, { id: crypto.randomUUID(), type: 'pulse' })
+      .then((payload) => {
+        if (payload?.state && !payload.state.colony) {
+          mode = 'offline';
+          colonyBeat();
+          return;
+        }
+        applyServerPayload(payload);
+        renderStatus();
+        renderColonyHud();
+        if (presentationMode() === '3d' && view3d) view3d.sync(viewSnapshot());
+      })
+      .catch((error) => {
+        if (error.code === 'UNKNOWN_COMMAND' || error.status >= 500 || !error.status) {
+          mode = 'offline';
+          colonyBeat();
+        }
+      })
+      .finally(() => { pulseBusy = false; });
+  }, 1000);
+}
+
 function renderSkills() {
   const skills = Object.entries(SKILLS).map(([id, skill]) => {
     const progress = skillProgress((state.skills[id] || {}).xp);
@@ -1149,7 +1394,7 @@ function renderSkills() {
   const storm = state.storm.status === 'ready'
     ? '<div class="card"><h3>Great Storm Ready</h3><p>Start only with strong reserves. O2 and Power must stay above 50%.</p><button data-action="storm">Begin Great Storm</button></div>'
     : '';
-  return `<div class="card"><h3>Colonist Skills</h3><p>Every confirmed server command trains a skill. Current pickaxe: ${escapeHtml(state.gear.pickaxe)}.</p><div class="skill-list">${skills}</div></div>${storm}`;
+  return `${LEGACY_NOTE}<div class="card"><h3>Colonist Skills</h3><p>Every confirmed server command trains a skill. Current pickaxe: ${escapeHtml(state.gear.pickaxe)}.</p><div class="skill-list">${skills}</div></div>${storm}`;
 }
 
 function renderPack() {
@@ -1160,7 +1405,7 @@ function renderPack() {
   const cap = packCap(state);
   const used = packSlots(state);
   const edible = ['genefruit', 'berries', 'algae', 'soy', 'food'].find((id) => (state.inventory[id] || 0) > 0);
-  return `<div class="card"><h3>Field Pack</h3><p>${used}/${cap} slots used. Server state owns resource totals when authority is online.</p><div class="inventory-grid">${slots}</div></div><div class="card"><h3>Equipment</h3><p>${statLine}</p><div class="skill-list">${equipRows}</div></div><div class="card"><h3>Field Actions</h3><button data-action="purify" ${!state.built.water ? 'disabled' : ''}>Purify Ice to Water</button><button data-action="ration" ${!edible ? 'disabled' : ''} data-id="${escapeHtml(edible || '')}">Ration ${edible ? escapeHtml(ITEMS[edible].name) : 'Food'}</button></div>`;
+  return `${LEGACY_NOTE}<div class="card"><h3>Field Pack</h3><p>${used}/${cap} slots used. Server state owns resource totals when authority is online.</p><div class="inventory-grid">${slots}</div></div><div class="card"><h3>Equipment</h3><p>${statLine}</p><div class="skill-list">${equipRows}</div></div><div class="card"><h3>Field Actions</h3><button data-action="purify" ${!state.built.water ? 'disabled' : ''}>Purify Ice to Water</button><button data-action="ration" ${!edible ? 'disabled' : ''} data-id="${escapeHtml(edible || '')}">Ration ${edible ? escapeHtml(ITEMS[edible].name) : 'Food'}</button></div>`;
 }
 
 function capitalize(word) {
@@ -1264,7 +1509,7 @@ function renderForge() {
     const lvlNote = recipe.lvl ? `<p class="muted">Requires Fabrication ${recipe.lvl}.</p>` : '';
     return `<div class="card"><h3>${escapeHtml(recipe.name)}</h3>${desc}${lvlNote}${renderCost(recipe.input)}<button data-action="craft" data-id="${escapeHtml(recipe.id)}" ${!canAfford(recipe.input) || gated ? 'disabled' : ''}>Fabricate</button></div>`;
   }).join('');
-  return `<div class="card"><h3>Smelting</h3><p>Bars consume power and train Fabrication.</p></div>${smelt}<div class="card"><h3>Crafting</h3></div>${craft}`;
+  return `${LEGACY_NOTE}<div class="card"><h3>Smelting</h3><p>Bars consume power and train Fabrication.</p></div>${smelt}<div class="card"><h3>Crafting</h3></div>${craft}`;
 }
 
 function renderResearch() {
@@ -2031,6 +2276,7 @@ const COMMAND_FIELDS = {
   id: 'string', type: 'string',
   nodeId: 'string', buildingId: 'string', recipeId: 'string', projectId: 'string',
   destRegion: 'string', cropId: 'string', itemId: 'string',
+  colonistId: 'string', job: 'string',
   plotIndex: 'number', qty: 'number',
   useFertilizer: 'boolean', on: 'boolean',
 };

@@ -23,7 +23,7 @@ intentional rebalance, review the new rates and run `npm run sim -- --accept`.
 npm run start:mars
 ```
 
-Open <http://localhost:8787/mars/>. Use `MARSSCAPE_PORT=8788 npm run start:mars` if 8787 is busy. The Jezero crater is the default view. `?view=2d` keeps the classic board. The slice is recorded in `docs/JEZERO_3D.md`.
+Open <http://localhost:8787/mars/>. Use `MARSSCAPE_PORT=8788 npm run start:mars` if 8787 is busy. The Jezero crater is the default view: plant the greenhouse, assign the crew, and grow the outpost into a settlement (`docs/JEZERO_LOOP.md`). `?view=2d` keeps the legacy gather board. The scene is recorded in `docs/JEZERO_3D.md`.
 
 ## Verification
 

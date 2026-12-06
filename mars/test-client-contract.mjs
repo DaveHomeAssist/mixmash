@@ -32,6 +32,10 @@ test('queued offline commands keep every field the authority needs', () => {
     { id: 'c6', type: 'overclock', on: false },
     { id: 'c7', type: 'ration', itemId: 'berries' },
     { id: 'c8', type: 'service', buildingId: 'solar' },
+    { id: 'c9', type: 'plantBed', plotIndex: 0, cropId: 'potato' },
+    { id: 'c10', type: 'assign', colonistId: 'ada', job: 'research' },
+    { id: 'c11', type: 'raise', buildingId: 'solar' },
+    { id: 'c12', type: 'advanceAge' },
   ];
   assert.deepEqual(cleanPendingCommands(queued), queued, 'every payload survives a save/reload round trip');
 });
