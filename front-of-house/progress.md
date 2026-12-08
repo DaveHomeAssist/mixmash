@@ -2,6 +2,8 @@ Original prompt: Create the starter documentation for the Concert Tycoon game co
 
 ## 2026-12-08: Festival lineup names (0.7.1)
 
+The CI performance gate is loosened with Dave's approval (Dec 8): the CPU p95 floor goes from 1 ms to 2 ms, and crowd-scene frame p95 is reported as an advisory warning instead of failing. Frame mean stays enforced for every group, and empty-scene frame p95 stays enforced.
+
 Long act names wrap in the lineup board (`white-space: normal; overflow-wrap: anywhere`). The Festival browser smoke checks a filled draft for clipped names. The Front of House browser smokes are steadier under CI load: the opening smoke waits for the title screen to leave `loading` before timing the intro menu, ticketing and held-run close `#win` with Escape after the journey viewport is restored, and the show-clock hidden-tab check reads the clock in the same page turn that unhides the tab. Cache v109. Rules, balance and save schema 2 unchanged.
 
 ## 2026-12-01: Festival day with a lineup draft (0.7.0, B1)
