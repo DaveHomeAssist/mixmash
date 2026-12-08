@@ -164,7 +164,7 @@ var empiresArguments = (function () {
 // side files so a cached .wasm/.data from an older build can never pair with a
 // newer .js (index.html loads aoe2-clone.js with the same query). The service
 // worker caches by full URL and falls back with ignoreSearch when offline.
-var EMPIRES_ENGINE_BUILD = 'eca6fa9';
+var EMPIRES_ENGINE_BUILD = '57335c7';
 
 var Module = {
   arguments: empiresArguments,

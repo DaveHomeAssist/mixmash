@@ -1,16 +1,16 @@
 {
-  "build": "eca6fa9",
+  "build": "57335c7",
   "source": "aoe2-clone",
-  "run": 47628413062,
-  "artifact": 15978404114,
+  "run": 48092777238,
+  "artifact": 16183106196,
   "files": {
     "aoe2-clone.js": {
-      "bytes": 217551,
-      "sha256": "81183ce760dad33a92467ea8d3eb6105470a54b9253556f6b0818365df4640da"
+      "bytes": 219688,
+      "sha256": "12d581a2ac57197f3b8f5c398e72fd534e532eb4469dc3c7450aca73bd31e4e2"
     },
     "aoe2-clone.wasm": {
-      "bytes": 1329422,
-      "sha256": "f84d570509503939c1799f30194f729cebde86e92cd324f85496b8b3e7ce5a0e"
+      "bytes": 1347882,
+      "sha256": "10594440e3c04aa17b284fc8eb228a732a96964b73ba033c4ce493369f25c4af"
     },
     "aoe2-clone.data": {
       "bytes": 4018018,

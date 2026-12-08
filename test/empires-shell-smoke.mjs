@@ -9,9 +9,13 @@
 //     contract: banner lobby, HUD, victory and defeat, with a stand-in engine.
 //  6. The published engine: a bridge build drives a real skirmish from the
 //     design lobby; an older build keeps the classic screens.
+//  7. The test-only debug bridge (?debug=1, empires-debug-smoke.mjs) against
+//     the published engine: real selection, placement, victory and defeat.
+//     Without ?debug=1 (section 6) the page exposes nothing.
 // Usage: node test/empires-shell-smoke.mjs   (EMPIRES_BASE_URL to test a deploy)
 import { createRequire } from 'node:module';
 import { startStaticServer } from './static-server.mjs';
+import { runDebugBridgeChecks } from './empires-debug-smoke.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert = require('node:assert/strict');
@@ -664,6 +668,8 @@ fs.mkdirSync(output, { recursive: true });
       await page.waitForFunction(() => (window.__empiresShell && window.__empiresShell.mode === 'bridge' && !document.getElementById('lobby').hidden)
         || getComputedStyle(document.getElementById('start-hint')).display !== 'none', null, { timeout: 60000 });
       const mode = await page.evaluate(() => window.__empiresShell.mode);
+      assert.deepEqual(await page.evaluate(() => ({ api: typeof (window.__empires && window.__empires.debug), flag: window.Module.empiresShell.debug, reply: typeof window.Module.empiresShell.debugResult })),
+        { api: 'undefined', flag: undefined, reply: 'undefined' }, 'without ?debug=1 the page neither asks for nor exposes the debug bridge');
       if (mode === 'bridge') {
         assert.equal(await page.locator('#lobby-banners .banner').count(), 7, 'real engine: seven banners');
         await page.locator('#lobby-banners .banner').nth(6).click();
@@ -678,6 +684,8 @@ fs.mkdirSync(output, { recursive: true });
       }
       assert.deepEqual(errors, []);
       await context.close();
+      // 7. Debug bridge on the same engine (bridge builds only).
+      if (mode === 'bridge') await runDebugBridgeChecks(browser, url, output);
     }
 
     // 2. WebGL 1-only browser.

@@ -5705,6 +5705,16 @@
       "open": null
     },
     {
+      "path": "test/empires-debug-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "empires-debug-smoke.mjs",
+      "description": "Empires test-only debug bridge (mixmash #233, aoe2-clone docs/web_shell_bridge.md \"Debug bridge\"), driven against the published engine at desktop, phone portrait and phone landscape: start a match, select a villager,…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/empires-debug-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "test/empires-engine.test.mjs",
       "project": "studio",
       "category": "tests",

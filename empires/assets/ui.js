@@ -87,6 +87,93 @@
     if (shell.sent.length > 64) shell.sent.shift();
   };
 
+  // --- test-only debug bridge (?debug=1) -------------------------------------
+  // aoe2-clone docs/web_shell_bridge.md "Debug bridge". Only with ?debug=1 (and
+  // the design screens, since the engine needs the shell bridge attached) does
+  // the page ask the engine for it and expose window.__empires.debug, so a
+  // script can select, preview and place buildings and end a match through the
+  // engine's own end path. Players never get this object, and without the flag
+  // the engine sees exactly the same Module.empiresShell as before.
+  // An engine with the gate off (or an older engine) never replies, so every
+  // call has a timeout and a timeout means "no debug bridge".
+  var debugRequested = !classicForced && !!(params && params.get('debug') === '1');
+  if (debugRequested) {
+    shell.debug = 1;
+    var debugPending = {};
+    var debugSeq = 1;
+    var DEBUG_TIMEOUT_MS = 5000;
+    var debugApi = { version: 1, last: null, timeoutMs: DEBUG_TIMEOUT_MS };
+    shell.debugResult = function (reply) {
+      if (!reply || typeof reply !== 'object') return;
+      debugApi.last = reply;
+      var entry = reply.seq == null ? null : debugPending[reply.seq];
+      if (!entry) return;                     // seq:null (missing seq) or a late reply
+      delete debugPending[reply.seq];
+      clearTimeout(entry.timer);
+      if (reply.ok) { entry.resolve(reply); return; }
+      var err = new Error('empires debug ' + (reply.cmd || entry.cmd) + ': ' + (reply.error || 'failed') +
+        (reply.detail ? ' (' + reply.detail + ')' : ''));
+      err.code = reply.error || 'failed';
+      err.detail = reply.detail || '';
+      err.reply = reply;
+      entry.reject(err);
+    };
+    var debugRequest = function (cmd, fields, timeoutMs) {
+      return new Promise(function (resolve, reject) {
+        var seq = debugSeq++;
+        var req = { debug: 1, seq: seq, cmd: cmd };
+        if (fields) {
+          Object.keys(fields).forEach(function (k) { if (fields[k] !== undefined) req[k] = fields[k]; });
+        }
+        var wait = timeoutMs || debugApi.timeoutMs;
+        debugPending[seq] = {
+          cmd: cmd, resolve: resolve, reject: reject,
+          timer: setTimeout(function () {
+            delete debugPending[seq];
+            var err = new Error('empires debug ' + cmd + ': no reply in ' + wait + ' ms (no debug bridge)');
+            err.code = 'timeout';
+            reject(err);
+          }, wait),
+        };
+        shell.queue.push(req);
+      });
+    };
+    var opt = function (o) { return o || {}; };
+    // Each method resolves with the engine's reply ({ ok, error, detail, state })
+    // and rejects with err.code set to the engine's error ('bad-args',
+    // 'wrong-phase', 'not-found', 'no-villager-selected', 'not-placing',
+    // 'invalid-tile', 'already-over', 'cannot-build', 'unknown-command') or
+    // 'timeout' when no reply came.
+    debugApi.select = function (id, o) {
+      return debugRequest('select', { id: id, center: opt(o).center }, opt(o).timeout);
+    };
+    debugApi.selectNearest = function (type, o) {
+      o = opt(o);
+      return debugRequest('selectNearest', { type: type, own: o.own, anchor: o.anchor, center: o.center }, o.timeout);
+    };
+    debugApi.deselect = function (o) { return debugRequest('deselect', null, opt(o).timeout); };
+    debugApi.previewBuild = function (building, o) {
+      o = opt(o);
+      return debugRequest('previewBuild', { building: building, x: o.x, y: o.y, input: o.input, center: o.center }, o.timeout);
+    };
+    debugApi.place = function (x, y, o) {
+      o = opt(o);
+      return debugRequest('place', { x: x, y: y, input: o.input }, o.timeout);
+    };
+    debugApi.finish = function (result, o) { return debugRequest('finish', { result: result }, opt(o).timeout); };
+    debugApi.state = function (type, o) { return debugRequest('state', { type: type || undefined }, opt(o).timeout); };
+    debugApi.send = function (cmd, fields, o) { return debugRequest(cmd, fields, opt(o).timeout); };
+    // Resolves true once the engine answers a state readback, false on timeout.
+    debugApi.available = function (timeoutMs) {
+      return debugRequest('state', null, timeoutMs || 2000).then(function () { return true; }, function (e) {
+        if (e && e.code === 'timeout') return false;
+        return true;                          // any engine reply means the bridge is there
+      });
+    };
+    window.__empires = window.__empires || {};
+    window.__empires.debug = debugApi;
+  }
+
   // --- small helpers ---------------------------------------------------------
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) {
