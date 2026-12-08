@@ -110,12 +110,20 @@ const chrome = await chromium.launch(launchOptions());
       await page.click('#show-play');
       await page.click('[data-act="show-speed"][data-speed="1"]');
       await page.click('#show-play');
-      const before = (await playback(page)).clock.minute;
-      await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
-      await page.waitForTimeout(3000);
-      await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => false }); document.dispatchEvent(new Event('visibilitychange')); });
-      await page.waitForTimeout(100);
-      const after = (await playback(page)).clock.minute;
+      // Hide, wait, unhide and read the clock in one page turn so a slow
+      // evaluate after the tab returns cannot count as "hidden" time.
+      const { before, after } = await page.evaluate(async () => {
+        const minute = () => JSON.parse(window.render_game_to_text()).playback.clock.minute;
+        const before = minute();
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        await new Promise((resolve) => setTimeout(resolve, 3000));
+        Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+        document.dispatchEvent(new Event('visibilitychange'));
+        const after = minute();
+        delete document.hidden;
+        return { before, after };
+      });
       assert.ok(after - before < 1.5, `three hidden seconds do not count (${before} -> ${after})`);
       ok('a hidden tab does not skip the night');
     }

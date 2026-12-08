@@ -4,6 +4,8 @@ All notable changes to the MixMash Studio site (`gh-pages` branch, served at mix
 
 ## [Unreleased]
 
+- Front of House 0.7.1: long act names wrap on the Festival lineup board, so the full name is visible. Test-only: the Front of House browser smokes wait for the title screen's ready state before the intro menu, close `#win` with Escape after restoring the journey viewport, and read the hidden-tab clock in the same page turn. Cache v109. Save schema 2 unchanged.
+
 - MarsScape: DEC-80 retires the DEC-79 art sign-off gate. The golden-scene review page, asset validator, and their CI checks are gone. The title card no longer prints cache counts, and the opening map shows only resources the colonist can use. Art from here is AI-generated or procedural, approved from in-game screenshots, with 3D models next. Cache v108.
 
 - EMPIRES: refreshed the Age of Dave engine to aoe2-clone `main` at `67e805a` (includes #31, `fff7481`: the lobby keeps its touch hint copy after a finger tap and after the shell's synthetic Space, instead of reverting to the keyboard footer). Files come from main's self-hosted CI `web-build` artifact, run 47617781615. `aoe2-clone.data` is byte-identical to the `bc573b3` copy; `.js` and `.wasm` changed. Engine files now load with `?v=67e805a`. The shell's touch fixes from #218 are unchanged. Cache v107 (gh-pages was at v106).
