@@ -705,7 +705,8 @@
       }
 
       @media (max-height: 560px) {
-        .hud-ribbons { flex-direction: row; }
+        .hud-ribbons { top: calc(var(--hud-top, 64px) + 4px); flex-direction: row; }
+        .side-ribbon > span { min-height: 44px; }
         .hud-banner { left: 12px; transform: none; max-width: calc(100vw - 320px); font-size: 15px; line-height: 20px; }
         #hud-help { max-height: calc(100dvh - var(--hud-top, 64px) - 40px); }
       }
@@ -829,10 +830,13 @@
         #hud-selection { min-height: 0; padding: 8px 10px; gap: 8px; }
         #hud-sel-shield svg { width: 32px; height: 37px; }
         #hud-sel-title { font-size: 15px; }
-        #hud-actions { flex: 1 1 auto; width: auto; max-width: 520px; padding: 8px 10px; gap: 6px; }
-        .actions-head { padding-bottom: 4px; }
+        #hud-actions {
+          flex: 1 1 auto; width: auto; max-width: 520px; padding: 8px 10px; gap: 6px;
+          max-height: calc(100dvh - var(--hud-top, 64px) - 52px - max(10px, env(safe-area-inset-bottom)));
+        }
+        .actions-head { flex: none; padding-bottom: 4px; }
         #hud-cancel { min-height: 44px; }
-        #hud-action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        #hud-action-grid { min-height: 0; overflow-y: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
         .action { min-height: 44px; padding: 2px 8px; gap: 6px; }
         .action-note { font-size: 13px; line-height: 15px; }
         .keycap { min-width: 24px; padding: 3px 4px 2px; font-size: 12px; }
