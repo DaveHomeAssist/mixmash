@@ -805,3 +805,17 @@ Option A: versioned optional markers on schema 2 until B2; schema 3 arrives with
 - Frame p95 on the crowd groups (ids ending in -crowd) is advisory: it is still reported in the comparison JSON and printed as a warning, but it does not fail the gate.
 - Frame mean stays enforced for every group, and frame p95 stays enforced for the empty groups.
 - The pinned baseline 8412699, the raw/source audits, the same-host/browser protocol and the 20 ms CPU fault rejection are unchanged. The cause of the noise stays unconfirmed.
+
+## CT-DEC-50: Festival B2 scope, weekend editions (provisional)
+
+**Provisional, chosen 2026-12-08 under Dave's instruction to continue the roadmap; Dave can override.** B2 of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38), the schema 3 change promised by CT-DEC-47 A.
+
+- Split Acre bookings offer 1, 2 or 3 days (`FEST_WEEKEND.days`). A 2- or 3-day booking needs the lineup (festivalPolicy 2) and held-day terms (`runPolicy: 1`, the held-night model): the same closers and the same day lineup play every day, contracts fixed at doors.
+- Each day pays its full opening, as a held night does. The overnight crew (skeleton $0, standard $3,000, full $7,500; standard preselected) is chosen when a day is signed (`acceptSettlement(state, { overnight })`) and paid with the next day's opening, journaled under the show opening. It is a choice at signing, not a new engine phase.
+- Carry: cleanliness and stock start at 100 and fatigue at 0. A day wears 60 cleanliness and 70 stock at a full house (scaled by attendance share) and adds 10 + 20 × share fatigue; the crew restores its amounts. Effects: up to −15 crowd score from dirt and −10 from fatigue, up to −20% draw from fatigue, and bar income scaled by stock (×0.5 when empty).
+- Reputation earned on a day sets the next day's venue reputation at Split Acre; the career gets the weekend's reputation once. The side act's relationship change comes from the last played day.
+- Cancel after any day: 25% of both closers' asks per unplayed day (`heldRunQuote`), no day-act fees owed.
+- Save schema 3: `edition: { version: 1, days, day, carry, log }`; `migrateSave` is pure (1→2→3); damaged editions recover to a fresh carry or are removed with a notice. Older clients cannot read schema 3; the 0.4.6 save-safety backup covers a downgrade.
+- APIs: `editionFor(state)`, `advanceDay(state, plan)` (preview of the next day's carry and crew cost), `weekendSettlement(state)`.
+- Not in B2: camping, vendors and staff zones (B3), site scale (B4), festival brand career (B5), different lineups per day.
+

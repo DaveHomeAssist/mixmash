@@ -88,6 +88,10 @@ An act cannot play both Festival stages in one booking. Earlier-tier headliners 
 
 A Split Acre booking is a whole day: gates open at 12:00 and the curfew is 23:00. Your headliner closes the main stage and your side act closes the side stage. In Promote, press **Lineup** to fill the seven earlier slots with day acts: tap a slot, then an act (or drag the act onto the slot). Each day act costs a flat fee at opening and brings extra day demand. Avoid two acts of one scene playing at the same time on different stages (a clash halves both and upsets the crowd); a spread of scenes and a warm-up in the closer's scene help. Some acts need the VIP deck or the bus compound placed. **Suggest** drafts a lineup that fits your cash without new clashes. Empty slots go to house DJs at no cost. The lineup locks when the gates open, and the show clock plays the whole day.
 
+### Festival weekends (0.8.0)
+
+Split Acre can be booked for 1, 2 or 3 days. A weekend plays the same closers and the same day lineup every day; each day pays its own opening. After you settle a day, open **Weekend** in the settlement or the menu and choose the overnight crew before signing: Skeleton ($0), Standard ($3,000) or Full ($7,500). Cleaning, restocking and rest set the next day's carry-over: a dirty site and a tired crowd lower the crowd score and the draw, and low stock lowers bar income. The Days tab lists each played day and the weekend total; the Cancel tab ends the weekend after any day for 25% of both closers' asks per unplayed day. Reputation from one day helps sell the next; your career records the weekend once, when it ends.
+
 ### Festival touring requirements
 
 New Split Acre bookings require one **VIP deck** and one **Buses** compound before doors. Suggested layout includes both. Use their Build tools (V and U) to place them; rotate with R and use Select to inspect or remove them. The deck uses 4×3 tiles, 2kW and $600 per show. The bus compound uses 6×3 tiles, 6kW and $900. Their shared $1,500 rental is paid once at opening. They consume space and can block views; they do not add tickets or income.

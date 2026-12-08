@@ -354,12 +354,17 @@ test('normalizeState rejects junk and repairs tampered saves', () => {
 
 const fixture = async (name) => JSON.parse(await readFile(new URL(`./test/fixtures/${name}`, import.meta.url), 'utf8'));
 
-test('the frozen version 2 save fixture loads, gaining only the career defaults', async () => {
+test('the frozen version 2 save fixture migrates to version 3 and loads, gaining only the career defaults', async () => {
   const v2 = await fixture('save-v2.json');
-  assert.equal(v2.schema, D.SCHEMA_VERSION);
+  assert.equal(v2.schema, 2);
   const newActs = Object.fromEntries(Object.keys(D.ARTISTS).map((id) => [id, 0]));
-  assert.deepEqual(normalizeState(v2, 1), {
+  const v3 = migrateSave(v2);
+  assert.deepEqual(v3, { ...v2, schema: 3 }, 'version 2 to 3 only moves the schema number');
+  assert.equal(v2.schema, 2, 'the migration is pure');
+  assert.equal(migrateSave(v3), v3, 'a current save is left alone');
+  assert.deepEqual(normalizeState(v3, 1), {
     ...v2,
+    schema: 3,
     mode: 'career',
     scenario: null,
     forcedIncident: null,
@@ -371,10 +376,9 @@ test('the frozen version 2 save fixture loads, gaining only the career defaults'
     history: v2.history.map((h) => ({ ...h, venueId: 'lot', night: 1 })),
     unlocks: { club: false, amphitheater: false, festival: false, complete: false },
   }, 'a save from before the later tiers keeps the Lot and gains the new optional fields');
-  assert.equal(migrateSave(v2), v2, 'a current save is left alone');
 
   // A Phase 3 save finished its show; the Lot career lets it carry on or start over.
-  const loaded = normalizeState(v2, 1);
+  const loaded = normalizeState(v3, 1);
   assert.equal(loaded.phase, 'done');
   const next = run(loaded, [{ type: 'nextShow' }]);
   assert.equal(next.cash, loaded.cash, 'Next show keeps the cash');
@@ -388,7 +392,7 @@ test('the frozen version 2 save fixture loads, gaining only the career defaults'
 test('a version 1 save migrates to the Lot scale', async () => {
   const v1 = await fixture('save-v1.json');
   const v2 = migrateSave(v1);
-  assert.equal(v2.schema, 2);
+  assert.equal(v2.schema, D.SCHEMA_VERSION, 'version 1 migrates through 2 to the current schema');
   assert.equal(v2.cash, 3473, 'cash halves: 6945 / 2, rounded');
   assert.deepEqual(v2.history, [{ ...v1.history[0], attendance: 135, net: 473, artistPay: 500, venueId: 'lot', night: 1 }]);
   assert.equal(v2.phase, 'book', 'a finished show that passed moves on to the next show');

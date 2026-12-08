@@ -1,0 +1,414 @@
+{
+  "schema": 3,
+  "seed": 8,
+  "phase": "show",
+  "mode": "sandbox",
+  "scenario": null,
+  "forcedIncident": null,
+  "cash": 1264798,
+  "venue": {
+    "id": "festival",
+    "grid": {
+      "w": 40,
+      "h": 24
+    },
+    "objects": [
+      {
+        "type": "fence",
+        "x": 0,
+        "y": 0,
+        "rot": 0
+      },
+      {
+        "type": "stage",
+        "x": 16,
+        "y": 0,
+        "rot": 0
+      },
+      {
+        "type": "lights",
+        "x": 24,
+        "y": 0,
+        "rot": 0
+      },
+      {
+        "type": "bar-tent",
+        "x": 0,
+        "y": 6,
+        "rot": 0
+      },
+      {
+        "type": "bar-tent",
+        "x": 3,
+        "y": 6,
+        "rot": 0
+      },
+      {
+        "type": "bar-tent",
+        "x": 6,
+        "y": 6,
+        "rot": 0
+      },
+      {
+        "type": "bar-tent",
+        "x": 31,
+        "y": 7,
+        "rot": 0
+      },
+      {
+        "type": "bar-tent",
+        "x": 34,
+        "y": 7,
+        "rot": 0
+      },
+      {
+        "type": "bar-tent",
+        "x": 37,
+        "y": 7,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 0,
+        "y": 4,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 2,
+        "y": 4,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 4,
+        "y": 4,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 6,
+        "y": 4,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 0,
+        "y": 8,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 2,
+        "y": 8,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 4,
+        "y": 8,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 6,
+        "y": 8,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 32,
+        "y": 9,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 34,
+        "y": 9,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 36,
+        "y": 9,
+        "rot": 0
+      },
+      {
+        "type": "restroom-block",
+        "x": 38,
+        "y": 9,
+        "rot": 0
+      },
+      {
+        "type": "gate",
+        "x": 20,
+        "y": 23,
+        "rot": 0
+      },
+      {
+        "type": "exit",
+        "x": 0,
+        "y": 12,
+        "rot": 0
+      },
+      {
+        "type": "exit",
+        "x": 39,
+        "y": 12,
+        "rot": 0
+      },
+      {
+        "type": "exit",
+        "x": 0,
+        "y": 22,
+        "rot": 0
+      },
+      {
+        "type": "exit",
+        "x": 39,
+        "y": 22,
+        "rot": 0
+      },
+      {
+        "type": "vip-deck",
+        "x": 30,
+        "y": 3,
+        "rot": 0
+      },
+      {
+        "type": "bus-compound",
+        "x": 2,
+        "y": 1,
+        "rot": 0
+      }
+    ],
+    "profile": {
+      "version": 1
+    },
+    "support": {
+      "version": 1
+    }
+  },
+  "layouts": {
+    "lot": [],
+    "club": [],
+    "amphitheater": [],
+    "festival": []
+  },
+  "booking": {
+    "artistId": "paper-voltage",
+    "deal": "guarantee",
+    "terms": {
+      "ask": 35000,
+      "drawMult": 1
+    },
+    "nights": 3,
+    "secondId": "hollow-census",
+    "secondTerms": {
+      "ask": 5500,
+      "drawMult": 1
+    },
+    "curfew": {
+      "version": 1
+    },
+    "stages": {
+      "version": 1
+    },
+    "festival": {
+      "version": 2,
+      "slots": [
+        {
+          "stage": "main",
+          "start": 750,
+          "artistId": "quiet-tarmac",
+          "terms": {
+            "fee": 12000
+          }
+        },
+        {
+          "stage": "main",
+          "start": 960,
+          "artistId": "parlour-weather",
+          "terms": {
+            "fee": 9000
+          }
+        },
+        {
+          "stage": "main",
+          "start": 1212,
+          "artistId": "paper-voltage",
+          "terms": {
+            "ask": 35000
+          }
+        },
+        {
+          "stage": "second",
+          "start": 780,
+          "artistId": "fennel-district",
+          "terms": {
+            "fee": 7000
+          }
+        },
+        {
+          "stage": "second",
+          "start": 1155,
+          "artistId": "hollow-census",
+          "terms": {
+            "ask": 5500
+          }
+        }
+      ]
+    },
+    "run": {
+      "version": 1,
+      "nights": 3,
+      "ask": 40500
+    }
+  },
+  "promotion": {
+    "price": 90,
+    "ads": {
+      "flyers": 0,
+      "social": 0,
+      "radio": 0
+    },
+    "confirmed": true,
+    "seatPrice": null
+  },
+  "show": {
+    "night": 2,
+    "incidentId": "curfew",
+    "responseId": null,
+    "venueRep": 2,
+    "repHold": 2,
+    "relHold": 5,
+    "stages": {
+      "version": 1,
+      "price": 90,
+      "ads": {
+        "flyers": 0,
+        "social": 0,
+        "radio": 0
+      }
+    },
+    "festival": {
+      "version": 2,
+      "slots": [
+        {
+          "stage": "main",
+          "start": 750,
+          "artistId": "quiet-tarmac",
+          "terms": {
+            "fee": 12000
+          }
+        },
+        {
+          "stage": "main",
+          "start": 960,
+          "artistId": "parlour-weather",
+          "terms": {
+            "fee": 9000
+          }
+        },
+        {
+          "stage": "main",
+          "start": 1212,
+          "artistId": "paper-voltage",
+          "terms": {
+            "ask": 35000
+          }
+        },
+        {
+          "stage": "second",
+          "start": 780,
+          "artistId": "fennel-district",
+          "terms": {
+            "fee": 7000
+          }
+        },
+        {
+          "stage": "second",
+          "start": 1155,
+          "artistId": "hollow-census",
+          "terms": {
+            "ask": 5500
+          }
+        }
+      ]
+    },
+    "curfew": {
+      "version": 1
+    },
+    "run": {
+      "version": 1,
+      "nights": 3,
+      "ask": 40500
+    }
+  },
+  "reputation": {
+    "venue": 0,
+    "artists": {
+      "gravel-hymnal": 0,
+      "sodium-arcade": 0,
+      "juniper-switchboard": 0,
+      "salt-ledger": 0,
+      "pallet-chorus": 0,
+      "tin-relay": 0,
+      "gutter-census": 0,
+      "hollow-census": 0,
+      "amber-turnout": 0,
+      "paper-voltage": 0,
+      "north-kettle": 0
+    }
+  },
+  "history": [
+    {
+      "showId": 1,
+      "cashAfter": 1368523,
+      "seed": 8,
+      "deal": "guarantee",
+      "attendance": 5203,
+      "satisfaction": 64,
+      "net": 368523,
+      "artistPay": 61408,
+      "result": "pass",
+      "weakest": "sound",
+      "settledAt": "2026-12-08T12:00:00.000Z",
+      "venueId": "festival",
+      "night": 1,
+      "edition": 3
+    }
+  ],
+  "unlocks": {
+    "club": true,
+    "amphitheater": true,
+    "festival": true,
+    "complete": false
+  },
+  "edition": {
+    "version": 1,
+    "days": 3,
+    "day": 2,
+    "carry": {
+      "cleanliness": 63,
+      "stock": 59,
+      "fatigue": 19,
+      "reputation": 2
+    },
+    "log": [
+      {
+        "day": 1,
+        "attendance": 5203,
+        "satisfaction": 64,
+        "net": 368523,
+        "wear": {
+          "cleanliness": 48,
+          "stock": 39,
+          "fatigue": 27
+        },
+        "overnight": "skeleton",
+        "overnightCost": 0
+      }
+    ]
+  }
+}
