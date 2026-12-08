@@ -74,7 +74,9 @@ export async function runDebugBridgeChecks(browser, url, output) {
     await page.screenshot({ path: `${output}/7-debug-${label}-build-menu.png` });
 
     // Preview and place a house next to the villager.
-    const woodBefore = sel.state.you.wood;
+    const before = await call(page, 'state', 'house');
+    const woodBefore = before.state.you.wood;
+    const housesBefore = before.state.debug.entities.length;
     let placed = null;
     const tried = [];
     for (const [dx, dy] of [[2, 2], [3, 0], [0, 3], [-3, 0], [0, -3], [4, 4]]) {
@@ -96,9 +98,17 @@ export async function runDebugBridgeChecks(browser, url, output) {
     assert.ok(placed, `${label}: a house was placed (${tried.join('; ')})`);
     assert.equal(placed.state.toast, 'HOUSE ORDERED', `${label}: engine toast`);
     assert.equal(placed.state.placing, null, `${label}: preview cleared after placing`);
-    assert.ok(placed.state.you.wood < woodBefore, `${label}: the house cost wood (${woodBefore} -> ${placed.state.you.wood})`);
     await page.waitForFunction(() => /house ordered/i.test(document.getElementById('hud-toast').textContent), null, { timeout: 5000 });
     await page.screenshot({ path: `${output}/7-debug-${label}-placed.png` });
+    // The order is queued for the villager; the engine takes the wood (and
+    // lays the foundation) when it starts building, so wait for either.
+    let built = null;
+    for (let i = 0; i < 40 && !built; i++) {
+      const h = await call(page, 'state', 'house');
+      if (h.state.you.wood < woodBefore || h.state.debug.entities.length > housesBefore) built = h;
+      else await page.waitForTimeout(250);
+    }
+    assert.ok(built, `${label}: the ordered house was started (wood ${woodBefore}, houses ${housesBefore})`);
 
     s = await call(page, 'state', 'villager');
     assert.equal(s.ok, true);
