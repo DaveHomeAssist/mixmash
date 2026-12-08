@@ -2,7 +2,22 @@
 // (see mars/parity/ for the feature ledger). Game logic lives here and runs on the
 // authority; the browser sends commands and never sends trusted totals.
 
-export const ENGINE_VERSION = 4;
+import {
+  advanceAge,
+  assignColonist,
+  cleanColony,
+  colonyReport,
+  colonySol,
+  createColony,
+  harvestBed,
+  mendFault,
+  planBed,
+  plantBed,
+  raiseStructure,
+  ColonyError,
+} from './colony.mjs';
+
+export const ENGINE_VERSION = 5;
 
 // Timing is MarsScape's: the 600 ms RuneScape tick, 100 ticks to a sol (60 s).
 export const TICK_MS = 600;
@@ -367,7 +382,8 @@ export function createState(now = Date.now()) {
     travel: null,
     equip: Object.fromEntries(EQUIP_SLOTS.map((slot) => [slot, null])),
     commandIds: [],
-    events: [{ tone: 'info', text: 'You step out of the lander. Mission Control: start with iron ore.' }],
+    colony: createColony(),
+    events: [{ tone: 'info', text: 'You are down in Jezero. Raise solar, plant the greenhouse, and put the crew to work.' }],
   };
 }
 
@@ -473,6 +489,7 @@ export function sanitizeState(raw, now = Date.now()) {
     travel: cleanTravel(raw.travel, now),
     equip: cleanEquip(raw),
     commandIds: Array.isArray(raw.commandIds) ? raw.commandIds.filter((id) => typeof id === 'string').slice(-40) : [],
+    colony: cleanColony(raw.colony),
     events: cleanEvents(raw.events),
   };
   if (!state.built.habitat) state.built.habitat = true;
@@ -480,6 +497,25 @@ export function sanitizeState(raw, now = Date.now()) {
   state.nodes = cleanNodes(raw.nodes, state);
   state.drones = cleanDrones(raw.drones, state);
   return state;
+}
+
+// Key order of an engine v4 save. Local envelopes signed that exact JSON.
+// Verifying them with the v5 sanitizer inserts `colony` and bumps `version`,
+// so the HMAC no longer matches a genuine pre-colony save.
+const V4_STATE_KEYS = [
+  'version', 'seq', 'createdAt', 'updatedAt', 'lastTickAt', 'sol', 'tickCount',
+  'meters', 'inventory', 'bank', 'skills', 'built', 'tier', 'fault', 'overclock',
+  'research', 'nodes', 'gear', 'farm', 'storm', 'victory', 'postgame', 'drones',
+  'extraNodes', 'objective', 'stats', 'beaconSol', 'busyUntil', 'player',
+  'currentRegion', 'rover', 'travel', 'equip', 'commandIds', 'events',
+];
+
+export function v4SignedState(raw, now = Date.now()) {
+  const next = sanitizeState(raw, now);
+  const ordered = {};
+  for (const key of V4_STATE_KEYS) ordered[key] = next[key];
+  ordered.version = 4;
+  return ordered;
 }
 
 /* -------------------------------------------------------------------- systems */
@@ -662,6 +698,7 @@ export function advanceState(input, now = Date.now()) {
       state.sol += 1;
       gainSkill(state, 'survival', 6);
       addEvent(state, 'info', `Sol ${state.sol} begins.`);
+      colonySol(state);
     }
     survivalTick(state);
     farmTick(state);
@@ -686,6 +723,15 @@ export function advanceState(input, now = Date.now()) {
   objectiveTick(state);
   state.updatedAt = now;
   return state;
+}
+
+function colonyCall(fn) {
+  try {
+    fn();
+  } catch (error) {
+    if (error instanceof ColonyError) throw new GameError(error.code, error.message);
+    throw error;
+  }
 }
 
 export function applyCommand(input, command, now = Date.now()) {
@@ -720,6 +766,14 @@ export function applyCommand(input, command, now = Date.now()) {
     case 'startStorm': startStorm(state, now); break;
     case 'travel': travel(state, command.destRegion, now); break;
     case 'tick': addEvent(state, 'info', 'Mission clock advanced.'); break;
+    case 'pulse': break;
+    case 'raise': colonyCall(() => raiseStructure(state, command.buildingId)); break;
+    case 'plantBed': colonyCall(() => plantBed(state, command.plotIndex, command.cropId)); break;
+    case 'planBed': colonyCall(() => planBed(state, command.plotIndex, command.cropId)); break;
+    case 'harvestBed': colonyCall(() => harvestBed(state, command.plotIndex)); break;
+    case 'assign': colonyCall(() => assignColonist(state, command.colonistId, command.job)); break;
+    case 'mend': colonyCall(() => mendFault(state, command.buildingId)); break;
+    case 'advanceAge': colonyCall(() => advanceAge(state)); break;
     case 'reset': return { state: createState(now), events: [{ tone: 'warn', text: 'Colony reset.' }] };
     default:
       throw new GameError('UNKNOWN_COMMAND', `Unknown command: ${command.type}`, 400);
@@ -743,6 +797,7 @@ export function publicState(input, now = Date.now()) {
       packSlots: packSlots(state),
       droneCap: droneCap(state),
       totalLevel: totalLevel(state),
+      colony: colonyReport(state),
       objective: OBJECTIVES[state.objective] ? OBJECTIVES[state.objective].text : null,
       openResearchTiers: [1, 2, 3].filter((tier) => researchTierOpen(state, tier)),
     },

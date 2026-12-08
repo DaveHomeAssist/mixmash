@@ -479,6 +479,100 @@ a:focus-visible {
   display: none;
 }
 
+.colony-hud {
+  position: absolute;
+  z-index: 4;
+  left: 0.55rem;
+  right: 5.4rem;
+  top: 0.55rem;
+  display: grid;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.colony-hud[hidden] {
+  display: none;
+}
+
+.colony-stocks,
+.colony-actions,
+.colony-event {
+  pointer-events: auto;
+}
+
+.colony-stocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  background: #1d1510e6;
+  color: var(--sand);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.colony-stocks b {
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.colony-event {
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #e0a03a;
+  background: #3a2414ee;
+  color: #f0d7a4;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.colony-actions .job-row,
+.job-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.colony-actions button,
+.job-row button,
+.card button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  .colony-hud {
+    left: 0.35rem;
+    right: 0.35rem;
+  }
+
+  .colony-stocks {
+    font-size: 0.64rem;
+  }
+}
+
+.crop-chip.is-on,
+.colony-actions button.is-on {
+  border-color: #8fbf62;
+  color: #e7f6d8;
+}
+
+.legacy-note {
+  margin: 0 0 0.7rem;
+  color: var(--sand-2);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.muted {
+  color: var(--sand-2);
+}
+
+.warn-line {
+  color: #f0d7a4;
+}
+
 .terrain-canvas {
   position: absolute;
   z-index: 0;
@@ -691,7 +785,7 @@ a:focus-visible {
 
 .card button {
   width: 100%;
-  min-height: 2.5rem;
+  min-height: 44px;
   border-color: #8f6539;
   font-family: var(--mono);
   font-size: 0.74rem;
@@ -947,7 +1041,7 @@ a:focus-visible {
   .footer-actions button,
   .card button {
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 44px;
   }
 
   /* Phones: the Mission Log footer moves behind a Log tab so the map keeps the

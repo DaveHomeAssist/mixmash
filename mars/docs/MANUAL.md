@@ -1,5 +1,7 @@
 # MarsScape — Colonist's Manual
 
+Jezero, the default 3D game, is the greenhouse and settlement loop in [JEZERO_LOOP.md](JEZERO_LOOP.md). Land, plant, assign the crew, survive the dust, and reach Settlement. The rest of this manual is the legacy gather board at `?view=2d`.
+
 One astronaut, one basin, ten skills, levels 1–99 on the real RuneScape XP curve.
 Gather, smelt, craft, build, survive the Great Storm.
 

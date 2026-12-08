@@ -1,9 +1,9 @@
 /* Procedural low-poly Jezero Crater. One shared lit material, vertex colours,
    instanced rim rocks. No textures, no glTF, no wasm. The greenhouse grow-bed
-   is the engine's farm plots, laid out as a raised grid in front of the glass. */
+   is the colony grid, inside the glass, so the crop rows stay visible. */
 
 import * as THREE from '../vendor/three/three.module.min.js';
-import { MARS, NODE_COLORS, REVIEW_CAMERA, WIDE_CAMERA } from './presentation.mjs';
+import { GREENHOUSE_CAMERA, MARS, NODE_COLORS, REVIEW_CAMERA, WIDE_CAMERA } from './presentation.mjs';
 import {
   FLAT_RADIUS,
   craterHeight,
@@ -240,30 +240,34 @@ function machineGeometry() {
   ]);
 }
 
-function leafClump(x, y, z, scale = 1) {
-  return [
-    cylinder(0.025 * scale, 0.04 * scale, 0.2 * scale, 4, x, y, z, MARS.cropDark),
-    ico(0.13 * scale, x, y + 0.16 * scale, z, MARS.crop, [1.15, 0.62, 0.95]),
-    ico(0.09 * scale, x + 0.06 * scale, y + 0.24 * scale, z + 0.03, MARS.cropLight, [1, 0.55, 1]),
-  ];
-}
-
+/* The dome used to hold a pale hull cylinder and a fat cross-beam. That read as
+   a white module filling the glass. The shell is now a thin ribbed base, and
+   the crop rows are a separate saturated-green mesh. */
 function greenhouseFrame() {
-  const crops = [];
-  for (let i = 0; i < 4; i += 1) {
-    crops.push(...leafClump(-0.52 + i * 0.34, 0.28, -0.12, 1));
-    crops.push(...leafClump(-0.4 + i * 0.3, 0.28, 0.22, 0.85));
+  const ribs = [];
+  for (let i = 0; i < 8; i += 1) {
+    const a = (i / 8) * Math.PI * 2;
+    ribs.push(cylinder(0.028, 0.028, 1.05, 5, Math.cos(a) * 1.08, 0.62, Math.sin(a) * 1.08, MARS.seam));
   }
   return merge([
-    cylinder(1.15, 1.22, 0.28, 10, 0, 0.16, 0, MARS.panel),
-    box(1.5, 0.06, 0.42, 0, 0.2, -0.08, Array(6).fill(MARS.soil)),
-    box(1.35, 0.06, 0.32, 0, 0.2, 0.24, Array(6).fill(MARS.soilLight)),
-    ...crops,
-    along(0.38, 1.5, 0, 0.42, 1.15, MARS.panel, 'z'),
-    box(0.7, 0.08, 0.9, 0, 0.2, 1.35, Array(6).fill(MARS.soil)),
-    ...leafClump(-0.18, 0.26, 1.25, 0.9),
-    ...leafClump(0.18, 0.26, 1.4, 0.8),
+    cylinder(1.2, 1.26, 0.07, 12, 0, 0.06, 0, MARS.trim),
+    box(1.72, 0.05, 0.34, 0, 0.1, -0.22, Array(6).fill(MARS.soil)),
+    box(1.72, 0.05, 0.34, 0, 0.1, 0.28, Array(6).fill(MARS.soilLight)),
+    ...ribs,
   ]);
+}
+
+function greenhouseRows() {
+  const rows = [];
+  for (const z of [-0.22, 0.28]) {
+    for (let i = 0; i < 4; i += 1) {
+      const x = -0.63 + i * 0.42;
+      rows.push(box(0.26, 0.16, 0.2, x, 0.2, z, Array(6).fill(MARS.cropDark)));
+      rows.push(box(0.2, 0.18, 0.16, x + 0.02, 0.34, z, Array(6).fill(MARS.crop)));
+      rows.push(box(0.12, 0.12, 0.12, x - 0.04, 0.46, z + 0.02, Array(6).fill(MARS.cropLight)));
+    }
+  }
+  return merge(rows);
 }
 
 function greenhouseGlow() {
@@ -340,31 +344,15 @@ function roverGeometry() {
   ]);
 }
 
-function bedFrame(count) {
-  const cols = Math.min(4, Math.max(1, count));
-  const rows = Math.ceil(count / cols);
-  const cell = 0.78;
-  const w = cols * cell + 0.18;
-  const d = rows * cell + 0.18;
-  return merge([
-    box(w, 0.18, 0.08, 0, 0.16, d / 2, Array(6).fill(MARS.wood)),
-    box(w, 0.18, 0.08, 0, 0.16, -d / 2, Array(6).fill(MARS.wood)),
-    box(0.08, 0.18, d, -w / 2, 0.16, 0, Array(6).fill(MARS.wood)),
-    box(0.08, 0.18, d, w / 2, 0.16, 0, Array(6).fill(MARS.wood)),
-    box(w - 0.08, 0.08, d - 0.08, 0, 0.08, 0, [MARS.soil, MARS.soil, MARS.soil, MARS.trim, MARS.soil, MARS.soil]),
-  ]);
-}
-
-function soilCell(cols, index) {
-  const cell = 0.78;
-  const rows = Math.ceil(8 / cols);
+function soilCell(index) {
+  const cell = 0.4;
+  const cols = 4;
   const col = index % cols;
   const row = Math.floor(index / cols);
   const w = cols * cell;
-  const d = Math.max(1, rows) * cell;
   const x = -w / 2 + cell * 0.5 + col * cell;
-  const z = -d / 2 + cell * 0.5 + row * cell;
-  return { geo: box(cell - 0.12, 0.06, cell - 0.12, x, 0.2, z, Array(6).fill(MARS.soilLight)), x, z };
+  const z = row === 0 ? -0.22 : 0.28;
+  return { geo: box(cell - 0.08, 0.045, 0.26, x, 0.14, z, Array(6).fill(MARS.soilLight)), x, z };
 }
 
 function sproutGeometry() {
@@ -545,7 +533,7 @@ function makeMaterials(shadows) {
     roughness: 0.04,
     metalness: 0.02,
     transparent: true,
-    opacity: 0.16,
+    opacity: 0.1,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -618,7 +606,8 @@ function tag(mesh, data) {
 function addBuilding(parent, id, parts, materials, shadows, x, z) {
   const group = new THREE.Group();
   group.name = id;
-  const body = tag(litMesh(parts.geo, materials.hull, shadows), { kind: 'building', id, role: 'body' });
+  const bodyMat = id === 'greenhouse' ? materials.lit : materials.hull;
+  const body = tag(litMesh(parts.geo, bodyMat, shadows), { kind: 'building', id, role: 'body' });
   group.add(body);
   if (parts.glass) {
     const glass = tag(litMesh(parts.glass, materials.glass, false), { kind: 'building', id, role: 'glass' });
@@ -635,30 +624,31 @@ function addBuilding(parent, id, parts, materials, shadows, x, z) {
     grow.castShadow = false;
     group.add(grow);
   }
+  if (parts.rows) {
+    const rows = tag(litMesh(parts.rows, materials.crop, shadows), { kind: 'building', id, role: 'rows' });
+    group.add(rows);
+  }
   place(group, x, z);
   group.scale.setScalar(1.5);
   parent.add(group);
   return group;
 }
 
-function buildBeds(parent, materials, shadows, count) {
-  const cols = Math.min(4, count);
+function buildBeds(parent, materials, shadows) {
   const group = new THREE.Group();
   group.name = 'grow-bed';
-  group.add(litMesh(bedFrame(count), materials.lit, shadows));
   const cells = [];
   const sprout = sproutGeometry();
-  for (let index = 0; index < count; index += 1) {
-    const cell = soilCell(cols, index);
+  for (let index = 0; index < 8; index += 1) {
+    const cell = soilCell(index);
     const soil = tag(litMesh(cell.geo, materials.lit, shadows), { kind: 'plot', index, role: 'soil' });
     const plant = tag(litMesh(sprout.clone(), materials.crop, shadows), { kind: 'plot', index, role: 'crop' });
-    plant.position.set(cell.x, 0.22, cell.z);
+    plant.position.set(cell.x, 0.16, cell.z);
     plant.visible = false;
     group.add(soil, plant);
     cells.push({ soil, plant });
   }
-  group.position.set(GREENHOUSE_AT.x, craterHeight(GREENHOUSE_AT.x, GREENHOUSE_AT.z), GREENHOUSE_AT.z + 2.7);
-  group.scale.setScalar(1.45);
+  group.scale.set(0.82, 1, 0.82);
   parent.add(group);
   return { group, cells };
 }
@@ -777,7 +767,7 @@ const BUILDING_FACTORIES = {
   solar: () => ({ geo: solarGeometry() }),
   water: () => ({ geo: waterGeometry() }),
   machine: () => ({ geo: machineGeometry() }),
-  greenhouse: () => ({ geo: greenhouseFrame(), glass: greenhouseGlass(), grow: greenhouseGlow() }),
+  greenhouse: () => ({ geo: greenhouseFrame(), glass: greenhouseGlass(), grow: greenhouseGlow(), rows: greenhouseRows() }),
   lab: () => ({ geo: labGeometry() }),
   reactor: () => ({ geo: reactorGeometry() }),
 };
@@ -883,10 +873,19 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
   rover.rotation.y = 0.6;
   scene.add(rover);
 
-  const beds = buildBeds(scene, materials, shadows, 4);
+  const beds = buildBeds(buildingGroups.get('greenhouse') || scene, materials, shadows);
   const nodeApi = buildNodes(scene, materials, shadows);
-  const player = buildColonist(scene, materials, shadows, HAB_AT.x - 0.8, HAB_AT.z + 1.3, 'colonist');
-  const crew = buildColonist(scene, materials, shadows, HAB_AT.x + 1.5, HAB_AT.z + 0.4, 'surveyor');
+  const crew = [0, 1, 2, 3].map((index) => buildColonist(
+    scene,
+    materials,
+    shadows,
+    HAB_AT.x - 0.9 + index * 0.7,
+    HAB_AT.z + 1.2,
+    `colonist-${index}`,
+  ));
+  crew.forEach((entry, index) => {
+    entry.group.visible = index < 2;
+  });
   const dust = dustPoints(scene, materials.dust, quality === 'low' ? 90 : 220);
 
   {
@@ -902,10 +901,10 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
     contacts.name = 'contact-shadows';
     const dummy = new THREE.Object3D();
     let i = 0;
-    const spots = [...buildingGroups.values(), player.group, crew.group, lander, rover];
+    const spots = [...buildingGroups.values(), crew[0].group, crew[1].group, lander, rover];
     for (const group of spots) {
       dummy.position.set(group.position.x, group.position.y + 0.03, group.position.z);
-      dummy.scale.setScalar(group === player.group || group === crew.group ? 0.7 : 2.15);
+      dummy.scale.setScalar(group === crew[0].group || group === crew[1].group ? 0.7 : 2.15);
       dummy.rotation.set(0, 0, 0);
       dummy.updateMatrix();
       contacts.setMatrixAt(i, dummy.matrix);
@@ -944,7 +943,10 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
         child.material = online ? materials.grow : materials.ghost;
         return;
       }
-      if (child.userData.role === 'body') child.material = online ? materials.hull : materials.ghost;
+      if (child.userData.role === 'body') {
+        child.material = online ? (id === 'greenhouse' ? materials.lit : materials.hull) : materials.ghost;
+      }
+      if (child.userData.role === 'rows') child.material = online ? materials.crop : materials.ghost;
     });
   }
 
@@ -972,7 +974,11 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
       const faulted = !!snapshot.fault?.[id];
       group.traverse((child) => {
         if (child.isMesh && child.userData.role === 'body' && snapshot.built?.[id]) {
-          child.material = faulted ? materials.ghost : materials.hull;
+          const solid = id === 'greenhouse' ? materials.lit : materials.hull;
+          child.material = faulted ? materials.ghost : solid;
+        }
+        if (child.isMesh && child.userData.role === 'rows' && snapshot.built?.[id]) {
+          child.material = faulted ? materials.ghost : materials.crop;
         }
       });
     }
@@ -992,14 +998,26 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
         return;
       }
       cell.plant.visible = true;
-      const need = typeof snapshot.cropNeed === 'function' ? snapshot.cropNeed(plot) : 14;
+      const need = plot.need || (typeof snapshot.cropNeed === 'function' ? snapshot.cropNeed(plot) : 14);
       const growth = Math.min(1, (plot.t || 0) / Math.max(1, need));
       const scale = 0.35 + growth * 0.95;
       cell.plant.scale.setScalar(scale);
       cell.plant.material = plot.disease ? materials.disease : materials.crop;
     });
-    const playerAt = gridToWorld(snapshot.player?.x ?? 5, snapshot.player?.y ?? 9);
-    player.group.userData.target = playerAt;
+    const people = Array.isArray(snapshot.colonists) ? snapshot.colonists : [
+      { name: 'Ada', job: 'farming', x: HAB_AT.x - 0.6, z: HAB_AT.z + 1.3 },
+      { name: 'Ben', job: 'mining', x: HAB_AT.x + 0.8, z: HAB_AT.z + 1.1 },
+    ];
+    crew.forEach((entry, index) => {
+      const person = people[index];
+      entry.group.visible = !!person;
+      if (!person) return;
+      entry.group.userData.target = { x: person.x, z: person.z };
+      entry.group.userData.label = person.name ? `${person.name} · ${person.job || 'crew'}` : 'Crew';
+      if (snapshot.snapCrew) {
+        entry.group.position.set(person.x, craterHeight(person.x, person.z), person.z);
+      }
+    });
     clock.storm = typeof snapshot.stormAmount === 'number' ? snapshot.stormAmount : 0;
   }
 
@@ -1020,32 +1038,30 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
 
   function update(time) {
     applyStorm(clock.storm);
-    const target = player.group.userData.target;
-    if (target) {
-      const dx = target.x - player.group.position.x;
-      const dz = target.z - player.group.position.z;
+    crew.forEach((entry) => {
+      if (!entry.group.visible) return;
+      const target = entry.group.userData.target;
+      if (!target) return;
+      const dx = target.x - entry.group.position.x;
+      const dz = target.z - entry.group.position.z;
       const dist = Math.hypot(dx, dz);
       const moving = dist > 0.08;
       if (moving) {
-        const step = Math.min(dist, 1.6 * 0.016);
-        player.group.position.x += dx / dist * step;
-        player.group.position.z += dz / dist * step;
-        player.group.position.y = craterHeight(player.group.position.x, player.group.position.z);
-        player.group.rotation.y = Math.atan2(dx, dz);
+        const step = Math.min(dist, 0.09);
+        entry.group.position.x += (dx / dist) * step;
+        entry.group.position.z += (dz / dist) * step;
+        entry.group.position.y = craterHeight(entry.group.position.x, entry.group.position.z);
+        entry.group.rotation.y = Math.atan2(dx, dz);
       }
       if (!clock.reducedMotion && moving) {
-        const swing = Math.sin(time * 0.01) * 0.6;
-        player.left.rotation.x = swing;
-        player.right.rotation.x = -swing;
+        const swing = Math.sin(time * 0.01 + entry.group.position.x) * 0.6;
+        entry.left.rotation.x = swing;
+        entry.right.rotation.x = -swing;
       } else {
-        player.left.rotation.x = 0;
-        player.right.rotation.x = 0;
-        if (!clock.reducedMotion) {
-          const bob = Math.sin(time * 0.002) * 0.03;
-          crew.group.position.y = craterHeight(crew.group.position.x, crew.group.position.z) + bob;
-        }
+        entry.left.rotation.x = 0;
+        entry.right.rotation.x = 0;
       }
-    }
+    });
     if (!clock.reducedMotion) {
       clouds.forEach((cloud, index) => {
         cloud.position.x += Math.sin(time * 0.00008 + index) * 0.01;
@@ -1073,13 +1089,13 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
     const heroTris = {};
     const count = (name, object) => (object ? triangleCount(object) : 0);
     heroTris.habitat = count('habitat', buildingGroups.get('habitat'));
-    heroTris.greenhouse = count('greenhouse', buildingGroups.get('greenhouse')) + triangleCount(beds.group);
+    heroTris.greenhouse = count('greenhouse', buildingGroups.get('greenhouse'));
     for (const [id, group] of buildingGroups) {
       if (id === 'habitat' || id === 'greenhouse') continue;
       props[id] = count(id, group);
     }
     props.lander = count('lander', lander);
-    props.colonist = count('colonist', player.group);
+    props.colonist = count('colonist', crew[0].group);
     props['node-ore'] = Math.round(nodeGeometry('ore').attributes.position.count / 3);
     props['node-ice'] = Math.round(nodeGeometry('ice').attributes.position.count / 3);
     return {
@@ -1114,7 +1130,9 @@ export function createJezeroScene({ quality = 'high', buildings = [], reducedMot
 }
 
 export function cameraSpec(name = 'close') {
-  return name === 'wide' ? WIDE_CAMERA : REVIEW_CAMERA;
+  if (name === 'wide') return WIDE_CAMERA;
+  if (name === 'greenhouse') return GREENHOUSE_CAMERA;
+  return REVIEW_CAMERA;
 }
 
 export function reviewCamera(aspect, spec = REVIEW_CAMERA) {

@@ -94,6 +94,17 @@ export const REVIEW_CAMERA = Object.freeze({
   far: 420,
 });
 
+/* Close enough to read the crop rows inside the dome. */
+export const GREENHOUSE_CAMERA = Object.freeze({
+  target: [8.2, 1.15, 3.6],
+  distance: 13,
+  azimuth: 0.55,
+  polar: 1.02,
+  fov: 36,
+  near: 0.08,
+  far: 420,
+});
+
 export const WIDE_CAMERA = Object.freeze({
   target: [1.2, 0.8, 3.6],
   distance: 48,
@@ -151,6 +162,10 @@ export function stormPreviewRequested(search = '') {
 /* 0 is clear air. 1 is the full dust storm. An active Great Storm ramps with phase. */
 export function stormAmount(state, preview = false) {
   if (preview) return 1;
+  if (state?.colony?.event?.id === 'storm') {
+    const left = Number(state.colony.event.solsLeft) || 1;
+    return Math.min(1, 0.62 + (left > 1 ? 0.28 : 0));
+  }
   if (state?.storm?.status !== 'active') return 0;
   const phase = Number(state.storm.phase) || 1;
   return Math.max(0.35, Math.min(1, phase / 8));
