@@ -72,6 +72,9 @@ try {
       const fx = (await view(p)).stages.lineupEffects;
       assert.ok(fx.filled >= 5, `suggest filled ${fx.filled}`); assert.equal(fx.clashes.length, 0);
       await fit(p);
+      const clippedNames = await p.locator('#win .lineup-name:visible').evaluateAll(names =>
+        names.filter(name => name.scrollWidth > name.clientWidth + 1).map(name => name.textContent));
+      assert.deepEqual(clippedNames, [], 'full lineup act names fit their tiles');
       await p.screenshot({ path: join(output, `${name}-${width}-board-full.png`) });
       await press('#win [data-tab-name="Day"]'); await fit(p);
       assert.match(await p.locator('#win').innerText(), /Likely attendance/);

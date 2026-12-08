@@ -9,7 +9,12 @@ import { pathToFileURL } from 'node:url';
 import { summarize } from './performance-stats.mjs';
 
 export const BASELINE = '841269997a2b4b112871b7560abf1c8670e850de';
-export const LIMITS = Object.freeze({ frameMean: { ratio: 1.25, floorMs: 8 }, frameP95: { ratio: 1.25, floorMs: 8 }, cpuP95: { ratio: 1.5, floorMs: 1 } });
+// Dave, Dec 8 2026: CPU p95 floor raised from 1 ms to 2 ms, and frame p95 on the crowd groups is
+// advisory (reported, never failing). Tiny CPU values (about 1 ms) moved by 1 ms between paired
+// runs on unchanged renderer code. frameMean stays enforced for every group; frameP95 stays
+// enforced for the empty groups.
+export const LIMITS = Object.freeze({ frameMean: { ratio: 1.25, floorMs: 8 }, frameP95: { ratio: 1.25, floorMs: 8 }, cpuP95: { ratio: 1.5, floorMs: 2 } });
+const isAdvisory = (groupId, metric) => metric === 'frameP95' && groupId.endsWith('-crowd');
 const viewports = [[1440, 900], [375, 812], [2560, 720]];
 const hash = value => createHash('sha256').update(value).digest('hex');
 const median = values => [...values].sort((a, b) => a - b)[1];
@@ -73,11 +78,13 @@ export function compareReports(baseline, candidate, baselineFixtures, candidateF
     const select = r => r.runs.filter(x => x.viewport.width === width && x.viewport.height === height && x.sceneName === scene);
     const a = select(baseline), b = select(candidate); assert.equal(a.length, 3); assert.equal(b.length, 3);
     const getters = { frameMean: r => r.frame.meanMs, frameP95: r => r.frame.p95Ms, cpuP95: r => r.cpuSubmission.p95Ms };
+    const id = `${width}x${height}-${scene}`;
     const metrics = Object.fromEntries(Object.entries(getters).map(([name, get]) => {
       const before = median(a.map(get)), after = median(b.map(get)), limit = Math.max(before * LIMITS[name].ratio, before + LIMITS[name].floorMs);
-      return [name, { baselineMs: before, candidateMs: after, limitMs: limit, pass: after <= limit }];
+      const pass = after <= limit;
+      return [name, { baselineMs: before, candidateMs: after, limitMs: limit, pass, ...(isAdvisory(id, name) ? { advisory: true, warning: !pass } : {}) }];
     }));
-    groups.push({ id: `${width}x${height}-${scene}`, metrics, pass: Object.values(metrics).every(x => x.pass) });
+    groups.push({ id, metrics, pass: Object.values(metrics).every(x => x.advisory || x.pass) });
   }
   return { baseline: baseline.source.commit, candidate: candidate.source.commit, ci: candidate.ci, fault, limits: LIMITS, groups, pass: groups.every(g => g.pass) };
 }
@@ -108,6 +115,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const result = compareReports(baseline.report, candidate.report, baseline.fixtures, candidate.fixtures, { fault: flag === '--expect-fault' });
   await writeFile(output, JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
+  for (const g of result.groups) for (const [name, m] of Object.entries(g.metrics)) {
+    if (m.advisory && m.warning) console.error(`warning (advisory, not failing): ${g.id} ${name} baseline ${m.baselineMs.toFixed(2)} ms, candidate ${m.candidateMs.toFixed(2)} ms, limit ${m.limitMs.toFixed(2)} ms`);
+  }
   if (flag === '--expect-fault') assert.equal(result.pass, false, 'Intentional slowdown did not fail the measured budget');
   else assert.equal(result.pass, true, 'Measured renderer regression exceeds the declared limits');
 }

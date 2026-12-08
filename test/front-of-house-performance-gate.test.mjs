@@ -60,6 +60,36 @@ test('absolute tolerance protects tiny CPU values and fault mode still evaluates
   assert.equal(result.pass, false); assert.equal(result.groups.length, 6);
 });
 
+test('Dec 8 2026 loosening: 2 ms CPU floor passes the 1.1 -> 2.2 ms 2560-empty reading; crowd frame p95 warns without failing', () => {
+  const a = evidence(), b = structuredClone(a);
+  const runs = (report, group) => report.runs.filter(r => `${r.viewport.width}x${r.viewport.height}-${r.sceneName}` === group);
+  assert.equal(compareReports(a.report, b.report, a.fixtures, b.fixtures).limits.cpuP95.floorMs, 2);
+  for (const r of runs(a.report, '2560x720-empty')) r.cpuSubmission.p95Ms = 1.1;
+  for (const r of runs(b.report, '2560x720-empty')) r.cpuSubmission.p95Ms = 2.2;
+  let result = compareReports(a.report, b.report, a.fixtures, b.fixtures);
+  const cpu = result.groups.find(g => g.id === '2560x720-empty').metrics.cpuP95;
+  assert.equal(cpu.pass, true); assert.ok(Math.abs(cpu.limitMs - 3.1) < 1e-9); assert.equal(result.pass, true);
+  // Just past the new 2 ms floor still fails.
+  for (const r of runs(b.report, '2560x720-empty')) r.cpuSubmission.p95Ms = 3.101;
+  assert.equal(compareReports(a.report, b.report, a.fixtures, b.fixtures).pass, false);
+  for (const r of runs(b.report, '2560x720-empty')) r.cpuSubmission.p95Ms = 2.2;
+  // Crowd frame p95 over its limit is advisory: printed with a warning, does not fail the group.
+  for (const r of runs(b.report, '1440x900-crowd')) r.frame.p95Ms = 200;
+  result = compareReports(a.report, b.report, a.fixtures, b.fixtures);
+  const crowd = result.groups.find(g => g.id === '1440x900-crowd').metrics.frameP95;
+  assert.equal(crowd.pass, false); assert.equal(crowd.advisory, true); assert.equal(crowd.warning, true);
+  assert.equal(result.groups.find(g => g.id === '1440x900-crowd').pass, true); assert.equal(result.pass, true);
+  // Crowd frame mean stays enforced.
+  for (const r of runs(b.report, '1440x900-crowd')) r.frame.meanMs = 200;
+  assert.equal(compareReports(a.report, b.report, a.fixtures, b.fixtures).pass, false);
+  for (const r of runs(b.report, '1440x900-crowd')) r.frame.meanMs = 100;
+  // Empty-group frame p95 stays enforced.
+  for (const r of runs(b.report, '1440x900-empty')) r.frame.p95Ms = 200;
+  result = compareReports(a.report, b.report, a.fixtures, b.fixtures);
+  assert.equal(result.groups.find(g => g.id === '1440x900-empty').metrics.frameP95.advisory, undefined);
+  assert.equal(result.pass, false);
+});
+
 test('different hosts, browsers, scenes or render quality require recalibration rather than a misleading pass', () => {
   const a = evidence();
   for (const mutate of [

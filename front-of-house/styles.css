@@ -1208,7 +1208,7 @@ body[data-pad='on'] #pad-head::after { content: ' · connected'; color: var(--gr
   padding: 4px 6px; text-align: left; line-height: 1.15; border-left-width: 3px;
 }
 .lineup-slot b { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600; }
-.lineup-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.78rem; }
+.lineup-name { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: 0.78rem; }
 .lineup-slot small, .lineup-act small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.66rem; opacity: 0.85; }
 .lineup-slot:not(.filled) { border-style: dashed; opacity: 0.8; }
 .lineup-slot.closer { background: color-mix(in srgb, var(--amber) 16%, var(--panel)); cursor: default; }

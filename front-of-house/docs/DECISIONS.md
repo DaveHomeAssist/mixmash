@@ -797,3 +797,11 @@ Option A: versioned optional markers on schema 2 until B2; schema 3 arrives with
 - The show clock plays the day from 12:00 (`festivalDayTimeline`); every rule and the incident stay in the 19:00 to 23:00 evening model.
 - Version 1 bills and every sim keep their exact results; baselines are unchanged. FOH-BAL-02 (Festival pacing) stays open for A7, which will measure lineup play.
 - Not in B1: multi-day editions, overnight phases, act requests beyond the two rider objects, per-stage live queues, day-slot relationships (B2 onward).
+
+## 2026-12-08: Performance gate loosened for FOH 0.7.1 (Dave)
+
+- Dave approved on Dec 8 2026 ("Go, loosen the gate and ship 0.7.1"), after #234's foh-regression job (CI run 48078606179) failed only on 2560x720-empty CPU p95: baseline 1.1 ms, candidate 2.2 ms, limit 2.1 ms. Every other metric was flat or faster.
+- CPU submission p95 tolerance is now max(50%, 2 ms), up from max(50%, 1 ms).
+- Frame p95 on the crowd groups (ids ending in -crowd) is advisory: it is still reported in the comparison JSON and printed as a warning, but it does not fail the gate.
+- Frame mean stays enforced for every group, and frame p95 stays enforced for the empty groups.
+- The pinned baseline 8412699, the raw/source audits, the same-host/browser protocol and the 20 ms CPU fault rejection are unchanged. The cause of the noise stays unconfirmed.
