@@ -1,5 +1,11 @@
 Original prompt: Create the starter documentation for the Concert Tycoon game concept (Notion capture "Concert Tycoon Ideas") so the project is in good shape from the start, and record the document locations in Notion.
 
+## 2026-12-08: Festival lineup names (0.7.1)
+
+The CI performance gate is loosened with Dave's approval (Dec 8): the CPU p95 floor goes from 1 ms to 2 ms, and crowd-scene frame p95 is reported as an advisory warning instead of failing. Frame mean stays enforced for every group, and empty-scene frame p95 stays enforced.
+
+Long act names wrap in the lineup board (`white-space: normal; overflow-wrap: anywhere`). The Festival browser smoke checks a filled draft for clipped names. The Front of House browser smokes are steadier under CI load: the opening smoke waits for the title screen to leave `loading` before timing the intro menu, ticketing and held-run close `#win` with Escape after the journey viewport is restored, and the show-clock hidden-tab check reads the clock in the same page turn that unhides the tab. Cache v109. Rules, balance and save schema 2 unchanged.
+
 ## 2026-12-01: Festival day with a lineup draft (0.7.0, B1)
 
 Dave asked (Dec 1) where the festival was and said to build it now. B1 of the implementation plan ([Notion](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38)) ships ahead of A2 to A7 on gh-pages after 0.5.0. New pure `festival-lineup.mjs` (`lineupSlots`, `draftLineup`, `clashPenalty`, `genreFit`, `lineupEffects`, `suggestLineup`), `festivalDayTimeline` in `show-timeline.mjs`, `draftLineup` and `festivalPolicy: 2` in `engine.mjs` (fees as `siteCosts.lineup`, day draw into demand, crowd-score effect in `evaluateShow`), the lineup board in `game.js`, `FEST_DAY`, `FEST_LINEUP`, `FEST_SCENES`, `FEST_ARTIST_SCENES` and `FEST_UNDERCARD` in `data.mjs`. CT-DEC-46 A, CT-DEC-47 A and CT-DEC-49 recorded as provisional. Sims still book version 1 bills, so baselines are byte-identical. Tests: `test-festival-lineup.mjs` (stage conservation across N acts, clashes, fit, riders, version 1 reload, paid fees, sponsor condition), day-timeline tests, and `test/front-of-house-lineup-smoke.mjs` (Chromium 1440×900 and 1024×700, WebKit 390×844 touch, no window scroll).

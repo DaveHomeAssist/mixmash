@@ -108,6 +108,48 @@ export async function waitForDealChoice(page, deal = 'guarantee', { timeout = DE
   });
 }
 
+/** Opening has left its renderer-loading screen (`dataset.state` is playing or menu). */
+export async function waitForOpeningReady(page, { timeout = DEFAULT_TIMEOUT } = {}) {
+  return withDiagnostics(page, async () => {
+    await page.waitForSelector('.opening', { timeout });
+    await page.waitForFunction(() => {
+      const opening = document.querySelector('.opening');
+      if (!opening) return false;
+      const state = opening.dataset.state;
+      return !!state && state !== 'loading';
+    }, null, { timeout });
+  });
+}
+
+/**
+ * Title-menu actions are visible. Waits out renderer startup first, then the
+ * authored 11s intro, so a loaded software-WebGL runner cannot spend the
+ * intro timeout still on "Preparing the lot…".
+ */
+export async function waitForOpeningActions(page, { timeout = DEFAULT_TIMEOUT, introTimeout = 20_000 } = {}) {
+  return withDiagnostics(page, async () => {
+    await waitForOpeningReady(page, { timeout });
+    await page.locator('.opening-actions:not([hidden])').waitFor({ state: 'visible', timeout: introTimeout });
+  });
+}
+
+/**
+ * Close the open #win document. Escape is the documented close and does not
+ * need a hit-test of a button that can keep moving after a viewport change.
+ * Falls back to the Close control if Escape does not hide it.
+ */
+export async function closeFrontOfHouseWindow(page, { timeout = 15_000 } = {}) {
+  const win = page.locator('#win');
+  if (await win.isHidden()) return;
+  await page.keyboard.press('Escape');
+  try {
+    await win.waitFor({ state: 'hidden', timeout: Math.min(timeout, 5_000) });
+  } catch {
+    await page.locator('#win:not([hidden]) [data-win="close"]').first().click({ timeout });
+    await win.waitFor({ state: 'hidden', timeout });
+  }
+}
+
 /** 3D view has started (WebGL can take a while on a loaded runner). */
 export async function waitForRenderer(page, { timeout = RENDERER_TIMEOUT } = {}) {
   return withDiagnostics(page, () => page.waitForFunction(
