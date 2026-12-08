@@ -1,5 +1,7 @@
 # Jezero 3D slice
 
+The play loop on this scene is the greenhouse and settlement game in [JEZERO_LOOP.md](JEZERO_LOOP.md). This file is the crater scene.
+
 Player-facing record for the first 3D MarsScape view. DEC-80 is the art ruling: procedural or AI-generated art, approved from in-game screenshots, with no production gate. This file is the feature brief for the Jezero scene that landed with that direction. It is not a new ruling.
 
 ## Player problem

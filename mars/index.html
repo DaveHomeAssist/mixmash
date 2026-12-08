@@ -50,7 +50,7 @@
     <div class="boot-panel">
       <p class="eyebrow" id="bootSol">Mission Sol 1</p>
       <h1 id="boot-title">MarsScape</h1>
-      <p>Mine regolith, smelt bars, raise colony systems, and hold the line through the Great Storm.</p>
+      <p>Land in Jezero, plant the greenhouse, and put the crew to work. Survive the dust and grow the outpost into a settlement.</p>
       <button class="primary-action" id="startButton" type="button">Start Expedition</button>
       <p class="boot-status" id="bootStatus" role="status">Checking colony authority...</p>
     </div>
@@ -93,8 +93,13 @@
           <div class="action-readout" id="actionReadout" role="status">Ready</div>
         </div>
         <div class="iso-viewport" id="isoViewport">
-          <p class="sr-only" id="map-help">Use Tab to reach resource and building controls. In the 3D crater, drag to pan, scroll or pinch to zoom, and right-drag or twist two fingers to rotate. Double-tap resets the camera. The 2D map button returns to the classic board. Open ?view=2d to start there.</p>
+          <p class="sr-only" id="map-help">Use Tab to reach resource and building controls. In the 3D crater, drag to pan, scroll or pinch to zoom, and right-drag or twist two fingers to rotate. Double-tap resets the camera. Legacy 2D opens the old gather board. Open ?view=2d to start there.</p>
           <canvas id="jezeroCanvas" class="jezero-canvas" hidden aria-hidden="true"></canvas>
+          <div class="colony-hud" id="colonyHud" hidden>
+            <div class="colony-stocks" id="colonyStocks" aria-label="Colony stocks"></div>
+            <p class="colony-event" id="colonyEvent" hidden></p>
+            <div class="colony-actions" id="colonyActions"></div>
+          </div>
           <nav id="mapA11y" class="map-a11y" aria-label="Colony map actions"></nav>
           <div class="iso-board" id="isoBoard" aria-label="Interactive Mars map" aria-describedby="map-help"></div>
           <button class="view-reset" id="viewReset" type="button" hidden>Reset view</button>
@@ -103,7 +108,8 @@
 
       <aside class="side-panel" aria-label="Colony controls">
         <nav class="tabs" id="tabs" aria-label="Colony panels" role="tablist">
-          <button type="button" id="tab-skills" role="tab" data-tab="skills" aria-selected="true" aria-controls="panelBody">Skills</button>
+          <button type="button" id="tab-colony" role="tab" data-tab="colony" aria-selected="true" aria-controls="panelBody">Colony</button>
+          <button type="button" id="tab-skills" role="tab" data-tab="skills" aria-selected="false" aria-controls="panelBody">Skills</button>
           <button type="button" id="tab-pack" role="tab" data-tab="pack" aria-selected="false" aria-controls="panelBody">Pack</button>
           <button type="button" id="tab-farm" role="tab" data-tab="farm" aria-selected="false" aria-controls="panelBody">Greenhouse</button>
           <button type="button" id="tab-depot" role="tab" data-tab="depot" aria-selected="false" aria-controls="panelBody">Depot</button>
@@ -113,7 +119,7 @@
           <button type="button" id="tab-travel" role="tab" data-tab="travel" aria-selected="false" aria-controls="panelBody">Travel</button>
           <button type="button" id="tab-log" class="tab-log" role="tab" data-tab="log" aria-selected="false" aria-controls="panelBody">Log</button>
         </nav>
-        <div class="panel-body" id="panelBody" role="tabpanel" aria-labelledby="tab-skills" aria-live="polite"></div>
+        <div class="panel-body" id="panelBody" role="tabpanel" aria-labelledby="tab-colony" aria-live="polite"></div>
       </aside>
     </main>
 

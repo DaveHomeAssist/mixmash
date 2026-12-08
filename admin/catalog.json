@@ -1000,8 +1000,18 @@
       "category": "docs",
       "kind": "MD",
       "title": "Jezero 3D slice",
-      "description": "Player-facing record for the first 3D MarsScape view. DEC-80 is the art ruling: procedural or AI-generated art, approved from in-game screenshots, with no production gate. This file is the feature brief for the Jezero…",
+      "description": "The play loop on this scene is the greenhouse and settlement game in JEZERO_LOOP.md. This file is the crater scene.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/JEZERO_3D.md",
+      "open": null
+    },
+    {
+      "path": "mars/docs/JEZERO_LOOP.md",
+      "project": "mars",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Jezero loop",
+      "description": "Player-facing record for the first playable Garden OS × empire loop in Jezero Crater. The crater scene is JEZERO_3D.md. This file is the loop. It is not a new art ruling.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/JEZERO_LOOP.md",
       "open": null
     },
     {
@@ -1010,7 +1020,7 @@
       "category": "docs",
       "kind": "MD",
       "title": "MarsScape — Colonist's Manual",
-      "description": "One astronaut, one basin, ten skills, levels 1–99 on the real RuneScape XP curve. Gather, smelt, craft, build, survive the Great Storm.",
+      "description": "Jezero, the default 3D game, is the greenhouse and settlement loop in JEZERO_LOOP.md. Land, plant, assign the crew, survive the dust, and reach Settlement. The rest of this manual is the legacy gather board at ?view=2d.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/MANUAL.md",
       "open": null
     },
@@ -1295,6 +1305,16 @@
       "open": null
     },
     {
+      "path": "mars/test-colony.mjs",
+      "project": "mars",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-colony.mjs",
+      "description": "Jezero colony loop: scored beds, crew jobs, sol events, and the settlement age.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-colony.mjs",
+      "open": null
+    },
+    {
       "path": "mars/test-commissioned-art.mjs",
       "project": "mars",
       "category": "tests",
@@ -1432,6 +1452,16 @@
       "title": "blob-store.mjs",
       "description": "MarsScape session storage on Vercel Blob. Why revisions instead of one overwritten file: Vercel Blob serves reads through a CDN, and an overwritten blob can keep serving its old body for about a minute. The first…",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/blob-store.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/colony.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "colony.mjs",
+      "description": "Jezero colony loop — Garden OS scoring adapted to a Mars greenhouse, plus a small empire of crew, stocks, sol events, and two ages.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/colony.mjs",
       "open": null
     },
     {
@@ -1590,7 +1620,7 @@
       "category": "source",
       "kind": "MJS",
       "title": "scene.mjs",
-      "description": "Procedural low-poly Jezero Crater. One shared lit material, vertex colours, instanced rim rocks. No textures, no glTF, no wasm. The greenhouse grow-bed is the engine's farm plots, laid out as a raised grid in front of…",
+      "description": "Procedural low-poly Jezero Crater. One shared lit material, vertex colours, instanced rim rocks. No textures, no glTF, no wasm. The greenhouse grow-bed is the colony grid, inside the glass, so the crop rows stay visible.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/scene.mjs",
       "open": null
     },

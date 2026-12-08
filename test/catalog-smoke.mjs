@@ -312,7 +312,7 @@ try {
       envelope: JSON.parse(localStorage.getItem('marsscape.session.v4')),
     }));
     assert.equal(migrated.sessionId, legacySessionId, 'v3 authority identity replaces an orphaned v4 id');
-    assert.equal(migrated.envelope.state.version, 4, 'v3 state is rewritten as a v4 envelope');
+    assert.equal(migrated.envelope.state.version, 5, 'v3 state is rewritten into the v4 envelope key at the current engine');
     assert.equal(migrated.envelope.state.seq, 17, 'v3 progression survives migration');
     assert.equal(migrated.envelope.state.inventory.iron_ore, 9, 'v3 resources survive migration');
     assert.equal(migrated.envelope.state.farm.plots[0].crop, 'potato', 'v3 greenhouse progress survives migration');
@@ -371,18 +371,13 @@ try {
     const played = await page.evaluate(async () => {
       const { createState } = await import('/mars/engine.mjs');
       const next = createState(Date.now());
-      next.inventory.frame = 30;
-      next.inventory.component = 20;
-      next.inventory.water = 20;
-      next.inventory.iron_bar = 20;
       window.__marsTest.setState(next);
-      document.querySelector('[data-command="gather"][data-id="iron-north"]').click();
       const iron = window.__mars3d.project('node', 'iron-north');
       const hit = iron ? window.__mars3d.pickAt(iron.x, iron.y) : null;
-      document.querySelector('[data-command="build"][data-id="solar"]').click();
-      document.querySelector('[data-command="plot"][data-plot="0"]').click();
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      document.querySelector('[data-command="plot"][data-plot="0"]').click();
+      document.querySelector('[data-command="raise"][data-id="solar"]').click();
+      document.querySelector('[data-command="raise"][data-id="greenhouse"]').click();
+      await new Promise((resolve) => setTimeout(resolve, 80));
+      document.querySelector('[data-command="bed"][data-plot="0"]').click();
       await new Promise((resolve) => setTimeout(resolve, 80));
       const text = JSON.parse(window.render_game_to_text());
       return {
@@ -390,22 +385,16 @@ try {
         hit: hit && { kind: hit.kind, id: hit.id },
         builtSolar: text.built.solar,
         builtGreenhouse: text.built.greenhouse,
-        plot: text && null,
       };
     });
-    assert.equal(played.builtSolar, true, 'placing the solar array from the 3D map');
-    assert.equal(played.builtGreenhouse, true, 'the grow-bed click places the greenhouse');
-    const planted = await page.evaluate(() => {
-      document.querySelector('[data-command="plot"][data-plot="0"]').click();
-      return JSON.parse(window.render_game_to_text());
-    });
-    assert.equal(planted.built.greenhouse, true);
+    assert.equal(played.builtSolar, true, 'raising the solar array from the 3D map');
+    assert.equal(played.builtGreenhouse, true, 'raising the greenhouse from the 3D map');
     await page.waitForFunction(() => {
       const text = JSON.parse(window.render_game_to_text());
-      return text.plots?.[0]?.crop === 'potato';
+      return text.colonyPlots?.[0]?.crop === 'potato';
     }, null, { timeout: 4000 });
     assert.ok(played.iron && Number.isFinite(played.iron.x), 'iron seam projects onto the canvas');
-    record('Jezero 3D gathers, places a building, and plants the grow-bed');
+    record('Jezero 3D raises a building and plants the grow-bed');
     await context.close();
   }
 
