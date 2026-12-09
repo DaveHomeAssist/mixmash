@@ -4,6 +4,7 @@ on:
     paths:
       - 'horseshoes/**'
       - 'test/horseshoes-smoke.mjs'
+      - 'test/horseshoes-evidence.mjs'
       - 'test/horseshoes-phase3-smoke.mjs'
       - 'test/horseshoes-menu-smoke.mjs'
       - 'test/horseshoes-broadcast-smoke.mjs'
@@ -18,6 +19,7 @@ on:
     paths:
       - 'horseshoes/**'
       - 'test/horseshoes-smoke.mjs'
+      - 'test/horseshoes-evidence.mjs'
       - 'test/horseshoes-phase3-smoke.mjs'
       - 'test/horseshoes-menu-smoke.mjs'
       - 'test/horseshoes-broadcast-smoke.mjs'

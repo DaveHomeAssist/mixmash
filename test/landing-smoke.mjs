@@ -31,6 +31,40 @@ async function fit(page, label) {
   });
   assert.deepEqual(state, { root: [0,0], clipped: [] }, `${label}: ${JSON.stringify(state)}`);
 }
+// Open a game's detail view by its #game-<id> link. page.goto() to a URL that differs only in the
+// fragment is a same-document navigation, and the hub switches views from its own hashchange listener.
+// Set the hash inside the page instead, the way clicking the card's Details link does, then make the hub
+// re-read it by dispatching hashchange. Then poll the detail view's own hidden flag from Node with
+// page.evaluate (a plain round trip) rather than page.waitForFunction, whose default polling rides
+// requestAnimationFrame. On failure, report the hash and which views are shown.
+async function openDetail(page, id, label, timeout = 10000) {
+  await page.evaluate(gameId => {
+    const next = `#game-${gameId}`;
+    if (location.hash !== next) location.hash = next;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }, id);
+  const deadline = Date.now() + timeout;
+  let diag;
+  for (;;) {
+    diag = await page.evaluate(gameId => {
+      const view = document.getElementById(`game-${gameId}`);
+      return {
+        shown: !!view && !view.hidden,
+        hash: location.hash,
+        ready: document.readyState,
+        enhanced: document.documentElement.classList.contains('enhanced'),
+        visibility: document.visibilityState,
+        target: view ? (view.hidden ? 'hidden' : 'shown') : 'missing',
+        views: [...document.querySelectorAll('.view')].map(v => `${v.id}:${v.hidden ? 'hidden' : 'shown'}`),
+      };
+    }, id);
+    if (diag.shown) return;
+    if (Date.now() > deadline) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error(`${label} ${id} details did not open within ${timeout} ms: ${JSON.stringify(diag)}`);
+}
+
 try {
  for (const [engine, launcher] of Object.entries({ chromium, webkit })) {
   const browser = await launcher.launch();
@@ -82,8 +116,7 @@ try {
     await fit(page, `${engine} ${width} dark`);
     await page.screenshot({ path: join(output, `${engine}-${width}-dark.png`) });
     for (const game of playableGames) {
-      await page.goto(new URL(`#game-${game.id}`, origin).href);
-      await page.waitForFunction(id => !document.getElementById(`game-${id}`).hidden, game.id);
+      await openDetail(page, game.id, `${engine} ${width}`);
       const view = page.locator(`#game-${game.id}`);
       assert.ok(await view.locator('.back-link').isVisible(), 'detail controls are rendered');
       assert.equal(await view.locator('.primary').getAttribute('href'), game.route);

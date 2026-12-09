@@ -4,6 +4,8 @@ All notable changes to the MixMash Studio site (`gh-pages` branch, served at mix
 
 ## [Unreleased]
 
+- Test-only: steadier hub and Horseshoes browser smokes. landing-smoke opens each game's detail view by setting the hash inside the page and dispatching hashchange, so the hub re-reads the hash even if the browser skipped the event, instead of a fragment-only page.goto; it then polls that detail view's own hidden flag from Node instead of page.waitForFunction (whose default polling rides requestAnimationFrame), and reports the hash and view states if it is not shown. The Horseshoes Phase 2 smoke saves its evidence pictures by copying the court canvas inside the page during an animation frame, so a stalled compositor screenshot (CDP Page.captureScreenshot) on the box runners no longer fails the suite.
+
 - Front of House 0.7.1: long act names wrap on the Festival lineup board, so the full name is visible. Test-only: the Front of House browser smokes wait for the title screen's ready state before the intro menu, close `#win` with Escape after restoring the journey viewport, and read the hidden-tab clock in the same page turn. With Dave's approval (Dec 8), the Front of House performance gate raises the CPU p95 floor from 1 ms to 2 ms and reports crowd-scene frame p95 as an advisory warning; frame mean (all groups) and empty-scene frame p95 stay enforced. Cache v109. Save schema 2 unchanged.
 
 - MarsScape: DEC-80 retires the DEC-79 art sign-off gate. The golden-scene review page, asset validator, and their CI checks are gone. The title card no longer prints cache counts, and the opening map shows only resources the colonist can use. Art from here is AI-generated or procedural, approved from in-game screenshots, with 3D models next. Cache v108.
