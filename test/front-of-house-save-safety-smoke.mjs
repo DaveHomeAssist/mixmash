@@ -21,6 +21,12 @@ const server = await startStaticServer();
 const browser = await chromium.launch(launchOptions());
 const url = `${server.origin}/front-of-house/?renderer=2d`;
 
+// A reload can cancel an image the previous page was still fetching (restroom.png,
+// net::ERR_ABORTED). That is navigation noise, not a failed load: real 404/500s are
+// completed responses and are still recorded by trackPageFailures.
+const abortedAsset = (f) => /^request: \S+\/front-of-house\/assets\/\S+ \(net::ERR_ABORTED\)$/.test(f);
+const realFailures = (failures) => failures.filter((f) => !abortedAsset(f));
+
 async function open(context, seed) {
   const page = await context.newPage();
   const failures = trackPageFailures(page, server.origin);
@@ -64,7 +70,7 @@ try {
     assert.equal(fresh.state.phase, 'book');
     assert.equal(await page.evaluate(() => window.__frontOfHouse.saveGuard()), null);
     if (status === 'corrupt') await shot(page, 'save-guard-after-start-new');
-    assert.deepEqual(failures, []);
+    assert.deepEqual(realFailures(failures), []);
     await context.close();
     console.log(`PASS: ${status} save is backed up, never overwritten, and replaced only by Start new`);
   }
@@ -89,7 +95,7 @@ try {
     await b.page.waitForFunction(() => !document.getElementById('save-guard'));
     assert.equal(await b.page.evaluate(() => window.__frontOfHouse.state().phase), 'build');
     assert.equal(await stored(b.page), good);
-    assert.deepEqual([...a.failures, ...b.failures], []);
+    assert.deepEqual(realFailures([...a.failures, ...b.failures]), []);
     await context.close();
     console.log('PASS: a second tab that cannot read the save stops writing and recovers when a readable save arrives');
   }
@@ -112,7 +118,7 @@ try {
     await page.waitForFunction(() => window.__frontOfHouse.state().phase === 'book' && !document.querySelector('.win').hidden, null, { timeout: 5000 });
     assert.equal(await page.evaluate(() => window.__frontOfHouse.state().phase), 'book');
     assert.equal(await page.evaluate(() => !document.querySelector('.win').hidden), true, 'the window stays open after a layout change');
-    assert.deepEqual(failures, []);
+    assert.deepEqual(realFailures(failures), []);
     await context.close();
     console.log('PASS: resizing keeps the open window, its scroll and its layout');
   }
