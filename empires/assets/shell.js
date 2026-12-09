@@ -42,7 +42,9 @@ function hideLoadingOverlay() {
 
 function showStartHint() {
   var hint = document.getElementById('start-hint');
-  if (hint) hint.style.display = 'flex';
+  // The design lobby (ui.js) has its own Start game button.
+  var bridge = document.documentElement.dataset.empiresShell === 'bridge';
+  if (hint && !bridge) hint.style.display = 'flex';
 
   // EM-102: once the canvas is live, surface the controls pill, and open the
   // guide itself on a player's first visit — before their first skirmish.
@@ -162,7 +164,7 @@ var empiresArguments = (function () {
 // side files so a cached .wasm/.data from an older build can never pair with a
 // newer .js (index.html loads aoe2-clone.js with the same query). The service
 // worker caches by full URL and falls back with ignoreSearch when offline.
-var EMPIRES_ENGINE_BUILD = '67e805a';
+var EMPIRES_ENGINE_BUILD = '57335c7';
 
 var Module = {
   arguments: empiresArguments,
@@ -459,7 +461,11 @@ function setupShortcutGuide() {
   }
   function close() {
     modal.classList.remove('is-open');
-    var target = returnFocus === pill ? pill : document.getElementById('canvas');
+    // On the design screens (ui.js) focus goes back to the lobby or end
+    // screen, not to the canvas underneath.
+    var screenTarget = window.__empiresShell && window.__empiresShell.focusTarget
+      ? window.__empiresShell.focusTarget() : null;
+    var target = returnFocus === pill ? pill : (screenTarget || document.getElementById('canvas'));
     if (target) target.focus();
   }
 

@@ -105,9 +105,14 @@ export const GAMES = [
   { id: 'garden', name: 'Garden OS', path: '/garden/', nav: true },
   {
     id: 'empires', name: 'EMPIRES', path: '/empires/', nav: true,
-    // The first-visit controls guide and start hint appear once the WebAssembly engine has loaded.
+    // The first-visit controls guide and the start hint (classic engine) or the
+    // banner lobby (web shell bridge engine) appear once the WebAssembly engine has loaded.
     async ready(page) {
-      await page.waitForFunction(() => { const h = document.getElementById('start-hint'); return h && getComputedStyle(h).display !== 'none'; }, null, { timeout: 30000 });
+      await page.waitForFunction(() => {
+        const h = document.getElementById('start-hint');
+        const lobby = document.getElementById('lobby');
+        return (h && getComputedStyle(h).display !== 'none') || (lobby && !lobby.hidden);
+      }, null, { timeout: 30000 });
       await sleep(1000); // the guide fades in
     },
   },
