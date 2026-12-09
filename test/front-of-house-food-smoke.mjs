@@ -8,6 +8,18 @@ import { startStaticServer, launchOptions, trackPageFailures } from './static-se
 import { waitForFrontOfHouse, waitForRenderer } from './front-of-house-ready.mjs';
 import { createGame, settlementFor, settlementPayout } from '../front-of-house/engine.mjs';
 import { SAVE_NAMESPACE, SCHEMA_VERSION } from '../front-of-house/data.mjs';
+// Click a live control once it is visible and enabled. On a loaded shared runner a
+// click can stall in Playwright's actionability checks (CI 48132299625: "Finish
+// departure" timed out after "performing click action"), so fall back to the
+// button's own DOM click, which fires the same document click handler.
+async function clickLive(page, selector, { timeout = 60_000 } = {}) {
+  const button = page.locator(selector).first();
+  await button.waitFor({ state: 'visible', timeout });
+  await page.waitForFunction((sel) => { const b = document.querySelector(sel); return !!b && !b.disabled; }, selector, { timeout });
+  try { await button.click({ timeout: 15_000 }); }
+  catch (error) { if (!/Timeout/.test(String(error))) throw error; await button.evaluate((b) => b.click()); }
+}
+
 const server = await startStaticServer();
 const url = process.env.FRONT_OF_HOUSE_BASE_URL || `${server.origin}/front-of-house/`;
 const output = process.env.FRONT_OF_HOUSE_FOOD_OUTPUT || await mkdtemp(join(tmpdir(), 'foh-food-'));
@@ -69,7 +81,7 @@ try {
         await page.locator('[data-act="respond"]:not([disabled]):visible').first().click();
         await tab(page, 'Controls'); await page.locator('[data-act="live-next"]').click();
         assert.equal((await text(page)).services.food.totals.waiting, 0);
-        await page.locator('[data-act="live-next"]').click();
+        await clickLive(page, '[data-act="live-next"]');
         const ended = await state(page), receipt = settlementFor(ended);
         assert.ok(receipt.foodIncome > 0); assert.equal(ended.phase, 'settle');
         await page.locator('#win [data-tab-name="Ledger"]').click();
