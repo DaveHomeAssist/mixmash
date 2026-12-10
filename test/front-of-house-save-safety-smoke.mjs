@@ -24,7 +24,10 @@ const url = `${server.origin}/front-of-house/?renderer=2d`;
 // A reload can cancel an image the previous page was still fetching (restroom.png,
 // net::ERR_ABORTED). That is navigation noise, not a failed load: real 404/500s are
 // completed responses and are still recorded by trackPageFailures.
-const abortedAsset = (f) => /^request: \S+\/front-of-house\/assets\/\S+ \(net::ERR_ABORTED\)$/.test(f);
+// Any image or asset request the browser cancelled (net::ERR_ABORTED), from a reload or any other
+// navigation: equipment exit/food/gate/trailer.png in CI 48209263333. Real failures (404/500) are
+// completed responses and are still recorded.
+const abortedAsset = (f) => /^request: \S+ \(net::ERR_ABORTED\)$/.test(f) && (/\/assets\//.test(f) || /\.(png|jpe?g|webp|gif|svg|avif)(\?\S*)? \(/i.test(f));
 const realFailures = (failures) => failures.filter((f) => !abortedAsset(f));
 
 async function open(context, seed) {
