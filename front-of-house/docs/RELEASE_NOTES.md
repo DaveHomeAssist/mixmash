@@ -18,7 +18,7 @@ Festival weekends: Split Acre can now run the same lineup for 2 or 3 days, with 
 - Show and settlement headers show **Day N of M**. A 1-day booking plays exactly as in 0.7.0.
 - Save schema 3: `edition: { version: 1, days, day, carry, log }` with one log row per played day. Schema 1 and 2 saves migrate on load; older clients cannot read schema 3, and the 0.4.6 save-safety backup keeps a copy of the earlier save. Frozen fixture `test/fixtures/save-v3.json`.
 - Decision CT-DEC-50 (B2 scope) is provisional; crew plans, costs and carry-over effects are first numbers for the A7 retune (FOH-BAL-02).
-- Cache v110. `festival-weekend.mjs` joins the `sw.js` precache list. Sims book one-day bills, so the balance, tier and career baselines differ only in the schema line of their headers.
+- Cache v112 (site cache was v111 after the Empires release). `festival-weekend.mjs` joins the `sw.js` precache list. Sims book one-day bills, so the balance, tier and career baselines differ only in the schema line of their headers.
 
 ## 0.7.1: 2026-12-08
 

@@ -5,10 +5,10 @@
   "repos": [
     "DaveHomeAssist/mixmash"
   ],
-  "head": "0.7.0 live (cache v105, #223); 0.7.1 lineup names and steadier smokes (cache v109) releasing; 0.8.0 Festival B2 weekend editions (cache v110, save schema 3) in review",
+  "head": "0.7.0 live (cache v105, #223); 0.7.1 lineup names and steadier smokes (cache v109) releasing; 0.8.0 Festival B2 weekend editions (cache v112, save schema 3) in review",
   "lastActivity": "2026-12-08",
   "status": "amber",
-  "statusReason": "Live is 0.7.0 (cache v105, #223, merged 2026-12-01): Festival B1 lineup day. 0.7.1 wraps lineup names and steadies the FOH smokes (cache v109). 0.8.0 adds Festival B2: Split Acre books 1, 2 or 3 days of the same lineup on held-day terms, an overnight crew choice between days, cleanliness, stock, fatigue and reputation carried over, per-day and weekend receipts, cancel after any day; save schema 3 (edition) with a pure 1\u21922\u21923 migration, cache v110. CT-DEC-50 provisional with CT-DEC-46 and CT-DEC-47. Sims book one-day bills, so baselines change only in their schema header.",
+  "statusReason": "Live is 0.7.0 (cache v105, #223, merged 2026-12-01): Festival B1 lineup day. 0.7.1 wraps lineup names and steadies the FOH smokes (cache v109). 0.8.0 adds Festival B2: Split Acre books 1, 2 or 3 days of the same lineup on held-day terms, an overnight crew choice between days, cleanliness, stock, fatigue and reputation carried over, per-day and weekend receipts, cancel after any day; save schema 3 (edition) with a pure 1\u21922\u21923 migration, cache v112. CT-DEC-50 provisional with CT-DEC-46 and CT-DEC-47. Sims book one-day bills, so baselines change only in their schema header.",
   "activity30d": {
     "headline": "PA, lighting, stage/site cards, performers and narrow-window fixes released; stale delivery records reconciled."
   },
@@ -54,7 +54,7 @@
   "nextStep": {
     "title": "Release 0.8.0 Festival B2, then B3 camping, vendors and staff zones",
     "why": "B2 completes weekend editions on save schema 3; B3 adds the camping site, vendor pitches and staff zones that the weekend carry-over feeds.",
-    "doneWhen": "CI passes, the change merges, Pages serves 0.8.0 / v110 and a weekend plays through live; then B3 starts."
+    "doneWhen": "CI passes, the change merges, Pages serves 0.8.0 / v112 and a weekend plays through live; then B3 starts."
   },
   "amenitySettlementAdvice20261127": {
     "baseRevision": "f47aca4f0c41980d25923faf57042890bac0a142",
