@@ -2945,6 +2945,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-festival-weekend.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-festival-weekend.mjs",
+      "description": "B2 (CT-DEC-50): Festival weekend editions on save schema 3. Pure carry-over rules plus engine integration: 2 and 3 day weekends, overnight crews, per-day and weekend settlement, reload at every day boundary,…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-weekend.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-food-integration.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3252,6 +3262,16 @@
       "title": "save-v2.json",
       "description": "Frozen schema version 2 save at the Lot scale, used by the engine tests.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test/fixtures/save-v2.json",
+      "open": null
+    },
+    {
+      "path": "front-of-house/test/fixtures/save-v3.json",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "JSON",
+      "title": "save-v3.json",
+      "description": "Frozen schema version 3 save mid-way through a 3-day Festival weekend, used by the weekend tests.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test/fixtures/save-v3.json",
       "open": null
     },
     {
@@ -3705,6 +3725,16 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-weekend-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-weekend-smoke.mjs",
+      "description": "B2 (0.8.0): Festival weekends through player controls. Book Split Acre for 3 days, play each day, choose overnight crews in the Weekend window, reload between days, sign the weekend receipt; and cancel a weekend after…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-weekend-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/sim/career.mjs",
       "project": "front-of-house",
       "category": "tooling",
@@ -3892,6 +3922,16 @@
       "title": "festival-lineup.mjs",
       "description": "Festival day lineup draft (B1, 0.7.0, CT-DEC-49). Pure: no DOM, no RNG, no state mutation.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/festival-lineup.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/festival-weekend.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "festival-weekend.mjs",
+      "description": "Festival weekend editions (B2, CT-DEC-50). Pure: no DOM, no RNG, no state mutation.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/festival-weekend.mjs",
       "open": null
     },
     {

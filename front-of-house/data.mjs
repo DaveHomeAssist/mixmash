@@ -6,7 +6,7 @@
 
 export const GAME_TITLE = 'Front of House';
 export const SAVE_NAMESPACE = 'front_of_house_v1'; // localStorage key (CT-DEC-06, SAVE_FORMAT.md)
-export const SCHEMA_VERSION = 2; // 2: the Lot tier retune (SAVE_FORMAT.md, migrateSave in engine.mjs)
+export const SCHEMA_VERSION = 3; // 2: the Lot tier retune; 3: Festival weekend editions (SAVE_FORMAT.md, migrateSave in engine.mjs)
 export const VENUE_NAME = 'Oak St. Lot'; // the first playable's parking lot (fictional, CT-DEC-03)
 
 // Lot and money. Tier 1 of the career is the Lot, for 50 to 150 people (CT-DEC-09); every
@@ -323,7 +323,7 @@ export const VENUES = {
     grid: { w: 40, h: 24 }, permit: 6000, watts: 250000, rental: 12000, permitFee: 4000,
     housePa: 'M', seats: 0, priceMax: 120, density: 8, exitCapacity: 2000, roster: FEST_ROSTER, defaultArtist: 'paper-voltage',
     incidents: ['rain', 'pa-dropout', 'gate-jam', 'curfew'],
-    sponsor: true, broadcast: true, secondStage: true, secondCap: 500, nights: [1],
+    sponsor: true, broadcast: true, secondStage: true, secondCap: 500, nights: [1, 2, 3],
     pillars: [], starter: FEST_STARTER, cheapest: FEST_CHEAPEST,
   },
 };
@@ -462,6 +462,24 @@ export const FEST_LINEUP = Object.freeze({
   unmetRequestPoints: 1,
   sceneBonusMax: 4, // +1 satisfaction per scene beyond the closers', capped
   warmupBonusMax: 2, // +1 when the slot before a closer matches its scene
+});
+// Festival weekend editions (B2, CT-DEC-50). A lineup booking of 2 or 3 days plays the same
+// drafted day each day; an overnight crew plan sits between days. Carry values are whole numbers
+// from 0 to 100 and are read only by lineupEffects; one-day bookings never see them.
+export const FEST_WEEKEND = Object.freeze({
+  days: Object.freeze([2, 3]),
+  start: Object.freeze({ cleanliness: 100, stock: 100, fatigue: 0 }),
+  // Wear from one day at a full site (scaled by attendance / capacity); fatigue also has a base.
+  wear: Object.freeze({ cleanliness: 60, stock: 70, fatigueBase: 10, fatigueCrowd: 20 }),
+  overnight: Object.freeze({
+    skeleton: Object.freeze({ label: 'Skeleton crew', cost: 0, clean: 15, restock: 20, rest: 8 }),
+    standard: Object.freeze({ label: 'Standard turnaround', cost: 3000, clean: 45, restock: 55, rest: 14 }),
+    full: Object.freeze({ label: 'Full overnight crew', cost: 7500, clean: 100, restock: 100, rest: 20 }),
+  }),
+  defaultOvernight: 'standard',
+  // Day effects: points lost at 0 cleanliness and at 100 fatigue; draw lost at 100 fatigue; bar
+  // income at 0 stock keeps this share.
+  cleanlinessPoints: 15, fatiguePoints: 10, fatigueDrawShare: 0.2, emptyStockBar: 0.5,
 });
 // Scenes for genre fit and clashes. Earlier-tier acts keep their genre text; this maps it.
 export const FEST_SCENES = Object.freeze({ rock: 'Rock', folk: 'Folk', soul: 'Soul', electronic: 'Electronic', pop: 'Pop' });

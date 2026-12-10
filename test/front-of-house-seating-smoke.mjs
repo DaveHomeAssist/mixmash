@@ -8,7 +8,13 @@ const code=Buffer.from(JSON.stringify({ns:D.SAVE_NAMESPACE,v:D.SCHEMA_VERSION,st
 const state=p=>p.evaluate(()=>__frontOfHouse.state()),view=p=>p.evaluate(()=>JSON.parse(render_game_to_text()));
 const tab=async(p,name)=>{const t=p.locator(`#panel [data-tab-name="${name}"]:visible`);if(await t.count())await t.click();};
 async function fit(p,root='#win:not([hidden])'){const bad=await p.evaluate(root=>[document.documentElement,...document.querySelectorAll(`${root},${root} .win-body,${root} button`)].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return e.scrollWidth>e.clientWidth+1||e.scrollHeight>e.clientHeight+1||r.right>innerWidth+1||r.bottom>innerHeight+1;}).map(e=>({text:e.textContent.slice(0,90),size:[e.scrollHeight,e.clientHeight,e.scrollWidth,e.clientWidth]})),root);if(bad.length)await p.screenshot({path:join(output,'overflow.png')});assert.deepEqual(bad,[]);}
-async function pages(p){for(const name of ['Seats','Lawn','Room','Rules']){await p.locator(`#win [data-tab-name="${name}"]`).click();let part=0;for(;part<30;part++){await fit(p);const more=p.locator('#win-foot [data-step="1"]');if(!await more.count()||!await more.isEnabled())break;await more.click();}assert.ok(part<30);}}
+// Window tab click that survives a loaded shared runner (CI 48203349116: the Lawn tab timed out in
+// "waiting for element to be visible, enabled and stable"). Wait for the tab to be visible and
+// enabled; if Playwright's click still stalls, use the tab's own DOM click (same click handler).
+async function clickTab(p,selector,{timeout=60_000}={}){const tab=p.locator(selector).first();
+ try{await tab.waitFor({state:'visible',timeout});await p.waitForFunction(sel=>{const b=document.querySelector(sel);return !!b&&!b.disabled&&!b.hidden;},selector,{timeout});await tab.click({timeout:15_000});}
+ catch(error){if(!/Timeout/.test(String(error)))throw error;await tab.evaluate(b=>b.click());}}
+async function pages(p){for(const name of ['Seats','Lawn','Room','Rules']){await clickTab(p,`#win [data-tab-name="${name}"]`);let part=0;for(;part<30;part++){await fit(p);const more=p.locator('#win-foot [data-step="1"]');if(!await more.count()||!await more.isEnabled())break;await more.click();}assert.ok(part<30);}}
 const close=p=>p.locator('#win [data-win="close"]').click();
 try{for(const[name,launcher]of Object.entries({chromium,webkit})){
  const browser=await launcher.launch(name==='chromium'?launchOptions():{});
