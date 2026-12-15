@@ -1,5 +1,7 @@
 # MarsScape Renderer and Asset Audit
 
+> **Superseded 2026-12-06 by DEC-80.** Classifications below belonged to the retired sign-off gate. They do not block art. The next art target is 3D models, approved by Dave from in-game screenshots.
+
 - Audit date: 2026-08-27
 - Canonical source: `DaveHomeAssist/mixmash`, branch `gh-pages`
 - Start-of-run SHA: `9eba6e5cdca4aa8fba8ea4ef4328e49c3ee12658`

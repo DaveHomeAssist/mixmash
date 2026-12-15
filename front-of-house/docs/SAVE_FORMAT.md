@@ -24,6 +24,18 @@ The store wraps game state in an envelope:
 - `clear()` resets the save.
 - The namespace follows the studio pattern (`marsscape_v1`, `empires_v1`).
 
+## Unreadable saves
+
+Since 0.4.6 the game reads the stored text itself and checks it with `inspectSave` (`engine.mjs`) before anything is written. Only `ok` loads. `empty` starts a new game. Every other result keeps the save:
+
+| Status | When |
+| --- | --- |
+| `newer` | The envelope `v` or `state.schema` is above the current schema (a newer build wrote it) |
+| `corrupt` | Not JSON, not an object, another namespace, or no integer `schema` |
+| `failed` | `migrateSave` throws or doesn't reach the current schema, or `normalizeState` throws |
+
+For an unreadable save, the raw text is copied to `front_of_house_v1.backup`. If that key already holds a different save, it goes to `front_of_house_v1.backup.<ms>` instead, so an older backup is never replaced. Autosave stays off, and a notice offers **Reload**, **Download the save** and **Start new**. Only Start new or loading a valid save code writes `front_of_house_v1` again. A tab that gets a `storage` event for a save it cannot read shows the same notice and stops writing. These statuses match the shared kit's `loadResult()` (`ok`, `empty`, `newer`, `corrupt`; the kit counts a failed conversion as `corrupt`). The game only uses the kit store to write, so it does not depend on `load()` returning `null` or throwing.
+
 ## State, version 2
 
 The save stores the **player's choices and the seed**, not computed results. Capacity, demand, satisfaction and money are recomputed by the engine from the choices every time a save loads. The only exception is the settlement history, which keeps final numbers as a permanent record.
@@ -230,6 +242,8 @@ The site history row records combined attendance, net and total pay for both art
 `chooseSideAct` is a Book-only Festival command. It stores the eligible prior-tier `booking.secondId` without payment and clears previously unconfirmed side terms/stage policy. `chooseDeal` then freezes the quoted side ask/draw multiplier and selects version1 stage accounting for new player bookings. A current signed show's bill cannot be edited. Changing venues and new-show initialization retain their existing reset behavior. Imported legacy Festival shows remain unmarked and use their original settlement.
 
 ### Optional Festival booking conditions (version1)
+
+`chooseDeal.festivalPolicy:2` (0.7.0, CT-DEC-49) also requires stage accounts and stores `booking.festival:{version:2,slots:[{stage,start,artistId,terms}]}` plus the same optional `sponsorPrice`. `stage` is `main` or `second`; `start` is a minute of the day from `FEST_LINEUP`. Both closers are required and must be the booked acts with `terms:{ask}`; day slots hold distinct `FEST_UNDERCARD` acts with `terms:{fee}`. `draftLineup` (Build or Promote) replaces the day slots. Doors copy it into `show.festival`, and a paid copy's fees are authoritative on reload. An invalid version 2 marker is removed with the existing Festival notice; cash and history are kept. Version 1 bills load unchanged.
 
 `chooseDeal.festivalPolicy:1` requires Festival stage accounts and stores `booking.festival:{version:1}`; a sponsored booking additionally stores `sponsorPrice`, the main act's usual ticket price. Doors copy the policy into `show.festival`. This separate marker leaves existing `stagePolicy:1` sponsor saves price-adjustable. New native headliner offers use Paper Voltage and North Kettle; earlier-tier acts require relationship +20. Normalization never rechecks that gate against an already accepted booking.
 

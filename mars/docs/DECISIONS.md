@@ -5,7 +5,7 @@ This file is the repository record for MarsScape product and production decision
 ## DEC-79: Gate production art through a renderer-native golden slice
 
 - Date: 2026-08-27
-- Status: Accepted
+- Status: Superseded by DEC-80 on 2026-12-06
 - Owners: Dave Robertson / MarsScape
 - Applies to: art direction, commissioned assets, sprite loading, validation, gameplay rendering, and promotional production order
 
@@ -74,3 +74,33 @@ Bulk commissioning before the class canvases, anchors, footprints, state system,
 - `mars/art/reports/artist-test-approval.json`
 - `mars/art/reports/golden-approval.json`
 - Historical review: `https://github.com/DaveHomeAssist/mixmash/pull/8`
+
+## DEC-80: Approve art from in-game screenshots and retire the production gate
+
+- Date: 2026-12-06
+- Status: Accepted
+- Owners: Dave Robertson / MarsScape
+- Supersedes: DEC-79's art sign-off gate
+- Applies to: art direction, commissioned assets, validation, and the golden-scene review surface
+
+### Context
+
+DEC-79 blocked new art until a full sample set passed a renderer-native golden slice, a paid artist test, and seven in-game acceptance checks. That tooling grew far larger than the game, and only 8 of the 108 required files were ever made. Dave dropped the gate on 2026-12-06. MarsScape's next art is 3D (three.js and GLB models), so there will be no further 2D sprite production batch.
+
+PR #11, the DEC-79 paid-test candidate, merged on 2026-10-17. Merging it did not record human approval and does not keep the gate in force.
+
+### Decision
+
+1. The DEC-79 production gate is retired. No sample set, paid-test receipt, golden-scene ledger, contact sheet, or machine report blocks art.
+2. Art is AI-generated or procedural. Dave approves it from in-game screenshots.
+3. The next art target is 3D models, not a 2D sprite pipeline.
+4. Until that renderer lands, the current board keeps its procedural and code-owned fallback. A commissioned PNG that is already in the runtime index still draws. A missing sprite does not block play.
+5. The golden-scene review surface, asset validator, visual-regression gate, approval reports, and their CI checks are removed.
+
+The measured 2D render contract remains only so the current board keeps drawing. It is not a production gate for new art.
+
+### Consequences
+
+- Missing art warns in the console at most and falls through to the existing sprite or procedural drawing. The title card does not report cache counts.
+- Map labels show resources the player can use now. Skill-gated nodes, including the level 55 rare-earth seam and the level 75 iridium lode, stay off the map until that skill level is met. Unbuilt structures keep a hit target; their names stay in the Build tab and appear on hover or keyboard focus.
+- Historical DEC-79 files that described the gate are deleted. The eight existing runtime PNGs stay until the 3D renderer replaces this drawing path.

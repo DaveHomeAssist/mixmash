@@ -136,3 +136,9 @@ TODO:
 - Required exact manifest-scoped indexed-frame priming and receipt-bound cache census before approval; any missing or failed noncurrent frame now blocks coverage while the renderer continues through fallback.
 - Recomputed the manifest and complete runtime-index identity independently in the browser, so stale self-declared hashes, metadata-only drift, and stale asynchronous generation failures cannot earn approval credit.
 - Hardened export/source parsing with symlink containment, PNG chunk CRC/method and bounded-inflate checks, cumulative native-layer decode budgets, and bounded structural XML validation with adversarial Aseprite, PSD, and Krita fixtures.
+
+2026-12-06 (DEC-80 retires the art sign-off gate):
+- Dave dropped DEC-79. Art is AI-generated or procedural and approved from in-game screenshots. The next art target is 3D models, so no 2D sprite batch is planned.
+- Removed the golden-scene review surface, the asset validator, visual regression, approval reports, and the CI steps that enforced them. The current board still draws through the existing commissioned PNG, code-owned sprite, and procedural fallback chain.
+- The title card no longer prints cache counts. Map labels show only resources the player can use; unbuilt structure names stay off the map until hover or keyboard focus.
+- ROADMAP.md now records that PR #11 merged on 2026-10-17. The README no longer claims the live authority health check already returns `storageLayout`.

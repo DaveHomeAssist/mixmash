@@ -1,7 +1,7 @@
 {
   "name": "MixMash Studio",
   "short_name": "MixMash",
-  "description": "Play free browser games from MixMash Studio: DJ battles, colony survival, garden adventures, arcade soccer, strategy and venue management.",
+  "description": "Play free browser games from MixMash Studio: DJ battles, colony survival, garden adventures, arcade soccer and hockey, strategy and venue management.",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -44,6 +44,11 @@
       "description": "Arcade soccer"
     },
     {
+      "name": "Gritty’s Hockey Havoc",
+      "url": "/hockey-havoc/",
+      "description": "Arcade hockey"
+    },
+    {
       "name": "MarsScape",
       "url": "/mars/",
       "description": "Colony survival"
@@ -54,7 +59,7 @@
       "description": "Garden adventure"
     },
     {
-      "name": "Age of Dave",
+      "name": "EMPIRES",
       "url": "/empires/",
       "description": "Real-time strategy"
     }

@@ -103,7 +103,7 @@ ${table(['Group', 'Files', 'Size (KB)', 'Status'], [
     ['Board sprites (`sprites/`)', boardRows.length, kb(boardBytes), 'Stand-in'],
     ['Sprite library (`sprites/library/`)', libRows.length, kb(libBytes), 'Library, drawn by nothing'],
     ['Code-drawn elements (`board.js`)', M.CODE_DRAWN.length, '0', 'Drawn every frame'],
-    ['Sound', M.AUDIO.length, '0', M.AUDIO.length ? '' : 'None yet'],
+    ['Sound', M.AUDIO.filter(a => !a.procedural).length, '0', M.AUDIO.length ? 'Runtime-generated; see sound register' : 'None yet'],
   ])}
 
 ## 1. Board sprites
@@ -130,7 +130,7 @@ ${table(['Path', 'Kind', 'KB', 'Note'], otherRows)}
 
 ## 5. Sound
 
-${M.AUDIO.length ? table(['Id', 'File', 'Trigger'], M.AUDIO.map((a) => [a.id, a.file, a.trigger])) : 'None. The header\'s Mute All button belongs to the shared studio navigation; Front of House plays no sound.'}
+${M.AUDIO.length ? table(['Id', 'Source or file', 'Trigger'], M.AUDIO.map((a) => [a.id, a.file, a.trigger])) : 'None. The header\'s Mute All button belongs to the shared studio navigation; Front of House plays no sound.'}
 
 ## 6. Status key
 
@@ -159,7 +159,8 @@ const ACTION_NOTES = {
   assignEquipment: 'Assign an owned small PA in Build or return to rental; freezes at doors',
   enableResearch: 'Enable optional development after the first settled show; Sandbox starts learned',
   research: 'Start, pause, resume or cancel a project between bookings; exact career cash delta',
-  chooseDeal: 'Book an act on a deal; optional roomPolicy1 enables the shell rig and slope; festivalPolicy1 fixes sponsored Festival tickets; stagePolicy1 enables Festival accounts, seatingPolicy1 splits seat/lawn sales, runPolicy1 freezes held-night cancellation terms',
+  chooseDeal: 'Book an act on a deal; optional roomPolicy1 enables the shell rig and slope; festivalPolicy1 fixes sponsored Festival tickets; festivalPolicy2 books a Festival lineup day (closers plus day slots); stagePolicy1 enables Festival accounts, seatingPolicy1 splits seat/lawn sales, runPolicy1 freezes held-night cancellation terms',
+  draftLineup: 'Festival lineup booking: replace the day slots in Build or Promote; closers fixed, locks at doors',
   chooseSideAct: 'Select an eligible Festival side act in Book without charging or freezing its contract',
   chooseVenue: 'Switch room before booking; each room keeps its own layout',
   place: 'Place one object, checked against R-18',
@@ -185,6 +186,8 @@ const FAIL_EXPLAIN = {
   'problems[0].message': 'The first placement problem in the layout, from `validateLayout` (R-18)',
   "[...v.missing, ...v.problems.map((p) => p.message)].join('; ') || 'The venue has no capacity'":
     'Every missing requirement and placement problem, joined with "; " (R-18); "The venue has no capacity" if there are none',
+  "e instanceof TypeError ? e.message : 'Invalid Festival lineup draft'":
+    'The lineup rule the draft breaks, from `festival-lineup.mjs` (an open day slot, a Festival day act, each act once)',
 };
 
 // Every fail(state, …) call in a case: its argument (brackets balanced), the literal texts in it,
@@ -280,6 +283,7 @@ function transitionMatrix(actionIds) {
     enableResearch: {},
     research: { command: { kind: 'start', project: 'patch' } },
     chooseDeal: { deal: 'door' },
+    draftLineup: { slots: [] },
     chooseSideAct: { artistId: 'hollow-census' },
     chooseVenue: { venueId: 'lot' },
     place: { object: { type: 'restroom', x: 5, y: 10, rot: 0 } },
@@ -480,9 +484,10 @@ function stringsDoc() {
     if (!m) { problem(`game.js has no one-line helper ${name}`); return 'null'; }
     return m[1];
   };
-  const sandbox = { D };
+  const sandbox = { D, isTouch: () => false };
   vm.createContext(sandbox);
   vm.runInContext(`var money = ${helper('money')};`, sandbox);
+  vm.runInContext(`var tapWord = ${helper('tapWord')};`, sandbox);
   const sections = COPY_TABLES.map(([name, where]) => {
     const code = extractConst(src, name);
     if (!code) { problem(`game.js has no copy table ${name}`); return ''; }

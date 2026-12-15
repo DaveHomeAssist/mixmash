@@ -243,6 +243,8 @@ a:focus-visible {
   align-items: center;
   gap: 1rem;
   padding: 0.9rem 1rem;
+  /* Clear the fixed MixMash menu button (src/kit/nav.js) so it never covers the title. */
+  padding-left: calc(env(safe-area-inset-left, 0px) + 4rem);
   border-bottom: 1px solid var(--line-soft);
   background: linear-gradient(180deg, #2a1f18e8, #18120ee8);
 }
@@ -385,6 +387,48 @@ a:focus-visible {
   box-shadow: var(--shadow), inset 0 0 0 1px #ffffff0d;
 }
 
+.jezero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+.jezero-canvas[hidden] {
+  display: none !important;
+}
+
+.iso-viewport.is-3d {
+  background: #3a2418;
+}
+
+.iso-viewport.is-3d::before {
+  opacity: 0;
+}
+
+.iso-viewport.is-3d .view-reset,
+.iso-viewport.is-2d-choice .view-reset {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.map-a11y,
+.map-a11y-btn {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
 .iso-viewport::before {
   content: "";
   position: absolute;
@@ -435,6 +479,100 @@ a:focus-visible {
   display: none;
 }
 
+.colony-hud {
+  position: absolute;
+  z-index: 4;
+  left: 0.55rem;
+  right: 5.4rem;
+  top: 0.55rem;
+  display: grid;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.colony-hud[hidden] {
+  display: none;
+}
+
+.colony-stocks,
+.colony-actions,
+.colony-event {
+  pointer-events: auto;
+}
+
+.colony-stocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.7rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--line);
+  background: #1d1510e6;
+  color: var(--sand);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.colony-stocks b {
+  color: var(--paper);
+  font-weight: 700;
+}
+
+.colony-event {
+  margin: 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #e0a03a;
+  background: #3a2414ee;
+  color: #f0d7a4;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.colony-actions .job-row,
+.job-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.colony-actions button,
+.job-row button,
+.card button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 768px) {
+  .colony-hud {
+    left: 0.35rem;
+    right: 0.35rem;
+  }
+
+  .colony-stocks {
+    font-size: 0.64rem;
+  }
+}
+
+.crop-chip.is-on,
+.colony-actions button.is-on {
+  border-color: #8fbf62;
+  color: #e7f6d8;
+}
+
+.legacy-note {
+  margin: 0 0 0.7rem;
+  color: var(--sand-2);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.muted {
+  color: var(--sand-2);
+}
+
+.warn-line {
+  color: #f0d7a4;
+}
+
 .terrain-canvas {
   position: absolute;
   z-index: 0;
@@ -464,7 +602,8 @@ a:focus-visible {
 
 .map-piece {
   position: absolute;
-  z-index: 2;
+  /* Nearer tiles (larger x + y) draw lower on screen, so they stack on top. */
+  z-index: calc(2 + var(--depth, 0));
   width: 4.8rem;
   min-height: 4.1rem;
   padding: 0;
@@ -487,7 +626,18 @@ a:focus-visible {
 /* Dense clusters overlap labels; the piece you're on wins the stack. */
 .map-piece:hover,
 .map-piece:focus-visible {
-  z-index: 5;
+  z-index: 60;
+}
+
+/* Unbuilt structures stay clickable. Their names live in the Build tab and on
+   hover or keyboard focus, so seven ghost labels do not cover the basin. */
+.map-piece.building.ghost .label {
+  display: none;
+}
+
+.map-piece.building.ghost:hover .label,
+.map-piece.building.ghost:focus-visible .label {
+  display: block;
 }
 
 .map-piece .label {
@@ -601,6 +751,10 @@ a:focus-visible {
   z-index: 1;
 }
 
+.tabs .tab-log {
+  display: none;
+}
+
 .panel-body {
   flex: 1;
   min-height: 0;
@@ -631,7 +785,7 @@ a:focus-visible {
 
 .card button {
   width: 100%;
-  min-height: 2.5rem;
+  min-height: 44px;
   border-color: #8f6539;
   font-family: var(--mono);
   font-size: 0.74rem;
@@ -642,6 +796,17 @@ a:focus-visible {
 .footer-actions button:not(:disabled):hover,
 .primary-action:hover {
   filter: brightness(1.08);
+}
+
+/* The node the colonist is working: the label pulses until the action timer ends. */
+.map-piece.working .label {
+  border-color: var(--ochre);
+  animation: working-pulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes working-pulse {
+  from { box-shadow: 0 0 0 0 #e0a03a00; }
+  to { box-shadow: 0 0 0 3px #e0a03a66; }
 }
 
 .map-piece:hover .label {
@@ -844,12 +1009,20 @@ a:focus-visible {
   }
 
   .action-readout {
-    max-width: none;
-    width: 100%;
+    max-width: 60%;
+    margin-left: auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .world-panel {
-    padding: 0.75rem;
+    padding: 0.5rem;
+  }
+
+  .topbar {
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
   }
 
   .tabs button {
@@ -868,12 +1041,47 @@ a:focus-visible {
   .footer-actions button,
   .card button {
     width: 100%;
-    min-height: 2.75rem;
+    min-height: 44px;
   }
 
-  /* Shorter log so the stacked footer leaves room for the map row. */
+  /* Phones: the Mission Log footer moves behind a Log tab so the map keeps the
+     height. Opening Log swaps the panel body for the footer; nothing scrolls the page. */
+  .tabs .tab-log {
+    display: block;
+  }
+
+  .command-log {
+    display: none;
+  }
+
+  .app-shell.log-open .command-log {
+    display: grid;
+  }
+
+  .app-shell.log-open .panel-body {
+    display: none;
+  }
+
+  .app-shell.log-open .game-layout {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
   #eventLog {
-    max-height: 3.6rem;
+    max-height: 7rem;
+  }
+
+  .world-head {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-bottom: 0.4rem;
+  }
+
+  .world-head h2 {
+    font-size: 1.05rem;
+  }
+
+  .world-head .eyebrow {
+    display: none;
   }
 
   .inventory-grid {

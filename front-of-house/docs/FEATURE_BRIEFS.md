@@ -1012,3 +1012,142 @@ Player problem: stages and site equipment still use mixed old icons or a placeho
 ## Band and performer presentation (2026-10-18)
 
 Dave requested band and performer sprites after the equipment pass. The stage currently has no performing act. Add source-authored, camera-safe 3D performers with instruments, using the existing booking illustration palettes and lineup sizes. Show them only after the existing set-start event during the show phase; retain empty stages in Build and settlement. Festival's booked secondary act receives its own lineup. Motion follows the existing presentation clock and reduced-motion preference. Preserve picking, renderer recovery, rules, accounting and schema 2 saves. No new artist statistics or equipment ownership is introduced. Acceptance: all artist lineups, rotated stages, reduced motion, lifecycle disposal, immutable snapshots, exact save and settlement parity, desktop/mobile screenshots and existing release gates. Human art approval remains separate from automated checks.
+
+
+## Opening sequence approved October 19 2026
+
+Problem: first entry should establish the concert production fantasy before the game controls.
+Approved outcome: an 11 second empty-lot-to-show sequence with mechanical equipment arrivals, continuous camera reveal, crowd arrival, stage light payoff, stencil title and main menu. GSAP choreographs the existing renderer.
+
+Flow: ready scene → full first-visit intro (brief on return) → Continue when a save exists, otherwise New game. Replay and Skip are immediate keyboard/touch controls. New game preserves the existing confirmation flow for an existing career.
+
+Scope: independent presentation scene with existing Lot geometry, synthesized latch/switch, rolling equipment, clamps/cables, scanner and footstep cues, rising crowd texture, downbeat and a quiet tonal menu loop, responsive title controls, mute/theme controls, reduced-motion static reveal, graceful classic fallback, cleanup on entry to game. The soundcheck uses browser speech when available; the visual sequence is complete without it.
+
+Rules/data/save: no engine actions or schema changes from presentation. Only an intro-seen device preference is written. Retain existing saved game and external-tab synchronization.
+Dependencies: vendored pinned GSAP core, existing Three renderer and models; no third-party runtime request. ECP-1.0 revision 1.0 applies: existing FOH equipment IDs, dimensions, material ownership and gameplay effects remain owned by the current adapter; no producer changes or physical compatibility claims.
+Camera: existing setCamera supports continuous yaw/pitch/zoom; proposed reveal uses a bounded arc and pullback, preserving gameplay controls.
+Risks: autoplay restrictions require explicit sound activation; software WebGL and narrow devices need fallback and bounded frame work. Spoken soundcheck availability varies by browser.
+Acceptance: skip at every beat; replay/return/reduced-motion paths; immediate keyboard/touch controls; no page overflow at desktop/phone/ultrawide; live save bytes unchanged by intro and Continue; WebGL loss remains navigable; assets cached offline; CI, hosted runtime and human acceptance reported separately.
+
+## Balance workbench 2026-10-23
+
+Dave requested a workbench built on the existing simulator to compare beginner,
+cautious, growth, aggressive, profit and random legal policies before changing
+balance. Run the real deterministic engine without a browser. Enumerate public
+booking/layout/price/ad candidates, enforce actual opening affordability, expose
+only public forecasts to planners, and reveal incidents only at the response step.
+Compare matched development and held-out seed cohorts through all four earned
+venues. Report cash/profit distributions, progression, losses and recovery,
+policy versus financial stops, decision coverage, paired differences and replayable
+action traces with source digests. Findings are tuning hypotheses, not permission
+to change game values. Keep existing balance baselines and thresholds intact.
+
+The first slice is a command-line workbench producing JSON and Markdown reports
+and independently replayable examples. It uses representative authored layouts,
+one-night bookings, current room policies, and a bounded price/ad grid. Optional
+live services, equipment purchases, research, arbitrary placement optimization and
+held-night scheduling are excluded and named in reports. No runtime, rule, data,
+save, dependency or rendering changes. Acceptance: all six policies across all
+four venues where earned, hidden-outcome independence, deterministic replay,
+legal actions and exact cash accounting, correct summary denominators, strict CLI
+validation, reproducible bulk cohorts and unchanged legacy generated baselines.
+
+## Lot surroundings and dusk atmosphere — 2026-10-23
+
+Dave approved extending the ground beyond the fence with grass/gravel, a service
+road, loading area, trees and distant industrial silhouettes, plus a dusk gradient,
+horizon and restrained fog. The present flat grey exterior makes the venue float.
+The existing Lot camera, all presets and opening use the same static environment.
+The fence remains the playable boundary: scenery never enters picking, placement,
+navigation bounds, crowd, economy or saves. Club, Shell, Festival and classic
+fallback keep their established presentation. Use authored procedural low-poly
+geometry, shared textures and two static drawing batches, with no external assets or new dependency.
+Warm venue illumination contrasts with cool surroundings; no extra shadow maps.
+The decorative setting uses a fixed half-dimension, non-MSAA backdrop target and
+shares the actual3D camera. Native board/equipment/crowd/control resolution stays
+unchanged; static backdrops cache until view, size or palette changes.
+Acceptance: desktop/phone/ultrawide captures, all camera quadrants and eye-level
+presets show coherent surroundings; picking and reload preserve game state;
+reduced motion adds no environmental animation; resources dispose on teardown;
+existing renderer/player checks and unchanged performance limits pass.
+
+### Performance strategy FOH-PERF-01
+
+The implemented scene at8412699 passes both full functional CI routes and
+Horseshoes. The fourth paired run39919907393 is a valid rejection: empty phone
+CPU1.6ms exceeds1.4ms; empty ultrawide mean61.32ms exceeds50.25ms; crowded
+ultrawide CPU6.6ms exceeds6.3ms. All36 raw windows,21 source digests and the
+tested tree independently validate. Earlier three rejections remain retained.
+
+Bounded component probes did not produce a qualifying correction. Texture,
+compositor, native-drawing, shadow-receiver and vertex-shading experiments were
+restored and remain diagnostics only. Six short Intel HD630 hardware windows
+show about60fps; they are2second single-repeat isolated-renderer samples with
+11source digests bound to8412699. They do not qualify sustained hardware, the
+full HUD, a physical phone, human acceptance or a replacement baseline.
+
+Historical unanswered options (approval request retired under CT-DEC-40):
+
+- **A, recommended:** preserve CT-DEC-21's pinned baseline and timing limits;
+  continue optimization with the complete requested scenery. Further work may
+  require a larger rendering change instead of another material adjustment.
+- **B:** retain the current appearance and evaluate explicit recalibration,
+  backed by sustained native hardware evidence and a reviewed replacement
+  policy. Keep every previous rejection; this never counts as passing the
+  original gate or grants physical-device acceptance.
+
+Neither option authorizes removal of the requested scenery, hidden quality
+changes, benchmark-specific behavior, altered saves, other-room changes or
+public-launch promotion. Merge, deployment, hosted verification and the0.4.1tag
+remain open until the applicable gate is satisfied.
+
+CT-DEC-40 explicitly freezes the expanded scene at8412699 under delegated
+engineering authority. The18 sustained native windows are now audited; they
+remain hardware-specific. No human answer is inferred. Full paired normal and
+20ms fault proof under unchanged tolerances must qualify the replacement
+calibration before merge. All four original-baseline failures remain failures.
+
+2026-10-23 qualification: CI39933460388 at7b7233a passes full functional,
+normal comparison and valid20ms CPU-fault rejection. Independent audit verifies
+54raw windows,33source digests, fixtures/statistics and exact candidate/fault
+trees. Horseshoes39933468289 passes. Current delivery8a1f692 integrated via
+dbf0682 without Front of House source changes; combined-head CI and release
+remain pending. Old6ed comparisons remain failures; device/human proof separate.
+
+CT-DEC-40 second qualification: Gamerbot dispatch CI39987286316 re-qualified
+pin 8412699 against gh-pages bc63597 on 2026-10-23. Normal pair passed all six
+groups (2560x720-crowd frameP95 566.6/645.9 ms; 375x812-crowd cpuP95 4.2/5.9 ms);
+the 20 ms fault was rejected on cpuP95 in all six. First qualification remains
+CI39933460388 at 7b7233a.
+
+Scenery delivery verified on 2026-10-23: PR #183 source 29ad882 merged as
+bb87e31. Exact-head full functional/mobile, Horseshoes and independently audited
+paired checks pass. Pages and 48 served runtime/integration hashes verify.
+Live desktop, phone-sized and ultrawide captures, camera presets/quadrants,
+outside-fence picking and exact reload state pass. Thirteen original hosted
+suites plus the same-assertion hosted numbering adapter pass; the original
+local counter check also passes. Immutable front-of-house-v0.4.1 identifies
+the verified deployed merge. Broader device/human approval remains separate
+under CT-DEC-33.
+
+
+## Balance recovery controls, 2026-10-25
+
+Dave approved FOH-BAL-01 investigation A: compare adaptive beginner and earlier
+venue recovery on fresh matched seeds, then recommend Festival pacing targets.
+Player problem: a preferred kit can be unaffordable while legal alternatives
+exist, and highest-venue-only policies omit recovery at earned smaller rooms.
+Smallest slice: preserve six original policies and add beginner adaptive,
+beginner recovery, combined adaptive recovery, and random recovery controls.
+Adaptive keeps the preferred beginner plan when affordable; otherwise chooses
+the cheapest affordable grid opening, with the original cheapest response.
+Recovery tries the highest earned room first, then smaller earned rooms only
+when the current policy cannot select a plan. It never bypasses a refused
+Next show action. No injected funds, unlocks, future outcomes or rule changes.
+Freeze policies before fresh seeds 2001 through 2100, 80 development and 20 held
+out, maximum 60 signed shows. Analyze matched completion transitions, bounded
+stops, downshift episodes, cash recovery, Festival entry/completion and show
+quality. Acceptance: exact action replay, reload and ledger invariants; original
+six policies remain behaviorally identical; all economic/runtime sources stay
+byte-identical. Recommend targets as proposals only. No UI, save, balance,
+completion, equipment, service, research or dependency changes.

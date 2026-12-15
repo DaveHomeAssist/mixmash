@@ -34,6 +34,7 @@ export function defaultPrefs() {
     rooms: {},
     acts: {},
     incidents: {},
+    show: { speed: D.SHOW_CLOCK.defaultSpeed },
   };
 }
 
@@ -84,6 +85,7 @@ export function normalizePrefs(raw) {
       if (Object.keys(next).length) prefs.rooms[id] = next;
     }
   }
+  if (isObj(raw.show) && D.SHOW_CLOCK.speeds.includes(raw.show.speed)) prefs.show.speed = raw.show.speed;
   if (isObj(raw.acts)) {
     for (const [id, value] of Object.entries(raw.acts)) {
       if (!own(D.ARTISTS, id)) continue;
@@ -220,5 +222,12 @@ export function setSuggest(prefs, enabled) {
   const next = copyOf(prefs);
   next.suggest = !!enabled;
   if (!next.suggest) { next.acts = {}; next.incidents = {}; next.rooms = {}; }
+  return next;
+}
+
+// The show clock speed (0.5.0) is a device habit, kept here and never in the career save.
+export function setShowSpeed(prefs, speed) {
+  const next = copyOf(prefs);
+  if (D.SHOW_CLOCK.speeds.includes(speed)) next.show.speed = speed;
   return next;
 }

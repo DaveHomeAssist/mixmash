@@ -11,7 +11,7 @@
  * first successful fetch rather than force-installed.
  */
 
-const VERSION = 'v87';
+const VERSION = 'v111';
 const CACHE = `mixmash-${VERSION}`;
 
 const PRECACHE = [
@@ -19,15 +19,17 @@ const PRECACHE = [
   './index.html',
   './src/hub/style.css',
   './src/hub/app.js',
-  './assets/previews/mixmash.jpg',
-  './assets/previews/foh.jpg',
-  './assets/previews/pitch.jpg',
-  './assets/previews/mars.jpg',
-  './assets/previews/garden.jpg',
-  './assets/previews/empires.jpg',
+  './assets/previews/mixmash.webp',
+  './assets/previews/foh.webp',
+  './assets/previews/pitch.webp',
+  './assets/previews/hockey-havoc.webp',
+  './assets/previews/mars.webp',
+  './assets/previews/garden.webp',
+  './assets/previews/empires.webp',
   './assets/covers/mixmash.jpg',
   './assets/covers/foh.jpg',
   './assets/covers/pitch.jpg',
+  './assets/covers/hockey-havoc.jpg',
   './assets/covers/mars.jpg',
   './assets/covers/garden.jpg',
   './assets/covers/empires.jpg',
@@ -35,7 +37,9 @@ const PRECACHE = [
   './offline.html',
   './favicon.svg',
   './manifest.webmanifest',
+  './assets/last-game.js',
   './src/kit/nav.js',
+  './src/kit/pwa.js',
   './src/kit/save.js',
   './src/kit/input.js',
   './src/kit/lifecycle.js',
@@ -51,6 +55,11 @@ const PRECACHE = [
   './play/snapshot-data.js',
   './pitch/',
   './pitch/index.html',
+  './hockey-havoc/',
+  './hockey-havoc/index.html',
+  './hockey-havoc/tailwind.css',
+  './hockey-havoc/fonts/bungee-latin.woff2',
+  './hockey-havoc/fonts/inter-latin.woff2',
   './mars/',
   './mars/index.html',
   './mars/styles.css',
@@ -63,22 +72,19 @@ const PRECACHE = [
   './mars/assets/manifest.json',
   './mars/assets/mars-terrain.svg',
   './mars/assets/commissioned/index.json',
-  './mars/golden-scene.html',
-  './mars/golden-scene.css',
-  './mars/golden-scene.js',
-  './mars/art/golden-slice.json',
-  './mars/art/golden-scene.json',
-  './mars/art/reports/artist-test-approval.json',
-  './mars/art/reports/golden-approval.json',
   './garden/',
   './garden/index.html',
   './empires/',
   './empires/index.html',
   './empires/assets/shell.js',
+  './empires/assets/ui.js',
   './front-of-house/',
   './front-of-house/index.html',
   './front-of-house/styles.css',
   './front-of-house/game.js',
+  './front-of-house/opening.mjs',
+  './front-of-house/opening.css',
+  './front-of-house/vendor/gsap/gsap.min.js',
   './front-of-house/version.mjs',
   './front-of-house/advisory.mjs',
   './front-of-house/prefs.mjs',
@@ -124,6 +130,9 @@ const PRECACHE = [
   './front-of-house/guest-flow.mjs',
   './front-of-house/data.mjs',
   './front-of-house/controls.mjs',
+  './front-of-house/show-clock.mjs',
+  './front-of-house/show-timeline.mjs',
+  './front-of-house/festival-lineup.mjs',
   // The Front of House sprites (about 920 KB) are not precached: like other large
   // binaries they are cached on first use, so only players of that game fetch them.
 ];
@@ -163,11 +172,14 @@ self.addEventListener('fetch', (event) => {
       const response = await fetch(request);
       if (isCacheable(response)) {
         const cache = await caches.open(CACHE);
-        cache.put(request, response.clone());
+        const put = cache.put(request, response.clone());
+        event.waitUntil(put);
       }
       return response;
     } catch (error) {
-      const cached = await caches.match(request, { ignoreSearch: true });
+      // Only the current versioned cache: searching every cache can mix two deploys.
+      const cache = await caches.open(CACHE);
+      const cached = await cache.match(request, { ignoreSearch: true });
       if (cached) return cached;
       if (request.mode === 'navigate') {
         const offline = await caches.match('./offline.html');

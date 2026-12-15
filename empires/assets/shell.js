@@ -1,8 +1,37 @@
+var raisedPennants = 0;
+
 function setLoadProgress(fraction, label) {
-  var bar = document.getElementById('loadbar-fill');
   var text = document.getElementById('loadbar-label');
-  if (bar && fraction != null) bar.style.width = Math.round(fraction * 100) + '%';
-  if (text && label) text.textContent = label;
+  if (!text) return;
+  if (fraction == null) {
+    text.textContent = label;
+    return;
+  }
+
+  var progress = Math.min(1, Math.max(0, fraction));
+  var percent = Math.floor(progress * 100);
+  var count = Math.floor(progress * 7);
+  if (count !== raisedPennants) {
+    document.querySelectorAll('.load-pennants span').forEach(function (pennant, index) {
+      pennant.classList.toggle('is-raised', index < count);
+    });
+    raisedPennants = count;
+  }
+  text.textContent = label + ' · ' + percent + '%';
+  text.setAttribute('aria-valuenow', percent);
+  text.setAttribute('aria-valuetext', percent + '%');
+}
+
+function showLoadError(message) {
+  var overlay = document.getElementById('loading');
+  var error = document.getElementById('load-error');
+  if (overlay && overlay.style.display !== 'none' && error) {
+    document.getElementById('loadbar-label').hidden = true;
+    error.textContent = message;
+    error.hidden = false;
+  } else {
+    Module.setStatus(message);
+  }
 }
 
 function hideLoadingOverlay() {
@@ -13,14 +42,14 @@ function hideLoadingOverlay() {
 
 function showStartHint() {
   var hint = document.getElementById('start-hint');
-  if (hint) hint.style.display = 'flex';
+  // The design lobby (ui.js) has its own Start game button.
+  var bridge = document.documentElement.dataset.empiresShell === 'bridge';
+  if (hint && !bridge) hint.style.display = 'flex';
 
   // EM-102: once the canvas is live, surface the controls pill, and open the
   // guide itself on a player's first visit — before their first skirmish.
   var pill = document.getElementById('help-pill');
   if (pill) pill.classList.add('is-visible');
-  var order = document.getElementById('order-toggle');
-  if (order) order.classList.add('is-visible');
   if (window.__empiresShortcuts && !window.__empiresShortcuts.seen()) {
     window.__empiresShortcuts.open();
   }
@@ -131,12 +160,24 @@ var empiresArguments = (function () {
   return args;
 })();
 
+// Engine build identity (aoe2-clone commit). Appended as ?v= to the engine
+// side files so a cached .wasm/.data from an older build can never pair with a
+// newer .js (index.html loads aoe2-clone.js with the same query). The service
+// worker caches by full URL and falls back with ignoreSearch when offline.
+var EMPIRES_ENGINE_BUILD = '57335c7';
+
 var Module = {
   arguments: empiresArguments,
+  // Runs after main() has started the engine loop: apply the hidden-tab pause
+  // if the tab went to the background during load (setupVisibilityPause).
+  postRun: [function () {
+    if (window.__empiresVisibility) window.__empiresVisibility.sync();
+    if (typeof reassertTitle === 'function') reassertTitle();
+  }],
   canvas: document.getElementById('canvas'),
   // The glue resolves side files (aoe2-clone.data sprite package) against the
   // page URL; they live next to the script in ./assets/.
-  locateFile: function (path) { return './assets/' + path; },
+  locateFile: function (path) { return './assets/' + path + '?v=' + EMPIRES_ENGINE_BUILD; },
   print: function (text) { console.log(text); },
   printErr: function (text) { console.error(text); },
   setStatus: function (text) {
@@ -149,11 +190,15 @@ var Module = {
   // Emscripten's default wasm loader doesn't expose download progress; fetch
   // the binary ourselves (with a real byte counter) and hand the bytes back.
   instantiateWasm: function (imports, successCallback) {
-    fetch('./assets/aoe2-clone.wasm')
+    fetch('./assets/aoe2-clone.wasm?v=' + EMPIRES_ENGINE_BUILD)
       .then(function (response) {
-        var total = parseInt(response.headers.get('Content-Length') || '0', 10);
+        if (!response.ok) throw new Error('WebAssembly download returned HTTP ' + response.status);
+        // Fetch exposes decoded bytes while Content-Length may describe an
+        // encoded response. Only compare bytes measured in the same units.
+        var encoding = response.headers.get('Content-Encoding');
+        var total = !encoding || encoding === 'identity' ? Number(response.headers.get('Content-Length')) : 0;
         if (!response.body || !total) {
-          setLoadProgress(0.5, 'Loading EMPIRES...');
+          setLoadProgress(null, 'Loading Empires');
           return response.arrayBuffer();
         }
         var reader = response.body.getReader();
@@ -168,12 +213,12 @@ var Module = {
           }
           chunks.push(result.value);
           received += result.value.length;
-          setLoadProgress(received / total, 'Loading EMPIRES... ' + Math.round((received / total) * 100) + '%');
+          setLoadProgress(received / total, 'Loading Empires');
           return reader.read().then(pump);
         });
       })
       .then(function (buffer) {
-        setLoadProgress(1, 'Starting...');
+        setLoadProgress(1, 'Opening the lobby');
         return WebAssembly.instantiate(buffer, imports);
       })
       .then(function (output) {
@@ -181,14 +226,14 @@ var Module = {
       })
       .catch(function (err) {
         console.error('wasm instantiation failed', err);
-        Module.setStatus('Failed to load — check the browser console.');
+        showLoadError('Empires could not load. Reload the page to try again.');
       });
     return {}; // tells Emscripten we're handling instantiation asynchronously
   },
 };
 
 window.addEventListener('error', function () {
-  Module.setStatus('Something went wrong — check the browser console.');
+  showLoadError('Something went wrong. Reload the page to try again.');
 });
 
 // ---------------------------------------------------------------------------
@@ -253,10 +298,15 @@ function checkCapabilities() {
   if (!report.wasm) {
     problems.push('This browser has no WebAssembly support, which EMPIRES needs to run at all.');
   }
+  // The engine is linked with -sUSE_WEBGL2=1 and has no WebGL 1 fallback, so
+  // anything short of WebGL 2 cannot draw (bug pass 2026-11-25).
+  var blocking = !report.wasm;
   if (!report.webgl) {
+    blocking = true;
     problems.push('No WebGL context is available, so the game cannot draw. Hardware acceleration may be disabled.');
   } else if (report.webgl === 'webgl') {
-    problems.push('Only WebGL 1 is available. The game should still render, but expect lower performance.');
+    blocking = true;
+    problems.push('Only WebGL 1 is available, and EMPIRES needs WebGL 2, so the game cannot draw in this browser. Try a current Chrome, Edge, Firefox or Safari, or turn on hardware acceleration.');
   }
   if (report.wasm && !report.simd) {
     problems.push('WebAssembly SIMD is unavailable, so simulation-heavy moments may run slower.');
@@ -267,6 +317,11 @@ function checkCapabilities() {
   var dismiss = document.getElementById('capability-dismiss');
   if (problems.length && notice && detail) {
     detail.textContent = problems.join(' ');
+    if (blocking) {
+      var title = notice.querySelector('b');
+      if (title) title.textContent = 'Not supported in this browser';
+      if (dismiss) dismiss.textContent = 'Dismiss';
+    }
     notice.classList.add('is-visible');
     if (dismiss) {
       dismiss.addEventListener('click', function () { notice.classList.remove('is-visible'); });
@@ -393,11 +448,26 @@ function setupShortcutGuide() {
   var modal = document.getElementById('shortcuts');
   var pill = document.getElementById('help-pill');
   var closeBtn = document.getElementById('shortcuts-close');
-  var startBtn = document.getElementById('shortcuts-start');
-  if (!modal || !pill) return;
+  var ledger = document.getElementById('shortcuts-ledger');
+  if (!modal || !pill || !closeBtn || !ledger) return;
 
-  function open() { modal.classList.add('is-open'); }
-  function close() { modal.classList.remove('is-open'); }
+  var returnFocus;
+  function open() {
+    if (modal.classList.contains('is-open')) return;
+    returnFocus = document.activeElement;
+    modal.classList.add('is-open');
+    ledger.scrollTop = 0;
+    closeBtn.focus();
+  }
+  function close() {
+    modal.classList.remove('is-open');
+    // On the design screens (ui.js) focus goes back to the lobby or end
+    // screen, not to the canvas underneath.
+    var screenTarget = window.__empiresShell && window.__empiresShell.focusTarget
+      ? window.__empiresShell.focusTarget() : null;
+    var target = returnFocus === pill ? pill : (screenTarget || document.getElementById('canvas'));
+    if (target) target.focus();
+  }
 
   function markSeen() {
     try { localStorage.setItem(SHORTCUTS_SEEN_KEY, '1'); } catch (e) { /* private mode */ }
@@ -408,23 +478,36 @@ function setupShortcutGuide() {
   }
 
   pill.addEventListener('click', open);
-  if (closeBtn) closeBtn.addEventListener('click', function () { markSeen(); close(); });
-  if (startBtn) {
-    startBtn.addEventListener('click', function () {
-      markSeen();
-      close();
-      sendSpaceKey();
-      hideStartHint();
-    });
-  }
+  closeBtn.addEventListener('click', function () { markSeen(); close(); });
   modal.addEventListener('click', function (e) {
     if (e.target === modal) { markSeen(); close(); }
   });
-  window.addEventListener('keydown', function (e) {
-    if (e.code === 'Escape' && modal.classList.contains('is-open')) {
+  // While the guide is open, no key reaches the engine underneath: SDL treats
+  // Space as "start skirmish" in the lobby, so a Space press used to start the
+  // match behind the still-open dialog (bug pass 2026-11-25). Window capture
+  // runs before SDL's own listeners (this file loads before the glue). Default
+  // actions are kept for the dialog's own buttons so Tab/Enter/Space still
+  // work on them; Space elsewhere is also kept from scrolling the page.
+  function guardKeysWhileOpen(e) {
+    if (!modal.classList.contains('is-open')) return;
+    // Shell-level keys keep working over the guide (EM-103 F3 telemetry).
+    if (e.code === 'F3') return;
+    e.stopImmediatePropagation();
+    if (e.type === 'keydown' && e.code === 'Escape') {
       markSeen();
       close();
+      return;
     }
+    if (e.type === 'keydown' && e.code === 'Tab') {
+      e.preventDefault();
+      (document.activeElement === closeBtn ? ledger : closeBtn).focus();
+      return;
+    }
+    var onDialogControl = e.target && e.target.closest && e.target.closest('#shortcuts button, #shortcuts a');
+    if (e.code === 'Space' && !onDialogControl) e.preventDefault();
+  }
+  ['keydown', 'keyup', 'keypress'].forEach(function (type) {
+    window.addEventListener(type, guardKeysWhileOpen, true);
   });
 
   window.__empiresShortcuts = { open: open, close: close, seen: seen };
@@ -432,91 +515,36 @@ function setupShortcutGuide() {
 }
 
 // ---------------------------------------------------------------------------
-// Mobile phase 4: touch orders. SDL turns a tap into a left click, so touch
-// can select but never issue the right-click commands (move, attack, gather,
-// rally, cancel placement). While the Order switch is on, a tap on the canvas
-// is withheld from SDL and replayed as a right click at the same point; drags
-// and multi-finger touches are still swallowed so they cannot box-select by
-// accident. The engine itself is unchanged.
+// Touch input. The engine (aoe2-clone #30 and later) reads SDL finger events
+// itself: tap to select or command, one-finger drag to pan, pinch to zoom,
+// hold then drag to box select, and a tappable lobby. The shell used to add an
+// "Order" switch that withheld canvas touches and replayed taps as right
+// clicks; with native tap-to-command that only fought the engine for the same
+// touches (and swallowed multi-finger input while armed), so it is gone. The
+// shell adds no touch listeners: every finger reaches SDL unmodified, and
+// `touch-action: none` on the canvas keeps the browser from claiming pinch or
+// pan as page zoom/scroll.
 // ---------------------------------------------------------------------------
-function setupTouchOrders() {
-  var toggle = document.getElementById('order-toggle');
-  var canvas = document.getElementById('canvas');
-  if (!toggle || !canvas) return;
-
-  var armed = false;
-  var start = null;
-  var TAP_SLOP = 12;
-
-  function setArmed(value) {
-    armed = !!value;
-    toggle.setAttribute('aria-pressed', armed ? 'true' : 'false');
-    toggle.textContent = armed ? 'Order: on' : 'Order';
-  }
-
-  function rightClickAt(x, y) {
-    var base = { clientX: x, clientY: y, screenX: x, screenY: y, bubbles: true, cancelable: true, view: window };
-    canvas.dispatchEvent(new MouseEvent('mousemove', Object.assign({}, base, { button: 0, buttons: 0 })));
-    canvas.dispatchEvent(new MouseEvent('mousedown', Object.assign({}, base, { button: 2, buttons: 2 })));
-    canvas.dispatchEvent(new MouseEvent('mouseup', Object.assign({}, base, { button: 2, buttons: 0 })));
-  }
-
-  function withhold(e) {
-    if (!armed || e.target !== canvas) return false;
-    if (e.pointerType && e.pointerType !== 'touch') return false;
-    e.stopImmediatePropagation();
-    if (e.cancelable) e.preventDefault();
-    return true;
-  }
-
-  // Capture on window runs before SDL's listeners on the canvas.
-  window.addEventListener('touchstart', function (e) {
-    if (!withhold(e)) return;
-    var t = e.touches.length === 1 ? e.touches[0] : null;
-    start = t ? { id: t.identifier, x: t.clientX, y: t.clientY, moved: false } : null;
-  }, { capture: true, passive: false });
-  window.addEventListener('touchmove', function (e) {
-    if (!withhold(e) || !start) return;
-    for (var i = 0; i < e.touches.length; i++) {
-      var t = e.touches[i];
-      if (t.identifier === start.id && Math.hypot(t.clientX - start.x, t.clientY - start.y) > TAP_SLOP) start.moved = true;
-    }
-    if (e.touches.length > 1) start.moved = true;
-  }, { capture: true, passive: false });
-  window.addEventListener('touchend', function (e) {
-    if (!withhold(e)) return;
-    var s = start;
-    start = null;
-    if (!s || s.moved || e.touches.length) return;
-    for (var i = 0; i < e.changedTouches.length; i++) {
-      var t = e.changedTouches[i];
-      if (t.identifier === s.id) { rightClickAt(t.clientX, t.clientY); return; }
-    }
-  }, { capture: true, passive: false });
-  window.addEventListener('touchcancel', function (e) {
-    if (withhold(e)) start = null;
-  }, { capture: true, passive: false });
-  ['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(function (type) {
-    window.addEventListener(type, withhold, { capture: true });
-  });
-
-  toggle.addEventListener('click', function () {
-    setArmed(!armed);
-    // Hand the keyboard (and SDL's focus) back to the game, not the switch.
-    toggle.blur();
-    if (canvas.focus) canvas.focus();
-  });
-
-  setArmed(false);
-  window.__empiresTouch = {
-    armed: function () { return armed; },
-    setArmed: setArmed,
-  };
-}
 
 // SDL_CreateWindow("AoE2 Clone", ...) sets document.title on the web backend,
-// clobbering the page's own <title>; force it back after the app takes over.
-setTimeout(function () { document.title = 'EMPIRES — MixMash Studio'; }, 500);
+// clobbering the page's own <title>. A one-shot timer raced the engine start
+// (headless runs often ended on "AoE2 Clone"), so watch <head> and put the
+// page title back whenever anything changes it, and reassert once the engine
+// is running (Module.postRun). Idempotent: it only writes when the title
+// differs, so it cannot loop.
+var EMPIRES_TITLE = 'EMPIRES — MixMash Studio';
+function reassertTitle() {
+  if (document.title !== EMPIRES_TITLE) document.title = EMPIRES_TITLE;
+}
+(function guardTitle() {
+  reassertTitle();
+  if (typeof MutationObserver !== 'function') return;
+  var target = document.head || document.documentElement;
+  new MutationObserver(reassertTitle).observe(target, {
+    subtree: true, childList: true, characterData: true,
+  });
+  window.__empiresTitle = { title: EMPIRES_TITLE, reassert: reassertTitle };
+})();
 
 // The lobby is keyboard-only (SPACE starts a local skirmish) with no
 // clickable DOM button, which isn't discoverable on the web. Give people an
@@ -527,7 +555,7 @@ setTimeout(function () { document.title = 'EMPIRES — MixMash Studio'; }, 500);
 // windows) and resume when it comes back.
 function setupVisibilityPause() {
   var paused = false;
-  document.addEventListener('visibilitychange', function () {
+  function sync() {
     var M = window.Module;
     if (!M || typeof M.pauseMainLoop !== 'function') return;
     if (document.hidden && !paused) {
@@ -537,16 +565,58 @@ function setupVisibilityPause() {
       M.resumeMainLoop();
       paused = false;
     }
+  }
+  document.addEventListener('visibilitychange', sync);
+  // A tab hidden while the wasm/data is still downloading never saw a usable
+  // visibilitychange, so the main loop would start (and run) in the
+  // background. Module.postRun (below) calls sync() once main() has installed
+  // the loop.
+  window.__empiresVisibility = { paused: function () { return paused; }, sync: sync };
+}
+
+// The shell starts in light mode. Keep a choice independently of game saves.
+function setupShellTheme() {
+  var toggle = document.getElementById('empires-theme');
+  if (!toggle) return;
+  var key = 'empires.shellTheme.v1';
+  var dark = false;
+  try { dark = localStorage.getItem(key) === 'dark'; } catch (e) { /* private mode */ }
+
+  function render() {
+    document.documentElement.dataset.empiresTheme = dark ? 'dark' : 'light';
+    toggle.textContent = dark ? 'Light mode' : 'Dark mode';
+  }
+  toggle.addEventListener('click', function () {
+    dark = !dark;
+    render();
+    try { localStorage.setItem(key, dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
   });
-  window.__empiresVisibility = { paused: function () { return paused; } };
+  render();
+}
+
+// Touch devices should see "Tap to start" on the lobby start banner.
+// pointer: coarse is the primary signal; ontouchstart alone is true in
+// desktop Chrome, so it only counts together with maxTouchPoints.
+function isTouchPrimary() {
+  try {
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+  } catch (e) { /* ignore */ }
+  return ('ontouchstart' in window) && ((navigator.maxTouchPoints || 0) > 0);
+}
+
+function applyStartHintLabel() {
+  var hint = document.getElementById('start-hint');
+  var button = hint && hint.querySelector('button');
+  if (button && isTouchPrimary()) button.textContent = 'Tap to start';
 }
 
 window.addEventListener('DOMContentLoaded', function () {
   checkCapabilities();
+  setupShellTheme();
   setupVisibilityPause();
   setupTelemetry();
   setupShortcutGuide();
-  setupTouchOrders();
+  applyStartHintLabel();
 
   var hint = document.getElementById('start-hint');
   if (!hint) return;
@@ -556,7 +626,10 @@ window.addEventListener('DOMContentLoaded', function () {
   });
   var canvas = document.getElementById('canvas');
   if (canvas) canvas.addEventListener('mousedown', hideStartHint, { once: true });
+  // SDL cancels the touch default, so a phone tap never produces a mousedown;
+  // pointerdown still fires. Passive and observe-only: the touch reaches SDL.
+  if (canvas) canvas.addEventListener('pointerdown', hideStartHint, { once: true, passive: true });
   window.addEventListener('keydown', function (e) {
-    if (e.code === 'Space') hideStartHint();
-  }, { once: true });
+    if (e.code === 'Space' && e.target === canvas) hideStartHint();
+  });
 });

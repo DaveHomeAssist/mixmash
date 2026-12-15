@@ -6,6 +6,10 @@
 
 The phases from the first document to the last career tier. Each phase ships as its own pull request, merges only when CI is green, and ends at its **Done when** line. The career tiers come from [CT-DEC-09](docs/DECISIONS.md#ct-dec-09-career-tier-ladder); what each tier contains is in [GDD section 5](docs/GDD.md#5-progression).
 
+## Festival track (B1 shipped in 0.7.0)
+
+Dave asked on Dec 1 for the festival now, so B1 of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38) ships before A2 to A7: Split Acre runs a 12:00 to 23:00 day and the player drafts the lineup (CT-DEC-49, with CT-DEC-46 A and CT-DEC-47 A provisional). Next on this track: B2 weekend editions (2 or 3 days, overnight carry-over, save schema 3), B3 camping and vendors, B4 site scale and the spin-off decision, B5 festival brand career. Track A (A2 live services by default through A7 retune) continues in parallel; FOH-BAL-02 pacing is measured at A7 with lineup play included.
+
 ## Current planning choices
 
 The [decision packet](docs/DECISION_PACKET.md) separates shipped controls from remaining choices. [Feature briefs](docs/FEATURE_BRIEFS.md) scope the continuous camera, dimensional venues, crowd services, live staffing, ownership, research, Select mode and the subsequently accepted site overview. The expansion sequence is accepted in [CT-DEC-14](docs/DECISIONS.md#ct-dec-14-expansion-sequence): 3D Lot prototype first, then live operations. D3–D5 are also accepted A in CT-DEC-15 through CT-DEC-17. D2 B (more realistic 3D) is accepted in CT-DEC-18. D6–D11 are settled A under CT-DEC-19. Dave subsequently authorized execution of every remaining phase; the table below is the active execution sequence. Earlier shipped milestones retain their evidence and release gates.

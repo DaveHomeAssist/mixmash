@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex" />
   <link rel="canonical" href="https://mixmash.games/front-of-house/" />
   <meta name="theme-color" content="#0e1117" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MixMash Studio" />
   <meta property="og:title" content="Front of House: Lot Night" />
@@ -23,8 +23,10 @@
   <link rel="modulepreload" href="./board.js" />
   <link rel="modulepreload" href="./controls.mjs" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./opening.css" />
   <script src="/src/kit/pwa.js" defer></script>
   <script src="/assets/last-game.js" data-game="front-of-house" defer></script>
+  <script src="/assets/analytics.js" defer></script>
 </head>
 <body data-phase="loading">
   <a class="skip-link" href="#panel">Skip to the controls</a>
@@ -46,7 +48,7 @@
       <button type="button" id="zoom-fit" aria-label="Fit the whole lot (0)">Fit</button>
       <button type="button" id="zoom-in" aria-label="Zoom in (plus)">+</button>
       <button type="button" id="turn-view" aria-label="Turn the view (Q)" title="Turn the view (Q)">&#8635;</button>
-      <button type="button" id="renderer-btn" class="renderer-btn" aria-pressed="false" aria-label="Try the 3D preview">3D</button>
+      <button type="button" id="renderer-btn" class="renderer-btn" data-mode="2d" aria-pressed="false" aria-label="3D view" title="Showing the classic 2D view. Click for the 3D view."><span class="renderer-seg" data-seg="2d" data-on>2D</span><span class="renderer-seg" data-seg="3d">3D</span></button>
     </div>
     <dl class="meters">
       <div><dt>Cash</dt><dd id="meter-cash">—</dd></div>
@@ -68,10 +70,13 @@
       <p id="board-status" class="board-status" aria-live="polite"></p>
     </section>
 
-    <section id="panel" class="panel" tabindex="-1" aria-label="Controls">
+    <!-- The boot note sits outside #panel: on phones the panel stays out of layout until the
+         first phase renders, so its sheet appears once instead of jumping (CLS, 0.4.9). -->
+    <div class="boot" id="boot" aria-live="polite">
       <noscript><p class="notice">Front of House needs JavaScript to run. Everything else on mixmash.games works without it.</p></noscript>
       <p class="notice" id="boot-note">Loading the lot…</p>
-    </section>
+    </div>
+    <section id="panel" class="panel" tabindex="-1" aria-label="Controls"></section>
   </main>
 
   <div id="sheet-controls" class="sheet-controls" role="group" aria-label="Controls sheet" hidden>
@@ -93,13 +98,37 @@
 
   <div id="menu" class="menu" role="region" aria-label="Menu" hidden>
     <div id="menu-art" class="menu-art" aria-hidden="true"></div>
+    <details id="save-menu" class="savebar">
+      <summary>Save and load</summary>
+      <div class="save-body">
+        <p>The game saves itself in this browser after every step. A save file or save code moves it to another browser.</p>
+        <div class="row">
+          <button type="button" data-save="download">Download save file</button>
+          <label class="button" for="save-file">Load a save file</label>
+          <input type="file" id="save-file" class="sr-only" accept=".txt,.json,text/plain,application/json" />
+        </div>
+        <div class="row">
+          <button type="button" data-save="export">Show my save code</button>
+          <button type="button" data-save="new" class="danger">Start a new game</button>
+          <button type="button" data-save="forget-prefs" id="forget-prefs">Forget suggestions &amp; view settings</button>
+        </div>
+        <label for="save-code">Save code</label>
+        <textarea id="save-code" rows="3" spellcheck="false" autocomplete="off"></textarea>
+        <div class="row">
+          <button type="button" data-save="import">Load this code</button>
+        </div>
+        <p id="save-status" class="save-status" aria-live="polite"></p>
+      </div>
+    </details>
     <button type="button" data-act="advisory-open">Advisory desk</button>
+    <button type="button" id="intro-replay">Replay intro</button>
     <button type="button" data-act="camera-open">Camera &amp; 3D preview</button>
     <button type="button" data-act="development">Development</button>
     <button type="button" data-act="equipment-open">Equipment</button>
     <button type="button" data-act="site-equipment-open">Stage & site equipment</button>
     <button type="button" data-act="seating-open" id="seating-menu" hidden>Seats and lawn</button>
     <button type="button" data-act="stages-open" id="stages-menu" hidden>Stage accounts</button>
+    <button type="button" data-act="lineup-open" id="lineup-menu" hidden>Festival lineup</button>
     <button type="button" data-act="held-run-open" id="held-run-menu" hidden>Held nights</button>
     <button type="button" data-act="ticketing-open" id="ticketing-menu" hidden>Ticketing</button>
     <button type="button" id="theme-toggle" aria-pressed="false">Dark controls</button>
@@ -119,8 +148,8 @@
       <p class="hint" id="mode-note"></p>
     </section>
     <section class="menu-keys" aria-labelledby="keys-title">
-      <h2 id="keys-title">Keys and mouse</h2>
-      <p id="board-help" class="board-help">The lot is 24 by 16 tiles. The mouse wheel zooms. To move a zoomed view, hold Space and drag, or drag with the middle or right button (outside Build a plain drag does too); a right click without a drag removes an object. The 3D button beside the camera controls switches views. The props stay painted for the original camera. In Build, click a tile to place the chosen object, or focus the board and use the keys below.</p>
+      <h2 id="keys-title">Keys, mouse and controller</h2>
+      <p id="board-help" class="board-help">The lot is 24 by 16 tiles. The mouse wheel zooms. To move a zoomed view, hold Space and drag, or drag with the middle or right button (outside Build a plain drag does too); a right click without a drag removes an object. The 2D/3D switch beside the camera controls changes views; the lit half is the view on screen. The props stay painted for the original camera. In Build, click a tile to place the chosen object, or focus the board and use the keys below.</p>
       <h3 class="eyebrow keys-head">Anywhere</h3>
       <dl class="keys" id="board-keys-any">
         <div data-binding="turn-view"><dt>Q</dt><dd>Turn the view a quarter</dd></div>
@@ -137,34 +166,42 @@
         <div data-binding="place"><dt>Enter or Space</dt><dd>Place an object or inspect in Select</dd></div>
         <div data-binding="remove"><dt>Delete</dt><dd>Remove the object under the cursor</dd></div>
         <div data-binding="rotate"><dt>R</dt><dd>Rotate the next object</dd></div>
-        <div data-binding="bulldoze"><dt>B</dt><dd>Bulldozer on or off</dd></div>
+        <div data-binding="bulldoze"><dt>B</dt><dd>Remove tool on or off</dd></div>
         <div data-binding="pick-tool"><dt>1 to 9, T, D, V, U, A, W</dt><dd>Pick an object, in the order of the tiles</dd></div>
         <div data-binding="undo"><dt>Ctrl+Z or ⌘Z</dt><dd>Undo the last change to the layout</dd></div>
         <div data-binding="redo"><dt>Ctrl+Shift+Z, Ctrl+Y or ⌘⇧Z</dt><dd>Redo a change you undid</dd></div>
       </dl>
+      <h3 class="eyebrow keys-head">In a show</h3>
+      <dl class="keys" id="board-keys-show">
+        <div data-binding="show-pause"><dt>Space</dt><dd>Pause or play the show</dd></div>
+        <div data-binding="show-slower"><dt>[</dt><dd>Slower (1×, 2×, 4×)</dd></div>
+        <div data-binding="show-faster"><dt>]</dt><dd>Faster (1×, 2×, 4×)</dd></div>
+        <div data-binding="show-next"><dt>N</dt><dd>Skip to the next decision, or to curfew after the answer</dd></div>
+      </dl>
+      <h3 class="eyebrow keys-head" id="pad-head">Controller</h3>
+      <p class="hint pad-note" id="pad-status">Connect a controller and press any button. Standard layout (Xbox names; on PlayStation A is ✕, B is ○, X is □, Y is △).</p>
+      <dl class="keys" id="board-keys-pad">
+        <div data-pad="pad-confirm"><dt>A</dt><dd>Press the focused button; on the board in Build, place or inspect</dd></div>
+        <div data-pad="pad-back"><dt>B</dt><dd>Close a window/menu, or cancel the Build tool</dd></div>
+        <div data-pad="pad-rotate"><dt>X</dt><dd>Rotate the next object; in a show, pause or play</dd></div>
+        <div data-pad="pad-bulldoze"><dt>Y</dt><dd>Bulldozer on or off; in a show, skip to the next decision</dd></div>
+        <div data-pad="pad-move"><dt>D-pad or left stick</dt><dd>Move between controls; on the board in Build, move the cursor</dd></div>
+        <div data-pad="pad-prev"><dt>LB</dt><dd>Previous control</dd></div>
+        <div data-pad="pad-next"><dt>RB</dt><dd>Next control</dd></div>
+        <div data-pad="pad-zoom-out"><dt>LT</dt><dd>Zoom out</dd></div>
+        <div data-pad="pad-zoom-in"><dt>RT</dt><dd>Zoom in</dd></div>
+        <div data-pad="pad-fit"><dt>View / Back</dt><dd>Show the whole lot</dd></div>
+        <div data-pad="pad-menu"><dt>Menu / Start</dt><dd>Open or close the menu</dd></div>
+        <div data-pad="pad-board"><dt>Left stick press</dt><dd>Go to the lot (focus the board)</dd></div>
+        <div data-pad="pad-turn"><dt>Right stick press</dt><dd>Turn the view a quarter</dd></div>
+      </dl>
     </section>
-    <details id="save-menu" class="savebar">
-      <summary>Save and load</summary>
-      <div class="save-body">
-        <p>The game saves itself in this browser after every step. A save code moves it to another browser.</p>
-        <div class="row">
-          <button type="button" data-save="export">Show my save code</button>
-          <button type="button" data-save="new" class="danger">Start a new game</button>
-          <button type="button" data-save="forget-prefs" id="forget-prefs">Forget suggestions &amp; view settings</button>
-        </div>
-        <label for="save-code">Save code</label>
-        <textarea id="save-code" rows="3" spellcheck="false" autocomplete="off"></textarea>
-        <div class="row">
-          <button type="button" data-save="import">Load this code</button>
-        </div>
-        <p id="save-status" class="save-status" aria-live="polite"></p>
-      </div>
-    </details>
-    <p class="credit">MixMash Studio · <span id="game-version"></span> · <a href="./docs/RELEASE_NOTES.md">Release notes</a> · <a href="../">All games</a></p>
+    <p class="credit">MixMash Studio · <span id="game-version"></span> · <a href="./docs/RELEASE_NOTES.md">Release notes</a> · <a href="https://mixmash.games/privacy/" id="privacy-link">Privacy</a> · <a href="../">All games</a></p>
   </div>
 
   <script src="../src/kit/nav.js" data-nav-collapse="off"></script>
   <script src="../src/kit/save.js"></script>
+  <script src="./vendor/gsap/gsap.min.js"></script>
   <script type="module" src="./game.js"></script>
 </body>
 </html>

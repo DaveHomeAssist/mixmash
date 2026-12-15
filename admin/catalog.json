@@ -118,7 +118,7 @@
       "kind": "Mars colony skiller",
       "lifecycle": "Live + API",
       "route": "/mars/",
-      "summary": "An isometric canvas client over a server-authoritative engine: Vercel functions with private Blob storage in production, Node and SQLite locally, and a signed offline mode. The DEC-79 pipeline gates commissioned art behind machine reports and a human receipt. It has diverged from the private marsscape repository; never copy one over the other.",
+      "summary": "An isometric canvas client over a server-authoritative engine: Vercel functions with private Blob storage in production, Node and SQLite locally, and a signed offline mode. DEC-80 retires the DEC-79 art sign-off gate; art is approved from in-game screenshots and the next target is 3D. It has diverged from the private marsscape repository; never copy one over the other.",
       "pinned": [
         "mars/README.md",
         "mars/docs/DECISIONS.md",
@@ -128,7 +128,6 @@
       "statusSources": [
         "mars/progress.md",
         "mars/docs/ART_ROADMAP.md",
-        "mars/art/reports/art-validation.json",
         "mars/parity/LEDGER.md"
       ],
       "references": [
@@ -138,13 +137,6 @@
           "label": "Play MarsScape",
           "url": "/mars/",
           "kind": "live route"
-        },
-        {
-          "private": false,
-          "note": null,
-          "label": "Golden scene review",
-          "url": "/mars/golden-scene.html",
-          "kind": "review surface"
         },
         {
           "private": false,
@@ -163,7 +155,7 @@
         {
           "private": false,
           "note": null,
-          "label": "PR #11: DEC-79 paid-test candidate",
+          "label": "PR #11: DEC-79 paid-test candidate, merged 2026-10-17",
           "url": "https://github.com/DaveHomeAssist/mixmash/pull/11",
           "kind": "pull request"
         },
@@ -176,34 +168,6 @@
         }
       ],
       "commands": [
-        {
-          "name": "npm run art:index",
-          "description": "Regenerate the commissioned-art runtime index from valid present frames."
-        },
-        {
-          "name": "npm run art:validate",
-          "description": "Validate DEC-79 assets and verify the runtime index and strict-report parity."
-        },
-        {
-          "name": "npm run art:report",
-          "description": "Refresh the normal, paid-test and full-golden machine reports."
-        },
-        {
-          "name": "npm run art:contact-sheet",
-          "description": "Regenerate the golden contact sheet. CI fails on drift."
-        },
-        {
-          "name": "npm run art:visual",
-          "description": "Capture game, fallback, contract, contact-sheet and golden-scene visual evidence."
-        },
-        {
-          "name": "npm run art:approve",
-          "description": "Strict paid-test machine gate: four assets, eight PNG exports, four layered sources."
-        },
-        {
-          "name": "npm run art:approve:golden",
-          "description": "Full-golden machine gate: 26 assets and 108 exports. Records no human approval."
-        },
         {
           "name": "npm run start:mars",
           "description": "Run the authority server locally with SQLite at http://localhost:8787/mars/."
@@ -310,6 +274,14 @@
         {
           "name": "npm run sim:front-of-house-career",
           "description": "Regenerate the four-room career report; verify earned unlocks, cash, receipts and exact save/reload pairs."
+        },
+        {
+          "name": "npm run sim:front-of-house-workbench",
+          "description": "Compare six observable-state policies on matched seeds; write outcome reports and exact replay traces without changing game balance."
+        },
+        {
+          "name": "npm run test:front-of-house-workbench",
+          "description": "Verify policy determinism, hidden-outcome independence, legal replay and honest cohort statistics."
         }
       ]
     },
@@ -349,6 +321,32 @@
           "description": "Local and solo matches, audio output/mute, replay state preservation, AI cancellation, keyboard, emulated touch, stable physics and return links."
         }
       ]
+    },
+    {
+      "id": "hockey-havoc",
+      "name": "Gritty’s Hockey Havoc",
+      "kind": "Arcade hockey platformer",
+      "lifecycle": "Early playable",
+      "route": "/hockey-havoc/",
+      "summary": "A single-file canvas platformer: skate three periods, collect hot dogs and puck crates, slapshot or slide-check Zambonis and rival goalies, and score to reach the next faceoff. Fixed 60 Hz simulation, keyboard and touch. Listed on the hub and indexed since 2026-11-23.",
+      "pinned": [
+        "hockey-havoc/README.md",
+        "hockey-havoc/index.html",
+        "test/hockey-havoc-physics.test.mjs"
+      ],
+      "statusSources": [
+        "hockey-havoc/README.md"
+      ],
+      "references": [
+        {
+          "private": false,
+          "note": "Hub card, sitemap and share card.",
+          "label": "Play Gritty’s Hockey Havoc",
+          "url": "/hockey-havoc/",
+          "kind": "live route"
+        }
+      ],
+      "commands": []
     },
     {
       "id": "pitch",
@@ -626,7 +624,7 @@
         },
         {
           "name": "npm run smoke:mobile",
-          "description": "node test/mobile-touch-smoke.mjs"
+          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs"
         },
         {
           "name": "npm run smoke:catalog",
@@ -639,6 +637,10 @@
         {
           "name": "npm run smoke:admin",
           "description": "This admin index: no page scroll at six widths, themes, keyboard tabs, search, filters and privacy."
+        },
+        {
+          "name": "npm run smoke:report",
+          "description": "node test/report-smoke.mjs"
         },
         {
           "name": "npm run vercel-build",
@@ -813,16 +815,6 @@
       "open": null
     },
     {
-      "path": "assets/previews/mixmash.jpg",
-      "project": "mixmash",
-      "category": "art",
-      "kind": "JPG",
-      "title": "mixmash.jpg",
-      "description": "MIXMASH gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/mixmash.jpg",
-      "open": "/assets/previews/mixmash.jpg"
-    },
-    {
       "path": "test/combat-inline-parity.test.mjs",
       "project": "mixmash",
       "category": "tests",
@@ -973,16 +965,6 @@
       "open": "/mars/art-spec.html"
     },
     {
-      "path": "mars/golden-scene.html",
-      "project": "mars",
-      "category": "surface",
-      "kind": "HTML",
-      "title": "MarsScape Golden Scene Review",
-      "description": "Review the MarsScape DEC-79 golden scene, commissioned assets, renderer fallbacks, animation, and performance at normal gameplay zoom.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/golden-scene.html",
-      "open": "/mars/golden-scene.html"
-    },
-    {
       "path": "mars/index.html",
       "project": "mars",
       "category": "surface",
@@ -998,7 +980,7 @@
       "category": "docs",
       "kind": "MD",
       "title": "MarsScape Renderer and Asset Audit",
-      "description": "Audit of every runtime sprite map and renderer surface, classifying each as fallback, reference or production art against the DEC-79 gates.",
+      "description": "Historical 2026-08-27 audit of runtime sprite maps. DEC-80 retired the gate these classifications enforced.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/ART_AUDIT.md",
       "open": null
     },
@@ -1008,8 +990,28 @@
       "category": "docs",
       "kind": "MD",
       "title": "MarsScape Art Bible",
-      "description": "The MarsScape art bible: renderer-native isometric pixel art, palette, lighting, states, animation and export rules, bound to the render contract.",
+      "description": "Historical art bible for the 2D board. DEC-80 retired its production gate; the next art target is 3D.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/ART_DIRECTION.md",
+      "open": null
+    },
+    {
+      "path": "mars/docs/JEZERO_3D.md",
+      "project": "mars",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Jezero 3D slice",
+      "description": "The play loop on this scene is the greenhouse and settlement game in JEZERO_LOOP.md. This file is the crater scene.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/JEZERO_3D.md",
+      "open": null
+    },
+    {
+      "path": "mars/docs/JEZERO_LOOP.md",
+      "project": "mars",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Jezero loop",
+      "description": "Player-facing record for the first playable Garden OS × empire loop in Jezero Crater. The crater scene is JEZERO_3D.md. This file is the loop. It is not a new art ruling.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/JEZERO_LOOP.md",
       "open": null
     },
     {
@@ -1018,7 +1020,7 @@
       "category": "docs",
       "kind": "MD",
       "title": "MarsScape — Colonist's Manual",
-      "description": "One astronaut, one basin, ten skills, levels 1–99 on the real RuneScape XP curve. Gather, smelt, craft, build, survive the Great Storm.",
+      "description": "Jezero, the default 3D game, is the greenhouse and settlement loop in JEZERO_LOOP.md. Land, plant, assign the crew, survive the dust, and reach Settlement. The rest of this manual is the legacy gather board at ?view=2d.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/docs/MANUAL.md",
       "open": null
     },
@@ -1068,49 +1070,9 @@
       "category": "planning",
       "kind": "MD",
       "title": "MarsScape progress log",
-      "description": "Session log for the authority rebuild, audits, the render contract and the DEC-79 art pipeline.",
+      "description": "Session log for the authority rebuild, audits, the render contract, and DEC-80 retiring the art sign-off gate.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/progress.md",
       "open": null
-    },
-    {
-      "path": "mars/art/reports/art-validation.json",
-      "project": "mars",
-      "category": "evidence",
-      "kind": "JSON",
-      "title": "art-validation.json",
-      "description": "Strict machine report for the current commissioned-art state. CI fails if it drifts.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/reports/art-validation.json",
-      "open": null
-    },
-    {
-      "path": "mars/art/reports/artist-test-approval.json",
-      "project": "mars",
-      "category": "evidence",
-      "kind": "JSON",
-      "title": "artist-test-approval.json",
-      "description": "Fail-closed paid-test approval report (four assets, eight exports). CI fails if it drifts.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/reports/artist-test-approval.json",
-      "open": null
-    },
-    {
-      "path": "mars/art/reports/golden-approval.json",
-      "project": "mars",
-      "category": "evidence",
-      "kind": "JSON",
-      "title": "golden-approval.json",
-      "description": "Fail-closed full-golden approval report (26 assets, 108 exports). CI fails if it drifts.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/reports/golden-approval.json",
-      "open": null
-    },
-    {
-      "path": "mars/art/reports/golden-contact-sheet.html",
-      "project": "mars",
-      "category": "evidence",
-      "kind": "HTML",
-      "title": "MarsScape DEC-79 Golden Contact Sheet",
-      "description": "Generated contact sheet of every golden-slice asset slot. CI fails if it drifts.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/reports/golden-contact-sheet.html",
-      "open": "/mars/art/reports/golden-contact-sheet.html"
     },
     {
       "path": "mars/docs/BALANCE_BASELINE.md",
@@ -1173,42 +1135,12 @@
       "open": null
     },
     {
-      "path": "assets/previews/mars.jpg",
-      "project": "mars",
-      "category": "art",
-      "kind": "JPG",
-      "title": "mars.jpg",
-      "description": "MarsScape gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/mars.jpg",
-      "open": "/assets/previews/mars.jpg"
-    },
-    {
-      "path": "mars/art/golden-scene.json",
-      "project": "mars",
-      "category": "art",
-      "kind": "JSON",
-      "title": "golden-scene.json",
-      "description": "The eight-beat golden-scene review script: terrain, beats and review checks.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/golden-scene.json",
-      "open": null
-    },
-    {
-      "path": "mars/art/golden-slice.json",
-      "project": "mars",
-      "category": "art",
-      "kind": "JSON",
-      "title": "golden-slice.json",
-      "description": "DEC-79 golden-slice asset list, lighting profiles and export and source roots.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/golden-slice.json",
-      "open": null
-    },
-    {
       "path": "mars/assets/commissioned/index.json",
       "project": "mars",
       "category": "art",
       "kind": "JSON",
       "title": "index.json",
-      "description": "Generated runtime index of valid commissioned PNGs (art:index). The client loads commissioned art only through this file.",
+      "description": "Runtime index of commissioned PNGs already on disk. The current board draws these and falls back when a sprite is missing. DEC-80 retired the generator that used to rebuild it.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/index.json",
       "open": null
     },
@@ -1218,7 +1150,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "astronaut__active__f01.png",
-      "description": "DEC-79 paid-test candidate: astronaut walk frame 1 of 4, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime astronaut frame 1 of 4. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/actor/astronaut__active__f01.png",
       "open": "/mars/assets/commissioned/sprites/actor/astronaut__active__f01.png"
     },
@@ -1228,7 +1160,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "astronaut__active__f02.png",
-      "description": "DEC-79 paid-test candidate: astronaut walk frame 2 of 4, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime astronaut frame 2 of 4. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/actor/astronaut__active__f02.png",
       "open": "/mars/assets/commissioned/sprites/actor/astronaut__active__f02.png"
     },
@@ -1238,7 +1170,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "astronaut__active__f03.png",
-      "description": "DEC-79 paid-test candidate: astronaut walk frame 3 of 4, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime astronaut frame 3 of 4. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/actor/astronaut__active__f03.png",
       "open": "/mars/assets/commissioned/sprites/actor/astronaut__active__f03.png"
     },
@@ -1248,7 +1180,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "astronaut__active__f04.png",
-      "description": "DEC-79 paid-test candidate: astronaut walk frame 4 of 4, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime astronaut frame 4 of 4. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/actor/astronaut__active__f04.png",
       "open": "/mars/assets/commissioned/sprites/actor/astronaut__active__f04.png"
     },
@@ -1258,7 +1190,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "habitat__active__f01.png",
-      "description": "DEC-79 paid-test candidate: habitat, active state, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime habitat sprite. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/building/habitat__active__f01.png",
       "open": "/mars/assets/commissioned/sprites/building/habitat__active__f01.png"
     },
@@ -1268,7 +1200,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "habitat__damaged__f01.png",
-      "description": "DEC-79 paid-test candidate: habitat, damaged state, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime damaged-habitat sprite. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/building/habitat__damaged__f01.png",
       "open": "/mars/assets/commissioned/sprites/building/habitat__damaged__f01.png"
     },
@@ -1278,7 +1210,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "blue_crystal__active__f01.png",
-      "description": "DEC-79 paid-test candidate: blue crystal resource, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime ice-node sprite. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/resource/blue_crystal__active__f01.png",
       "open": "/mars/assets/commissioned/sprites/resource/blue_crystal__active__f01.png"
     },
@@ -1288,7 +1220,7 @@
       "category": "art",
       "kind": "PNG",
       "title": "base_soil__active__f01.png",
-      "description": "DEC-79 paid-test candidate: base soil terrain tile, exported by author-paid-test.mjs. Not approved art.",
+      "description": "Runtime base-soil tile. The current board draws it when present and falls back when it is not.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/assets/commissioned/sprites/terrain/base_soil__active__f01.png",
       "open": "/mars/assets/commissioned/sprites/terrain/base_soil__active__f01.png"
     },
@@ -1353,13 +1285,13 @@
       "open": null
     },
     {
-      "path": "mars/test-art-assets.mjs",
+      "path": "mars/test-blob-store.mjs",
       "project": "mars",
       "category": "tests",
       "kind": "MJS",
-      "title": "test-art-assets.mjs",
-      "description": "Asset validator tests: PNG integrity, layered sources, symlink containment, reports and index parity.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-art-assets.mjs",
+      "title": "test-blob-store.mjs",
+      "description": "Vercel Blob session storage under a cache that serves stale bodies, the behavior that lost moves on the live game.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-blob-store.mjs",
       "open": null
     },
     {
@@ -1370,6 +1302,16 @@
       "title": "test-client-contract.mjs",
       "description": "Static contract checks on the browser client. game.js cannot be imported under node (it touches document at module scope), so these read the source. They exist because both defects below passed every runtime test while…",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-client-contract.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/test-colony.mjs",
+      "project": "mars",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-colony.mjs",
+      "description": "Jezero colony loop: scored beds, crew jobs, sol events, and the settlement age.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-colony.mjs",
       "open": null
     },
     {
@@ -1390,16 +1332,6 @@
       "title": "test-engine.mjs",
       "description": "Engine rule tests: gathering, building, smelting, crafting, research, storms and gear stats.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-engine.mjs",
-      "open": null
-    },
-    {
-      "path": "mars/test-golden-scene.mjs",
-      "project": "mars",
-      "category": "tests",
-      "kind": "MJS",
-      "title": "test-golden-scene.mjs",
-      "description": "Golden-scene ledger, receipt and review-surface tests.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-golden-scene.mjs",
       "open": null
     },
     {
@@ -1453,33 +1385,13 @@
       "open": null
     },
     {
-      "path": "mars/art/author-paid-test.mjs",
+      "path": "mars/test-view3d.mjs",
       "project": "mars",
-      "category": "tooling",
+      "category": "tests",
       "kind": "MJS",
-      "title": "author-paid-test.mjs",
-      "description": "Reproducible generator for the DEC-79 paid-test candidate: draws the four test assets in independent layers and exports layered Aseprite sources plus flat runtime PNGs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/author-paid-test.mjs",
-      "open": null
-    },
-    {
-      "path": "mars/art/validate-assets.mjs",
-      "project": "mars",
-      "category": "tooling",
-      "kind": "MJS",
-      "title": "validate-assets.mjs",
-      "description": "DEC-79 asset validator: PNG and layered-source integrity, runtime index generation, strict approval reports and the contact sheet (the art:* scripts).",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/validate-assets.mjs",
-      "open": null
-    },
-    {
-      "path": "mars/art/visual-regression.mjs",
-      "project": "mars",
-      "category": "tooling",
-      "kind": "MJS",
-      "title": "visual-regression.mjs",
-      "description": "Playwright visual evidence for the game, fallback, contract, contact sheet and golden scene (art:visual).",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/visual-regression.mjs",
+      "title": "test-view3d.mjs",
+      "description": "Jezero 3D slice: view choice, Mars palette roles, crater shape, and triangle budgets. Draw-call numbers from a real WebGL frame are recorded by tools/capture-jezero.mjs.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-view3d.mjs",
       "open": null
     },
     {
@@ -1533,43 +1445,23 @@
       "open": null
     },
     {
-      "path": "mars/art/sources/actor/astronaut.aseprite",
+      "path": "mars/blob-store.mjs",
       "project": "mars",
       "category": "source",
-      "kind": "TXT",
-      "title": "astronaut.aseprite",
-      "description": "Layered Aseprite source for the DEC-79 paid-test astronaut candidate, written by author-paid-test.mjs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/actor/astronaut.aseprite",
+      "kind": "MJS",
+      "title": "blob-store.mjs",
+      "description": "MarsScape session storage on Vercel Blob. Why revisions instead of one overwritten file: Vercel Blob serves reads through a CDN, and an overwritten blob can keep serving its old body for about a minute. The first…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/blob-store.mjs",
       "open": null
     },
     {
-      "path": "mars/art/sources/building/habitat.aseprite",
+      "path": "mars/colony.mjs",
       "project": "mars",
       "category": "source",
-      "kind": "TXT",
-      "title": "habitat.aseprite",
-      "description": "Layered Aseprite source for the DEC-79 paid-test habitat candidate, written by author-paid-test.mjs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/building/habitat.aseprite",
-      "open": null
-    },
-    {
-      "path": "mars/art/sources/resource/blue_crystal.aseprite",
-      "project": "mars",
-      "category": "source",
-      "kind": "TXT",
-      "title": "blue_crystal.aseprite",
-      "description": "Layered Aseprite source for the DEC-79 paid-test blue crystal candidate, written by author-paid-test.mjs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/resource/blue_crystal.aseprite",
-      "open": null
-    },
-    {
-      "path": "mars/art/sources/terrain/base_soil.aseprite",
-      "project": "mars",
-      "category": "source",
-      "kind": "TXT",
-      "title": "base_soil.aseprite",
-      "description": "Layered Aseprite source for the DEC-79 paid-test base soil candidate, written by author-paid-test.mjs.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/art/sources/terrain/base_soil.aseprite",
+      "kind": "MJS",
+      "title": "colony.mjs",
+      "description": "Jezero colony loop — Garden OS scoring adapted to a Mars greenhouse, plus a small empire of crew, stocks, sol events, and two ages.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/colony.mjs",
       "open": null
     },
     {
@@ -1603,26 +1495,6 @@
       "open": null
     },
     {
-      "path": "mars/golden-scene.css",
-      "project": "mars",
-      "category": "source",
-      "kind": "CSS",
-      "title": "golden-scene.css",
-      "description": "Styles for the golden-scene review surface.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/golden-scene.css",
-      "open": null
-    },
-    {
-      "path": "mars/golden-scene.js",
-      "project": "mars",
-      "category": "source",
-      "kind": "JS",
-      "title": "golden-scene.js",
-      "description": "Golden-scene review surface: beat playback, condition ledger and the human approval receipt.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/golden-scene.js",
-      "open": null
-    },
-    {
       "path": "mars/legacy-import.mjs",
       "project": "mars",
       "category": "source",
@@ -1650,6 +1522,106 @@
       "title": "styles.css",
       "description": "Styles for the MarsScape client.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/styles.css",
+      "open": null
+    },
+    {
+      "path": "mars/tools/capture-jezero.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "capture-jezero.mjs",
+      "description": "Headless Jezero frames for the style review and the draw-call budget. Desktop 1280x800 and phone 390x844 at deviceScaleFactor 2, SwiftShader. Low tier is the phone capture. Art bytes stay 0: the scene is procedural.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/tools/capture-jezero.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/tools/vendor-three.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "vendor-three.mjs",
+      "description": "Copy the pinned Three.js browser build into mars/vendor/three. The page imports these files from the same origin. CSP script-src is 'self', so a CDN build would not run. npm ci checks the package tarball first.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/tools/vendor-three.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/vendor/three/LICENSE",
+      "project": "mars",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Three.js MIT license",
+      "description": "Retained upstream license for the Three.js modules MarsScape serves from its own origin.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/vendor/three/LICENSE",
+      "open": null
+    },
+    {
+      "path": "mars/vendor/three/three.core.min.js",
+      "project": "mars",
+      "category": "source",
+      "kind": "JS",
+      "title": "Three.js core 0.184.0",
+      "description": "Pinned upstream core module for the Jezero crater view. Same bytes as the npm package; no CDN.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/vendor/three/three.core.min.js",
+      "open": null
+    },
+    {
+      "path": "mars/vendor/three/three.module.min.js",
+      "project": "mars",
+      "category": "source",
+      "kind": "JS",
+      "title": "Three.js WebGL 0.184.0",
+      "description": "Pinned upstream WebGL module for the Jezero crater view, imported locally so the Mars page CSP stays script-src self.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/vendor/three/three.module.min.js",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/budget-report.json",
+      "project": "mars",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Jezero 3D budget",
+      "description": "Headless SwiftShader draw calls and triangle counts for the desktop and phone Jezero frames. Art bytes are zero; the meshes are procedural.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/budget-report.json",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/jezero-view.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "jezero-view.mjs",
+      "description": "WebGL owner for the Jezero crater. One renderer, created on first show, paused while the 2D board or a hidden tab is up. Pointer: one finger pans, wheel or pinch zooms, right-drag or two-finger twist rotates. Pitch…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/jezero-view.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/layout.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "layout.mjs",
+      "description": "Jezero crater layout. Grid coordinates match the engine board (habitat at 5,9). World units are metres. +Z is south, the side the review camera sits on.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/layout.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/presentation.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "presentation.mjs",
+      "description": "Jezero 3D presentation: Mars palette, review camera, quality tier, and view choice.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/presentation.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/view3d/scene.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "scene.mjs",
+      "description": "Procedural low-poly Jezero Crater. One shared lit material, vertex colours, instanced rim rocks. No textures, no glTF, no wasm. The greenhouse grow-bed is the colony grid, inside the glass, so the crop rows stay visible.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/view3d/scene.mjs",
       "open": null
     },
     {
@@ -1760,6 +1732,36 @@
       "title": "Front of House Asset Manifest",
       "description": "Generated by npm run docs:front-of-house (front-of-house/tools/docs.mjs).",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/ASSETS.md",
+      "open": null
+    },
+    {
+      "path": "front-of-house/docs/BALANCE_RECOVERY_FINDINGS.md",
+      "project": "front-of-house",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Front of House recovery study and Festival pacing",
+      "description": "Measured October 25, 2026 on Dominic, Node 24.17.0: 1,000 careers and 17,472 signed shows.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/BALANCE_RECOVERY_FINDINGS.md",
+      "open": null
+    },
+    {
+      "path": "front-of-house/docs/BALANCE_WORKBENCH_FINDINGS.md",
+      "project": "front-of-house",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Front of House balance findings",
+      "description": "Measured October 23, 2026 on Walter, Node 22.22.1: 600 careers and 10,183 signed shows, using seeds 1001 to 1100 for each of six fixed policies.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/BALANCE_WORKBENCH_FINDINGS.md",
+      "open": null
+    },
+    {
+      "path": "front-of-house/docs/BALANCE_WORKBENCH.md",
+      "project": "front-of-house",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Front of House balance workbench",
+      "description": "Compare reproducible player policies through the existing rules engine before changing balance.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/BALANCE_WORKBENCH.md",
       "open": null
     },
     {
@@ -2033,6 +2035,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/vendor/gsap/README.md",
+      "project": "front-of-house",
+      "category": "docs",
+      "kind": "MD",
+      "title": "GSAP core",
+      "description": "Version 3.15.0, sourced from the official npm package https://registry.npmjs.org/gsap/-/gsap-3.15.0.tgz on October 19, 2026. Only dist/gsap.min.js is vendored. Its copyright/license header is retained.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/vendor/gsap/README.md",
+      "open": null
+    },
+    {
       "path": "front-of-house/docs/DECISIONS.md",
       "project": "front-of-house",
       "category": "decisions",
@@ -2058,7 +2070,7 @@
       "category": "planning",
       "kind": "MD",
       "title": "Front of House Roadmap",
-      "description": "The phases from the first document to the last career tier. Each phase ships as its own pull request, merges only when CI is green, and ends at its Done when line. The career tiers come from CT-DEC-09; what each tier…",
+      "description": "Delivery reconciliation — 2026-10-18: Current release is 0.3.9 / cache v87 / save schema 2 at reviewed base b99cdd5.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/ROADMAP.md",
       "open": null
     },
@@ -2241,16 +2253,6 @@
       "description": "Eighteen clean headless renderer-only Intel/Mesa EGL windows under the established Lot protocol, with source, fixture and raw digests; not physical-device or full-HUD acceptance.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/performance/2026-10-07-egl.json",
       "open": null
-    },
-    {
-      "path": "assets/previews/foh.jpg",
-      "project": "front-of-house",
-      "category": "art",
-      "kind": "JPG",
-      "title": "foh.jpg",
-      "description": "Front of House gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/foh.jpg",
-      "open": "/assets/previews/foh.jpg"
     },
     {
       "path": "front-of-house/assets/equipment/bar-tent.png",
@@ -2843,6 +2845,16 @@
       "open": "/front-of-house/sprites/stage.png"
     },
     {
+      "path": "front-of-house/sim/workbench.test.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "workbench.test.mjs",
+      "description": "Workbench integrity: no hidden-outcome planning, exact engine replay and honest denominators.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/workbench.test.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-advisory.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -2913,6 +2925,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-festival-lineup.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-festival-lineup.mjs",
+      "description": "B1 (0.7.0, CT-DEC-49): Festival day lineup draft. Pure lineup rules plus engine integration: version 1 bills unchanged, version 2 slots validated, stage conservation and cash with N acts.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-lineup.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-festival-support.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -2980,6 +3002,16 @@
       "title": "test-lot-camera.mjs",
       "description": "Camera contract tests use the real Three.js projection matrices without a GPU.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-lot-camera.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/test-lot-environment.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-lot-environment.mjs",
+      "description": "Static environment ownership and bounds: scenery never participates in placement or saves.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-lot-environment.mjs",
       "open": null
     },
     {
@@ -3083,6 +3115,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-save-guard.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-save-guard.mjs",
+      "description": "Save guard (inspectSave and backupSave in engine.mjs): unreadable saves are classified, never loaded, and backed up without replacing an earlier backup (docs/SAVE_FORMAT.md, Unreadable saves).",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-save-guard.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-seating-integration.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3120,6 +3162,26 @@
       "title": "test-services.mjs",
       "description": "Behavioral fixtures for the aggregate live-service prerequisite.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-services.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/test-show-clock.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-show-clock.mjs",
+      "description": "Show clock (0.5.0): pause/resume arithmetic, speed changes, hidden-tab shift, seek clamps, monotonic minutes. Pure; no DOM.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-show-clock.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/test-show-timeline.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-show-timeline.mjs",
+      "description": "Show timeline (0.5.0): segments per room, curfew through setTiming, sorted beats. Pure.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-show-timeline.mjs",
       "open": null
     },
     {
@@ -3313,6 +3375,16 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-journey-fixes-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-journey-fixes-smoke.mjs",
+      "description": "Front of House 0.4.8: fixes from the 2026-11-25 first-time-player walkthrough.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-journey-fixes-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "test/front-of-house-lighting-smoke.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3320,6 +3392,16 @@
       "title": "front-of-house-lighting-smoke.mjs",
       "description": "Lighting previews and inspection preserve state across themes, layouts and reload.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-lighting-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-lineup-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-lineup-smoke.mjs",
+      "description": "B1 (0.7.0): the Festival lineup board through player controls.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-lineup-smoke.mjs",
       "open": null
     },
     {
@@ -3383,6 +3465,16 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-opening-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-opening-smoke.mjs",
+      "description": "Title theatre acceptance: real entry, skip/replay, exact saves, reduced motion and fallback.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-opening-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "test/front-of-house-pa-smoke.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3433,6 +3525,36 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-playtest-fixes-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-playtest-fixes-smoke.mjs",
+      "description": "Live 0.4.2 playtest fixes (0.4.4): the day-lit settled lot after the show, the phone sheet, the 2D/3D switch, save files and the PA refusal. Chromium, classic and 3D.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-playtest-fixes-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-polish-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-polish-smoke.mjs",
+      "description": "Front of House 0.4.9 polish: the phone Book sheet appears without a layout shift (CWV-01), a standard controller drives the menu and the build cursor through the key table, the menu lists the controller and links the…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-polish-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-ready.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-ready.mjs",
+      "description": "Shared waits for Front of House browser smokes. window.__frontOfHouse is assigned in game.js just before the first render, so a hook-only wait can still race the Book sheet (or a title screen on routes without…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-ready.mjs",
+      "open": null
+    },
+    {
       "path": "test/front-of-house-research-smoke.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3463,6 +3585,26 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-save-export-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-save-export-smoke.mjs",
+      "description": "Export must preserve the current career, including progress after storage fails.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-save-export-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-save-safety-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-save-safety-smoke.mjs",
+      "description": "Save safety (0.4.6): a newer-version or damaged save is backed up and never overwritten, a second tab that can't read the save stops writing, Start new backs up first, and a resize keeps an open window.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-save-safety-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "test/front-of-house-seating-smoke.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3490,6 +3632,16 @@
       "title": "front-of-house-shell-3d-smoke.mjs",
       "description": "Loam Shell preview: real room controls, pick-through guides, recovery and seated two-night parity.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-shell-3d-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-show-clock-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-show-clock-smoke.mjs",
+      "description": "Front of House 0.5.0 show clock: a night runs on one clock (one game minute per second at 1x, four minutes doors to curfew) with Play/Pause, 1x/2x/4x and Skip to next decision; the clock pauses itself at the incident;…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-show-clock-smoke.mjs",
       "open": null
     },
     {
@@ -3603,6 +3755,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/sim/workbench.mjs",
+      "project": "front-of-house",
+      "category": "tooling",
+      "kind": "MJS",
+      "title": "workbench.mjs",
+      "description": "Balance workbench: public-information policies, real engine actions and replayable cohorts.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/workbench.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/advisory.mjs",
       "project": "front-of-house",
       "category": "source",
@@ -3668,7 +3830,7 @@
       "category": "source",
       "kind": "MJS",
       "title": "controls.mjs",
-      "description": "Front of House key bindings: the one table both key handlers in game.js read, the list the menu shows (index.html, \"Keys and mouse\") and what test-engine.mjs checks for clashes.",
+      "description": "Front of House key bindings: the one table both key handlers in game.js read, the list the menu shows (index.html, \"Keys, mouse and controller\") and what test-engine.mjs checks for clashes.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/controls.mjs",
       "open": null
     },
@@ -3720,6 +3882,16 @@
       "title": "equipment-cards.mjs",
       "description": "Presentation-only references to the existing equipment models; no game state or rules.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/equipment-cards.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/festival-lineup.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "festival-lineup.mjs",
+      "description": "Festival day lineup draft (B1, 0.7.0, CT-DEC-49). Pure: no DOM, no RNG, no state mutation.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/festival-lineup.mjs",
       "open": null
     },
     {
@@ -3783,6 +3955,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/lot-environment.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "lot-environment.mjs",
+      "description": "Authored static Lot surroundings. Decoration only: never included in picking or game state.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/lot-environment.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/lot-models.mjs",
       "project": "front-of-house",
       "category": "source",
@@ -3820,6 +4002,26 @@
       "title": "menu-art.mjs",
       "description": "Original, code-authored concert illustrations. Decorative only; no game state or remote assets.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/menu-art.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/opening.css",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "CSS",
+      "title": "opening.css",
+      "description": "Title theatre: the venue stays visible beside a compact flight case menu.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/opening.css",
+      "open": null
+    },
+    {
+      "path": "front-of-house/opening.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "opening.mjs",
+      "description": "Opening theatre: a disposable scene and timeline, never an engine action or save.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/opening.mjs",
       "open": null
     },
     {
@@ -3930,6 +4132,46 @@
       "title": "services.mjs",
       "description": "Deterministic aggregate admission/bar service model for the optional live Lot pilot. Unselected careers retain their existing show and doors-snapshot rules.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/services.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/show-clock.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "show-clock.mjs",
+      "description": "Front of House show clock (0.5.0, docs/HUD.md \"2026-11-30 show clock\"). Pure: no DOM, no RNG, no timers.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/show-clock.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/show-timeline.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "show-timeline.mjs",
+      "description": "Front of House show timeline (0.5.0). Pure: no DOM, no RNG. Draws one night as segments on a 19:00 doors to 23:00 curfew axis, in game minutes from doors, plus the scripted feed beats.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/show-timeline.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/sim/recovery-baseline.json",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Front of House recovery study baseline",
+      "description": "Fresh matched cohort statistics, recovery episodes and source digests; proposed pacing only.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/recovery-baseline.json",
+      "open": null
+    },
+    {
+      "path": "front-of-house/sim/workbench-baseline.json",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Front of House workbench baseline",
+      "description": "Source digests and measured600-career development/held-out outcome distributions; no game balance changes.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/workbench-baseline.json",
       "open": null
     },
     {
@@ -4073,6 +4315,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/vendor/gsap/gsap.min.js",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "JS",
+      "title": "gsap.min.js",
+      "description": "! GSAP 3.15.0 https://gsap.com",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/vendor/gsap/gsap.min.js",
+      "open": null
+    },
+    {
       "path": "front-of-house/vendor/three/LICENSE",
       "project": "front-of-house",
       "category": "source",
@@ -4128,7 +4380,7 @@
       "category": "docs",
       "kind": "MD",
       "title": "Backyard Horseshoes — Phase 3 prototype",
-      "description": "Built from DaveHomeAssist/curling-simulator commit 78a16b5a458c8d1f5dd4bb40af4ef8698e96fbbf (source PR14).",
+      "description": "Built from DaveHomeAssist/curling-simulator commit b3e153f (source PR18, WebGL context-loss recovery and no drawing in hidden tabs, on top of 4d09e2fe4107b479444584bbd01acca688fa8593 from PR16).",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/README.md",
       "open": null
     },
@@ -4150,6 +4402,36 @@
       "title": "horseshoes-broadcast-smoke.mjs",
       "description": "Pavilion broadcast and skippable camera pass acceptance.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/horseshoes-broadcast-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/horseshoes-context-smoke.mjs",
+      "project": "horseshoes",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "horseshoes-context-smoke.mjs",
+      "description": "Bug pass 2026-11-25 (Scaler engine items): Horseshoes stops drawing while the tab is hidden, and recovers from a lost WebGL context (court and the FMP replay monitors draw again after restore, no page errors).",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/horseshoes-context-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/horseshoes-evidence.mjs",
+      "project": "horseshoes",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "horseshoes-evidence.mjs",
+      "description": "Evidence screenshots for the Horseshoes smokes. Playwright's page.screenshot() asks Chromium for a compositor frame (CDP Page.captureScreenshot). On the shared box runners, while SwiftShader renders the WebGL court,…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/horseshoes-evidence.mjs",
+      "open": null
+    },
+    {
+      "path": "test/horseshoes-layout-security-smoke.mjs",
+      "project": "horseshoes",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "horseshoes-layout-security-smoke.mjs",
+      "description": "Regression: required control bounds, compact court navigation and document CSP.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/horseshoes-layout-security-smoke.mjs",
       "open": null
     },
     {
@@ -4183,6 +4465,26 @@
       "open": null
     },
     {
+      "path": "horseshoes/shortcuts.css",
+      "project": "horseshoes",
+      "category": "source",
+      "kind": "CSS",
+      "title": "shortcuts.css",
+      "description": "Backyard Horseshoes polish and shortcut layer. A sidecar to the generated build: never edit the hashed bundles. Port into curling-simulator src/horseshoes on the next rebuild (see README \"Shortcut layer\").",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/shortcuts.css",
+      "open": null
+    },
+    {
+      "path": "horseshoes/shortcuts.js",
+      "project": "horseshoes",
+      "category": "source",
+      "kind": "JS",
+      "title": "shortcuts.js",
+      "description": "Backyard Horseshoes shortcut layer and juice: a sidecar to the generated build, never a bundle patch.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/shortcuts.js",
+      "open": null
+    },
+    {
       "path": "horseshoes/assets/ai.worker-BamGaX81.js",
       "project": "horseshoes",
       "category": "build",
@@ -4203,33 +4505,103 @@
       "open": null
     },
     {
-      "path": "horseshoes/assets/horseshoes-BIqcnaFO.css",
+      "path": "horseshoes/assets/horseshoes-0NVzVOSx.css",
       "project": "horseshoes",
       "category": "build",
       "kind": "CSS",
       "title": "Horseshoes production CSS",
-      "description": "Generated CSS bundle for the Backyard Horseshoes prototype (horseshoes-BIqcnaFO); source and locked dependencies live in DaveHomeAssist/curling-simulator.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/assets/horseshoes-BIqcnaFO.css",
+      "description": "Generated CSS bundle for the Backyard Horseshoes prototype (horseshoes-0NVzVOSx); source and locked dependencies live in DaveHomeAssist/curling-simulator.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/assets/horseshoes-0NVzVOSx.css",
       "open": null
     },
     {
-      "path": "horseshoes/assets/horseshoes-CJyCwu-H.js",
+      "path": "horseshoes/assets/horseshoes-6t8KyqIe.js",
       "project": "horseshoes",
       "category": "build",
       "kind": "JS",
       "title": "Horseshoes production JS",
-      "description": "Generated JS bundle for the Backyard Horseshoes prototype (horseshoes-CJyCwu-H); source and locked dependencies live in DaveHomeAssist/curling-simulator.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/assets/horseshoes-CJyCwu-H.js",
+      "description": "Generated JS bundle for the Backyard Horseshoes prototype (horseshoes-6t8KyqIe); source and locked dependencies live in DaveHomeAssist/curling-simulator.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/assets/horseshoes-6t8KyqIe.js",
       "open": null
     },
     {
-      "path": "horseshoes/assets/three.module-2p9AdgNp.js",
+      "path": "horseshoes/assets/three.module-BtCP-pKZ.js",
       "project": "horseshoes",
       "category": "build",
       "kind": "JS",
       "title": "Horseshoes production JS",
-      "description": "Generated JS bundle for the Backyard Horseshoes prototype (three.module-2p9AdgNp); source and locked dependencies live in DaveHomeAssist/curling-simulator.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/assets/three.module-2p9AdgNp.js",
+      "description": "Generated JS bundle for the Backyard Horseshoes prototype (three.module-BtCP-pKZ); source and locked dependencies live in DaveHomeAssist/curling-simulator.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/horseshoes/assets/three.module-BtCP-pKZ.js",
+      "open": null
+    },
+    {
+      "path": "hockey-havoc/index.html",
+      "project": "hockey-havoc",
+      "category": "surface",
+      "kind": "HTML",
+      "title": "Gritty’s Hockey Havoc — MixMash Studio",
+      "description": "Gritty’s Hockey Havoc is a free arcade hockey platformer in your browser. Skate three periods, chow hot dogs, slapshot rogue Zambonis and bring the Stanley Cup home to Philly.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/hockey-havoc/index.html",
+      "open": "/hockey-havoc/"
+    },
+    {
+      "path": "hockey-havoc/README.md",
+      "project": "hockey-havoc",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Gritty's Hockey Havoc",
+      "description": "An early arcade hockey platformer in a single HTML file (canvas and vanilla JavaScript).",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/hockey-havoc/README.md",
+      "open": null
+    },
+    {
+      "path": "hockey-havoc/THIRD_PARTY_NOTICES.md",
+      "project": "hockey-havoc",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Gritty's Hockey Havoc third-party notices",
+      "description": "This page serves its icons and typefaces from this site, so it works offline and loads nothing from a third party.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/hockey-havoc/THIRD_PARTY_NOTICES.md",
+      "open": null
+    },
+    {
+      "path": "test/hockey-havoc-physics.test.mjs",
+      "project": "hockey-havoc",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "hockey-havoc-physics.test.mjs",
+      "description": "Gritty's Hockey Havoc: loads the shipped player code, config and fixed-step loop from hockey-havoc/index.html in a vm sandbox and checks the slice-1 movement contract.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/hockey-havoc-physics.test.mjs",
+      "open": null
+    },
+    {
+      "path": "hockey-havoc/fonts/bungee-latin.woff2",
+      "project": "hockey-havoc",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Bungee latin subset",
+      "description": "Google Fonts latin subset of Bungee (SIL OFL 1.1), served from this site and precached so Hockey Havoc headings render offline. Notice: hockey-havoc/THIRD_PARTY_NOTICES.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/hockey-havoc/fonts/bungee-latin.woff2",
+      "open": null
+    },
+    {
+      "path": "hockey-havoc/fonts/inter-latin.woff2",
+      "project": "hockey-havoc",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Inter latin subset",
+      "description": "Google Fonts latin subset of the Inter variable font (SIL OFL 1.1), served from this site and precached for Hockey Havoc body text. Notice: hockey-havoc/THIRD_PARTY_NOTICES.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/hockey-havoc/fonts/inter-latin.woff2",
+      "open": null
+    },
+    {
+      "path": "hockey-havoc/tailwind.css",
+      "project": "hockey-havoc",
+      "category": "source",
+      "kind": "CSS",
+      "title": "tailwind.css",
+      "description": "Tailwind v3.4.17 utilities built from hockey-havoc/index.html. Replaces the Play CDN so the precached route renders offline; rebuild command in hockey-havoc/README.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/hockey-havoc/tailwind.css",
       "open": null
     },
     {
@@ -4241,16 +4613,6 @@
       "description": "PITCH RIOT is a fast, arcade street-soccer game you play in your browser.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/pitch/index.html",
       "open": "/pitch/"
-    },
-    {
-      "path": "assets/previews/pitch.jpg",
-      "project": "pitch",
-      "category": "art",
-      "kind": "JPG",
-      "title": "pitch.jpg",
-      "description": "PITCH RIOT gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/pitch.jpg",
-      "open": "/assets/previews/pitch.jpg"
     },
     {
       "path": "empires/index.html",
@@ -4273,16 +4635,6 @@
       "open": null
     },
     {
-      "path": "assets/previews/empires.jpg",
-      "project": "empires",
-      "category": "art",
-      "kind": "JPG",
-      "title": "empires.jpg",
-      "description": "EMPIRES gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/empires.jpg",
-      "open": "/assets/previews/empires.jpg"
-    },
-    {
       "path": "empires/assets/aoe2-clone.data",
       "project": "empires",
       "category": "source",
@@ -4293,6 +4645,16 @@
       "open": null
     },
     {
+      "path": "empires/assets/engine.json",
+      "project": "empires",
+      "category": "source",
+      "kind": "JSON",
+      "title": "engine.json",
+      "description": "Release manifest for the aoe2-clone engine copy: the build sha, the CI run, and the byte size and SHA-256 of aoe2-clone.js, .wasm and .data. Written only by empires/tools/release-engine.mjs.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/assets/engine.json",
+      "open": null
+    },
+    {
       "path": "empires/assets/shell.js",
       "project": "empires",
       "category": "source",
@@ -4300,6 +4662,26 @@
       "title": "shell.js",
       "description": "Page shell for the WASM build: byte-level download progress, Module setup and the start button that sends a synthetic Space key.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/assets/shell.js",
+      "open": null
+    },
+    {
+      "path": "empires/assets/ui.js",
+      "project": "empires",
+      "category": "source",
+      "kind": "JS",
+      "title": "ui.js",
+      "description": "EMPIRES design screens over the canvas: the waving banner civ picker, the parchment HUD and the victory and defeat scroll, drawn from the engine's web shell bridge snapshots.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/assets/ui.js",
+      "open": null
+    },
+    {
+      "path": "empires/tools/release-engine.mjs",
+      "project": "empires",
+      "category": "source",
+      "kind": "MJS",
+      "title": "release-engine.mjs",
+      "description": "Engine release tool: copies the three aoe2-clone web build files in as one set, writes engine.json, sets the ?v= cache tag in shell.js and index.html and bumps the service worker version.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/tools/release-engine.mjs",
       "open": null
     },
     {
@@ -4341,16 +4723,6 @@
       "description": "RFC for a shared Garden OS engine: the specification, an architectural audit and the verified migration baseline.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/docs/rfc-004-garden-os-engine-specification.md",
       "open": null
-    },
-    {
-      "path": "assets/previews/garden.jpg",
-      "project": "garden",
-      "category": "art",
-      "kind": "JPG",
-      "title": "garden.jpg",
-      "description": "Garden OS gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
-      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/garden.jpg",
-      "open": "/assets/previews/garden.jpg"
     },
     {
       "path": "zelda2mario/index.html",
@@ -4848,7 +5220,7 @@
       "category": "surface",
       "kind": "HTML",
       "title": "MixMash Studio | Free Browser Games",
-      "description": "Play free browser games from MixMash Studio: DJ battles, colony survival, garden adventures, arcade soccer, strategy and venue management.",
+      "description": "Play free browser games from MixMash Studio: DJ battles, colony survival, garden adventures, arcade soccer and hockey, strategy and venue management.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/index.html",
       "open": "/"
     },
@@ -4861,6 +5233,16 @@
       "description": "Offline fallback page the service worker serves when a navigation fails.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/offline.html",
       "open": "/offline.html"
+    },
+    {
+      "path": "privacy/index.html",
+      "project": "studio",
+      "category": "surface",
+      "kind": "HTML",
+      "title": "Privacy | MixMash Studio",
+      "description": "What mixmash.games collects (very little), what stays in your browser, and the outside services the site uses.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/privacy/index.html",
+      "open": "/privacy/"
     },
     {
       "path": "src/hub/template.html",
@@ -4888,7 +5270,7 @@
       "category": "docs",
       "kind": "MD",
       "title": "Landing gameplay previews",
-      "description": "Refreshed from the live browser games on October 5, 2026 at 1000×650 CSS pixels, device scale 1, JPEG quality 76.",
+      "description": "Refreshed from the live browser games on October 5, 2026 at 1000×650 CSS pixels, device scale 1. These are actual gameplay captures; no generated art or injected game state. Shared hub navigation is omitted where noted.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/README.md",
       "open": null
     },
@@ -4953,12 +5335,32 @@
       "open": null
     },
     {
+      "path": "docs/QUALITY_AUDIT_SLICE_1.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Quality audit, slice 1: Pitch Riot (plan only)",
+      "description": "go ahead after the reporting pilot is merged.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/docs/QUALITY_AUDIT_SLICE_1.md",
+      "open": null
+    },
+    {
+      "path": "docs/QUALITY_REPORTING.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Quality reporting: feature brief (pilot)",
+      "description": "studio's Notion issue backlog, received by a Cloudflare Worker. Everything else below is a recommendation until merged.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/docs/QUALITY_REPORTING.md",
+      "open": null
+    },
+    {
       "path": "docs/REVENUE_SETUP.md",
       "project": "studio",
       "category": "docs",
       "kind": "MD",
       "title": "Revenue setup — mixmash.games",
-      "description": "All revenue hooks ship off. Nothing below loads, renders or reserves space until Dave supplies the value. Each switch lives in src/hub/monetization.mjs; after editing it run npm run hub:build, then npm test and npm run…",
+      "description": "Revenue hooks are off by default until Dave supplies a value.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/docs/REVENUE_SETUP.md",
       "open": null
     },
@@ -4980,6 +5382,16 @@
       "title": "SEO / Indexing Setup — mixmash.games",
       "description": "The site's technical SEO is complete: robots.txt allows all crawlers, sitemap.xml is valid, and every route ships unique <title>/description/canonical/OpenGraph tags.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/SEO_SETUP.md",
+      "open": null
+    },
+    {
+      "path": "workers/report-intake/README.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "MixMash report intake Worker",
+      "description": "Receives problem reports from the games on mixmash.games and writes each one as a row in the studio issue backlog in Notion. The Notion token lives only in this Worker as a secret, so the static site never holds a key.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/workers/report-intake/README.md",
       "open": null
     },
     {
@@ -5063,6 +5475,16 @@
       "open": "/assets/covers/garden.jpg"
     },
     {
+      "path": "assets/covers/hockey-havoc.jpg",
+      "project": "studio",
+      "category": "art",
+      "kind": "JPG",
+      "title": "hockey-havoc.jpg",
+      "description": "Gritty’s Hockey Havoc canonical 3:2 cover for the landing-page detail panel.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/covers/hockey-havoc.jpg",
+      "open": "/assets/covers/hockey-havoc.jpg"
+    },
+    {
       "path": "assets/covers/mars.jpg",
       "project": "studio",
       "category": "art",
@@ -5133,6 +5555,16 @@
       "open": "/assets/og/garden.jpg"
     },
     {
+      "path": "assets/og/hockey-havoc.jpg",
+      "project": "studio",
+      "category": "art",
+      "kind": "JPG",
+      "title": "hockey-havoc.jpg",
+      "description": "1200x630 Open Graph/Twitter share card for hockey-havoc, built by npm run hub:og (src/hub/og-games.mjs) from its gameplay preview and catalog copy.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/og/hockey-havoc.jpg",
+      "open": "/assets/og/hockey-havoc.jpg"
+    },
+    {
       "path": "assets/og/mars.jpg",
       "project": "studio",
       "category": "art",
@@ -5161,6 +5593,76 @@
       "description": "1200x630 Open Graph/Twitter share card for pitch, built by npm run hub:og (src/hub/og-games.mjs) from its gameplay preview and catalog copy.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/og/pitch.jpg",
       "open": "/assets/og/pitch.jpg"
+    },
+    {
+      "path": "assets/previews/empires.webp",
+      "project": "studio",
+      "category": "art",
+      "kind": "TXT",
+      "title": "empires.webp",
+      "description": "EMPIRES gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/empires.webp",
+      "open": "/assets/previews/empires.webp"
+    },
+    {
+      "path": "assets/previews/foh.webp",
+      "project": "studio",
+      "category": "art",
+      "kind": "TXT",
+      "title": "foh.webp",
+      "description": "Front of House gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/foh.webp",
+      "open": "/assets/previews/foh.webp"
+    },
+    {
+      "path": "assets/previews/garden.webp",
+      "project": "studio",
+      "category": "art",
+      "kind": "TXT",
+      "title": "garden.webp",
+      "description": "Garden OS gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/garden.webp",
+      "open": "/assets/previews/garden.webp"
+    },
+    {
+      "path": "assets/previews/hockey-havoc.webp",
+      "project": "studio",
+      "category": "art",
+      "kind": "TXT",
+      "title": "hockey-havoc.webp",
+      "description": "Gritty’s Hockey Havoc gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/hockey-havoc.webp",
+      "open": "/assets/previews/hockey-havoc.webp"
+    },
+    {
+      "path": "assets/previews/mars.webp",
+      "project": "studio",
+      "category": "art",
+      "kind": "TXT",
+      "title": "mars.webp",
+      "description": "MarsScape gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/mars.webp",
+      "open": "/assets/previews/mars.webp"
+    },
+    {
+      "path": "assets/previews/mixmash.webp",
+      "project": "studio",
+      "category": "art",
+      "kind": "TXT",
+      "title": "mixmash.webp",
+      "description": "MIXMASH gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/mixmash.webp",
+      "open": "/assets/previews/mixmash.webp"
+    },
+    {
+      "path": "assets/previews/pitch.webp",
+      "project": "studio",
+      "category": "art",
+      "kind": "TXT",
+      "title": "pitch.webp",
+      "description": "PITCH RIOT gameplay preview on the landing page. Capture provenance is in assets/previews/README.md.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/previews/pitch.webp",
+      "open": "/assets/previews/pitch.webp"
     },
     {
       "path": "favicon.svg",
@@ -5203,6 +5705,46 @@
       "open": null
     },
     {
+      "path": "test/csp-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "csp-smoke.mjs",
+      "description": "Publisher pages load under their meta CSP with zero violations (Chromium and WebKit), the Cloudflare beacon is allowed, the Garden OS wrapper iframe loads and the fighter guide still launches the game.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/csp-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/empires-debug-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "empires-debug-smoke.mjs",
+      "description": "Empires test-only debug bridge (mixmash #233, aoe2-clone docs/web_shell_bridge.md \"Debug bridge\"), driven against the published engine at desktop, phone portrait and phone landscape: start a match, select a villager,…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/empires-debug-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/empires-engine.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "empires-engine.test.mjs",
+      "description": "Checks that the shipped engine files match engine.json and that every EMPIRES cache tag names the same aoe2-clone build.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/empires-engine.test.mjs",
+      "open": null
+    },
+    {
+      "path": "test/empires-shell-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "empires-shell-smoke.mjs",
+      "description": "Empires shell regressions from the 2026-11-25 bug pass: the controls guide swallows keys, WebGL 1 is reported as unsupported, and a tab hidden during load starts paused.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/empires-shell-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "test/garden-embed-focus-smoke.mjs",
       "project": "studio",
       "category": "tests",
@@ -5223,6 +5765,16 @@
       "open": null
     },
     {
+      "path": "test/hub-csp.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "hub-csp.test.mjs",
+      "description": "Publisher pages ship a meta CSP that matches src/hub/csp.mjs and allows what each page loads.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/hub-csp.test.mjs",
+      "open": null
+    },
+    {
       "path": "test/hub-discoverability.test.mjs",
       "project": "studio",
       "category": "tests",
@@ -5238,7 +5790,7 @@
       "category": "tests",
       "kind": "MJS",
       "title": "hub-offline-smoke.mjs",
-      "description": "Homepage worker upgrade preserves game data and the six launch links offline.",
+      "description": "Homepage worker upgrade preserves game data and the seven launch links offline.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/hub-offline-smoke.mjs",
       "open": null
     },
@@ -5258,7 +5810,7 @@
       "category": "tests",
       "kind": "MJS",
       "title": "hub-share-smoke.mjs",
-      "description": "Hub Share: native sheet, clipboard fallback, legacy copy fallback, no-script; revenue slots stay absent.",
+      "description": "Hub Share: native sheet, clipboard fallback, legacy copy fallback, no-script; Ko-fi support is a plain link (no Ko-fi request); ads stay off; analytics beacon allowed.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/hub-share-smoke.mjs",
       "open": null
     },
@@ -5310,6 +5862,66 @@
       "title": "mobile-touch-smoke.mjs",
       "description": "MixKit mobile and tablet touch rail (Mobile & Tablet Fix program, Phase 1).",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/mobile-touch-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/public-controls.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "public-controls.test.mjs",
+      "description": "Public control tables must match the shipped default binds. play/input-data.js is the source of truth for fighter keys. home.html (the hub \"Game guide\") and docs/PLAYER_GUIDE.md both drifted from those defaults once…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/public-controls.test.mjs",
+      "open": null
+    },
+    {
+      "path": "test/report-client.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "report-client.test.mjs",
+      "description": "Report client helpers (src/kit/report.js): context, revision, report build and send, with no browser and no network.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/report-client.test.mjs",
+      "open": null
+    },
+    {
+      "path": "test/report-schema.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "report-schema.test.mjs",
+      "description": "Report contract (src/kit/report-schema.mjs): one problem and evidence model for player reports and audit findings.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/report-schema.test.mjs",
+      "open": null
+    },
+    {
+      "path": "test/report-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "report-smoke.mjs",
+      "description": "Pitch Riot problem report (quality pilot): the form stays hidden with no intake endpoint, opens from Pause, keeps typed keys away from the match, sends one contract report and keeps the text when the send fails.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/report-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/report-worker.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "report-worker.test.mjs",
+      "description": "Report intake Worker (workers/report-intake): guards and the Notion write, with Notion and the rate limit bindings replaced by fakes.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/report-worker.test.mjs",
+      "open": null
+    },
+    {
+      "path": "test/revenue-switches.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "revenue-switches.test.mjs",
+      "description": "Ko-fi support link and Cloudflare Web Analytics switches: nothing renders or loads until set.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/revenue-switches.test.mjs",
       "open": null
     },
     {
@@ -5383,6 +5995,16 @@
       "open": null
     },
     {
+      "path": "assets/analytics.js",
+      "project": "studio",
+      "category": "source",
+      "kind": "JS",
+      "title": "analytics.js",
+      "description": "Generated by npm run hub:build from src/hub/monetization.mjs (cloudflareAnalyticsToken). Do not edit.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/assets/analytics.js",
+      "open": null
+    },
+    {
       "path": "assets/last-game.js",
       "project": "studio",
       "category": "source",
@@ -5433,12 +6055,22 @@
       "open": null
     },
     {
+      "path": "src/hub/csp.mjs",
+      "project": "studio",
+      "category": "source",
+      "kind": "MJS",
+      "title": "csp.mjs",
+      "description": "Content-Security-Policy for publisher-owned pages (the hub, its static pages and the game wrappers this repo owns).",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/src/hub/csp.mjs",
+      "open": null
+    },
+    {
       "path": "src/hub/monetization.mjs",
       "project": "studio",
       "category": "source",
       "kind": "MJS",
       "title": "monetization.mjs",
-      "description": "Revenue switches for the static homepage. Everything here ships OFF.",
+      "description": "Revenue switches for the static homepage. Support (Ko-fi) and analytics are on; ads ship OFF.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/src/hub/monetization.mjs",
       "open": null
     },
@@ -5523,6 +6155,26 @@
       "open": null
     },
     {
+      "path": "src/kit/report-schema.mjs",
+      "project": "studio",
+      "category": "source",
+      "kind": "MJS",
+      "title": "report-schema.mjs",
+      "description": "MixKit report contract (quality operations, schema 1). One problem and evidence model for every MixMash game. Player reports sent from a game, and findings written by an audit, both pass through this file:",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/src/kit/report-schema.mjs",
+      "open": null
+    },
+    {
+      "path": "src/kit/report.js",
+      "project": "studio",
+      "category": "source",
+      "kind": "JS",
+      "title": "report.js",
+      "description": "MixKit problem report (quality operations pilot). An in-game \"Report a problem\" form that sends one report, shaped by src/kit/report-schema.mjs, to the MixMash report intake Worker. Load it as a module after the game's…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/src/kit/report.js",
+      "open": null
+    },
+    {
       "path": "src/kit/save.js",
       "project": "studio",
       "category": "source",
@@ -5550,6 +6202,26 @@
       "title": "viewport.css",
       "description": "MixKit viewport (Mobile & Tablet Fix Phase 1). The shared page frame for every game: a root that never scrolls or rubber-bands, a 100dvh stage, the device safe-area insets as custom properties, and overlay rules so a…",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/src/kit/viewport.css",
+      "open": null
+    },
+    {
+      "path": "workers/report-intake/src/index.mjs",
+      "project": "studio",
+      "category": "source",
+      "kind": "MJS",
+      "title": "index.mjs",
+      "description": "MixMash report intake Worker (quality operations pilot). Receives player reports from the static games on mixmash.games and writes each one as a row in the studio issue backlog in Notion. The Notion token lives only…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/workers/report-intake/src/index.mjs",
+      "open": null
+    },
+    {
+      "path": "workers/report-intake/wrangler.toml",
+      "project": "studio",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Report intake Worker config",
+      "description": "Cloudflare Worker name, allowed origins and the two report rate limits. Secrets are set with wrangler, never committed.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/workers/report-intake/wrangler.toml",
       "open": null
     },
     {

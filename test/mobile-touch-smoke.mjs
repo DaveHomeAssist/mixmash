@@ -104,10 +104,15 @@ export const GAMES = [
   },
   { id: 'garden', name: 'Garden OS', path: '/garden/', nav: true },
   {
-    id: 'empires', name: 'Age of Dave', path: '/empires/', nav: true,
-    // The first-visit controls guide and start hint appear once the WebAssembly engine has loaded.
+    id: 'empires', name: 'EMPIRES', path: '/empires/', nav: true,
+    // The first-visit controls guide and the start hint (classic engine) or the
+    // banner lobby (web shell bridge engine) appear once the WebAssembly engine has loaded.
     async ready(page) {
-      await page.waitForFunction(() => { const h = document.getElementById('start-hint'); return h && getComputedStyle(h).display !== 'none'; }, null, { timeout: 30000 });
+      await page.waitForFunction(() => {
+        const h = document.getElementById('start-hint');
+        const lobby = document.getElementById('lobby');
+        return (h && getComputedStyle(h).display !== 'none') || (lobby && !lobby.hidden);
+      }, null, { timeout: 30000 });
       await sleep(1000); // the guide fades in
     },
   },
@@ -125,6 +130,20 @@ export const GAMES = [
       const s = await page.evaluate(() => ({ state: window.__pitch.game.state, playConst: window.__pitch.STATE.PLAY, touchOn: document.getElementById('touch').classList.contains('on') }));
       if (s.playConst !== 1) return bad(`STATE.PLAY is ${s.playConst}, not the 1 this rail asserts: update the rail`);
       return s.state === 1 && s.touchOn ? ok('game.state === 1 (playing), touch controls on') : bad(`game.state ${s.state} (want 1), touch controls on: ${s.touchOn}`);
+    },
+  },
+  {
+    id: 'hockey-havoc', name: "Gritty's Hockey Havoc", path: '/hockey-havoc/', nav: true,
+    // Touch only, from a fresh load: tap HIT THE ICE!, then the run must be live with the touch bar on screen.
+    async begin(page) {
+      await page.waitForFunction('typeof state !== "undefined" && state.running === false', null, { timeout: 15000 });
+      await reachAndTap(page, '#start-game-btn');
+      await step('HIT THE ICE! did not start a run', () => page.waitForFunction('state.running === true', null, { timeout: 8000 }));
+      await sleep(300);
+    },
+    async playing(page) {
+      const s = await page.evaluate(`({ running: state.running, touch: getComputedStyle(document.getElementById('touch-controls')).display })`);
+      return s.running && s.touch === 'flex' ? ok('state.running, touch controls on') : bad(`state.running ${s.running}, touch controls display ${s.touch}`);
     },
   },
   { id: 'front-of-house', name: 'Front of House', path: '/front-of-house/', nav: true },
@@ -816,7 +835,7 @@ async function launch(engine) {
     // An installed Chrome has a real GPU path; software GL would only slow it down.
     options.channel = process.env.SMOKE_CHROMIUM_CHANNEL;
   } else {
-    // Playwright's headless shell has no GPU, so give WebGL pages (Age of Dave, Garden OS) software GL.
+    // Playwright's headless shell has no GPU, so give WebGL pages (EMPIRES, Garden OS) software GL.
     options.args = ['--use-gl=angle', '--use-angle=swiftshader'];
     if (process.env.PW_EXECUTABLE_PATH) options.executablePath = process.env.PW_EXECUTABLE_PATH;
   }

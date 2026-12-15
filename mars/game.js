@@ -32,7 +32,17 @@ import {
   publicState,
   researchTierOpen,
   sanitizeState,
+  v4SignedState,
 } from './engine.mjs';
+import { colonyReport, MARS_CROPS, JOBS } from './colony.mjs';
+import { gridToWorld } from './view3d/layout.mjs';
+import {
+  resolvePresentation,
+  resolveQuality,
+  stormAmount,
+  stormPreviewRequested,
+  togglePresentation,
+} from './view3d/presentation.mjs';
 
 const STORAGE_KEY = 'marsscape.session.v4';
 const SESSION_KEY = 'marsscape.sessionId.v4';
@@ -44,6 +54,7 @@ const LEGACY_STORAGE_KEY = 'marsscape.session.v3';
 const LEGACY_SESSION_KEY = 'marsscape.sessionId.v3';
 const ASSET_MANIFEST = './assets/manifest.json';
 const PIXEL_MODE_KEY = 'marsscape.pixelMode.v1';
+const VIEW_KEY = 'marsscape.view.v1';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '']);
 const API_BASE = resolveApiBase();
 const CANVAS_W = RENDER_CONTRACT.board.canvasWidth;
@@ -64,14 +75,28 @@ const COMMISSIONED_BUILDING_IDS = Object.freeze({
 let state = createState();
 let sessionId = getOrCreateSessionId();
 let mode = 'checking';
-let activeTab = 'skills';
+let activeTab = new URLSearchParams(window.location.search).get('view') === '2d' ? 'skills' : 'colony';
+let selectedCrop = 'potato';
+let colonyClock = 0;
+let pulseBusy = false;
 let commandQueue = Promise.resolve();
+// Commands the engine runs on the action timer (requireIdle). A click while the
+// colonist is still working waits for the timer instead of being refused.
+const TIMED_COMMANDS = new Set(['gather', 'smelt', 'purify', 'service']);
+const BUSY_WAIT_CAP_MS = 8000;
+const MAX_QUEUED_COMMANDS = 4;
+let queuedCommands = 0;
+let workingNodeId = '';
+let workingTimer = 0;
 let saveTimer = 0;
 let pendingCommands = [];
 let assetsReady = false;
 let spriteBitmapsReady = 0;
 let commissionedBitmapsReady = 0;
 let pixelMode = readPixelMode();
+let view3d = null;
+let view3dPromise = null;
+let webglOk = true;
 let commissionedWarnings = [];
 let artAnimationFrame = 0;
 let renderTelemetry = {
@@ -90,10 +115,13 @@ const el = {
   appShell: document.querySelector('#appShell'),
   boot: document.querySelector('#boot'),
   bootStatus: document.querySelector('#bootStatus'),
+  bootSol: document.querySelector('#bootSol'),
   startButton: document.querySelector('#startButton'),
   authorityStatus: document.querySelector('#authorityStatus'),
   isoViewport: document.querySelector('#isoViewport'),
   isoBoard: document.querySelector('#isoBoard'),
+  jezeroCanvas: document.querySelector('#jezeroCanvas'),
+  mapA11y: document.querySelector('#mapA11y'),
   viewReset: document.querySelector('#viewReset'),
   panelBody: document.querySelector('#panelBody'),
   eventLog: document.querySelector('#eventLog'),
@@ -238,7 +266,7 @@ function resolveApiBase() {
 }
 
 async function boot() {
-  setBootStatus('Preloading terrain, commissioned art, and fallback sprite bitmaps...');
+  setBootStatus('Preparing the expedition...');
   const [assetResult, spriteResult, commissionedResult] = await Promise.allSettled([
     assetLoader.load(),
     spriteCache.prime(spriteIds()),
@@ -247,12 +275,10 @@ async function boot() {
   assetsReady = assetResult.status === 'fulfilled';
   spriteBitmapsReady = spriteResult.status === 'fulfilled' ? spriteResult.value : 0;
   commissionedBitmapsReady = commissionedResult.status === 'fulfilled' ? commissionedResult.value.prime.loaded : 0;
-  if (assetsReady || spriteBitmapsReady > 0 || commissionedResult.status === 'fulfilled') {
-    const indexed = commissionedCache.getTelemetry().indexedAssets;
-    setBootStatus(`Assets ready. ${commissionedBitmapsReady} commissioned and ${spriteBitmapsReady}/${spriteIds().length} fallback bitmaps cached from ${indexed} indexed commissioned assets. Checking colony authority...`);
-  } else {
-    setBootStatus('Asset preload failed. Procedural fallback active.');
+  if (!(assetsReady || spriteBitmapsReady > 0 || commissionedResult.status === 'fulfilled')) {
+    console.warn('[MarsScape] Asset preload failed. Procedural fallback active.');
   }
+  setBootStatus('Checking colony authority...');
 
   const local = await readLocalEnvelope();
   if (local?.state) {
@@ -263,15 +289,21 @@ async function boot() {
   render();
   try {
     const payload = await apiPost('sessions', { sessionId, state });
-    applyServerPayload(payload);
-    mode = 'online';
-    setBootStatus('Authority online. Server state loaded.');
-    await flushPendingCommands();
+    if (!authorityServesColony(payload)) {
+      mode = 'offline';
+      setBootStatus('Colony loop is local until the authority is updated.');
+    } else {
+      applyServerPayload(payload);
+      mode = 'online';
+      setBootStatus('Authority online. Server state loaded.');
+      await flushPendingCommands();
+    }
   } catch (error) {
     mode = 'offline';
     setBootStatus('Authority unavailable. Running local offline mode.');
   }
   render();
+  renderBootMission();
   wireEvents();
   exposeTestHooks();
   setInterval(reconnectIfNeeded, 10_000);
@@ -286,13 +318,21 @@ function wireEvents() {
     render();
   });
   el.tabs.addEventListener('keydown', handleTabKeys);
+  // The Log tab only exists on phones; leaving that width returns to Skills.
+  const phoneLayout = window.matchMedia?.('(max-width: 768px)');
+  phoneLayout?.addEventListener?.('change', (event) => {
+    if (!event.matches && activeTab === 'log') {
+      activeTab = 'skills';
+      render();
+    }
+  });
   setupViewportControls();
   el.tickButton.addEventListener('click', () => enqueueCommand('tick'));
   el.exportButton.addEventListener('click', exportSave);
   el.importButton.addEventListener('click', importSave);
   el.pixelModeButton.addEventListener('click', () => {
     pixelMode = !pixelMode;
-    localStorage.setItem(PIXEL_MODE_KEY, pixelMode ? 'on' : 'off');
+    writeStorage(PIXEL_MODE_KEY, pixelMode ? 'on' : 'off');
     render();
     showToast('Renderer changed', pixelMode ? 'Pixel art is on.' : 'Procedural fallback is on.');
   });
@@ -300,7 +340,15 @@ function wireEvents() {
     if (window.confirm('Reset this MarsScape session?')) enqueueCommand('reset');
   });
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') saveLocalSoon(true);
+    if (document.visibilityState === 'hidden') {
+      saveLocalSoon(true);
+      if (artAnimationFrame) {
+        cancelAnimationFrame(artAnimationFrame);
+        artAnimationFrame = 0;
+      }
+    } else {
+      syncArtAnimation();
+    }
   });
 }
 
@@ -326,8 +374,7 @@ function applyViewTransform() {
   el.isoBoard.style.setProperty('--user-scale', String(viewTransform.scale));
   el.isoBoard.style.setProperty('--pan-x', `${viewTransform.x}px`);
   el.isoBoard.style.setProperty('--pan-y', `${viewTransform.y}px`);
-  const moved = viewTransform.scale !== 1 || viewTransform.x !== 0 || viewTransform.y !== 0;
-  if (el.viewReset) el.viewReset.hidden = !moved;
+  syncViewChrome();
 }
 
 function setViewScale(nextScale) {
@@ -341,11 +388,48 @@ function panView(dx, dy) {
   applyViewTransform();
 }
 
+function viewQuery() {
+  return new URLSearchParams(window.location.search).get('view');
+}
+
+function syncViewChrome() {
+  if (!el.viewReset) return;
+  const moved = viewTransform.scale !== 1 || viewTransform.x !== 0 || viewTransform.y !== 0;
+  if (viewQuery() === '2d') {
+    el.viewReset.hidden = !moved;
+    el.viewReset.textContent = 'Reset view';
+    return;
+  }
+  el.viewReset.hidden = false;
+  el.viewReset.textContent = el.isoViewport.classList.contains('is-3d') ? 'Legacy 2D' : '3D Jezero';
+}
+
 function resetView() {
+  if (el.isoViewport.classList.contains('is-3d') && view3d) {
+    view3d.resetCamera();
+    return;
+  }
   viewTransform.scale = 1;
   viewTransform.x = 0;
   viewTransform.y = 0;
   applyViewTransform();
+}
+
+function onViewResetClick() {
+  const next = togglePresentation({
+    search: window.location.search,
+    currently3d: el.isoViewport.classList.contains('is-3d'),
+  });
+  if (next.action === 'reset') {
+    resetView();
+    return;
+  }
+  writeStorage(VIEW_KEY, next.view);
+  const url = new URL(window.location.href);
+  url.search = next.search;
+  history.replaceState(null, '', url);
+  if (next.view === '3d') ensure3d();
+  render();
 }
 
 function pointerDistance() {
@@ -359,6 +443,7 @@ function setupViewportControls() {
   if (!viewport) return;
 
   viewport.addEventListener('pointerdown', (event) => {
+    if (el.isoViewport.classList.contains('is-3d')) return;
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (activePointers.size === 1) {
       panStart = { x: event.clientX, y: event.clientY };
@@ -371,6 +456,7 @@ function setupViewportControls() {
   });
 
   viewport.addEventListener('pointermove', (event) => {
+    if (el.isoViewport.classList.contains('is-3d')) return;
     if (!activePointers.has(event.pointerId)) return;
     activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
 
@@ -411,18 +497,19 @@ function setupViewportControls() {
   }, true);
 
   viewport.addEventListener('wheel', (event) => {
+    if (el.isoViewport.classList.contains('is-3d')) return;
     event.preventDefault();
     setViewScale(viewTransform.scale * (event.deltaY < 0 ? 1.12 : 1 / 1.12));
   }, { passive: false });
 
   viewport.addEventListener('dblclick', resetView);
-  if (el.viewReset) el.viewReset.addEventListener('click', resetView);
+  if (el.viewReset) el.viewReset.addEventListener('click', onViewResetClick);
   applyViewTransform();
 }
 
 function handleTabKeys(event) {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-  const buttons = [...el.tabs.querySelectorAll('button[data-tab]')];
+  const buttons = [...el.tabs.querySelectorAll('button[data-tab]')].filter((button) => button.offsetParent !== null);
   const index = buttons.findIndex((button) => button.dataset.tab === activeTab);
   let next = index;
   if (event.key === 'ArrowLeft') next = index <= 0 ? buttons.length - 1 : index - 1;
@@ -439,6 +526,9 @@ function startGame() {
   el.boot.classList.add('hide');
   el.appShell.inert = false;
   el.appShell.removeAttribute('aria-hidden');
+  if (presentationMode() === '3d') ensure3d();
+  else render();
+  startColonyClock();
   setTimeout(() => {
     el.boot.style.display = 'none';
     document.querySelector('#colony')?.focus();
@@ -446,33 +536,96 @@ function startGame() {
 }
 
 function enqueueCommand(type, payload = {}) {
+  if (queuedCommands >= MAX_QUEUED_COMMANDS) {
+    showToast('Queue full', 'Let the current actions finish first.');
+    return;
+  }
+  queuedCommands += 1;
   const command = { id: crypto.randomUUID(), type, ...payload };
-  el.actionReadout.textContent = `Processing ${labelCommand(type)}...`;
+  el.actionReadout.textContent = queuedCommands > 1 ? `Queued: ${labelCommand(type)}` : `Processing ${labelCommand(type)}...`;
   commandQueue = commandQueue
     .then(() => runCommand(command))
     .catch((error) => {
       showToast('Command blocked', error.message || 'The command could not be applied.');
       el.actionReadout.textContent = 'Command blocked';
     })
-    .finally(() => render());
+    .finally(() => {
+      queuedCommands -= 1;
+      render();
+    });
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function busyRemainingMs() {
+  return Math.max(0, Number(state.busyUntil || 0) - Date.now());
+}
+
+// Hold a timed command until the current action finishes. The server keeps the
+// authoritative timer, so a small margin covers clock skew and a refused BUSY retries.
+async function waitUntilIdle(command) {
+  if (!TIMED_COMMANDS.has(command.type)) return;
+  const remaining = Math.min(BUSY_WAIT_CAP_MS, busyRemainingMs());
+  if (remaining <= 0) return;
+  el.actionReadout.textContent = `Queued: ${labelCommand(command.type)} in ${(remaining / 1000).toFixed(1)}s`;
+  await wait(remaining + 120);
+}
+
+function markWorking(command) {
+  if (command.type !== 'gather') return;
+  workingNodeId = command.nodeId || '';
+  clearTimeout(workingTimer);
+  const remaining = busyRemainingMs();
+  if (remaining > 0) {
+    workingTimer = setTimeout(() => {
+      workingNodeId = '';
+      renderMap();
+    }, Math.min(BUSY_WAIT_CAP_MS, remaining) + 50);
+  } else {
+    workingNodeId = '';
+  }
+}
+
+async function postCommand(command) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, command);
+    } catch (error) {
+      if (error.code !== 'BUSY' || attempt >= 2) throw error;
+      el.actionReadout.textContent = `Queued: ${labelCommand(command.type)}`;
+      await wait(650);
+    }
+  }
 }
 
 async function runCommand(command) {
+  await waitUntilIdle(command);
+  el.actionReadout.textContent = `Processing ${labelCommand(command.type)}...`;
   if (mode === 'online') {
     try {
-      const payload = await apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, command);
+      const payload = await postCommand(command);
       applyServerPayload(payload);
+      markWorking(command);
       el.actionReadout.textContent = 'Authority confirmed';
       saveLocalSoon(true);
       return;
     } catch (error) {
-      if (error.status && error.status < 500) throw error;
-      mode = 'offline';
-      showToast('Authority offline', 'Local fallback is active until the API returns.');
+      const colonyCommand = ['raise', 'plantBed', 'planBed', 'harvestBed', 'assign', 'mend', 'advanceAge', 'pulse'].includes(command.type);
+      if (colonyCommand && (error.code === 'UNKNOWN_COMMAND' || !error.status || error.status >= 500)) {
+        mode = 'offline';
+        showToast('Local colony', 'The authority does not have this loop yet. Playing locally.');
+      } else if (error.status && error.status < 500) throw error;
+      else {
+        mode = 'offline';
+        showToast('Authority offline', 'Local fallback is active until the API returns.');
+      }
     }
   }
   const result = applyCommand(state, command);
   state = publicState(result.state);
+  markWorking(command);
   pendingCommands.push(command);
   el.actionReadout.textContent = 'Local command applied';
   saveLocalSoon();
@@ -496,10 +649,18 @@ async function flushPendingCommands() {
   saveLocalSoon(true);
 }
 
+function authorityServesColony(payload) {
+  return !!(payload?.state && payload.state.colony);
+}
+
 async function reconnectIfNeeded() {
   if (mode === 'online') return;
   try {
     const payload = await apiPost('sessions', { sessionId, state });
+    if (!authorityServesColony(payload)) {
+      mode = 'offline';
+      return;
+    }
     applyServerPayload(payload);
     mode = 'online';
     await flushPendingCommands();
@@ -512,6 +673,7 @@ async function reconnectIfNeeded() {
 function render() {
   state = publicState(state);
   renderStatus();
+  renderColonyHud();
   renderMap();
   renderPanel();
   renderLog();
@@ -519,8 +681,13 @@ function render() {
 }
 
 function renderStatus() {
-  const oxygen = Math.round(state.meters.oxygen);
-  const power = Math.round(state.meters.power);
+  const colonyView = presentationMode() === '3d' && state.colony;
+  const oxygen = colonyView
+    ? Math.round(100 * state.colony.stocks.oxygen / state.colony.caps.oxygen)
+    : Math.round(state.meters.oxygen);
+  const power = colonyView
+    ? Math.round(100 * state.colony.stocks.power / state.colony.caps.power)
+    : Math.round(state.meters.power);
   el.oxygenValue.textContent = `${oxygen}%`;
   el.powerValue.textContent = `${power}%`;
   el.oxygenBar.style.width = `${oxygen}%`;
@@ -529,9 +696,12 @@ function renderStatus() {
   el.powerMeter.setAttribute('aria-valuenow', String(power));
   el.solValue.textContent = String(state.sol);
   renderObjective();
-  el.regionLabel.textContent = REGIONS[state.currentRegion]?.name || 'Landing Basin';
+  el.regionLabel.textContent = presentationMode() === '3d' && state.currentRegion === 'landing_basin'
+    ? 'Jezero Crater'
+    : (REGIONS[state.currentRegion]?.name || 'Landing Basin');
   el.authorityStatus.textContent = mode === 'online' ? `Server authority: ${sessionId.slice(0, 8)}` : 'Offline local fallback';
   el.authorityStatus.style.color = mode === 'online' ? 'var(--green)' : 'var(--ochre)';
+  el.appShell.classList.toggle('log-open', activeTab === 'log');
   el.pixelModeButton.textContent = `Pixel art: ${pixelMode ? 'On' : 'Off'}`;
   el.pixelModeButton.setAttribute('aria-pressed', String(pixelMode));
   for (const button of el.tabs.querySelectorAll('button')) {
@@ -553,10 +723,14 @@ function renderObjective() {
     bar.className = 'objective-bar';
     host.insertBefore(bar, el.eventLog);
   }
+  if (presentationMode() === '3d' && state.colony) {
+    bar.textContent = colonyReport(state).next;
+    return;
+  }
   const done = state.objective >= OBJECTIVES.length;
   bar.textContent = done
-    ? `All ${OBJECTIVES.length} objectives complete — New Expedition+ is open.`
-    : `Objective ${state.objective + 1}/${OBJECTIVES.length}: ${OBJECTIVES[state.objective].text}`;
+    ? `Legacy arc complete — New Expedition+ is open.`
+    : `Legacy objective ${state.objective + 1}/${OBJECTIVES.length}: ${OBJECTIVES[state.objective].text}`;
 }
 
 // The node set is state-dependent: the Expedition Beacon and any discovered rich
@@ -577,10 +751,266 @@ function nodeInCurrentRegion(node) {
   return (node.regionId || 'landing_basin') === state.currentRegion;
 }
 
+// Skill-gated and building-gated nodes stay off the map until the player can use them.
+// Showing every seam and structure name at sol 1 stacked the labels on top of each other.
+function nodeUnlocked(node) {
+  const level = state.skills?.[node.skill]?.level || 1;
+  if (node.lvl && level < node.lvl) return false;
+  if (node.requiresBuilding && !state.built?.[node.requiresBuilding]) return false;
+  return true;
+}
+
+function nodeOnMap(node) {
+  return nodeInCurrentRegion(node) && nodeUnlocked(node);
+}
+
+function presentationMode() {
+  return resolvePresentation({
+    search: window.location.search,
+    stored: readStorage(VIEW_KEY),
+    region: state.currentRegion,
+    webgl: webglOk,
+  });
+}
+
+function qualityHints() {
+  return {
+    coarsePointer: !!window.matchMedia?.('(pointer: coarse)').matches,
+    smallScreen: window.innerWidth <= 760,
+    deviceMemory: Number(navigator.deviceMemory) || 0,
+  };
+}
+
+function colonistSpot(person, index) {
+  const spread = (index - 0.5) * 0.85;
+  let at = gridToWorld(5, 9);
+  if (person.job === 'farming') at = gridToWorld(8, 6.7);
+  else if (person.job === 'mining') at = gridToWorld(2, 2);
+  else if (person.job === 'research') at = state.built?.lab ? gridToWorld(5, 5) : gridToWorld(5, 8.4);
+  else if (person.job === 'building') {
+    const focus = BUILDINGS.find((building) => building.id === state.colony?.buildFocus);
+    at = focus ? gridToWorld(focus.x, focus.y) : gridToWorld(6, 9);
+  }
+  return { x: at.x + spread, z: at.z + 0.4 };
+}
+
+function viewSnapshot() {
+  const colonyPlots = (state.colony?.grid || []).map((cell) => ({
+    crop: cell.crop,
+    t: cell.progress || 0,
+    need: cell.crop ? (MARS_CROPS[cell.crop]?.sols || 3) : 1,
+    disease: false,
+  }));
+  return {
+    nodes: visibleNodes().filter(nodeOnMap),
+    nodeState: state.nodes,
+    built: state.built,
+    fault: state.fault,
+    plots: colonyPlots.length ? colonyPlots : (state.farm?.plots || []),
+    colonists: (state.colony?.colonists || []).map((person, index) => ({
+      ...person,
+      ...colonistSpot(person, index),
+    })),
+    snapCrew: !!window.__marsSnap,
+    player: state.player,
+    workingNodeId,
+    now: Date.now(),
+    stormAmount: stormAmount(state, stormPreviewRequested(window.location.search)),
+    cropNeed: (plot) => plot.need || cropNeed(state, plot),
+  };
+}
+
+function ensure3d() {
+  if (view3d || view3dPromise || !el.jezeroCanvas || !el.isoViewport) return view3dPromise;
+  view3dPromise = import('./view3d/jezero-view.mjs').then((mod) => {
+    view3d = mod.mountJezeroView({
+      canvas: el.jezeroCanvas,
+      viewport: el.isoViewport,
+      quality: resolveQuality(window.location.search, qualityHints()),
+      reducedMotion: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+      stormPreview: stormPreviewRequested(window.location.search),
+      buildings: BUILDINGS,
+      onPick: handle3dPick,
+      onHover: handle3dHover,
+    });
+    if (LOCAL_HOSTS.has(window.location.hostname)) window.__mars3d = view3d;
+    render();
+  }).catch((error) => {
+    webglOk = false;
+    view3d = null;
+    view3dPromise = null;
+    console.warn('Jezero 3D unavailable, classic map kept.', error);
+    render();
+  });
+  return view3dPromise;
+}
+
+function handle3dHover(label) {
+  const current = el.actionReadout.textContent;
+  if (current === 'Ready' || el.actionReadout.dataset.hover === '1') {
+    el.actionReadout.textContent = label || 'Ready';
+    el.actionReadout.dataset.hover = label ? '1' : '0';
+  }
+}
+
+function handle3dPick(pick) {
+  if (isInputBlocked() || !pick) return;
+  if (pick.kind === 'node') {
+    showToast('Crew job', 'Seams belong to a miner. Assign someone to mining.');
+    return;
+  }
+  if (pick.kind === 'building') {
+    if (state.colony?.event?.buildingId === pick.id && state.fault?.[pick.id]) {
+      enqueueCommand('mend', { buildingId: pick.id });
+      return;
+    }
+    if (state.built[pick.id]) {
+      activeTab = 'colony';
+      render();
+      return;
+    }
+    enqueueCommand('raise', { buildingId: pick.id });
+    return;
+  }
+  if (pick.kind === 'plot') tendBed(pick.index);
+}
+
+function tendBed(index) {
+  const cell = state.colony?.grid?.[index];
+  if (!cell) return;
+  if (!state.built.greenhouse) {
+    enqueueCommand('raise', { buildingId: 'greenhouse' });
+    return;
+  }
+  activeTab = 'colony';
+  if (!cell.crop) {
+    enqueueCommand('plantBed', { plotIndex: index, cropId: selectedCrop });
+    return;
+  }
+  const crop = MARS_CROPS[cell.crop];
+  if (crop && cell.progress >= crop.sols) {
+    enqueueCommand('harvestBed', { plotIndex: index });
+    return;
+  }
+  render();
+}
+
+function tendPlot(index) {
+  if (!state.built.greenhouse) {
+    activeTab = 'build';
+    enqueueCommand('build', { buildingId: 'greenhouse' });
+    return;
+  }
+  const plot = state.farm?.plots?.[index];
+  if (!plot) return;
+  if (plot.disease) enqueueCommand('treat', { plotIndex: index });
+  else if (plot.crop) {
+    if (plot.t >= cropNeed(state, plot)) enqueueCommand('harvest', { plotIndex: index });
+    else {
+      activeTab = 'farm';
+      render();
+    }
+  } else {
+    activeTab = 'farm';
+    enqueueCommand('plant', { plotIndex: index, cropId: 'potato', useFertilizer: false });
+  }
+}
+
+function renderMapA11y() {
+  if (!el.mapA11y) return;
+  if (presentationMode() === '3d' && state.colony) {
+    const buttons = [];
+    for (const building of BUILDINGS) {
+      if (building.id === 'reactor') continue;
+      const online = !!state.built[building.id];
+      buttons.push(`<button type="button" class="map-a11y-btn" data-command="${online ? 'focus' : 'raise'}" data-id="${escapeHtml(building.id)}">${online ? 'Inspect' : 'Raise'} ${escapeHtml(building.name)}</button>`);
+    }
+    (state.colony.grid || []).forEach((cell, index) => {
+      const crop = cell.crop ? (MARS_CROPS[cell.crop]?.name || cell.crop) : 'empty';
+      buttons.push(`<button type="button" class="map-a11y-btn" data-command="bed" data-plot="${index}">Bed ${index + 1} ${escapeHtml(crop)}</button>`);
+    });
+    el.mapA11y.innerHTML = buttons.join('');
+    el.mapA11y.querySelectorAll('[data-command]').forEach((button) => {
+      button.addEventListener('click', () => {
+        if (isInputBlocked()) return;
+        const type = button.dataset.command;
+        if (type === 'raise') enqueueCommand('raise', { buildingId: button.dataset.id });
+        if (type === 'bed') tendBed(Number(button.dataset.plot));
+        if (type === 'focus') { activeTab = 'colony'; render(); }
+      });
+    });
+    return;
+  }
+  const buttons = [];
+  for (const node of visibleNodes().filter(nodeOnMap)) {
+    const nodeState = state.nodes[node.id] || {};
+    const locked = node.requiresBuilding && !state.built[node.requiresBuilding];
+    const depleted = nodeState.charges <= 0 || nodeState.cooldownUntil > Date.now();
+    buttons.push(`<button type="button" class="map-a11y-btn" data-command="gather" data-id="${escapeHtml(node.id)}" ${locked || depleted ? 'disabled' : ''}>Gather ${escapeHtml(node.name)}</button>`);
+  }
+  if (state.currentRegion === 'landing_basin') {
+    for (const building of BUILDINGS) {
+      const online = !!state.built[building.id];
+      buttons.push(`<button type="button" class="map-a11y-btn" data-command="${online ? 'service' : 'build'}" data-id="${escapeHtml(building.id)}">${online ? 'Service' : 'Build'} ${escapeHtml(building.name)}</button>`);
+    }
+    (state.farm?.plots || []).forEach((plot, index) => {
+      const label = !plot.crop ? `Plant plot ${index + 1}` : plot.disease ? `Treat plot ${index + 1}` : `Tend plot ${index + 1}`;
+      buttons.push(`<button type="button" class="map-a11y-btn" data-command="plot" data-plot="${index}">${escapeHtml(label)}</button>`);
+    });
+  }
+  el.mapA11y.innerHTML = buttons.join('');
+  el.mapA11y.querySelectorAll('[data-command]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (isInputBlocked()) return;
+      const type = button.dataset.command;
+      if (type === 'gather') enqueueCommand('gather', { nodeId: button.dataset.id });
+      if (type === 'service') enqueueCommand('service', { buildingId: button.dataset.id });
+      if (type === 'build') enqueueCommand('build', { buildingId: button.dataset.id });
+      if (type === 'plot') tendPlot(Number(button.dataset.plot));
+    });
+  });
+}
+
+function renderMap3d() {
+  el.isoViewport.classList.add('is-3d');
+  el.isoViewport.classList.remove('is-2d-choice');
+  if (!view3d) {
+    if (!el.appShell?.inert) ensure3d();
+    el.isoBoard.dataset.view = '3d';
+    el.isoBoard.dataset.renderMode = '3d';
+    syncViewChrome();
+    return;
+  }
+  if (el.jezeroCanvas) el.jezeroCanvas.hidden = false;
+  view3d.resume();
+  el.isoBoard.innerHTML = '';
+  el.isoBoard.dataset.view = '3d';
+  el.isoBoard.dataset.renderMode = '3d';
+  view3d.sync(viewSnapshot());
+  renderMapA11y();
+  if (LOCAL_HOSTS.has(window.location.hostname)) window.__mars3d = view3d;
+  syncViewChrome();
+}
+
+function showBoard2d() {
+  el.isoViewport.classList.remove('is-3d');
+  const forced2d = new URLSearchParams(window.location.search).get('view') === '2d';
+  el.isoViewport.classList.toggle('is-2d-choice', !forced2d && readStorage(VIEW_KEY) === '2d');
+  if (el.jezeroCanvas) el.jezeroCanvas.hidden = true;
+  view3d?.pause();
+  if (el.mapA11y) el.mapA11y.innerHTML = '';
+}
+
 function renderMap() {
+  syncViewChrome();
+  if (presentationMode() === '3d') {
+    renderMap3d();
+    return;
+  }
+  showBoard2d();
   const fragments = [];
   fragments.push(`<canvas class="terrain-canvas" width="${CANVAS_W}" height="${CANVAS_H}" aria-hidden="true"></canvas>`);
-  for (const node of visibleNodes().filter(nodeInCurrentRegion)) fragments.push(renderNode(node));
+  for (const node of visibleNodes().filter(nodeOnMap)) fragments.push(renderNode(node));
   // Buildings live only at the Landing Basin — hidden (and, server-side, rejected)
   // while away, same as MarsScape v0.4.0.
   if (state.currentRegion === 'landing_basin') {
@@ -619,6 +1049,7 @@ function syncRenderTelemetryDataset() {
 function artAnimationAllowed() {
   const art = commissionedCache.getTelemetry();
   return pixelMode
+    && !document.hidden
     && art.indexedFrames > art.indexedStates
     && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
@@ -654,11 +1085,11 @@ function renderNode(node) {
       ? `${node.name} respawning`
       : `Gather ${node.name}, ${remainingCharges} of ${maxCharges} charges left`;
   return `
-    <button class="map-piece node ${locked ? 'locked' : ''} ${depleted ? 'depleted' : ''}"
+    <button class="map-piece node ${locked ? 'locked' : ''} ${depleted ? 'depleted' : ''} ${workingNodeId === node.id ? 'working' : ''}"
       type="button"
       data-command="gather"
-      data-id="${node.id}"
-      style="left:${pos.x}px;top:${pos.y}px;--node-color:${ITEMS[node.item].color}"
+      data-id="${escapeHtml(node.id)}"
+      style="left:${pos.x}px;top:${pos.y}px;--depth:${node.x + node.y};--node-color:${ITEMS[node.item]?.color || "#d6d0c4"}"
       ${locked || depleted ? 'disabled' : ''}
       aria-label="${escapeHtml(label)}">
       <span class="model"></span>
@@ -687,10 +1118,10 @@ function renderBuilding(building) {
   return `
     <button class="map-piece building ${online ? 'online' : 'ghost'}"
       type="button"
-      data-command="${online ? 'service' : 'build'}"
-      data-id="${building.id}"
-      data-model="${building.model}"
-      style="left:${pos.x}px;top:${pos.y}px"
+      data-command="${escapeHtml(online ? 'service' : 'build')}"
+      data-id="${escapeHtml(building.id)}"
+      data-model="${escapeHtml(building.model)}"
+      style="left:${pos.x}px;top:${pos.y}px;--depth:${building.x + building.y}"
       aria-label="${online ? 'Service' : 'Plan'} ${escapeHtml(building.name)}">
       <span class="model"></span>
       <span class="label">${escapeHtml(building.name)}</span>
@@ -698,7 +1129,13 @@ function renderBuilding(building) {
 }
 
 function renderPanel() {
-  const renderers = { skills: renderSkills, pack: renderPack, farm: renderFarm, depot: renderDepot, build: renderBuild, forge: renderForge, research: renderResearch, travel: renderTravel };
+  // `log` is the phone-only tab: the panel body steps aside and the Mission Log footer
+  // takes its place (see styles.css, max-width 768px).
+  const renderers = {
+    colony: renderColony, skills: renderSkills, pack: renderPack, farm: renderFarm,
+    depot: renderDepot, build: renderBuild, forge: renderForge, research: renderResearch,
+    travel: renderTravel, log: () => '',
+  };
   el.panelBody.innerHTML = renderers[activeTab]();
   el.panelBody.querySelectorAll('[data-action]').forEach((button) => {
     button.addEventListener('click', () => {
@@ -721,6 +1158,13 @@ function renderPanel() {
       if (action === 'ration') enqueueCommand('ration', { itemId: button.dataset.id });
       if (action === 'storm') enqueueCommand('startStorm');
       if (action === 'travel') enqueueCommand('travel', { destRegion: button.dataset.id });
+      if (action === 'raise') enqueueCommand('raise', { buildingId: button.dataset.id });
+      if (action === 'plantBed') enqueueCommand('plantBed', { plotIndex: Number(button.dataset.plot), cropId: button.dataset.crop });
+      if (action === 'planBed') enqueueCommand('planBed', { plotIndex: Number(button.dataset.plot), cropId: button.dataset.crop });
+      if (action === 'harvestBed') enqueueCommand('harvestBed', { plotIndex: Number(button.dataset.plot) });
+      if (action === 'assign') enqueueCommand('assign', { colonistId: button.dataset.id, job: button.dataset.job });
+      if (action === 'advanceAge') enqueueCommand('advanceAge');
+      if (action === 'selectCrop') { selectedCrop = button.dataset.crop; render(); }
     });
   });
   wireSkillRows();
@@ -810,6 +1254,138 @@ function skillTooltip(skillId, skill) {
   return lines.join('\n');
 }
 
+const LEGACY_NOTE = '<p class="legacy-note">Legacy grind. Jezero does not use level 99, pack slots, or gear. ?view=2d keeps this board.</p>';
+
+function renderColony() {
+  const report = colonyReport(state);
+  if (!report) return '<div class="card"><h3>Colony</h3><p>No colony on this save.</p></div>';
+  const crops = Object.values(MARS_CROPS).map((crop) => {
+    const locked = crop.age === 'settlement' && state.colony.age !== 'settlement';
+    const on = selectedCrop === crop.id ? ' is-on' : '';
+    return `<button type="button" data-action="selectCrop" data-crop="${crop.id}" ${locked ? 'disabled' : ''} class="crop-chip${on}">${escapeHtml(crop.name)}</button>`;
+  }).join('');
+  const beds = report.grid.map((cell) => {
+    const crop = cell.crop ? MARS_CROPS[cell.crop] : null;
+    const name = crop ? crop.name : 'Empty';
+    const ready = crop && cell.progress >= crop.sols;
+    const factors = cell.factors
+      ? Object.entries(cell.factors).map(([key, value]) => `${key} ${Number(value).toFixed(1)}`).join(' · ')
+      : 'Open soil. The lamp row is brighter. Soy likes potatoes. Algae fights potatoes.';
+    const action = !crop
+      ? `<button data-action="plantBed" data-plot="${cell.index}" data-crop="${escapeHtml(selectedCrop)}">Plant ${escapeHtml(MARS_CROPS[selectedCrop]?.name || selectedCrop)}</button>`
+      : ready
+        ? `<button data-action="harvestBed" data-plot="${cell.index}">Harvest</button>`
+        : `<button data-action="planBed" data-plot="${cell.index}" data-crop="${escapeHtml(selectedCrop)}">Next: ${escapeHtml(MARS_CROPS[selectedCrop]?.name || 'fallow')}</button>`;
+    return `<div class="card"><h3>Bed ${cell.index + 1} — ${escapeHtml(name)}</h3><p>${crop ? `${cell.progress.toFixed(1)} / ${cell.need} sols · score ${Number(cell.score).toFixed(1)} · fatigue ${Number(cell.fatigue).toFixed(2)}` : 'Fallow recovers the soil.'}</p><p class="muted">${escapeHtml(factors)}</p>${action}</div>`;
+  }).join('');
+  const crew = report.colonists.map((person) => {
+    const jobs = JOBS.map((job) => `<button data-action="assign" data-id="${escapeHtml(person.id)}" data-job="${job}" ${person.job === job ? 'disabled' : ''}>${job}</button>`).join('');
+    return `<div class="card"><h3>${escapeHtml(person.name)}</h3><p>On ${escapeHtml(person.job)}.</p><div class="job-row">${jobs}</div></div>`;
+  }).join('');
+  const raise = Object.entries({
+    solar: 'Solar Array', greenhouse: 'Greenhouse', water: 'Water Extractor', depot: 'Depot bunk', machine: 'Workshop', lab: 'Research Lab',
+  }).map(([id, name]) => {
+    if (state.built[id]) return '';
+    const locked = (id === 'machine' || id === 'lab') && state.colony.age !== 'settlement';
+    return `<button data-action="raise" data-id="${id}" ${locked ? 'disabled' : ''}>Raise ${escapeHtml(name)}</button>`;
+  }).join('');
+  const age = report.age === 'settlement'
+    ? '<p>Settlement age. The workshop, the lab, and glasswheat are unlocked.</p>'
+    : `<p>${escapeHtml(report.ageReady ? 'The gate is open.' : report.missing.join(', '))}</p><button data-action="advanceAge" ${report.ageReady ? '' : 'disabled'}>Advance to Settlement</button>`;
+  const event = report.event ? `<p class="warn-line">${escapeHtml(report.event.name)} — ${report.event.solsLeft} sol${report.event.solsLeft === 1 ? '' : 's'} left.</p>` : '<p>No event this sol.</p>';
+  return `<div class="card"><h3>${escapeHtml(report.age)} · sol ${report.sol}</h3><p>${report.population} colonists, housing ${report.housing}. Research ${report.research}. Harvests ${report.harvests}. Storms held ${report.stormsSurvived}.</p>${event}${age}</div><div class="card"><h3>Crop brush</h3><p>Click a bed in the dome, or plant from here. Lamp row scores light. Pair potato with soy. Repeat planting fatigues the soil.</p><div class="job-row">${crops}</div></div>${beds}<div class="card"><h3>Crew</h3>${crew}</div><div class="card"><h3>Raise</h3><div class="job-row">${raise}</div></div>`;
+}
+
+function renderColonyHud() {
+  const hud = document.getElementById('colonyHud');
+  if (!hud) return;
+  const show = presentationMode() === '3d' && state.colony && !el.appShell.inert;
+  hud.hidden = !show;
+  if (!show) return;
+  const report = colonyReport(state);
+  const stocks = document.getElementById('colonyStocks');
+  const banner = document.getElementById('colonyEvent');
+  const actions = document.getElementById('colonyActions');
+  if (stocks) {
+    const order = ['power', 'water', 'oxygen', 'food', 'regolith', 'metals'];
+    const labels = { power: 'Pwr', water: 'H2O', oxygen: 'O2', food: 'Food', regolith: 'Reg', metals: 'Fe' };
+    stocks.innerHTML = order.map((key) => `<span><b>${labels[key]}</b> ${Math.round(report.stocks[key])}</span>`).join('')
+      + `<span><b>Pop</b> ${report.population}/${report.housing}</span><span><b>${escapeHtml(report.age)}</b> sol ${report.sol}</span>`;
+  }
+  if (banner) {
+    banner.hidden = !report.event;
+    banner.textContent = report.event ? `${report.event.name} · ${report.event.solsLeft} sol${report.event.solsLeft === 1 ? '' : 's'}` : '';
+  }
+  if (actions) {
+    const crops = ['potato', 'soy', 'algae'].concat(state.colony.age === 'settlement' ? ['glasswheat'] : []).map((id) => {
+      const on = selectedCrop === id ? ' is-on' : '';
+      return `<button type="button" data-crop="${id}" class="crop-chip${on}">${escapeHtml(MARS_CROPS[id].name)}</button>`;
+    }).join('');
+    const jobs = JOBS.map((job) => `<button type="button" data-job="${job}">${job}</button>`).join('');
+    const age = report.ageReady ? '<button type="button" data-age="1">Settlement</button>' : '';
+    actions.innerHTML = `<div class="job-row">${crops}</div><div class="job-row">${jobs}${age}</div>`;
+    actions.querySelectorAll('[data-crop]').forEach((button) => {
+      button.addEventListener('click', () => { selectedCrop = button.dataset.crop; renderColonyHud(); });
+    });
+    actions.querySelectorAll('[data-job]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const person = state.colony.colonists.find((crew) => crew.job !== button.dataset.job) || state.colony.colonists[0];
+        if (person) enqueueCommand('assign', { colonistId: person.id, job: button.dataset.job });
+      });
+    });
+    actions.querySelector('[data-age]')?.addEventListener('click', () => enqueueCommand('advanceAge'));
+  }
+}
+
+function refreshColonySurface(before = {}) {
+  renderStatus();
+  renderColonyHud();
+  if (presentationMode() === '3d' && view3d) view3d.sync(viewSnapshot());
+  const solChanged = state.sol !== before.sol;
+  const eventChanged = (state.colony?.event?.id || '') !== (before.event || '');
+  if (solChanged || eventChanged) {
+    renderPanel();
+    renderLog();
+  }
+}
+
+function colonyBeat() {
+  const before = { sol: state.sol, event: state.colony?.event?.id || '' };
+  state = publicState(state);
+  refreshColonySurface(before);
+}
+
+function startColonyClock() {
+  if (colonyClock) return;
+  colonyClock = window.setInterval(() => {
+    if (el.appShell.inert || document.hidden) return;
+    if (mode !== 'online') {
+      colonyBeat();
+      return;
+    }
+    if (pulseBusy) return;
+    pulseBusy = true;
+    apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, { id: crypto.randomUUID(), type: 'pulse' })
+      .then((payload) => {
+        if (!authorityServesColony(payload)) {
+          mode = 'offline';
+          colonyBeat();
+          return;
+        }
+        const before = { sol: state.sol, event: state.colony?.event?.id || '' };
+        applyServerPayload(payload);
+        refreshColonySurface(before);
+      })
+      .catch((error) => {
+        if (error.code === 'UNKNOWN_COMMAND' || error.status >= 500 || !error.status) {
+          mode = 'offline';
+          colonyBeat();
+        }
+      })
+      .finally(() => { pulseBusy = false; });
+  }, 1000);
+}
+
 function renderSkills() {
   const skills = Object.entries(SKILLS).map(([id, skill]) => {
     const progress = skillProgress((state.skills[id] || {}).xp);
@@ -831,7 +1407,7 @@ function renderSkills() {
   const storm = state.storm.status === 'ready'
     ? '<div class="card"><h3>Great Storm Ready</h3><p>Start only with strong reserves. O2 and Power must stay above 50%.</p><button data-action="storm">Begin Great Storm</button></div>'
     : '';
-  return `<div class="card"><h3>Colonist Skills</h3><p>Every confirmed server command trains a skill. Current pickaxe: ${escapeHtml(state.gear.pickaxe)}.</p><div class="skill-list">${skills}</div></div>${storm}`;
+  return `${LEGACY_NOTE}<div class="card"><h3>Colonist Skills</h3><p>Every confirmed server command trains a skill. Current pickaxe: ${escapeHtml(state.gear.pickaxe)}.</p><div class="skill-list">${skills}</div></div>${storm}`;
 }
 
 function renderPack() {
@@ -842,7 +1418,7 @@ function renderPack() {
   const cap = packCap(state);
   const used = packSlots(state);
   const edible = ['genefruit', 'berries', 'algae', 'soy', 'food'].find((id) => (state.inventory[id] || 0) > 0);
-  return `<div class="card"><h3>Field Pack</h3><p>${used}/${cap} slots used. Server state owns resource totals when authority is online.</p><div class="inventory-grid">${slots}</div></div><div class="card"><h3>Equipment</h3><p>${statLine}</p><div class="skill-list">${equipRows}</div></div><div class="card"><h3>Field Actions</h3><button data-action="purify" ${!state.built.water ? 'disabled' : ''}>Purify Ice to Water</button><button data-action="ration" ${!edible ? 'disabled' : ''} data-id="${edible || ''}">Ration ${edible ? escapeHtml(ITEMS[edible].name) : 'Food'}</button></div>`;
+  return `${LEGACY_NOTE}<div class="card"><h3>Field Pack</h3><p>${used}/${cap} slots used. Server state owns resource totals when authority is online.</p><div class="inventory-grid">${slots}</div></div><div class="card"><h3>Equipment</h3><p>${statLine}</p><div class="skill-list">${equipRows}</div></div><div class="card"><h3>Field Actions</h3><button data-action="purify" ${!state.built.water ? 'disabled' : ''}>Purify Ice to Water</button><button data-action="ration" ${!edible ? 'disabled' : ''} data-id="${escapeHtml(edible || '')}">Ration ${edible ? escapeHtml(ITEMS[edible].name) : 'Food'}</button></div>`;
 }
 
 function capitalize(word) {
@@ -862,17 +1438,17 @@ function renderBuild() {
     const tiers = BUILD_TIERS[building.id];
     const faulted = !!state.fault[building.id];
     if (!online) {
-      return `<div class="card"><h3>${escapeHtml(building.name)}</h3><p>${escapeHtml(building.description)}</p>${renderCost(building.cost)}<button data-action="build" data-id="${building.id}" ${canAfford(building.cost) ? '' : 'disabled'}>Build</button></div>`;
+      return `<div class="card"><h3>${escapeHtml(building.name)}</h3><p>${escapeHtml(building.description)}</p>${renderCost(building.cost)}<button data-action="build" data-id="${escapeHtml(building.id)}" ${canAfford(building.cost) ? '' : 'disabled'}>Build</button></div>`;
     }
     const label = tiers ? ` — Tier ${['I', 'II', 'III'][tier - 1]}` : '';
     const fault = faulted
-      ? `<p class="warn">Faulted: output is offline until serviced.</p><button data-action="service" data-id="${building.id}">Service now</button>`
-      : `<button data-action="service" data-id="${building.id}">Service</button>`;
+      ? `<p class="warn">Faulted: output is offline until serviced.</p><button data-action="service" data-id="${escapeHtml(building.id)}">Service now</button>`
+      : `<button data-action="service" data-id="${escapeHtml(building.id)}">Service</button>`;
     let upgrade = '';
     if (tiers && tier < MAX_TIER) {
       const step = tiers[tier - 1];
       const gated = engLevel < step.engLvl;
-      upgrade = `<p>Tier ${['I', 'II', 'III'][tier]} needs Engineering ${step.engLvl}${gated ? ` (you are ${engLevel})` : ''}.</p>${renderCost(step.cost)}<button data-action="upgrade" data-id="${building.id}" ${gated || !canAfford(step.cost) ? 'disabled' : ''}>Upgrade</button>`;
+      upgrade = `<p>Tier ${['I', 'II', 'III'][tier]} needs Engineering ${step.engLvl}${gated ? ` (you are ${engLevel})` : ''}.</p>${renderCost(step.cost)}<button data-action="upgrade" data-id="${escapeHtml(building.id)}" ${gated || !canAfford(step.cost) ? 'disabled' : ''}>Upgrade</button>`;
     } else if (tiers) {
       upgrade = '<p>Fully upgraded.</p>';
     }
@@ -888,14 +1464,14 @@ function renderFarm() {
   const agri = (state.skills.agriculture || {}).level || 1;
   const plots = state.farm.plots.map((plot, index) => {
     if (plot.disease) {
-      return `<div class="card"><h3>Plot ${index + 1} — blighted</h3><p>Growth is paused until treated. Blight never kills the crop.</p>${renderCost({ water: 1 })}<button data-action="treat" data-plot="${index}" ${canAfford({ water: 1 }) ? '' : 'disabled'}>Treat blight</button></div>`;
+      return `<div class="card"><h3>Plot ${index + 1} — blighted</h3><p>Growth is paused until treated. Blight never kills the crop.</p>${renderCost({ water: 1 })}<button data-action="treat" data-plot="${escapeHtml(index)}" ${canAfford({ water: 1 }) ? '' : 'disabled'}>Treat blight</button></div>`;
     }
     if (plot.crop) {
       const crop = CROPS.find((c) => c.id === plot.crop);
       const need = cropNeed(state, plot);
       const ready = plot.t >= need;
       const pct = Math.min(100, Math.round((plot.t / need) * 100));
-      return `<div class="card"><h3>Plot ${index + 1} — ${escapeHtml(crop.name)}</h3><p>${ready ? 'Ready to harvest.' : `Growing: ${pct}%${plot.fert ? ' (fertilized)' : ''}`}</p><span class="skill-bar"><i style="width:${pct}%;background:var(--green)"></i></span><button data-action="harvest" data-plot="${index}" ${ready ? '' : 'disabled'}>Harvest</button></div>`;
+      return `<div class="card"><h3>Plot ${index + 1} — ${escapeHtml(crop.name)}</h3><p>${ready ? 'Ready to harvest.' : `Growing: ${pct}%${plot.fert ? ' (fertilized)' : ''}`}</p><span class="skill-bar"><i style="width:${pct}%;background:var(--green)"></i></span><button data-action="harvest" data-plot="${escapeHtml(index)}" ${ready ? '' : 'disabled'}>Harvest</button></div>`;
     }
     const options = CROPS.map((crop) => {
       const locked = agri < crop.lvl || (crop.requiresResearch && !state.research[crop.requiresResearch]);
@@ -904,9 +1480,9 @@ function renderFarm() {
         ? (agri < crop.lvl ? `Agriculture ${crop.lvl}` : 'needs research')
         : `${crop.water} water · ${crop.ticks} ticks`;
       const fert = (state.inventory.fertilizer || 0) > 0 && !locked
-        ? `<button data-action="plant" data-plot="${index}" data-crop="${crop.id}" data-fert="1">+ fertilizer</button>`
+        ? `<button data-action="plant" data-plot="${escapeHtml(index)}" data-crop="${escapeHtml(crop.id)}" data-fert="1">+ fertilizer</button>`
         : '';
-      return `<div class="skill-row"><span>${escapeHtml(crop.name)} (${note})</span><button data-action="plant" data-plot="${index}" data-crop="${crop.id}" data-fert="0" ${locked || !canAfford(cost) ? 'disabled' : ''}>Plant</button>${fert}</div>`;
+      return `<div class="skill-row"><span>${escapeHtml(crop.name)} (${note})</span><button data-action="plant" data-plot="${escapeHtml(index)}" data-crop="${escapeHtml(crop.id)}" data-fert="0" ${locked || !canAfford(cost) ? 'disabled' : ''}>Plant</button>${fert}</div>`;
     }).join('');
     return `<div class="card"><h3>Plot ${index + 1} — empty</h3><div class="skill-list">${options}</div></div>`;
   }).join('');
@@ -920,16 +1496,16 @@ function renderDepot() {
   const banked = Object.entries(state.bank).filter(([, qty]) => qty > 0);
   const carried = Object.entries(state.inventory).filter(([, qty]) => qty > 0);
   const bankRows = banked.length
-    ? banked.map(([id, qty]) => `<div class="skill-row"><span>${escapeHtml(ITEMS[id].name)}</span><b>${qty}</b><button data-action="withdraw" data-id="${id}" data-qty="${qty}">Withdraw all</button></div>`).join('')
+    ? banked.map(([id, qty]) => `<div class="skill-row"><span>${escapeHtml(ITEMS[id].name)}</span><b>${qty}</b><button data-action="withdraw" data-id="${escapeHtml(id)}" data-qty="${escapeHtml(qty)}">Withdraw all</button></div>`).join('')
     : '<p>The Depot is empty.</p>';
   const packRows = carried.length
-    ? carried.map(([id, qty]) => `<div class="skill-row"><span>${escapeHtml(ITEMS[id].name)}</span><b>${qty}</b><button data-action="deposit" data-id="${id}" data-qty="${qty}">Deposit all</button></div>`).join('')
+    ? carried.map(([id, qty]) => `<div class="skill-row"><span>${escapeHtml(ITEMS[id].name)}</span><b>${qty}</b><button data-action="deposit" data-id="${escapeHtml(id)}" data-qty="${escapeHtml(qty)}">Deposit all</button></div>`).join('')
     : '<p>The pack is empty.</p>';
   const drones = state.drones.length
     ? state.drones.map((drone, i) => {
         const node = drone.nodeId ? visibleNodes().find((n) => n.id === drone.nodeId) : null;
         const targets = visibleNodes().filter((n) => (n.regionId || 'landing_basin') === 'landing_basin')
-          .map((n) => `<button data-action="deployDrone" data-id="${n.id}">${escapeHtml(n.name)}</button>`).join('');
+          .map((n) => `<button data-action="deployDrone" data-id="${escapeHtml(n.id)}">${escapeHtml(n.name)}</button>`).join('');
         return `<div class="skill-row"><span>Drone ${i + 1}</span><b>${node ? escapeHtml(node.name) : 'idle'}</b></div>${node ? '' : `<div class="skill-list">${targets}</div>`}`;
       }).join('')
     : `<p>No drones. Build one at the Forge (cap ${droneCap(state)}).</p>`;
@@ -939,21 +1515,21 @@ function renderDepot() {
 }
 
 function renderForge() {
-  const smelt = SMELT_RECIPES.map((recipe) => `<div class="card"><h3>${escapeHtml(recipe.name)}</h3>${renderCost(recipe.input)}<button data-action="smelt" data-id="${recipe.id}" ${!canAfford(recipe.input) ? 'disabled' : ''}>Smelt</button></div>`).join('');
+  const smelt = SMELT_RECIPES.map((recipe) => `<div class="card"><h3>${escapeHtml(recipe.name)}</h3>${renderCost(recipe.input)}<button data-action="smelt" data-id="${escapeHtml(recipe.id)}" ${!canAfford(recipe.input) ? 'disabled' : ''}>Smelt</button></div>`).join('');
   const craft = CRAFT_RECIPES.map((recipe) => {
     const gated = recipe.lvl && (state.skills.fabrication?.level || 1) < recipe.lvl;
     const desc = recipe.description ? `<p>${escapeHtml(recipe.description)}</p>` : '';
     const lvlNote = recipe.lvl ? `<p class="muted">Requires Fabrication ${recipe.lvl}.</p>` : '';
-    return `<div class="card"><h3>${escapeHtml(recipe.name)}</h3>${desc}${lvlNote}${renderCost(recipe.input)}<button data-action="craft" data-id="${recipe.id}" ${!canAfford(recipe.input) || gated ? 'disabled' : ''}>Fabricate</button></div>`;
+    return `<div class="card"><h3>${escapeHtml(recipe.name)}</h3>${desc}${lvlNote}${renderCost(recipe.input)}<button data-action="craft" data-id="${escapeHtml(recipe.id)}" ${!canAfford(recipe.input) || gated ? 'disabled' : ''}>Fabricate</button></div>`;
   }).join('');
-  return `<div class="card"><h3>Smelting</h3><p>Bars consume power and train Fabrication.</p></div>${smelt}<div class="card"><h3>Crafting</h3></div>${craft}`;
+  return `${LEGACY_NOTE}<div class="card"><h3>Smelting</h3><p>Bars consume power and train Fabrication.</p></div>${smelt}<div class="card"><h3>Crafting</h3></div>${craft}`;
 }
 
 function renderResearch() {
   return RESEARCH.map((project) => {
     const done = !!state.research[project.id];
     const tierOpen = researchTierOpen(state, project.tier);
-    return `<div class="card"><h3>${escapeHtml(project.name)}</h3><p>${escapeHtml(project.description)}</p>${renderCost(project.input)}<button data-action="research" data-id="${project.id}" ${done || !tierOpen || !state.built.lab || !canAfford(project.input) ? 'disabled' : ''}>${done ? 'Researched' : tierOpen ? 'Research' : `Tier ${project.tier} locked`}</button></div>`;
+    return `<div class="card"><h3>${escapeHtml(project.name)}</h3><p>${escapeHtml(project.description)}</p>${renderCost(project.input)}<button data-action="research" data-id="${escapeHtml(project.id)}" ${done || !tierOpen || !state.built.lab || !canAfford(project.input) ? 'disabled' : ''}>${done ? 'Researched' : tierOpen ? 'Research' : `Tier ${project.tier} locked`}</button></div>`;
   }).join('');
 }
 
@@ -975,7 +1551,7 @@ function renderTravel() {
     const gateText = region.gate && !gateOk ? `Requires ${escapeHtml(SKILLS[region.gate.skill].name)} ${region.gate.lvl}.` : '';
     const hasFuel = (state.inventory.fuel || 0) >= TRAVEL_FUEL_COST;
     const eta = region.home ? 0 : previewTravelMs(region);
-    return `<div class="card"><h3>${escapeHtml(region.name)}</h3>${gateText ? `<p>${gateText}</p>` : `<p>${Math.round(eta / 1000)}s by ${escapeHtml(rover.name)} · ${TRAVEL_FUEL_COST} Fuel Cell</p>`}<button data-action="travel" data-id="${id}" ${!gateOk || !hasFuel ? 'disabled' : ''}>Drive here</button></div>`;
+    return `<div class="card"><h3>${escapeHtml(region.name)}</h3>${gateText ? `<p>${gateText}</p>` : `<p>${Math.round(eta / 1000)}s by ${escapeHtml(rover.name)} · ${TRAVEL_FUEL_COST} Fuel Cell</p>`}<button data-action="travel" data-id="${escapeHtml(id)}" ${!gateOk || !hasFuel ? 'disabled' : ''}>Drive here</button></div>`;
   }).join('');
   return `<div class="card"><h3>Rover</h3><p>${escapeHtml(rover.name)} · Piloting L${pilotLevel} · ${state.inventory.fuel || 0} Fuel Cells in the pack.</p></div>${cards}`;
 }
@@ -1045,7 +1621,7 @@ function drawTerrain(canvas) {
       drawTerrainCell(ctx, x, y);
     }
   }
-  for (const node of visibleNodes().filter(nodeInCurrentRegion)) drawNodeModel(ctx, node);
+  for (const node of visibleNodes().filter(nodeOnMap)) drawNodeModel(ctx, node);
   if (state.currentRegion === 'landing_basin') {
     for (const building of BUILDINGS) drawBuildingModel(ctx, building);
   }
@@ -1489,11 +2065,29 @@ async function apiPost(path, body) {
   return data;
 }
 
+
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 function applyServerPayload(payload) {
   if (!payload?.state) throw new Error('Authority returned no state');
   sessionId = payload.sessionId || sessionId;
   state = publicState(payload.state);
-  localStorage.setItem(SESSION_KEY, sessionId);
+  writeStorage(SESSION_KEY, sessionId);
   saveLocalSoon(true, payload.signature);
 }
 
@@ -1525,7 +2119,9 @@ async function writeLocalEnvelope(signature = '') {
   const payload = localEnvelopePayload(envelope);
   envelope.localHmac = await localSigner.sign(payload);
   envelope.checksum = checksum(payload);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(envelope));
+  if (!writeStorage(STORAGE_KEY, JSON.stringify(envelope))) {
+    throw new Error('Local save write failed');
+  }
 }
 
 async function readLocalEnvelope() {
@@ -1544,7 +2140,7 @@ async function readEnvelopeAt(key) {
     if (!envelope?.state) return null;
     const valid = key === LEGACY_STORAGE_KEY
       ? await verifyLegacyLocalEnvelope(envelope)
-      : await verifyLocalEnvelope(envelope);
+      : await verifySavedEnvelope(envelope);
     if (!valid) return null;
     return envelope;
   } catch {
@@ -1608,15 +2204,13 @@ async function importSave() {
 
   const { envelope } = validation;
   try {
-    const valid = Number(envelope.state?.version) === 3
-      ? await verifyLegacyLocalEnvelope(envelope)
-      : await verifyLocalEnvelope(envelope);
+    const valid = await verifySavedEnvelope(envelope);
     if (!valid) {
       throw new Error('Unsigned or tampered envelope');
     }
     state = publicState(sanitizeState(envelope.state));
     sessionId = envelope.sessionId || getOrCreateSessionId(true);
-    localStorage.setItem(SESSION_KEY, sessionId);
+    writeStorage(SESSION_KEY, sessionId);
     mode = 'offline';
     saveLocalSoon(true);
     render();
@@ -1632,7 +2226,7 @@ function getOrCreateSessionId(force = false) {
   if (!force) {
     const legacy = localStorage.getItem(LEGACY_SESSION_KEY);
     if (legacy && localStorage.getItem(LEGACY_STORAGE_KEY) && !localStorage.getItem(STORAGE_KEY)) {
-      localStorage.setItem(SESSION_KEY, legacy);
+      writeStorage(SESSION_KEY, legacy);
       return legacy;
     }
     const existing = localStorage.getItem(SESSION_KEY);
@@ -1640,17 +2234,34 @@ function getOrCreateSessionId(force = false) {
     // Adopt the v3 session so the player resumes their authority session rather
     // than being handed a new, empty one by the key bump.
     if (legacy) {
-      localStorage.setItem(SESSION_KEY, legacy);
+      writeStorage(SESSION_KEY, legacy);
       return legacy;
     }
   }
   const next = crypto.randomUUID();
-  localStorage.setItem(SESSION_KEY, next);
+  writeStorage(SESSION_KEY, next);
   return next;
+}
+
+function envelopeStateVersion(envelope) {
+  return Number(envelope?.state?.version) || 0;
+}
+
+async function verifySavedEnvelope(envelope) {
+  const version = envelopeStateVersion(envelope);
+  if (version === 3) return verifyLegacyLocalEnvelope(envelope);
+  if (version < 5) return verifyV4LocalEnvelope(envelope);
+  return verifyLocalEnvelope(envelope);
 }
 
 async function verifyLocalEnvelope(envelope) {
   const payload = localEnvelopePayload(envelope);
+  if (envelope.localHmac) return localSigner.verify(payload, envelope.localHmac);
+  return !!envelope.checksum && envelope.checksum === checksum(payload);
+}
+
+async function verifyV4LocalEnvelope(envelope) {
+  const payload = v4LocalEnvelopePayload(envelope);
   if (envelope.localHmac) return localSigner.verify(payload, envelope.localHmac);
   return !!envelope.checksum && envelope.checksum === checksum(payload);
 }
@@ -1667,6 +2278,18 @@ function localEnvelopePayload(envelope) {
     mode: typeof envelope.mode === 'string' ? envelope.mode : '',
     signature: typeof envelope.signature === 'string' ? envelope.signature : '',
     state: sanitizeState(envelope.state),
+    pendingCommands: cleanPendingCommands(envelope.pendingCommands),
+  });
+}
+
+// v4 signed sanitizeState as it existed before the colony block. Re-sanitizing
+// with v5 changes those bytes and rejects the save.
+function v4LocalEnvelopePayload(envelope) {
+  return JSON.stringify({
+    sessionId: typeof envelope.sessionId === 'string' ? envelope.sessionId : '',
+    mode: typeof envelope.mode === 'string' ? envelope.mode : '',
+    signature: typeof envelope.signature === 'string' ? envelope.signature : '',
+    state: v4SignedState(envelope.state),
     pendingCommands: cleanPendingCommands(envelope.pendingCommands),
   });
 }
@@ -1693,6 +2316,7 @@ const COMMAND_FIELDS = {
   id: 'string', type: 'string',
   nodeId: 'string', buildingId: 'string', recipeId: 'string', projectId: 'string',
   destRegion: 'string', cropId: 'string', itemId: 'string',
+  colonistId: 'string', job: 'string',
   plotIndex: 'number', qty: 'number',
   useFertilizer: 'boolean', on: 'boolean',
 };
@@ -1732,6 +2356,13 @@ function labelCommand(type) {
 
 function isInputBlocked() {
   return el.appShell.inert || el.appShell.getAttribute('aria-hidden') === 'true';
+}
+
+// The boot card reflects the colony being resumed, not a fresh landing.
+function renderBootMission() {
+  if (el.bootSol) el.bootSol.textContent = `Mission Sol ${state.sol}`;
+  const resuming = Number(state.seq || 0) > 0 || Number(state.sol || 1) > 1;
+  el.startButton.textContent = resuming ? 'Resume Expedition' : 'Start Expedition';
 }
 
 function setBootStatus(text) {
@@ -1793,6 +2424,9 @@ function exposeTestHooks() {
     sol: state.sol,
     meters: state.meters,
     player: state.player,
+    plots: (state.farm?.plots || []).map((plot) => ({ crop: plot.crop, t: plot.t, disease: !!plot.disease })),
+    colonyPlots: (state.colony?.grid || []).map((cell) => ({ crop: cell.crop, progress: cell.progress })),
+    colonyAge: state.colony?.age || null,
     inventory: state.inventory,
     built: state.built,
     currentRegion: state.currentRegion,

@@ -1,5 +1,47 @@
 Original prompt: Create the starter documentation for the Concert Tycoon game concept (Notion capture "Concert Tycoon Ideas") so the project is in good shape from the start, and record the document locations in Notion.
 
+## 2026-12-08: Festival lineup names (0.7.1)
+
+The CI performance gate is loosened with Dave's approval (Dec 8): the CPU p95 floor goes from 1 ms to 2 ms, and crowd-scene frame p95 is reported as an advisory warning instead of failing. Frame mean stays enforced for every group, and empty-scene frame p95 stays enforced.
+
+Long act names wrap in the lineup board (`white-space: normal; overflow-wrap: anywhere`). The Festival browser smoke checks a filled draft for clipped names. The Front of House browser smokes are steadier under CI load: the opening smoke waits for the title screen to leave `loading` before timing the intro menu, ticketing and held-run close `#win` with Escape after the journey viewport is restored, and the show-clock hidden-tab check reads the clock in the same page turn that unhides the tab. Cache v109. Rules, balance and save schema 2 unchanged.
+
+## 2026-12-01: Festival day with a lineup draft (0.7.0, B1)
+
+Dave asked (Dec 1) where the festival was and said to build it now. B1 of the implementation plan ([Notion](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38)) ships ahead of A2 to A7 on gh-pages after 0.5.0. New pure `festival-lineup.mjs` (`lineupSlots`, `draftLineup`, `clashPenalty`, `genreFit`, `lineupEffects`, `suggestLineup`), `festivalDayTimeline` in `show-timeline.mjs`, `draftLineup` and `festivalPolicy: 2` in `engine.mjs` (fees as `siteCosts.lineup`, day draw into demand, crowd-score effect in `evaluateShow`), the lineup board in `game.js`, `FEST_DAY`, `FEST_LINEUP`, `FEST_SCENES`, `FEST_ARTIST_SCENES` and `FEST_UNDERCARD` in `data.mjs`. CT-DEC-46 A, CT-DEC-47 A and CT-DEC-49 recorded as provisional. Sims still book version 1 bills, so baselines are byte-identical. Tests: `test-festival-lineup.mjs` (stage conservation across N acts, clashes, fit, riders, version 1 reload, paid fees, sponsor condition), day-timeline tests, and `test/front-of-house-lineup-smoke.mjs` (Chromium 1440×900 and 1024×700, WebKit 390×844 touch, no window scroll).
+
+## 2026-11-30: Show clock (0.5.0, A1)
+
+Dave asked (Nov 30) for concerts that last much longer and are more playable, then said "execute when ready" on the implementation plan ([Notion](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38)). This is its first slice, A1, stacked on 0.4.9. Measured on 0.4.8: a show lasted 12.4 to 13.7 s (`PLAY_SECONDS = 12`, 20 game minutes per second) with one decision in it. New pure `show-clock.mjs` (createShowClock, clockAt, pauseClock, resumeClock, setClockSpeed, shiftClock, seekClock, msUntil; frozen records re-anchored on every change so the minute never jumps) and `show-timeline.mjs` (segments and beats from SET_SCHEDULE, ACT_ON_STAGE_AT, DOORS_MINUTES and the engine's set time). `game.js` drops PLAY_SECONDS, AFTER_SECONDS and afterSecondsFor; startPlayback, the non-live loop, reachIncident, skipToIncident, the doors crew resume, the hidden-tab handler, the opening resume and the wind-down in respond all read the clock. The 0.4.8 settlement hold stays (ui.holdSettlement, released when the wind-down ends, at least `SHOW_CLOCK.minWindDownSeconds` = 3 s) and Open the settlement still opens at once. Controls: Play/Pause, 1×/2×/4× and Skip to next decision on the Show card; Skip to curfew in the Settle sheet during the wind-down; Space, [, ], N (controls.mjs show-* bindings, phases show and settle, used only while the show or its wind-down runs); controller X/Y via `onShow` in PAD_BINDINGS. Speed in prefs (`show.speed`, validated against SHOW_CLOCK.speeds). `render_game_to_text().playback.clock` reports the live minute, speed and state for tests. Provisional product calls under Dave's instruction: CT-DEC-42 A and CT-DEC-48 C (DECISIONS.md). Live services trial untouched (A2). No rule, money or save change; baselines byte-identical.
+
+## 2026-11-30: Aesthetics, controller and phone CLS (0.4.9)
+
+Ported from #200 (written Nov 25 as 0.4.7) onto gh-pages after 0.4.8; supersedes #200. Notes below are from the original pass.
+
+Dave's standing direction (Nov 1) asked for an aesthetics pass, a shortcut pass and a privacy link. The phone Book sheet shifted on every load (CLS 0.2677 in the Oct 29 Core Web Vitals audit): the boot note lived inside #panel, which on phones is a 44dvh sheet that then grew into the Book sheet. The note now sits outside the panel and the phone panel stays out of layout until the first phase mounts, so the sheet appears once (CLS 0 at 375 and 390 px). The look pass is paint-only in CSS (vignette layer that never takes a click, plate edges and fades, house-light strip line, tabular digits) plus colour-only changes in the 3D renderer: deeper night background, moonlight sky and key, exposure 1.06 at night, and a one-write-per-frame stage wash while an act plays. A standard gamepad maps onto the key binding table (controls.mjs PAD_BINDINGS, checked for shared buttons and for keys their binding would not match), is polled only while connected, and is listed in the menu. The menu footer links https://mixmash.games/privacy/ (hub PR #192). This lands as 0.4.7 on top of shipped 0.4.6 save safety. Cache v96; rules, balance and save schema 2 unchanged.
+
+## 2026-11-30: First-time-player journey fixes (0.4.8)
+
+A first-time-player walkthrough of live 0.4.6 (Chromium 1440×900, WebKit 390×844 touch) found seven clear bugs; Dave approved patching them (Nov 25) and, on Nov 30, rebuilding them on current gh-pages without #200. This branch supersedes #211 (which was stacked on #200) and keeps #212's measured amenity advice. Root causes: (1) `respond` moves the engine to Settle synchronously, so `mount()` opened the settlement window over the 3-second wind-down before a frame showed, in any browser. The window is held (`ui.holdSettlement`) until the wind-down ends, and the wind-down plays the rest of the night at the pre-incident pace (`afterSecondsFor`, at least 3 s). (2) After a successful place the armed tool's ghost at the same tile overlapped the new object and `draw()` wrote that refusal to the status; the just-placed tile skips the ghost until the pointer moves. (3) The engine always charges the required fence kit, so "Fence +$150" never changed the readout; the button no longer promises a charge. (4) A refusal outlived its tool; leaving the tool clears it. (5) The suggestion ring used the selection's inset style; it is dashed now. (6) `toLowerCase()` lowered "PA" (also in #212's amenity advice, now `lowerLabel`); copy picks tap or click by pointer type; the Deals aria-label contains "Deals"; Bulldozer became Remove; save names use the local date. (7) `fitBrand()` shows a compact name after the hub pills below 1600 px when the strip does not overflow. Dave's #211 follow-ups are included: docs generation fix, steadier Advisory Desk incident assertion, light-theme settlement button contrast. #200's gamepad rows are not included (0.4.9). Cache v101; rules, balance and save schema 2 unchanged.
+
+## 2026-11-27: Settlement amenity advice (0.4.7)
+
+Settlement explains measured bar service and restroom visits, uses effective bar capacity after a doors-rush reassignment, and flags when adding a facility would cut ticket capacity. Bar revenue, scoring and save schema 2 are unchanged.
+
+## 2026-11-25: Save safety (0.4.6)
+
+A read-only audit of live 0.4.4 found that loading a save this build cannot read replaced it: a save from a newer version, a damaged save, or one whose conversion failed was dropped and a fresh $3,000 game was written over it on the first autosave, and a second tab holding such a save wrote its own game back. `inspectSave` in `engine.mjs` now reads the stored text before anything is written and sorts it into empty, readable, newer, damaged or failed. Anything unreadable is copied to `front_of_house_v1.backup` (a timestamped key when that one already holds a different copy), autosave stops, and a non-blocking notice offers Reload, Download the raw save, and Start new; Start new backs up first and asks twice if no backup could be kept. A save code this build cannot read is refused without changing anything. Resizing no longer rebuilds an open window unless the compact layout changes (a short paged window re-pages in place), and a rebuild keeps its scroll, focus and choices. The Start new confirmation disarms when the menu closes, and time spent in a hidden tab no longer plays the night forward on return. `version.mjs` now names cache v95 to match the live service worker (hub PR #206); `sw.js` and `src/kit/save.js` are unchanged and belong to the Multiviewer lane. Rules, balance and save schema 2 are unchanged. New checks: `test-save-guard.mjs` (ten cases) and `test/front-of-house-save-safety-smoke.mjs` (newer, damaged, two-tab and resize in Chromium).
+
+## 2026-10-28: Live 0.4.2 playtest fixes (0.4.4)
+
+A full show night on the live 0.4.2 build found five problems. After the wind-down the board left the crowd standing in a dark lot on Settle; Settle and Done now draw the lot in day lighting with a settled, representative crowd that never exceeds the signed attendance and matches the per-stage festival audience, while the settlement and the automation crowd keep the signed attendance. On a 390 px phone the Settle sheet took the whole height under the strip (the board's clear area ended at the strip); Book, Promote, Settle and Done sheets now grow with their content up to that height, so the lot stays visible above a short sheet and nothing scrolls. The quick renderer button read "2D" and was pressed while 3D showed; it is now a two-part 2D/3D switch with the view on screen lit, pressed meaning 3D. Save and load moved to the top of the Menu, with Download save file and Load a save file beside the save code. A PA away from the stage already refused with a message on a tap; the red ghost now says why while hovering, a 3D drag says so on release, the refusal adds a hint, and the PA tool stays chosen. Cache v92 and patch 0.4.4 keep rules, balance and save schema 2.
+
+## 2026-10-23: Settlement reconciliation and browser race fixes (0.4.2)
+
+The settlement Summary omitted the prepaid artist guarantee while including it in the promoter result. Every deal now shows its artist payment, with payment timing in the label and the combined total for multi-stage accounts. The main browser journey checks the guarantee amount and adds the displayed revenue, costs and payment to verify the displayed result; it also checks Summary and Ledger fit at desktop and phone sizes.
+
+The opening test checks and presses Skip in one browser task, so an early incident may already have replaced it. Both research reloads wait for pending requests to finish instead of discarding cancelled-download failures. No shared failure filter is weakened. Cache v90 and patch version 0.4.2 preserve rules, balance and schema 2. Test, CI and delivery evidence is tracked in NEXT_STEPS.json; desktop/physical-phone and listening acceptance remain open.
+
 ## 2026-10-17: Booking confirmation as a toast (0.3.3)
 
 Fixes FOH-QA-015. The booking confirmation is now a board toast that fades, instead of a line in Build's card plate. At 1024 × 700, Build covers 0.4% of the lot right after booking, down from 4.3%. Adding a persistent 'nothing is paid' line to the Actions plate measured 2.6% in the main smoke's Build state, so that text sits on Back's label and in Promote's lede beside Open doors instead. The suggestions smoke now asserts at most 2% right after a booking press, and no longer clears the message line before measuring.
@@ -1121,3 +1163,164 @@ CI on the merged branch failed only `npm run art:visual`, the same failure as gh
 ## 2026-10-18: Paused Show header at 375px (0.3.9)
 
 `smoke:front-of-house` failed "the paused Show controls fit at 375px" (also on a3476b4) with `plate at-tl card-plate: 22 in 20`. Measured in the failing state: the phone HUD card plate has no padding and lays out as a baseline-aligned row, and its clock used `line-height: 1` at 1.2rem (a 19.2px line box). Chrome's scrollable overflow includes each text fragment's full font box, and JetBrains Mono's ascent plus descent is about 1.32em (25.3px), so the box spilled about 2 px under the plate. Not a stray element: a real line box smaller than its font, made visible wherever the installed monospace face is tall. Fixed by giving the phone clock a 1.4 line height (plate 20.4px to 26.9px, scrollHeight equals clientHeight). That cost 6.5px in the wet-lot rain sheet, whose old margin was only 2.5px because "Hand out ponchos" with "$125 · not enough cash" filled the 331px choice row and wrapped to two lines; phone incident costs now use 0.8rem, every choice is one line, and the rain sheet has about 22px spare. Assertions unchanged. CSS only; no rule, number, string or save change; cache v87.
+
+
+## 2026-10-19 Opening sequence 0.4.0 in progress
+
+Original prompt: Implement the approved eleven-second empty-lot-to-show title sequence using the game renderer, GSAP choreography and synchronized sound; preserve saves and support skip, replay, return, reduced motion and phones.
+
+Continuous camera capability confirmed in lot-camera.mjs. Separate renderer scene and menu implemented; GSAP 3.15.0 vendored from official npm with retained license header and source hash. No engine/save schema edits. ECP-1.0 revision 1.0 consumer-only presentation uses unchanged equipment IDs and models.
+
+Dominic container: 21 camera/release tests passed. First browser failure found a UMD-as-module startup error; fixed with classic script loading. Second run passed four viewport entry/replay/save cases, but software WebGL extended the natural timeline beyond the test timeout. Frame submission is now coalesced, idle animation throttled and GSAP lag smoothing disabled for the authored clock. Rerun required before delivery. Desktop and 375px screenshots inspected; human visual/audio and device acceptance pending.
+
+
+Verification follow-up: Dominic passed all 493 repository tests, asset checks, build checks and the opening's five-viewport/save/replay/fallback scenarios. The broader player journey exposed a pre-existing 683×384 Book cutoff: the second deal ended at375px against a372px sheet bottom, reproduced identically on unchanged2db3f6c. The existing <=420px Book rule now reduces choice padding from6px to4px, recovering8px across two choices without shrinking text or44px targets. The same journey and final opening checks must pass before merge.
+
+
+Final input/lifecycle review added immediate loading-state Skip focus, isolation from global Build/undo shortcuts, saved Show playback resume with title time excluded, and focus restoration to an existing settlement. Shader haze now fades its edge/end instead of drawing hard cone silhouettes. Camera motion uses a smooth glide and menu controls fade in before the eleven-second finish; they stay inert until ready. Cold offline entry/reload and WebKit phone/save checks passed on Dominic; final source must pass the complete opening/player rails and required CI before delivery. Superseded candidate CI runs were cancelled rather than left consuming runner time.
+
+
+Final local candidate passed all13 opening scenarios (including real saved Build undo isolation, saved Show resume/time exclusion and saved settlement focus), WebKit phone/save, cold offline entry/reload and the required web-game client. The player rail passed all29 checks after the bounded Book correction. Renderer-specific source/unit checks and source asset manifest pass; required final-head CI and hosted release proof remain pending. The silent engineering preview is a browser capture, not an audio or physical-device acceptance claim.
+
+### 2026-10-19 — Opening sound and reduced motion audit
+
+Distinct source-generated latch/switch, equipment wheels/clamps/cables, scanner, footsteps, crowd swell, downbeat and menu tones now follow the authored beats. Skip fades transient effects into the menu bed; mute and teardown suspend/close the owned context. Reduced motion uses a static venue and short opacity reveal. Dominic opening rail passes with measured nonzero audio output, mute and context cleanup, plus save isolation and renderer-fallback checks. Final hosted CI and live delivery remain pending; human listening and physical-device acceptance remain open.
+
+### 2026-10-19 — Opening review edge cases
+
+The title refreshes Continue/New game when another tab advances the save, and uses ordinary resize events when ResizeObserver is unavailable. Dominic passes15 opening scenarios and the complete3D application smoke, which now enters through the title before testing default renderer preferences. CI31c0d8d retained a genuine older-test overlay failure and one CPU regression measurement (9ms versus8.4ms budget); no measurement limits changed. Final integrated-source CI and live proof remain pending.
+
+### 2026-10-20 — Opening 0.4.0 deployed and automatically verified
+
+PR #181 merged as 44209d76ab8f0bed62989adfd8b0a105ec935cb2 after required CI 39360805379 and Horseshoes 39360805369 passed. Tested merge 38f082a and delivered merge have identical tree 414c1c5ee619a858dffcbbbed65ced9bdffafa06. Pages build 1298868065 succeeded; Dominic matched 18 hosted runtime files and passed 15 live opening scenarios, 29 complete player checks, full-phone animation/touch, cold offline first entry/reload and WebKit phone save/entry. Immutable front-of-house-v0.4.0 peels to that deployed merge. Original failed CPU measurements remain recorded with unchanged thresholds; normal reload savedAt refresh is distinguished from career-state preservation. This is an early-playable engineering delivery, not human visual/listening or physical-device acceptance. Next action is the required desktop and phone hand-play/feedback; unrelated findings stay open.
+
+The records follow-up also removes an expensive screenshot before the first timed Skip click in the opening smoke. A software-renderer capture can finish after the eleven-second intro, leaving no Skip button to click. Menu captures and all six dedicated skip-beat checks remain. The focused15-scenario rail passes on Dominic after this test-only correction; game runtime and the immutable release tag are unchanged.
+
+## 2026-10-23 — Lot surroundings and dusk atmosphere
+
+Dave approved grass/gravel beyond the fence, service road/loading area, trees,
+industrial horizon and a dusk gradient with restrained fog. The Lot and opening
+share an owned decorative scene with instanced geometry and no extra shadow map.
+The existing camera, pickables, engine and schema2 remain unchanged; other rooms
+and classic fallback keep their existing presentation. Dominic passes494 repository tests/build, the Lot boundary/picking/context/20-disposal-cycle rail, and complete3D gesture/reload/settlement parity. Three responsive game captures (1440x900,375x812,2560x720), four orbit quadrants and all four presets preserve exact game state with no application errors. Final opening checks and unchanged paired performance/CI gates remain pending. The skill client captured only the existing localhost Cloudflare analytics CORS noise; the application-aware collector reports no app errors. ECP-1.0 revision1.0: no equipment producer/consumer changes.
+
+Review correction: environment teardown now emits each InstancedMesh disposal
+event before releasing shared resources, and the ownership test requires all
+instance buffers as well as geometry/material/texture disposal. The final local
+opening rail also passed; exact revised-head CI remains required.
+
+The first paired CI39904452996 failed sustained frame-time limits (five of six
+viewport/attendance groups); source551aee4 full CI39904477584 and Horseshoes
+39904521103 passed. Retained full36 raw windows and comparison: no thresholds
+changed. Same-host diagnostic A/B points to per-pixel lit decoration and hidden
+surface overdraw. Decoration now uses unlit colors with a fixed night palette;
+the sky draws after opaque depth, and grass/gravel rings omit hidden ground below
+the playable floor. Scenery, fog, camera, attendance and simulation are retained.
+Quick probes are diagnostic only; revised visual/player and full paired gates
+remain required before merge.
+
+Final optimization candidate: all static scenery is merged into one vertex-color
+mesh plus the sky. Color conversion and faceted tint are baked once; a small
+shader applies gravel grain, night tint and distant haze. Fog stays out of the
+playable materials, and the rough Lot asphalt uses a subdivided diffuse material
+with its original grid, warm point-light pools and shadow reception. Other rooms
+and all gameplay remain unchanged. Same-host short probes improved markedly but
+are not release acceptance. Dominic passes the updated ownership/ground-hole
+tests, responsive visual/state checks, Lot boundary/context/20-cycle disposal and
+full3D gesture/reload/settlement parity; final opening/full CI/paired limits remain
+required. Failed CI evidence independently audits36 raw windows and21 source
+digests; five failed groups are retained with unchanged limits.
+
+Second full pair39910675684 improved all crowd frame metrics but still rejected
+empty-frame means and desktop crowd CPU. The revised fixed decorative backdrop
+uses a half-dimension non-MSAA render target and the actual3D camera, with cached
+view/palette/resize invalidation. Native venue/backing/crowd/shadows and timed
+limits remain unchanged. The performance record explicitly declares this layer;
+evaluator tests reject smaller/adaptive decorative backing or changed native
+backing. Both full rejection artifacts remain retained. Backdrop visual/state,
+context restore and20-cycle disposal checks pass; updated cache/backing tests
+and exact final-head gates remain required.
+
+Third full pair39915912455 (76fa274) passes16of18metrics but rejects ultrawide
+empty mean96.62ms against90.90ms and crowd CPU10.2ms against9.3ms. Independent
+audit validates36raw windows and21source hashes; rejection retained. Native full
+job was cancelled during browser install and Horseshoes screenshot timed out;
+runners went offline then recovered. A bounded compositor correction draws the
+fixed-resolution backdrop after opaque venue geometry with depth testing, so
+covered pixels can be rejected. Scenery, layer dimensions and native venue
+quality remain unchanged. Quick component probes remain diagnostic only; the
+final probe overlapped visual capture and is excluded from acceptance. All
+release checks remain required; no merge/deploy performed.
+
+Source8412699 passed native full CI (test job in39919907393), hosted full
+CI39919916136 and Horseshoes39919907346. The paired job in39919907393 failed
+three of18metrics:375emptyCPU1.6>1.4ms,2560emptymean61.32>50.25ms,
+2560crowdCPU6.6>6.3ms. Independent audit confirms36raw windows,21source
+digests and tree equality. Later texture, clear/sky, native-draw, shadow,
+browser-composition and vertex-shading diagnostics supplied no qualifying
+correction; all experimental source was restored. Six short Intel HD630
+windows hold approximately60fps, with11runtime source hashes matching8412699;
+these are preliminary isolated-renderer diagnostics, not device qualification
+or a substitute for the rejected gate. FOH-PERF-01 remains an unanswered
+strategy question. No baseline/limit change, merge, deployment or tag performed.
+This tracking checkpoint changes no runtime bytes.
+
+Sustained native diagnostic at clean frozen8412699 completed18windows on
+IntelHD630/MesaEGL with the standard10second warmup,30second samples and
+three repeats at1440x900,375x812 and2560x720, empty and150representatives.
+Independent audit verifies18raw windows,11source digests, both fixture hashes,
+statistics and backing/quality guards. All cadence samples are about60fps;
+worst framep95 is16.8ms and CPUp95 is7.1ms. This remains standalone isolated
+renderer evidence: no software-gate pass, replacement baseline, full-HUD,
+physical-phone or human acceptance follows. Owned runner claim released and
+source remains clean. FOH-PERF-01 is unanswered; CT-DEC-21 stays authoritative.
+No runtime bytes, timing limits, baseline, merge, deployment or tag changed.
+
+## 2026-10-23 scenery release delivered
+
+PR #183 source 29ad882 merged as bb87e31 with exact tested-tree equality.
+Full functional/mobile CI and Horseshoes pass. Paired 39957245252 attempt 2
+independently audits 36 windows, 22 source digests and the tested tree, with
+all 18 metrics passing. Prior rejected attempts remain failed records.
+Pages 39970718650 and delivery CI 39970727780 pass. All 48 served hashes match;
+live scenery, camera, fence and reload checks pass at 1440x900, 375x812 and
+2560x720. Thirteen original hosted suites plus a same-assertion hosted numbering
+adapter pass; original local numbering also passes. The first private adapter
+import error was corrected without changing application code or assertions.
+Immutable front-of-house-v0.4.1 peels to the verified deployed merge.
+
+Preserved the delivery branch's coarse-pointer footer fix. Retired FOH-PERF-01
+remains unanswered history, archived outside active Decisions for Dave.
+Technical scenery delivery does not certify physical phones, human final art,
+full careers or public launch. Release records and existing board are reconciled
+within this scoped documentation follow-up; no game runtime changes.
+
+## 2026-10-23: Balance workbench and measured tuning review
+
+Dave requested six player strategies, bulk simulations and tuning recommendations
+before any balance changes. Added the headless workbench and integrity tests,
+source-bound JSON replay, generated tables, compact baseline and findings. Walter
+Node22.22.1 completed600careers/10183signed shows on100matched seeds per policy,
+with80development/20held-out seeds. Eight workbench tests and14trace replays pass.
+All source digests match. Beginner58%, random61%, four stronger policies100%
+completion; policy stops and bounded-grid limits are explicit. Festival scale and
+completion-quality mismatch are proposed investigations, not changes. Rules/data,
+legacy baselines, saves, renderer and product version remain unchanged. A prior
+Dominic run lost connectivity; its completion and remaining baseline checks are
+not claimed. Required repository CI and delivery are separate provider evidence.
+
+
+## 2026-10-25: Adaptive booking and earlier venue recovery study
+
+Approved investigation CT-DEC-41 adds four policy controls to the existing six.
+Fresh seeds 2001 through 2100 produce 1,000 careers and 17,472 signed shows on
+Dominic, Node 24.17.0. Adaptive beginner completes 83/100 versus 53/100 original;
+held out 15/20 versus 11/20. Random recovery completes 75/100 versus 65/100;
+held out 16/20 versus 14/20. All 31 Shell recovery shows are profitable, across
+16 careers. Beginner downshift controls execute none because booking stops are
+at the Lot. Engine Next show refusals remain unchanged and are not bypassed.
+Eleven integrity tests, 18 original-policy parity careers and 26 exact fresh
+replays pass. Full unit/build, three legacy simulators/baseline drift and generated
+docs checks pass on Dominic. Game rules, data, saves and browser code unchanged.
+[Recovery findings](docs/BALANCE_RECOVERY_FINDINGS.md) propose Festival pacing
+ranges for FOH-BAL-02; these are not a retune or completion-rule change.

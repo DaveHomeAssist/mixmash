@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       hosted:
-        description: 'Run on GitHub-hosted ubuntu-latest instead of the self-hosted box runner (spends hosted minutes)'
+        description: 'Run on GitHub-hosted ubuntu-24.04 instead of the self-hosted box runner (spends hosted minutes)'
         type: boolean
         default: false
       foh_performance:
@@ -27,8 +27,11 @@ on:
 
 # Runner routing: the test job runs on the self-hosted box runner
 # (/home/box/actions-runner-mixmash, labels self-hosted/Linux/X64/mixmash).
-# It falls back to GitHub-hosted ubuntu-latest only when dispatched by hand with
+# It falls back to GitHub-hosted ubuntu-24.04 only when dispatched by hand with
 # hosted: true, or for pull requests from forks, which must never reach the box.
+# The fallback is pinned, not ubuntu-latest: ubuntu-latest moved to 26.04, where
+# Playwright's WebKit build fails the Front of House floor smoke's exact
+# cached/direct pixel check (896 channels differ), while ubuntu-24.04 passes it.
 # foh-performance and foh-regression stay on hosted ubuntu-24.04 on purpose:
 # performance-gate.mjs requires runnerClass ubuntu-24.04 and its limits are
 # calibrated on that image, not on the shared box.
@@ -42,7 +45,7 @@ jobs:
     # FOH releases also bump sw.js, CHANGELOG.md and admin/catalog.json, so (b)
     # alone almost never applied. Direct pushes always run the full job.
     if: github.event_name == 'push'
-    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.hosted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","mixmash"]') }}
+    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.hosted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","Linux","X64","mixmash"]') }}
     timeout-minutes: 5
     permissions:
       actions: read
@@ -90,7 +93,7 @@ jobs:
   test:
     needs: scope
     if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.run == 'true') }}
-    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.hosted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","mixmash"]') }}
+    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.hosted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","Linux","X64","mixmash"]') }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -104,11 +107,6 @@ jobs:
       - run: node --test test/front-of-house-performance*.test.mjs
       - run: npm test
       - run: npm run vercel-build
-      - run: npm run art:validate
-      - run: npm run art:report
-      - run: git diff --exit-code -- mars/art/reports/art-validation.json mars/art/reports/artist-test-approval.json mars/art/reports/golden-approval.json
-      - run: npm run art:contact-sheet
-      - run: git diff --exit-code -- mars/art/reports/golden-contact-sheet.html
       - run: npm run sim
       - run: npm run sim:front-of-house
       - run: git diff --exit-code -- front-of-house/docs/BALANCE_BASELINE.md
@@ -142,6 +140,8 @@ jobs:
       # runners (see the script). On hosted runners it runs the command as is.
       - name: npm run smoke:landing
         run: .github/scripts/box-browser.sh npm run smoke:landing
+      - name: npm run smoke:report
+        run: .github/scripts/box-browser.sh npm run smoke:report
       - name: npm run smoke:front-of-house
         run: .github/scripts/box-browser.sh npm run smoke:front-of-house
       - run: node --test test/front-of-house-version.test.mjs
@@ -175,8 +175,6 @@ jobs:
         run: .github/scripts/box-browser.sh npm run smoke:front-of-house-festival
       - name: npm run smoke:front-of-house-navigation
         run: .github/scripts/box-browser.sh npm run smoke:front-of-house-navigation
-      - name: npm run art:visual
-        run: .github/scripts/box-browser.sh npm run art:visual
       - name: npm run smoke:play
         run: .github/scripts/box-browser.sh npm run smoke:play
       - name: npm run smoke:catalog
@@ -269,7 +267,7 @@ jobs:
       - uses: actions/checkout@v4
         if: steps.scope.outputs.run == 'true'
         with:
-          ref: 6ed7b7c2991ef0d8ccc71fe167444f5422cd7483
+          ref: 841269997a2b4b112871b7560abf1c8670e850de
           path: baseline
           persist-credentials: false
       - uses: actions/setup-node@v4

@@ -7,7 +7,8 @@ import { VENUES, SAVE_NAMESPACE, SCHEMA_VERSION } from '../front-of-house/data.m
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-const server = await startStaticServer(), browser = await chromium.launch(launchOptions());
+import { slowRunner } from './front-of-house-ready.mjs';
+const server = await startStaticServer(), browser = await slowRunner(await chromium.launch(launchOptions()));
 const url = process.env.FRONT_OF_HOUSE_BASE_URL || `${server.origin}/front-of-house/`;
 const output = process.env.FRONT_OF_HOUSE_SHELL_OUTPUT || await mkdtemp(join(tmpdir(), 'foh-shell-3d-'));
 await mkdir(output, { recursive: true });

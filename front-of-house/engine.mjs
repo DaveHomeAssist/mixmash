@@ -11,6 +11,7 @@ import * as Research from './research.mjs';
 import * as Ownership from './ownership.mjs';
 import * as Journal from './career-ledger.mjs';
 import { festivalTerms, festivalSales, festivalSettlement } from './stage-accounts.mjs';
+import { lineupTerms, openingLineup, draftLineup, billFor, lineupEffects } from './festival-lineup.mjs';
 import { seatingTerms, seatingContract, seatingSales, seatingSatisfaction } from './seating.mjs';
 import { curfewTerms, setTiming } from './curfew.mjs';
 import { heldRunTerms, heldRunQuote } from './held-run.mjs';
@@ -649,7 +650,8 @@ export function evaluateShow(inputs) {
   const weights = { sound: D.W_SOUND, sightlines: D.W_SIGHT, amenities: D.W_AMENITY, flow: D.W_FLOW, incident: D.W_INCIDENT };
   const sharedSatisfaction = Math.round(Object.keys(weights).reduce((s, k) => s + weights[k] * parts[k], 0));
   const zoneScores = zoneSales ? seatingSatisfaction(zoneSales, sharedSatisfaction) : null;
-  const satisfaction = zoneScores ? zoneScores.combined : sharedSatisfaction;
+  // B1: a Festival day lineup adds genre fit and subtracts clashes on the shared score.
+  const satisfaction = clamp((zoneScores ? zoneScores.combined : sharedSatisfaction) + (inputs.lineup?.satisfaction || 0), 0, 100);
   const weakest = Object.keys(weights).reduce((worst, k) =>
     (weights[k] * (1 - parts[k]) > weights[worst] * (1 - parts[worst]) ? k : worst), 'sound');
 
@@ -673,6 +675,7 @@ export function evaluateShow(inputs) {
   if (v.delayCost) costs.delays = v.delayCost;
   if (v.vipDeckCost) costs.vipDeck = v.vipDeckCost;
   if (v.busCompoundCost) costs.busCompound = v.busCompoundCost;
+  if (inputs.lineup?.fees) costs.lineup = inputs.lineup.fees;
   if (inputs.facilities) costs.facilities = inputs.facilities.cost;
   if (inputs.equipment) costs.equipmentOperation = inputs.equipment.cost;
   costs.total = Object.values(costs).reduce((a, b) => a + b, 0);
@@ -720,8 +723,10 @@ function showInputs(state, venueStats, withIncident) {
   const night = state.show?.night || 1;
   const drawSeed = state.show?.run && night > 1 ? (state.seed ^ night) >>> 0 : state.seed;
   const roll = rollShow(drawSeed, state.booking.artistId), equipment = equipmentPlanFor(state), ticketing = ticketingPlanFor(state), seating = seatingPlanFor(state);
+  const lineup = state.venue.id === 'festival' ? lineupEffectsFor(state, venueStats) : null;
   return {
     venue: venueStats,
+    ...(lineup ? { lineup } : {}),
     ...(withIncident && setTimeFor(state) ? { setTime: setTimeFor(state) } : {}),
     ...(equipment ? { equipment } : {}),
     ...(ticketing ? { ticketing } : {}),
@@ -800,8 +805,21 @@ export function festivalPolicyFor(state) {
   return state.show ? state.show.festival || null : state.booking.festival || null;
 }
 
+// B1 (CT-DEC-49): the version 2 day lineup in force (paid copy once doors open), or null.
+export function festivalLineupFor(state) {
+  const policy = festivalPolicyFor(state);
+  return policy?.version === 2 ? policy : null;
+}
+
+// Lineup fees, day draw and satisfaction for the current site; null without a lineup booking.
+export function lineupEffectsFor(state, venueStats = evaluateVenue(state.venue)) {
+  const lineup = festivalLineupFor(state);
+  return lineup && stagePlanFor(state) ? lineupEffects(lineup, venueStats) : null;
+}
+
 function festivalBookingPolicy(raw, state) {
   const b = state.booking;
+  if (isObj(raw) && raw.version === 2 && state.venue.id === 'festival' && b.stages) return lineupTerms(raw, billFor(state));
   if (!isObj(raw) || raw.version !== 1 || state.venue.id !== 'festival' || !b.stages) throw new TypeError('Invalid Festival booking policy');
   if (b.deal !== 'sponsor') {
     if (raw.sponsorPrice !== undefined) throw new TypeError('Invalid sponsor condition');
@@ -832,7 +850,7 @@ function stageContract(raw, state) {
 
 function stageAudience(state, inputs, mainDraw, secondDraw) {
   const main = artistFor(state.booking.artistId), v = inputs.venue;
-  const dem = demand({ draw: mainDraw * (state.booking.terms?.drawMult || 1), price: inputs.price,
+  const dem = demand({ draw: mainDraw * (state.booking.terms?.drawMult || 1) + (inputs.lineup?.draw || 0), price: inputs.price,
     fairPrice: main.fairPrice, ads: inputs.ads, venueRep: inputs.venueRep });
   const response = inputs.incidentId ? findResponse(inputs.incidentId, inputs.responseId) : null;
   return { capacity: v.capacity, secondCapacity: venueSpec(state.venue).secondCap,
@@ -855,7 +873,7 @@ function stageShowFor(state, withIncident) {
       ...(v.delays ? { delays: v.delays } : {}),
       ...(inputs.equipment ? { equipmentOperation: inputs.equipment.cost } : {}) },
     siteCosts: { rental: c.lot, permit: c.permit, fence: c.fence, staff: c.staff, bars: c.bars, restrooms: c.restrooms, ads: c.ads, incident: c.incident,
-      ...(c.vipDeck ? { vipDeck: c.vipDeck } : {}), ...(c.busCompound ? { busCompound: c.busCompound } : {}) },
+      ...(c.vipDeck ? { vipDeck: c.vipDeck } : {}), ...(c.busCompound ? { busCompound: c.busCompound } : {}), ...(c.lineup ? { lineup: c.lineup } : {}) },
     mainDeal: state.booking.deal, mainAsk: state.booking.terms.ask, bar: main.bar, broadcast: !!v.broadcast,
   });
   const relation = (pay, ask) => clamp(D.REL_BASE + Math.round(D.REL_SLOPE * (pay / ask - 1)), D.REL_MIN_STEP, D.REL_MAX_STEP);
@@ -1258,6 +1276,13 @@ function applyActionCore(state, action) {
       delete s.stagesNotice;
       return { state: s, error: null };
     }
+    case 'draftLineup': {
+      if (!['build', 'promote'].includes(s.phase)) return fail(state, 'The lineup can only be drafted before doors');
+      if (!festivalLineupFor(s)) return fail(state, 'Lineup drafting needs a Festival lineup booking');
+      try { s.booking.festival = draftLineup(s, action.slots); }
+      catch (e) { return fail(state, e instanceof TypeError ? e.message : 'Invalid Festival lineup draft'); }
+      return { state: s, error: null };
+    }
     case 'chooseDeal': {
       if ((err = need('book'))) return fail(state, err);
       if (!venueUnlocked(s, s.venue.id)) return fail(state, 'That room is still locked');
@@ -1305,8 +1330,12 @@ function applyActionCore(state, action) {
         catch { return fail(state, 'Stage accounting needs a Festival booking with two distinct acts'); }
       }
       if (action.festivalPolicy !== undefined) {
-        if (action.festivalPolicy !== 1) return fail(state, 'Unknown Festival booking policy');
-        try { s.booking.festival = festivalBookingPolicy({ version: 1, ...(action.deal === 'sponsor' ? { sponsorPrice: artistFor(artistId).fairPrice } : {}) }, s); }
+        if (action.festivalPolicy !== 1 && action.festivalPolicy !== 2) return fail(state, 'Unknown Festival booking policy');
+        try {
+          if (!s.booking.stages) throw new TypeError('Festival booking policy needs stage accounting');
+          s.booking.festival = action.festivalPolicy === 2 ? openingLineup(billFor(s))
+            : festivalBookingPolicy({ version: 1, ...(action.deal === 'sponsor' ? { sponsorPrice: artistFor(artistId).fairPrice } : {}) }, s);
+        }
         catch { return fail(state, 'Festival booking policy needs stage accounting'); }
         if (action.deal === 'sponsor') s.promotion.price = s.booking.festival.sponsorPrice;
       }
@@ -1682,6 +1711,69 @@ const intOr = (v, fallback) => (typeof v === 'number' && Number.isFinite(v) ? Ma
 // Save migration (SAVE_FORMAT.md). Pure: returns a stored state of any known version in
 // the current version, or the input unchanged when it is not a recognisable save (so
 // normalizeState can reject it). Applied one version at a time.
+
+// Save guard: decides whether the stored career can be read by this build before anything is
+// written over it (docs/SAVE_FORMAT.md, "Unreadable saves"). A save from a newer version, a
+// damaged save, a save whose migration fails and a save that makes normalizeState throw are all
+// kept: the raw text is copied to a backup key, and the game neither loads nor autosaves over it
+// until the player explicitly starts a new game or loads a code. It lives here rather than in a
+// module of its own because the hub service worker's precache list (sw.js) is not this game's to
+// change, and a new module would break the first offline visit. Pure apart from `backupSave`,
+// which only touches the storage it is given.
+
+export const BACKUP_SUFFIX = '.backup';
+
+const saveSchemaOf = (s) => (isObj(s) && Number.isInteger(s.schema) ? s.schema : null);
+
+// text: the stored string (or null). Returns { status, state?, reason? } where status is
+// 'empty' (nothing stored), 'ok' (state is the normalized career), 'newer' (written by a newer
+// version), 'corrupt' (not a readable Front of House save) or 'failed' (migration or
+// normalization threw or did not reach the current schema).
+export function inspectSave(text, { namespace, schema, migrate, normalize, seed }) {
+  if (text === null || text === undefined || text === '') return { status: 'empty' };
+  let parsed;
+  try { parsed = JSON.parse(text); } catch { return { status: 'corrupt', reason: 'not JSON' }; }
+  if (!isObj(parsed)) return { status: 'corrupt', reason: 'not an object' };
+  let raw;
+  // Same envelope test as the shared kit's loadResult(): ns, savedAt or a v+state pair mark an
+  // envelope, so a damaged envelope is never read as legacy raw state.
+  const has = (k) => Object.prototype.hasOwnProperty.call(parsed, k);
+  if (!has('ns') && !has('savedAt') && !(has('v') && has('state'))) raw = parsed; // legacy raw state
+  else {
+    if (parsed.ns !== namespace) return { status: 'corrupt', reason: 'another namespace' };
+    if (typeof parsed.v === 'number' && parsed.v > schema) return { status: 'newer', reason: `envelope v${parsed.v}` };
+    raw = parsed.state;
+  }
+  const version = saveSchemaOf(raw);
+  if (version === null) return { status: 'corrupt', reason: 'no schema' };
+  if (version > schema) return { status: 'newer', reason: `schema ${version}` };
+  if (version < 1) return { status: 'corrupt', reason: `schema ${version}` };
+  let migrated;
+  try { migrated = migrate(raw); } catch (error) { return { status: 'failed', reason: `migration: ${error?.message || error}` }; }
+  if (saveSchemaOf(migrated) !== schema) return { status: 'failed', reason: 'migration did not reach the current schema' };
+  try {
+    const state = normalize(migrated, seed);
+    if (saveSchemaOf(state) !== schema) return { status: 'failed', reason: 'normalized state has the wrong schema' };
+    return { status: 'ok', state };
+  } catch (error) {
+    return { status: 'failed', reason: `normalize: ${error?.message || error}` };
+  }
+}
+
+// Copies `text` to `${namespace}.backup`, or to a timestamped key when that backup already holds
+// a different save, so an earlier backup is never replaced. Returns the key, or null when the
+// browser refuses storage.
+export function backupSave(storage, namespace, text, now = Date.now()) {
+  if (!storage || typeof text !== 'string') return null;
+  const base = namespace + BACKUP_SUFFIX;
+  try {
+    const existing = storage.getItem(base);
+    const key = existing === null || existing === text ? base : `${base}.${now}`;
+    if (key !== base && storage.getItem(key) === text) return key;
+    storage.setItem(key, text);
+    return key;
+  } catch { return null; }
+}
 
 export function migrateSave(raw) {
   if (!isObj(raw) || !isInt(raw.schema)) return raw;

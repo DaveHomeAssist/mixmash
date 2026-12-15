@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyCommand, createState, equipStats, levelForXp, sanitizeState } from './engine.mjs';
+import { createHash } from 'node:crypto';
+import { applyCommand, createState, equipStats, levelForXp, sanitizeState, v4SignedState } from './engine.mjs';
 
 function withFuel(state, count = 1) {
   state.inventory.fuel = count;
@@ -230,13 +231,40 @@ test('sanitizer falls back to safe defaults for tampered region/rover/equip/trav
   assert.equal(clean.travel, null);
 });
 
+test('a v4 save still hashes to the bytes it was signed with', () => {
+  const now = 1_700_000_000_000;
+  const raw = {
+    version: 4,
+    sol: 12,
+    seq: 4,
+    inventory: { iron_ore: 7 },
+    skills: { mining: { xp: 80 } },
+    events: [{ tone: 'good', text: 'Kept the seam.' }],
+    built: { habitat: true, solar: true },
+    meters: { oxygen: 80, power: 40 },
+    gear: { pickaxe: 'steel' },
+    currentRegion: 'landing_basin',
+  };
+  const signed = v4SignedState(raw, now);
+  assert.equal(signed.version, 4);
+  assert.equal(signed.colony, undefined);
+  assert.equal(signed.inventory.iron_ore, 7);
+  assert.equal(signed.events[0].text, 'Kept the seam.');
+  const hash = createHash('sha256').update(JSON.stringify(signed)).digest('hex');
+  assert.equal(hash, '573eea2ab515ed304d31a98cecc4d2d014af13413fd9b77a12047eea0e054dce');
+  const play = sanitizeState(raw, now);
+  assert.equal(play.version, 5);
+  assert.ok(play.colony);
+  assert.equal(play.inventory.iron_ore, 7);
+});
+
 test('v3 colony state migrates an in-progress farm plot instead of resetting it', () => {
   const now = 1_700_000_090_000;
   const legacy = createState(now);
   legacy.version = 3;
   legacy.farm = { plantedAt: now - 45_000, ready: false };
   const migrated = sanitizeState(legacy, now);
-  assert.equal(migrated.version, 4);
+  assert.equal(migrated.version, 5);
   assert.equal(migrated.farm.plots[0].crop, 'potato');
   assert.ok(migrated.farm.plots[0].t > 0, 'the elapsed crop progress survives');
   assert.ok(migrated.farm.plots[0].t < 14, 'a half-grown crop is not marked ready');
@@ -290,4 +318,21 @@ test('a faulted structure blocks the storm instead of counting as online', () =>
   serviced.meters = { oxygen: 100, power: 100 };
   const after = applyCommand(serviced, { id: 'st3', type: 'startStorm' }, serviced.busyUntil + 1).state;
   assert.equal(after.storm.status, 'active');
+});
+
+test('no two Landing Basin map pieces share a tile', async () => {
+  // East Iron Seam once sat on the Greenhouse tile, and the building's button covered
+  // it so the seam could not be clicked at all.
+  const { NODES, BUILDINGS, EXPEDITION_NODE } = await import('./engine.mjs');
+  const pieces = [
+    ...NODES.filter((node) => !node.regionId || node.regionId === 'landing_basin'),
+    ...(EXPEDITION_NODE && (!EXPEDITION_NODE.regionId || EXPEDITION_NODE.regionId === 'landing_basin') ? [EXPEDITION_NODE] : []),
+    ...BUILDINGS,
+  ];
+  const seen = new Map();
+  for (const piece of pieces) {
+    const key = `${piece.x},${piece.y}`;
+    assert.equal(seen.has(key), false, `${piece.id} shares tile ${key} with ${seen.get(key)}`);
+    seen.set(key, piece.id);
+  }
 });

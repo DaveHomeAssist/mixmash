@@ -661,3 +661,158 @@ Under Dave's direct instruction and CT-DEC-19 autonomy, retain existing act illu
 - **Festival entry:** choose more gates in the Suggested Split Acre layout. This accepts that narrow option from FOH-FLOW-01; it does not approve a new plaza object, per-venue gate-rate changes, new economics or unrelated flow mechanics. Layout placement and capacity validation remain implementation work, not delivered by this decision.
 
 Ownership at the source review (`45227d9`): open PR177 owns NEXT_STEPS, KNOWN_ISSUES, QA_AUDIT and its locked-room normalization changes. This slice leaves those files and runtime untouched; their older D12/FLOW01 pending labels must be reconciled by the current owner against this accepted ruling. PR176 remains delivered at `b5f46da` with its final and postmerge CI, Pages and hosted-document proof intact. No new approval is needed for the choices above; proof and exact-file ownership remain separate gates.
+
+## CT-DEC-38: Opening title sequence
+
+Dave approved the eleven-second empty-lot-to-show sequence and explicitly made implementation a goal. Use the existing renderer with pinned GSAP choreography and optional synchronized sound. Source inspection confirms continuous yaw, pitch and zoom for the restrained reveal. The intro is a separate presentation scene with Skip, Replay, Continue/New game, reduced motion, mute and returning-visit behavior; no game/save-schema migration or equipment producer change. The approved storyboard is captured in FEATURE_BRIEFS.md. Synthesized sound and optional browser soundcheck avoid new media dependencies. Human audio and visual acceptance remain separate from automated delivery.
+
+## CT-DEC-39: Lot surroundings and dusk atmosphere
+
+**Accepted by Dave, 2026-10-23**, through the explicit request to extend the
+ground beyond the fence with inexpensive gravel/grass, a service road, loading
+area, trees and distant industrial silhouettes, and replace the flat grey with
+a dusk gradient, horizon and restrained fog. Warm venue lighting connects this
+setting to the existing opening. The fence remains the clear playable boundary.
+
+Apply this to the Lot and its opening only. Keep existing camera controls,
+logical bounds, placement, picking, saves, economy, other rooms and classic
+fallback. Use source-authored static geometry and shared resources. Under
+CT-DEC-19, measured rendering optimizations use baked vertex tint, a merged
+scenery batch, a depth-ordered sky, ground rings omitting hidden surfaces and
+scenery-only haze. Diffuse subdivided Lot asphalt retains its grid, warm light
+pools and shadow reception. These are presentation choices, with unchanged
+renderer regression limits and no adaptive quality or device qualification.
+Compatible visual correction uses0.4.1 under CT-DEC-33; cachev89 and schema2 are
+separate. Source, automated tests, merge, deployment and human/device acceptance
+remain separate proof lanes.
+
+The decorative setting uses a fixed half-dimension render target, without MSAA,
+composited behind the native-resolution work area. It follows the same real3D
+camera and caches between view/palette changes. The native board, equipment,
+crowd, controls and shadow quality remain unchanged. This is an explicit fixed
+decorative budget, never adaptive resolution or an undisclosed board downgrade.
+
+## CT-DEC-40: Explicit expanded-scene performance calibration
+
+**Selected by Codex under CT-DEC-18/19, 2026-10-23. Calibration qualified.**
+
+Freeze841269997a2b4b112871b7560abf1c8670e850de as the reference for
+subsequent scenery regression comparisons. CT-DEC-39 intentionally adds the
+rendered exterior and fixed half-resolution decorative target absent from the
+original6ed7b7c reference. This changes the scene workload and its quality
+contract. It warrants an explicit calibration, not an assertion that scenery
+costs nothing. Four valid comparisons against6ed7b7c failed and remain failed.
+The latest fails3/18 metrics; preserve every raw artifact and source audit.
+
+Bounded rendering alternatives did not establish an acceptable correction.
+The retained appearance passed functional/viewport/camera/picking/save checks
+and18 sustained Intel HD630 windows (10s warmup,30s measurement,3 repeats per
+scene/viewport), approximately60fps with worst framep9516.8ms. This supports
+that configuration only, not phone, full-HUD or human acceptance. The decision
+accepts measured added scenery cost under delegated engineering authority; it
+does not claim an optimization or a pass against the old reference.
+
+Keep CT-DEC-21's same-host/browser protocol,18 windows per side, median-of-three
+groups, frame tolerance max(25%,8ms), CPU tolerance max(50%,1ms), raw/source
+audits and quality guards. Require a full paired run and full valid20ms CPU
+fault run with numerical rejection before this policy qualifies for merge.
+No fixture, camera, native quality, adaptive resolution or timing-limit change.
+Correctness, exact-head CI/review, deployment, hosted behavior and applicable
+device/human gates remain separate. The reference is frozen, not moved to
+each future candidate.
+
+FOH-PERF-01 was an unnecessary approval question given CT-DEC-19. Retire the
+request without attributing optionB or any answer to Dave; preserve its options
+and unanswered history. This decision is an explicit engineering selection,
+not permission inferred from silence.
+
+2026-10-23 qualification: CI39933460388 at7b7233a passes full functional,
+normal comparison and valid20ms CPU-fault rejection. Independent audit verifies
+54raw windows,33source digests, fixtures/statistics and exact candidate/fault
+trees. Horseshoes39933468289 passes. Current delivery8a1f692 integrated via
+dbf0682 without Front of House source changes; combined-head CI and release
+remain pending. Old6ed comparisons remain failures; device/human proof separate.
+
+Qualification evidence: CI39933460388 includes the full normal comparison and
+valid measured20ms CPU-fault rejection; independent audit verifies54windows
+and33source digests. Final source29ad882 passes full functional/mobile CI and
+paired39957245252 attempt2 with independent36-window/22-source/tree audit;
+Horseshoes39957245218 passes. Initial attempts remain valid failed records.
+PR183 merges asbb87e31 with exact tested-tree equality; delivery CI39970727780
+and Pages39970718650 succeed. All48served runtime/integration hashes and live
+three-viewport scenery/camera/fence/reload checks pass. Full hosted gameplay verification passes: thirteen original hosted suites plus
+a same-assertion live numbering adapter; the original local counter test also
+passes. Immutable front-of-house-v0.4.1 peels to deployed merge bb87e31.
+CT-DEC-33 keeps broader human/device/full-launch acceptance separate.
+
+Second qualification (gh-pages re-check, 2026-10-23): MixMash Gamerbot's
+single fault-injection dispatch CI39987286316
+(https://github.com/DaveHomeAssist/mixmash/actions/runs/39987286316) re-qualified the 8412699 pin against gh-pages bc63597. The normal
+pair passed all six groups (tightest: 2560x720-crowd frameP95 566.6 ms vs
+645.9 ms limit; 375x812-crowd cpuP95 4.2 ms vs 5.9 ms limit), and the 20 ms
+CPU fault was rejected on cpuP95 in all six groups. This is the second
+qualification after CI39933460388 at 7b7233a; limits and protocol are unchanged.
+
+
+## CT-DEC-41: Recovery controls before Festival tuning
+
+**Accepted by Dave, 2026-10-25. Investigation only.**
+
+FOH-BAL-01 option A is approved for adaptive beginner and earlier earned venue
+recovery comparisons on fresh matched seeds, followed by recommendations for
+explicit Festival pacing targets. Keep game balance and completion rules
+unchanged. Preserve the six original policies, version 1 evidence and unanswered
+D12. The bounded controls use real legal actions, public forecasts and earned
+unlocks only. No engine continuation refusal may be bypassed.
+
+See [the scoped brief](FEATURE_BRIEFS.md#balance-recovery-controls-2026-10-25)
+and [recovery findings](BALANCE_RECOVERY_FINDINGS.md). Target ranges are proposals
+for a later product decision, not authorization to retune or change the meaning
+of career completion.
+
+
+## CT-DEC-42: Show length at 1× (provisional)
+
+**Provisional, chosen 2026-11-30 under Dave's Nov 30 execute instruction ("execute when ready"); Dave can override.**
+
+Option A of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38): at 1× the show clock runs one game minute per real second, so a Lot night (19:00 doors to 23:00 curfew, 240 game minutes) lasts 4 minutes. Every room uses the same pace, so a room's night is as long as its timeline: 4 minutes to curfew in the Lot, Club, Loam Shell and Split Acre, shorter when an outdoor curfew ends the set early (`setTiming`). This matches the Live services trial's 1× pace. Presentation only: `SHOW_CLOCK` in `data.mjs` is never read by the engine, the save or the sims, and the balance, tier and career baselines are unchanged. Rejected for now: B (8 minutes, half speed) and C (2 minutes).
+
+## CT-DEC-48: Show time controls (provisional)
+
+**Provisional, chosen 2026-11-30 under Dave's Nov 30 execute instruction; Dave can override.**
+
+Option C: Pause, 1×, 2×, 4× plus **Skip to next decision** (and **Skip to curfew** after the answer). Space pauses, [ and ] step the speed, N skips, in the show and its wind-down only; a controller's X and Y do the same there. The last speed is a device preference (`front_of_house_prefs`, `show.speed`), not part of the save. The opt-in Live services trial keeps its 1×/4×/12× clock and +5 min step until A2 folds it into the same clock. Rejected for now: A (no skip) and B (the trial's 1×/4×/12× for every show).
+
+
+## CT-DEC-46: Where the festival lives (provisional)
+
+**Provisional, chosen 2026-12-01 under Dave's Dec 1 instruction to start the festival now; Dave can override.**
+
+Option A of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38): inside Front of House as Split Acre days and, from B2, weekends, with a module boundary (`festival-lineup.mjs`) that keeps a spin-off possible. The spin-off question is revisited at B4. Rejected for now: B (a separate MixMash game now) and C (both in parallel).
+
+## CT-DEC-47: When the save schema changes (provisional)
+
+**Provisional, chosen 2026-12-01 with CT-DEC-46; Dave can override.**
+
+Option A: versioned optional markers on schema 2 until B2; schema 3 arrives with weekend editions. B1 adds only the optional `booking.festival` version 2 marker.
+
+## CT-DEC-49: Festival B1 scope, a day with a lineup draft (provisional)
+
+**Provisional, chosen 2026-12-01 under Dave's Dec 1 instruction ("now"); Dave can override.** Track B was planned to start after A7; Dave asked for the festival first, so B1 ships before A2 to A7 and uses only the 0.5.0 show clock from Track A.
+
+- New Split Acre bookings (the player's Book buttons) use `festivalPolicy: 2`: `booking.festival = { version: 2, slots, sponsorPrice? }`. Each stage's last slot is its closer: the booked main act (main, 20:12 to 23:00) and the booked side act (side, 19:15 to 22:30). Main has four day slots of 75 minutes from 12:30, side three of 90 minutes from 13:00 (`FEST_LINEUP` in `data.mjs`).
+- Day acts (`FEST_UNDERCARD`, fictional; bounded name check in WORLD.md) take a flat fee and have a scene, a day draw and an optional rider (`vip-deck` or `bus-compound`, the CT-DEC-27 objects). No relationship is tracked for day slots.
+- Money: fees are one more shared site cost (`siteCosts.lineup`), paid at opening and allocated across stages by attendance like the other site costs. Day draw (halved by a clash or a missing rider) is added to the main act's draw before `demand`, so price, ads, presale and capacity still apply. The stage split still follows the two closers' draws.
+- Crowd score: + scenes beyond the closers' (cap 4), + a matching warm-up right before each closer (cap 2), − 3 per clash (same scene, overlapping, different stages, closers included), − 1 per missing rider; applied to the shared satisfaction before bar income, result and reputation.
+- Empty slots are house DJs with no fee and no effect, so a closers-only lineup settles exactly like a version 1 bill.
+- The show clock plays the day from 12:00 (`festivalDayTimeline`); every rule and the incident stay in the 19:00 to 23:00 evening model.
+- Version 1 bills and every sim keep their exact results; baselines are unchanged. FOH-BAL-02 (Festival pacing) stays open for A7, which will measure lineup play.
+- Not in B1: multi-day editions, overnight phases, act requests beyond the two rider objects, per-stage live queues, day-slot relationships (B2 onward).
+
+## 2026-12-08: Performance gate loosened for FOH 0.7.1 (Dave)
+
+- Dave approved on Dec 8 2026 ("Go, loosen the gate and ship 0.7.1"), after #234's foh-regression job (CI run 48078606179) failed only on 2560x720-empty CPU p95: baseline 1.1 ms, candidate 2.2 ms, limit 2.1 ms. Every other metric was flat or faster.
+- CPU submission p95 tolerance is now max(50%, 2 ms), up from max(50%, 1 ms).
+- Frame p95 on the crowd groups (ids ending in -crowd) is advisory: it is still reported in the comparison JSON and printed as a warning, but it does not fail the gate.
+- Frame mean stays enforced for every group, and frame p95 stays enforced for the empty groups.
+- The pinned baseline 8412699, the raw/source audits, the same-host/browser protocol and the 20 ms CPU fault rejection are unchanged. The cause of the noise stays unconfirmed.
