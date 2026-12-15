@@ -5,10 +5,10 @@
   "repos": [
     "DaveHomeAssist/mixmash"
   ],
-  "head": "0.7.0 live (cache v105, #223); 0.7.1 lineup names and steadier smokes (cache v109) releasing; 0.8.0 Festival B2 weekend editions (cache v112, save schema 3) in review",
-  "lastActivity": "2026-12-08",
-  "status": "amber",
-  "statusReason": "Live is 0.7.0 (cache v105, #223, merged 2026-12-01): Festival B1 lineup day. 0.7.1 wraps lineup names and steadies the FOH smokes (cache v109). 0.8.0 adds Festival B2: Split Acre books 1, 2 or 3 days of the same lineup on held-day terms, an overnight crew choice between days, cleanliness, stock, fatigue and reputation carried over, per-day and weekend receipts, cancel after any day; save schema 3 (edition) with a pure 1\u21922\u21923 migration, cache v112. CT-DEC-50 provisional with CT-DEC-46 and CT-DEC-47. Sims book one-day bills, so baselines change only in their schema header.",
+  "head": "0.8.0 live (cache v112, save schema 3, #236 merged 2026-12-15 as ce66689): Festival B2 weekend editions",
+  "lastActivity": "2026-12-15",
+  "status": "green",
+  "statusReason": "Live is 0.8.0 (cache v112, save schema 3, #236 merged 2026-12-15): Festival B2 weekend editions on Split Acre, 1 to 3 days of the same lineup, overnight crew choice, carry-over between days, per-day and weekend receipts. 0.7.1 (cache v109, #234, merged 2026-12-08) wrapped lineup names and steadied the FOH smokes. CT-DEC-50 shipped with defaults (crew Skeleton $0, Standard $3,000, Full $7,500; 25% cancel fee; same lineup every day), pending Dave's confirmation. #179 recorded CT-DEC-37 (conditional early access and seeded replay) on 2026-12-15.",
   "activity30d": {
     "headline": "PA, lighting, stage/site cards, performers and narrow-window fixes released; stale delivery records reconciled."
   },
@@ -49,12 +49,24 @@
     "PR172: 0.3.6 twelve stage/site model cards, source d1f3eae, merged 7bc9ed3. Required CI39090667953 passed; Pages and 26 hosted byte matches, 18 responsive catalog cases and cold hub-only offline first-visit/reload proof pass. Cache v84 includes module and previews; schema 2 and game rules unchanged.",
     "PR173: 0.3.7 band/performer visuals, source 602abcf, merged 2f91f61. CI39096514098 passed 476 tests and all required browser checks; paired gate passed all18 metrics with independent36-window source/raw audit. Pages39098459345 built; eight hosted files match and eight live desktop/mobile journeys pass. Set-start timing, reduced motion, classic sprites and exact saves/settlements verified. Rules/schema2 unchanged.",
     "PR #181: 0.4.0 opening merged at 44209d76ab8f0bed62989adfd8b0a105ec935cb2 from ae53418. CI 39360805379 and Horseshoes 39360805369 pass; paired renderer evidence independently audits 36 raw windows and 18 metrics. Pages build 1298868065 serves the merge; 18 hosted source matches, 15 opening scenarios, 29 player checks and full-phone/offline/WebKit checks pass. Immutable front-of-house-v0.4.0 peels to the deployed merge. Human/device/audio acceptance remains separate.",
-    "PR #183: 0.4.1 Lot surroundings and dusk atmosphere, source 29ad882, merged bb87e31. CI 39957245252 attempt 2 and Horseshoes 39957245218 pass; independent paired audit verifies 36 windows, 22 source digests, exact tested tree and all 18 metrics. Prior failed attempts remain retained. Delivery CI 39970727780 and Pages 39970718650 succeed; 48 served hashes and live desktop/phone-sized/ultrawide scenery, camera, fence and reload checks pass. Thirteen original hosted suites plus the same-assertion hosted numbering adapter pass; the original local numbering check also passes. Immutable front-of-house-v0.4.1 peels to the deployed merge. Rules and schema 2 unchanged; human/device acceptance separate."
+    "PR #183: 0.4.1 Lot surroundings and dusk atmosphere, source 29ad882, merged bb87e31. CI 39957245252 attempt 2 and Horseshoes 39957245218 pass; independent paired audit verifies 36 windows, 22 source digests, exact tested tree and all 18 metrics. Prior failed attempts remain retained. Delivery CI 39970727780 and Pages 39970718650 succeed; 48 served hashes and live desktop/phone-sized/ultrawide scenery, camera, fence and reload checks pass. Thirteen original hosted suites plus the same-assertion hosted numbering adapter pass; the original local numbering check also passes. Immutable front-of-house-v0.4.1 peels to the deployed merge. Rules and schema 2 unchanged; human/device acceptance separate.",
+    "#184: 0.4.2 audit fixes, cache v90, merged 1ab8e84 on 2026-10-28.",
+    "#189: 0.4.3 current save export, cache v91, merged 9e191fa on 2026-10-28.",
+    "#191: 0.4.4 live playtest fixes, cache v92, merged c7fbb0d on 2026-10-28.",
+    "#208: 0.4.6 save safety, cache v95, merged 6c020b8 on 2026-11-25.",
+    "#212: 0.4.7 amenity service explanation in settlement, cache v96, merged 832b537 on 2026-11-27.",
+    "#219: 0.4.8 first-time-player journey fixes, cache v101, merged abb22b3 on 2026-11-30.",
+    "#220: 0.4.9 aesthetics pass, controller support and phone CLS fix, cache v103, merged 76226cc on 2026-11-30.",
+    "#221: 0.5.0 show clock and set timeline (A1), cache v104, merged fa5855d on 2026-11-30.",
+    "#223: 0.7.0 Festival day with a lineup draft (B1), cache v105, merged c0ec58c on 2026-12-01.",
+    "#234: 0.7.1 lineup names wrap and steadier FOH smokes, cache v109, merged 7387411 on 2026-12-08.",
+    "#236: 0.8.0 Festival B2 weekend editions, cache v112, save schema 3, merged ce66689 on 2026-12-15. CT-DEC-50 shipped with defaults, pending Dave's confirmation.",
+    "#179: recorded CT-DEC-37 (conditional early access and seeded replay), docs only, merged 3961762 on 2026-12-15."
   ],
   "nextStep": {
-    "title": "Release 0.8.0 Festival B2, then B3 camping, vendors and staff zones",
-    "why": "B2 completes weekend editions on save schema 3; B3 adds the camping site, vendor pitches and staff zones that the weekend carry-over feeds.",
-    "doneWhen": "CI passes, the change merges, Pages serves 0.8.0 / v112 and a weekend plays through live; then B3 starts."
+    "title": "B3 camping, vendors and staff zones",
+    "why": "B2 weekend editions are live in 0.8.0; B3 adds the camping site, vendor pitches and staff zones that the weekend carry-over feeds. A2 (live services by default) waits on CT-DEC-43.",
+    "doneWhen": "B3 plays through a weekend with camping, vendors and staff zones on save schema 3, CI passes, the change merges and Pages serves it live."
   },
   "amenitySettlementAdvice20261127": {
     "baseRevision": "f47aca4f0c41980d25923faf57042890bac0a142",
@@ -2844,6 +2856,6 @@
       "front-of-house/test-show-timeline.mjs",
       "test/front-of-house-lineup-smoke.mjs"
     ],
-    "next": "A2 live services by default (CT-DEC-43), or B2 weekend editions (schema 3) if Dave keeps the festival first"
+    "next": "B3 camping, vendors and staff zones (B1 shipped in 0.7.0, B2 shipped in 0.8.0); A2 live services by default waits on CT-DEC-43"
   }
 }
