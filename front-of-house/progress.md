@@ -1,5 +1,9 @@
 Original prompt: Create the starter documentation for the Concert Tycoon game concept (Notion capture "Concert Tycoon Ideas") so the project is in good shape from the start, and record the document locations in Notion.
 
+## 2026-12-08: Festival weekends (0.8.0, B2)
+
+Dave said "Continue the roadmap"; B2 of the implementation plan ([Notion](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38)) follows 0.7.0. New pure `festival-weekend.mjs` (`createEdition`, `editionTerms`, `carryEffects`, `dayWear`, `overnightCarry`, `weekendTotals`), `FEST_WEEKEND` in `data.mjs`, `editionFor`, `advanceDay` and `weekendSettlement` in `engine.mjs` (held-day terms reused from held nights; `acceptSettlement` takes `overnight`), save schema 3 (`edition`) with a pure 1→2→3 `migrateSave`, the Weekend window and day row in `game.js`. CT-DEC-50 provisional. Tests: `test-festival-weekend.mjs` (rules, day 1 equals a one-day booking, 3-day flow, reload at every day boundary, mid-weekend cancel, affordability, refusals, recovery, frozen `test/fixtures/save-v3.json`, migrations 1→3 and 2→3) and `test/front-of-house-weekend-smoke.mjs` (Chromium 1440×900 and 1024×700, WebKit 390×844 touch). Sims book one-day bills; baselines change only in their schema header. Next: B3 camping, vendors and staff zones.
+
 ## 2026-12-08: Festival lineup names (0.7.1)
 
 The CI performance gate is loosened with Dave's approval (Dec 8): the CPU p95 floor goes from 1 ms to 2 ms, and crowd-scene frame p95 is reported as an advisory warning instead of failing. Frame mean stays enforced for every group, and empty-scene frame p95 stays enforced.

@@ -5,6 +5,21 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.8.0 — 2026-12-08
+
+Festival weekends: Split Acre can now run the same lineup for 2 or 3 days, with an overnight crew between days and one weekend receipt. Second milestone (B2) of the festival track.
+
+- Book Split Acre for **1 day**, **2 days** or **3 days**. A weekend books the same two closers and the same day lineup for every day on held-day terms; each day pays its own opening (contracts, rentals, day fees and site costs) when it starts.
+- **Weekend** (in the settlement, and in the menu) opens the weekend window: tabs Overnight, Days, Cancel and Rules.
+- Overnight: after a day is settled, choose the crew before signing it. **Skeleton** ($0) cleans 15, restocks 20 and rests the crowd 8; **Standard** ($3,000) 45 / 55 / 14; **Full** ($7,500) 100 / 100 / 20. Crew cost is paid with the next day's opening. Standard is preselected.
+- Carry-over: cleanliness, bar stock and crowd fatigue wear down during a day (bigger crowds wear more) and carry into the next. Dirty grounds and tired crowds lower the crowd score and the day's draw; low stock lowers bar income. Reputation earned on a day sells the next one; the career records it once, when the weekend ends.
+- Days: one row per played day (people, crowd score, net, crew) and the weekend total. **Weekend receipt** in the last day's settlement opens it.
+- Cancel: after any day, end the weekend for 25% of both closers' asks per unplayed day. Day-act fees for unplayed days are not owed.
+- Show and settlement headers show **Day N of M**. A 1-day booking plays exactly as in 0.7.0.
+- Save schema 3: `edition: { version: 1, days, day, carry, log }` with one log row per played day. Schema 1 and 2 saves migrate on load; older clients cannot read schema 3, and the 0.4.6 save-safety backup keeps a copy of the earlier save. Frozen fixture `test/fixtures/save-v3.json`.
+- Decision CT-DEC-50 (B2 scope) is provisional; crew plans, costs and carry-over effects are first numbers for the A7 retune (FOH-BAL-02).
+- Cache v112 (site cache was v111 after the Empires release). `festival-weekend.mjs` joins the `sw.js` precache list. Sims book one-day bills, so the balance, tier and career baselines differ only in the schema line of their headers.
+
 ## 0.7.1: 2026-12-08
 
 Festival lineup tiles wrap long act names so the full name is visible when choosing or moving an act. Cache v109 delivers the updated layout. Save schema remains 2.

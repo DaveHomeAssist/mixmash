@@ -10,8 +10,10 @@ import {
   amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor, festivalLineupFor, lineupEffectsFor,
   careerProgress, completedShows, migrateSave, normalizeState, offersFor, presaleSplit, rollShow, settlementFor, liveServicesFor, liveIncidentMinute, liveArrivalPlan, liveAccessFor, liveEndMinute,
   settlementPayout, sanitationPlanFor, equipmentFor, equipmentPlanFor, careerLedgerFor, heldRunFor, seatingPlanFor, seatingForecastFor, ticketingPlanFor, ticketingForecastFor, researchFor, researchEffectsFor, researchNightFor, showPreview, sightlineTiles, termsFor, upfrontFor, validatePlacement, venueSpec,
+  editionFor, advanceDay, weekendSettlement,
 } from './engine.mjs';
 import { heldRunQuote } from './held-run.mjs';
+import { carryEffects } from './festival-weekend.mjs';
 import { roomProfileFor } from './room-profile.mjs';
 import { OWNERSHIP_COMMAND_LIMIT } from './ownership.mjs';
 import { RESEARCH_COMMAND_LIMIT, researchRefundFor } from './research.mjs';
@@ -386,7 +388,8 @@ function renderTop() {
   $('#lineup-menu').hidden = !festivalLineupFor(state);
   $('#seating-menu').hidden = !(seatingPlanFor(state) || state.seatingNotice || roomProfileFor(state.venue) || state.roomNotice || state.supportNotice || festivalSupportFor(state.venue) || state.venue.objects.some(o => o.type === 'delay'));
   $('#seating-menu').textContent = state.venue.id !== 'amphitheater' ? 'Sound and views' : 'Seats and lawn';
-  $('#held-run-menu').hidden = !(state.booking.run || state.show?.run || state.runNotice);
+  $('#held-run-menu').hidden = !(state.booking.run || state.show?.run || state.runNotice || state.editionNotice);
+  $('#held-run-menu').textContent = state.venue.id === 'festival' ? 'Weekend' : 'Held nights';
   $('#ticketing-menu').hidden = state.venue.id !== 'club';
   const artist = state.booking.artistId;
   renderCash();
@@ -498,7 +501,7 @@ function dealAction(artistId, deal, secondId = bookOpener() || undefined) {
     ...(room === 'festival' ? { stagePolicy: 1, festivalPolicy: 2, roomPolicy: 1, curfewPolicy: 1, supportPolicy: 1 } : {}),
     ...(room === 'club' ? { roomPolicy: 1 } : {}),
     ...(room === 'amphitheater' ? { seatingPolicy: 1, roomPolicy: 1, curfewPolicy: 1 } : {}),
-    ...(room === 'amphitheater' && state.booking.nights > 1 ? { runPolicy: 1 } : {}) };
+    ...(['amphitheater', 'festival'].includes(room) && state.booking.nights > 1 ? { runPolicy: 1 } : {}) };
 }
 
 function bookPanel() {
@@ -513,8 +516,8 @@ function bookPanel() {
     const on = state.venue.id === id;
     return `<button type="button" data-act="venue" data-venue="${id}" ${on ? 'class="primary"' : ''} ${open ? '' : 'disabled'}>${venueArt(id)}<span>${esc(v.name)}${open ? '' : ' <small>(locked)</small>'}</span></button>`;
   }).join('');
-  const nights = spec.nights.length > 1 ? `<div class="row tight nights">${spec.nights.map((n) =>
-    `<button type="button" data-act="nights" data-nights="${n}" ${(state.booking.nights || 1) === n ? 'class="primary"' : ''}>${n} night${n > 1 ? 's' : ''}</button>`).join('')}</div>` : '';
+  const nights = spec.nights.length > 1 ? `<div class="row tight nights${spec.id === 'festival' ? ' compact' : ''}">${spec.nights.map((n) =>
+    `<button type="button" data-act="nights" data-nights="${n}" ${(state.booking.nights || 1) === n ? 'class="primary"' : ''}>${n} ${spec.id === 'festival' ? 'day' : 'night'}${n > 1 ? 's' : ''}</button>`).join('')}${spec.id === 'festival' ? `<span class="nights-note">${state.booking.nights > 1 ? 'Same lineup daily · cancel: 25% per unplayed day' : 'One site ticket; both stage budgets.'}</span>` : ''}</div>` : '';
   const cards = offers.map((id) => {
     const a = artistFor(id);
     const rel = state.reputation.artists[id] || 0;
@@ -564,7 +567,7 @@ function bookPanel() {
     <p id="msg" class="message" aria-live="polite"></p>
     <div class="rooms">${rooms}</div>
     ${nights}
-    <p class="lede">${spec.secondStage ? 'One site ticket; both stage budgets. Choose a main act and deal.' : teach && spec.id === 'lot' ? 'Your first night. Sodium Arcade is the safe booking. In Build, Suggested layout gives you a complete starter setup that you can change before locking.' : 'Two acts want this date. Pick one and a deal.'}</p>
+    ${spec.id === 'festival' ? '' : `<p class="lede">${spec.secondStage ? 'One site ticket; both stage budgets. Choose a main act and deal.' : teach && spec.id === 'lot' ? 'Your first night. Sodium Arcade is the safe booking. In Build, Suggested layout gives you a complete starter setup that you can change before locking.' : 'Two acts want this date. Pick one and a deal.'}</p>`}
     <div class="offers">${cards}</div>`;
 }
 
@@ -1139,7 +1142,7 @@ function showPanel() {
   if (state.show.services) return liveServicesPanel();
   return `
     <div class="plate at-tl card-plate">
-      <p class="eyebrow">Show night · ${esc(venueSpec(state.venue).name)}</p>
+      <p class="eyebrow">${weekendDay() || 'Show night'} · ${esc(venueSpec(state.venue).name)}</p>
       <h2>Show night</h2>
       <p class="timecode" id="clock" aria-label="Show clock">19:00</p>
       ${showStrip()}
@@ -1874,7 +1877,7 @@ function openSettlement(opener, { signed: done = false } = {}) {
   const { body, foot } = sheetParts(r, { signed: done });
   const run = heldRunFor(state);
   const action = !done && run?.remaining ? '<button type="button" class="primary" data-act="held-run-open">Sign &amp; Continue</button>'
-    : done ? (state.show?.cancelled ? '<button data-act="held-run-open">Cancellation receipt</button>' : '') : '<button type="button" class="primary" data-act="accept">Sign &amp; Continue</button>';
+    : done ? (state.show?.cancelled ? '<button data-act="held-run-open">Cancellation receipt</button>' : editionFor(state) ? '<button data-act="held-run-open">Weekend receipt</button>' : '') : '<button type="button" class="primary" data-act="accept">Sign &amp; Continue</button>';
   const title = `${done ? 'Last show: ' : ''}${artistFor(state.booking.artistId).name} at ${venueSpec(state.venue).name}`;
   openWindow('settlement', title, body, opener, {
     wide: true,
@@ -1886,7 +1889,7 @@ function openSettlement(opener, { signed: done = false } = {}) {
 function settlePanel() {
   const r = settlementFor(state);
   return `
-    <p class="eyebrow">${r.setTime ? `Set ended ${clock(r.setTime.end / 240)}` : 'Curfew'} · ${esc(venueSpec(state.venue).name)}</p>
+    <p class="eyebrow">${r.setTime ? `Set ended ${clock(r.setTime.end / 240)}` : 'Curfew'} · ${esc(venueSpec(state.venue).name)}${weekendDay() ? ` · ${weekendDay()}` : ''}</p>
     <h2>Settlement</h2>
     <p id="msg" class="message" aria-live="polite"></p>
     <p class="lede">${r.attendance} people came. The promoter's net is <strong class="${r.net < 0 ? 'neg' : 'pos'}">${money(r.net)}</strong>.</p>
@@ -1946,7 +1949,7 @@ function donePanel() {
   const preview = p.canAffordAShow && !needsVenue ? nextShowPreview(state) : null;
   // Shares the result line, so the Done sheet gains no row (CT-DEC-12: no panel scrolls).
   const previewText = preview?.length ? `<span id="next-preview" title="${esc(preview.map((o) => `${o.name}: relationship ${signed(o.relationship)}`).join(' · '))}">${SUGGEST_TEXT.nextShow} ${preview.map((o) => `${esc(o.name)} ${money(o.ask)}`).join(' · ')}</span>` : '';
-  const result = last ? `Show ${last.showId}${last.night > 1 ? ` night ${last.night}` : ''}: ${last.deal === 'door' ? 'door deal' : last.deal === 'sponsor' ? 'sponsor' : 'guarantee'} · ${last.attendance} people · net ${money(last.net)} · ${last.result === 'pass' ? 'pass' : 'retry'}` : '';
+  const result = last ? `Show ${last.showId}${last.edition ? ` day ${last.night}/${last.edition}` : last.night > 1 ? ` night ${last.night}` : ''}: ${last.deal === 'door' ? 'door deal' : last.deal === 'sponsor' ? 'sponsor' : 'guarantee'} · ${last.attendance} people · net ${money(last.net)} · ${last.result === 'pass' ? 'pass' : 'retry'}` : '';
   return `
     <h2>${pass ? `A good night at ${esc(venueSpec(state.venue).name)}` : 'A rough night'}</h2>
     <p id="msg" class="message" aria-live="polite"></p>
@@ -2208,6 +2211,7 @@ function openSeating(opener) {
 }
 
 function openHeldRun(opener) {
+  if (state.venue.id === 'festival') { openWeekend(opener); return; }
   const q = heldRunFor(state), terms = q?.terms;
   if (!terms) { openWindow('held-run', 'Held nights', `<p>${esc(state.runNotice || 'No held-run cancellation terms recorded.')}</p>`, opener); return; }
   const settled = state.phase === 'settle', cancelled = state.phase === 'done' && state.show?.cancelled;
@@ -2231,6 +2235,59 @@ function openHeldRun(opener) {
       <p>No next-night opening is charged.${signing-q.penalty<0 ? ' This leaves debt; starting over may be necessary.' : ''}</p>
       <button data-act="held-run-sign" data-cancel="true">Sign and cancel ${q.remaining} night${q.remaining===1?'':'s'}</button>` : locked}</section>
     <section data-tab="Receipt" data-always-tabs><h3>Cancellation receipt</h3>${receipt}${['settle','done'].includes(state.phase)?'<button data-act="food-back">Back to settlement</button>':''}</section>`, opener);
+}
+
+// B2: "Day 2 of 3" while a Festival weekend is in force, else ''.
+function weekendDay() {
+  const e = editionFor(state);
+  return e ? `Day ${e.day} of ${e.days}` : '';
+}
+
+// B2: the Festival weekend window: overnight crew, day receipts, cancellation and rules. Same
+// window kind as held nights, so it shares their compact pagination.
+function openWeekend(opener) {
+  const e = editionFor(state), q = heldRunFor(state), W = D.FEST_WEEKEND;
+  if (!e || !q) { openWindow('held-run', 'Weekend', `<p>${esc(state.editionNotice || state.runNotice || 'No weekend is in force. Book Split Acre for 2 or 3 days.')}</p>`, opener); return; }
+  const settled = state.phase === 'settle', done = state.phase === 'done';
+  const plan = W.overnight[ui.overnightPlan] ? ui.overnightPlan : W.defaultOvernight;
+  const result = settled ? settlementFor(state) : null;
+  const signing = result ? state.cash + settlementPayout(result, state.booking.deal) : null;
+  const tomorrow = settled && q.remaining ? advanceDay(state, plan) : null;
+  const opening = tomorrow ? upfrontFor(state) : 0;
+  const canContinue = tomorrow && (state.mode === 'sandbox' || signing >= opening + tomorrow.cost);
+  const field = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
+  const notices = [state.editionNotice, state.runNotice].filter(Boolean).map(n => `<p role="status">${esc(n)}</p>`).join('');
+  const locked = `<p>${done ? 'This weekend is signed.' : 'Finish today to choose.'}</p>`;
+  const plans = Object.entries(W.overnight).map(([id, p]) => `<button data-act="overnight-plan" data-plan="${id}" aria-pressed="${id === plan}">${esc(p.label)} · ${money(p.cost)}</button>`).join('');
+  const fx = tomorrow ? carryLine(tomorrow.carry) : '';
+  const overnight = tomorrow ? `<table class="weekend-carry"><thead><tr><th></th><th>Tonight</th><th>Day ${tomorrow.day}</th></tr></thead><tbody>
+      ${[['Cleanliness', 'cleanliness'], ['Stock', 'stock'], ['Crowd fatigue', 'fatigue']].map(([label, k]) => `<tr><th>${label}</th><td class="num">${tomorrow.wear[k]}</td><td class="num">${tomorrow.carry[k]}</td></tr>`).join('')}</tbody></table>
+      <div class="actions overnight-plans">${plans}</div>
+      <p class="weekend-effect">${fx}</p>
+      <dl class="live-readouts">${field('Crew + day opening', money(tomorrow.cost + opening))}${field('Cash after opening', money(signing - opening - tomorrow.cost))}</dl>
+      <button data-act="held-run-sign" data-overnight="${plan}" ${canContinue ? '' : 'disabled'}>Sign and open day ${tomorrow.day}</button>` : locked;
+  const t = weekendSettlement(state);
+  const rows = t.log.map(row => `<tr><th>Day ${row.day}</th><td class="num">${row.attendance}</td><td class="num">${row.satisfaction}</td><td class="num ${row.net < 0 ? 'neg' : ''}">${money(row.net)}</td><td class="num">${row.overnightCost ? money(-row.overnightCost) : '—'}</td></tr>`).join('');
+  const days = `<table class="weekend-days"><thead><tr><th></th><th>People</th><th>Score</th><th>Net</th><th>Crew</th></tr></thead><tbody>${rows || `<tr><td colspan="5">Day 1 has not been signed yet.</td></tr>`}</tbody>
+      <tfoot><tr><th>Weekend</th><td class="num">${t.attendance}</td><td class="num">${t.satisfaction ?? '—'}</td><td class="num ${t.net < 0 ? 'neg' : ''}">${money(t.net)}</td><td class="num">${t.overnight ? money(-t.overnight) : '—'}</td></tr>
+        <tr><th colspan="3">Total${t.overnight ? ' after crew' : ''}${t.cancellation ? ' and cancellation' : ''}</th><td class="num ${t.total < 0 ? 'neg' : ''}">${money(t.total)}</td><td></td></tr></tfoot></table>
+      ${t.cancelled ? `<p>Cancelled ${t.unplayed} unplayed day${t.unplayed === 1 ? '' : 's'} for ${money(t.cancellation)}.</p>` : ''}`;
+  const cancel = settled && q.remaining ? `<dl class="live-readouts">${field('Unplayed days', q.remaining)}${field('Cash after today', money(signing))}${field('Cancellation fee', money(q.penalty))}${field('Cash after cancellation', money(signing - q.penalty))}</dl>
+      <p>No overnight crew or opening is charged.${signing - q.penalty < 0 ? ' This leaves debt; starting over may be necessary.' : ''}</p>
+      <button data-act="held-run-sign" data-cancel="true">Sign and cancel ${q.remaining} day${q.remaining === 1 ? '' : 's'}</button>` : locked;
+  openWindow('held-run', 'Weekend', `<p class="development-summary">${weekendDay()} · ${e.signed && done ? 'signed' : settled ? 'day settled' : 'in progress'}</p>
+    <section data-tab="Overnight" data-always-tabs><h3>Overnight crew</h3>${notices}${overnight}</section>
+    <section data-tab="Days" data-always-tabs><h3>Weekend receipt</h3>${days}${['settle', 'done'].includes(state.phase) ? '<button data-act="food-back">Back to settlement</button>' : ''}</section>
+    <section data-tab="Cancel" data-always-tabs><h3>End the weekend</h3>${cancel}</section>
+    <section data-tab="Rules" data-always-tabs><h3>Weekend rules</h3><p>The same lineup plays every day. Each day pays its own opening.</p>
+      <p>Each day wears the site: cleanliness and stock fall, crowd fatigue rises.</p><p>Low cleanliness and high fatigue cost crowd score. Fatigue lowers the day's draw. Low stock cuts bar income.</p>
+      <p>Reputation earned on a day sells the next one. The career gets it when the weekend ends.</p><p>Cancel after a day for ${money(q.feeEach)} per unplayed day (25% of both closers' asks).</p></section>`, opener);
+}
+
+// Tomorrow's carry-over effect in one line (the engine's own carryEffects numbers).
+function carryLine(carry) {
+  const fx = carryEffects(carry);
+  return `Crowd score −${-fx.satisfaction} · bar ${Math.round(fx.barMult * 100)}% · draw −${Math.round((1 - fx.drawMult) * 100)}%`;
 }
 
 function openTicketing(opener) {
@@ -2376,7 +2433,7 @@ function openEquipment(opener) {
 function historyHtml() {
   return `<ul class="history">${state.history.slice().reverse().map((h) => {
     const cancelled = h.runCancellation ? heldRunQuote(h.runCancellation.terms, h.runCancellation.completed) : null;
-    return `<li>Show ${h.showId}${h.night > 1 ? ` night ${h.night}` : ''}: ${h.deal === 'door' ? 'door deal' : h.deal === 'sponsor' ? 'sponsor' : 'guarantee'} · ${D.VENUES[h.venueId] ? D.VENUES[h.venueId].name : 'Oak St. Lot'} · ${h.attendance} people · ${money(h.net)} · ${h.result === 'pass' ? 'pass' : 'retry'}${cancelled ? `<p>Cancelled ${cancelled.remaining} remaining night${cancelled.remaining===1?'':'s'} · ${money(cancelled.penalty)} separate fee · cash after signing ${h.cashAfter === undefined ? 'not recorded' : money(h.cashAfter)}</p>` : ''}</li>`;
+    return `<li>Show ${h.showId}${h.edition ? ` day ${h.night}/${h.edition}` : h.night > 1 ? ` night ${h.night}` : ''}: ${h.deal === 'door' ? 'door deal' : h.deal === 'sponsor' ? 'sponsor' : 'guarantee'} · ${D.VENUES[h.venueId] ? D.VENUES[h.venueId].name : 'Oak St. Lot'} · ${h.attendance} people · ${money(h.net)} · ${h.result === 'pass' ? 'pass' : 'retry'}${cancelled ? `<p>Cancelled ${cancelled.remaining} remaining night${cancelled.remaining===1?'':'s'} · ${money(cancelled.penalty)} separate fee · cash after signing ${h.cashAfter === undefined ? 'not recorded' : money(h.cashAfter)}</p>` : ''}</li>`;
   }).join('')}</ul>`;
 }
 
@@ -2963,7 +3020,14 @@ function onAct(e) {
   if (a === 'room-open') { openSeating(target); $('#win [data-tab-name="Room"]')?.click(); return; }
   if (a === 'held-run-open') { openHeldRun(target); return; }
   if (a === 'held-run-sign') {
-    if (act({ type: 'acceptSettlement', cancelRemaining: target.dataset.cancel === 'true', at: new Date().toISOString() })) { closeWindow(); focusHeading(); }
+    const overnight = target.dataset.overnight;
+    if (act({ type: 'acceptSettlement', cancelRemaining: target.dataset.cancel === 'true', ...(overnight ? { overnight } : {}), at: new Date().toISOString() })) { closeWindow(); focusHeading(); }
+    return;
+  }
+  if (a === 'overnight-plan') {
+    ui.overnightPlan = target.dataset.plan;
+    openWeekend(win.opener);
+    el.winBody.querySelector(`[data-plan="${target.dataset.plan}"]`)?.focus();
     return;
   }
   if (a === 'ticketing-open') { openTicketing(target); return; }
@@ -3684,6 +3748,7 @@ window.render_game_to_text = () => {
     stages: state.venue.id === 'festival' ? { terms: stagePlanFor(state), bookingPolicy: festivalPolicyFor(state), eligibleOpeners: state.phase === 'book' ? stageOpenersFor(state) : null, forecast: state.phase === 'promote' ? stageForecastFor(state) : null, receipt: r?.stageAccounts || null, notice: state.stagesNotice || null, lineup: festivalLineupFor(state), lineupEffects: lineupEffectsFor(state) } : null,
     seating: seatingPlanFor(state) ? { terms: seatingPlanFor(state), forecast: state.phase === 'promote' ? seatingForecastFor(state) : null, receipt: r?.seating || null, notice: state.seatingNotice || null } : null,
     heldRun: held ? { terms: held.terms, feeEach: held.feeEach, completedNights: state.show ? state.show.night - (['settle', 'done'].includes(state.phase) ? 0 : 1) : 0, cancellationAfterCurrentNight: state.show ? { remaining: held.remaining, penalty: held.penalty } : null, cancelled: state.show?.cancelled === true, notice: state.runNotice || null } : null,
+    weekend: editionFor(state) ? { ...editionFor(state), effects: lineupEffectsFor(state)?.carry || null, tomorrow: state.phase === 'settle' ? advanceDay(state, D.FEST_WEEKEND.overnight[ui.overnightPlan] ? ui.overnightPlan : D.FEST_WEEKEND.defaultOvernight) : null, totals: weekendSettlement(state), notice: state.editionNotice || null } : (state.editionNotice ? { notice: state.editionNotice } : null),
     ticketing: state.venue.id === 'club' ? { terms: ticketingPlanFor(state), forecast: state.phase === 'promote' ? ticketingForecastFor(state) : null, receipt: r?.ticketing || null, notice: state.ticketingNotice || null } : null,
     equipment: state.equipment ? { assets: equipmentFor(state).assets, deployment: equipmentPlanFor(state), journal: careerLedgerFor(state), notice: state.equipmentNotice || null } : null,
     development: state.research ? { ...researchFor(state), booked: researchEffectsFor(state).learned } : null,

@@ -66,6 +66,33 @@ The save stores the **player's choices and the seed**, not computed results. Cap
 
 Version 2 has the same shape as version 1; the numbers are on the Lot scale. The Lot career (Phase 4) added two optional fields without a version bump, as the migration policy allows: `booking.terms` (null for a booking made before it, which then settles on the act's base ask and draw, exactly as it was sold) and `unlocks` (defaults to `{ club: false }`). The later tiers (CT-DEC-11) added more optional fields, still on schema 2: `mode` (`career`, `sandbox` or `scenario`), `scenario`, `forcedIncident`, `layouts` (one object list per room), `booking.nights`, `booking.secondId`, `booking.secondTerms`, `promotion.seatPrice`, `show.night`, `show.repHold`, `show.relHold`, and `history[].venueId` plus `history[].night`. `unlocks` also gains `amphitheater`, `festival` and `complete`, each defaulting to false. A save that omits them plays as a Lot career. Ticket price clamps to the room's `priceMax` (40 on the Lot, higher in later rooms). Object `type` values allowed: `stage`, `pa-s`, `pa-m`, `lights`, `bar`, `food` and `trailer` (Lot only, maximum one each), `restroom`, `gate`, `exit`, `fence`.
 
+## State, version 3 (0.8.0, Festival weekends)
+
+Version 3 (B2, CT-DEC-47 and CT-DEC-50) is version 2 plus Festival weekend editions. Everything above still holds; the new fields are optional:
+
+- `booking.nights` at Split Acre may be 2 or 3 with `booking.festival` version 2 (a lineup) and `booking.run` `{ version: 1, nights, ask }`, where `ask` is the main closer's ask plus the side closer's. The doors copy the run into `show.run`, as for Loam Shell held nights; cancelling after a day pays `round(ask / 4)` per unplayed day.
+- Top-level `edition`, from the first day's doors until the next booking:
+
+```js
+edition: {
+  version: 1,
+  days: 3,                        // 2 or 3, equals show.run.nights
+  day: 2,                         // equals show.night
+  carry: { cleanliness: 63, stock: 59, fatigue: 19, reputation: 2 },   // the site going into `day`
+  log: [                          // one row per signed day
+    { day: 1, attendance: 5203, satisfaction: 64, net: 368523,
+      wear: { cleanliness: 48, stock: 39, fatigue: 27 },               // the site after the day
+      overnight: 'skeleton', overnightCost: 0 },                       // crew paid for the next day; null on the last or a cancelled day
+  ],
+  recovered: true,                // only after a damaged carry-over was restarted
+}
+```
+
+- `history[].edition` is the weekend length (2 or 3) on rows signed during a weekend; `history[].night` is the day.
+- `show.venueRep` on day 2 and 3 is the signed reputation plus the weekend's held reputation (`show.repHold`), clamped to 0 to 100. The career reputation changes once, when the weekend ends.
+
+`normalizeState` keeps `edition` only with a paid weekend (`show.run` at Split Acre with a lineup booking) whose day count and current day match, and whose log has every earlier day (plus today once `phase` is `done`). An edition without a paid weekend is dropped. A damaged one restarts the carry-over from a fresh site for the remaining days (`recovered: true`, `editionNotice`); cash, receipts and history are kept.
+
 ## Validation (required on every load and import)
 
 `src/kit/save.js` treats any object without `ns` and `state` fields as an old raw save and passes it straight through. That means a pasted save code can hand the game any JSON at all. Every value returned by `load()` or `importCode()` must therefore go through `normalizeState(state, fallbackSeed)` from `front-of-house/engine.mjs` before use. It does the following, and `front-of-house/test-engine.mjs` tests each step:
@@ -82,7 +109,7 @@ Version 2 has the same shape as version 1; the numbers are on the Lot scale. The
 
 - Bump `version` (and `schema`) only for changes that would break older saves. Adding an optional field is handled by `normalizeState` defaults.
 - Each version step gets a pure migration function, called through the store's `migrate(state, fromVersion)` hook, applied one version at a time.
-- Each version keeps a frozen example save in `front-of-house/test/fixtures/save-vN.json` (versions 1 and 2 exist). Tests load every fixture, migrate it to the current version and check the result with `normalizeState`.
+- Each version keeps a frozen example save in `front-of-house/test/fixtures/save-vN.json` (versions 1, 2 and 3 exist; `save-v3.json` is day 2 of a 3-day Split Acre weekend). Tests load every fixture, migrate it to the current version and check the result with `normalizeState`.
 - A new namespace (for example `front_of_house_v2`) is only used for an intentional fresh start. In that case, an import screen accepts save codes from the old namespace.
 
 ## Migrations
@@ -92,6 +119,10 @@ Version 2 has the same shape as version 1; the numbers are on the Lot scale. The
 | From | To | Why | What changes |
 | --- | --- | --- | --- |
 | 1 | 2 | Phase 3 retuned tier 1 to the Lot (CT-DEC-09): the permit went from 300 to 150, and every per-person and money value in `data.mjs` was halved. The artist Velvet Static was renamed Sodium Arcade (CT-DEC-03 name checks) | The artist id `velvet-static` becomes `sodium-arcade` in the booking and the relationships. Cash, ad spend, and each history record's attendance, net and artist pay are halved (rounded to the nearest whole number). A show in progress continues on the new scale; because every cost halved and the ad slider moved from steps of 50 to steps of 25, the money it already spent converts exactly. A finished show (`done`) is closed with Next show, which the Lot career opens after any night (R-21), or with Start over when the next show is unaffordable (which, like any Start over, keeps only the layout and starts a new history), so a sheet signed at the old scale is never replayed at the new one. |
+
+| 2 | 3 | Festival weekend editions (B2, 0.8.0, CT-DEC-47 A). A version 2 save cannot hold a weekend, because Split Acre booked one day only | Only `schema` changes to 3; every other field is kept, and no `edition` is added. A version 1 save migrates 1 → 2 → 3 and then closes a finished show as before. |
+
+Older clients cannot read schema 3: a 0.7.1 or earlier tab reports the save as newer, copies it to `front_of_house_v1.backup` and stops writing (0.4.6 save safety), so returning to 0.7.1 or later loads it again.
 
 Tests: the frozen version 1 fixture migrates to the expected state; a version 1 save in the middle of a show converts back to exactly the same version 2 state; a version 1 save code imports through the store and through the game's Save and load panel.
 

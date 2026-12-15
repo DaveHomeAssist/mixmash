@@ -445,6 +445,7 @@ export const FILE_NOTES = {
   'front-of-house/test-engine.mjs': { description: 'Engine tests for the rules, actions, settlement, saves and migrations, including the worked example.' },
   'front-of-house/test/fixtures/save-v1.json': { description: 'Frozen schema version 1 save, kept to prove migration to the current format.' },
   'front-of-house/test/fixtures/save-v2.json': { description: 'Frozen schema version 2 save at the Lot scale, used by the engine tests.' },
+  'front-of-house/test/fixtures/save-v3.json': { description: 'Frozen schema version 3 save mid-way through a 3-day Festival weekend, used by the weekend tests.' },
   'test/front-of-house-smoke.mjs': { description: 'Playwright rail for Lot Night end to end: reload, save codes, the next show, the out-of-money stop, keyboard building, the board sprites, the board camera, no page scroll in any phase, the corner HUD, the sheets and windows, the phone tabs, the menu, reduced motion, phone width and contrast (smoke:front-of-house).' },
 
   // EMPIRES

@@ -12,6 +12,7 @@ import * as Ownership from './ownership.mjs';
 import * as Journal from './career-ledger.mjs';
 import { festivalTerms, festivalSales, festivalSettlement } from './stage-accounts.mjs';
 import { lineupTerms, openingLineup, draftLineup, billFor, lineupEffects } from './festival-lineup.mjs';
+import { createEdition, editionTerms, carryEffects, dayWear, overnightCarry, weekendTotals, OVERNIGHT_PLANS } from './festival-weekend.mjs';
 import { seatingTerms, seatingContract, seatingSales, seatingSatisfaction } from './seating.mjs';
 import { curfewTerms, setTiming } from './curfew.mjs';
 import { heldRunTerms, heldRunQuote } from './held-run.mjs';
@@ -658,7 +659,7 @@ export function evaluateShow(inputs) {
   // R-10, R-13, R-14, R-15
   const served = Math.min(attendance, doorRush ? doorRush.barCapacity : supply.bar);
   const bar = live ? live.barCash : Math.round(D.BAR_NET_PER_HEAD * (satisfaction / 100)
-    * (served + (attendance - served) * D.BAR_SHORTFALL) * (inputs.setTime?.barMult ?? 1));
+    * (served + (attendance - served) * D.BAR_SHORTFALL) * (inputs.setTime?.barMult ?? 1) * (inputs.lineup?.barMult ?? 1));
   const adSpend = D.AD_CHANNELS.reduce((s, c) => s + ((inputs.ads && inputs.ads[c]) || 0), 0);
   const costs = {
     lot: typeof v.rental === 'number' ? v.rental : D.LOT_RENTAL,
@@ -814,7 +815,48 @@ export function festivalLineupFor(state) {
 // Lineup fees, day draw and satisfaction for the current site; null without a lineup booking.
 export function lineupEffectsFor(state, venueStats = evaluateVenue(state.venue)) {
   const lineup = festivalLineupFor(state);
-  return lineup && stagePlanFor(state) ? lineupEffects(lineup, venueStats) : null;
+  if (!lineup || !stagePlanFor(state)) return null;
+  const base = lineupEffects(lineup, venueStats), edition = state.show ? editionFor(state) : null;
+  if (!edition) return base;
+  // B2: the site carried over from earlier days changes this day's crowd score, draw and bar.
+  const carry = carryEffects(edition.carry);
+  return { ...base, satisfaction: base.satisfaction + carry.satisfaction, drawMult: carry.drawMult, barMult: carry.barMult, carry };
+}
+
+// ---------------------------------------------------------------------------
+// Festival weekend editions (B2, CT-DEC-50; festival-weekend.mjs). A Split Acre lineup booking held
+// for 2 or 3 days; `state.edition` exists from the first day's doors until the next booking.
+
+const weekendAsk = s => (s.venue.id === 'festival' && s.booking.terms && s.booking.secondTerms ? s.booking.terms.ask + s.booking.secondTerms.ask : null);
+const weekendBooking = s => s.venue.id === 'festival' && s.booking.festival?.version === 2 && D.FEST_WEEKEND.days.includes(s.booking.nights);
+
+// The weekend in force, validated, or null: { days, day, carry, log, remaining, signed }.
+export function editionFor(state) {
+  if (!state?.edition || state.venue?.id !== 'festival') return null;
+  try {
+    const e = editionTerms(state.edition);
+    const signed = e.log.length === e.day;
+    return { ...e, signed, remaining: e.days - e.day };
+  } catch { return null; }
+}
+
+// advanceDay(state, plan): tomorrow's site for a settled weekend day under an overnight crew plan,
+// or null when there is no next day. Pure preview; acceptSettlement applies the same numbers.
+export function advanceDay(state, plan = D.FEST_WEEKEND.defaultOvernight) {
+  const e = editionFor(state), r = settlementFor(state);
+  if (!e || !r || e.day >= e.days || !OVERNIGHT_PLANS.includes(plan)) return null;
+  const wear = dayWear(e.carry, r.attendance / Math.max(1, evaluateVenue(state.venue).capacity));
+  const reputation = (state.show.repHold || 0) + r.repDelta;
+  return { day: e.day + 1, plan, cost: D.FEST_WEEKEND.overnight[plan].cost, wear, carry: overnightCarry(wear, plan, reputation) };
+}
+
+// Weekend totals from the signed days: attendance, net, overnight crew and cancellation spend.
+export function weekendSettlement(state) {
+  const e = editionFor(state);
+  if (!e) return null;
+  const cancelled = state.phase === 'done' && state.show?.cancelled === true;
+  const totals = weekendTotals(state.edition, cancelled ? heldRunFor(state)?.penalty || 0 : 0);
+  return { ...totals, day: e.day, finished: state.phase === 'done', cancelled, unplayed: cancelled ? e.days - e.day : 0 };
 }
 
 function festivalBookingPolicy(raw, state) {
@@ -850,7 +892,7 @@ function stageContract(raw, state) {
 
 function stageAudience(state, inputs, mainDraw, secondDraw) {
   const main = artistFor(state.booking.artistId), v = inputs.venue;
-  const dem = demand({ draw: mainDraw * (state.booking.terms?.drawMult || 1) + (inputs.lineup?.draw || 0), price: inputs.price,
+  const dem = demand({ draw: (mainDraw * (state.booking.terms?.drawMult || 1) + (inputs.lineup?.draw || 0)) * (inputs.lineup?.drawMult ?? 1), price: inputs.price,
     fairPrice: main.fairPrice, ads: inputs.ads, venueRep: inputs.venueRep });
   const response = inputs.incidentId ? findResponse(inputs.incidentId, inputs.responseId) : null;
   return { capacity: v.capacity, secondCapacity: venueSpec(state.venue).secondCap,
@@ -1344,9 +1386,11 @@ function applyActionCore(state, action) {
         s.booking.seating = seatingTerms({ version: 1 });
       }
       if (action.runPolicy !== undefined) {
-        if (action.runPolicy !== 1 || spec.id !== 'amphitheater' || s.booking.nights < 2) return fail(state, 'That booking cannot use a held-run policy');
-        s.booking.run = heldRunTerms({ version: 1, nights: s.booking.nights, ask: terms.ask });
+        if (action.runPolicy !== 1 || !['amphitheater', 'festival'].includes(spec.id) || s.booking.nights < 2) return fail(state, 'That booking cannot use a held-run policy');
+        if (spec.id === 'festival' && !weekendBooking(s)) return fail(state, 'A Festival weekend needs a lineup booking');
+        s.booking.run = heldRunTerms({ version: 1, nights: s.booking.nights, ask: weekendAsk(s) ?? terms.ask });
       }
+      if (spec.id === 'festival' && s.booking.nights > 1 && !s.booking.run) return fail(state, 'A Festival weekend needs a lineup booking and held-day terms');
       if (s.research) s.booking.research = { version: 1, at: s.research.commands.length };
       if (s.equipment) s.booking.equipment = { version: 1, at: s.equipment.commands.length, assetId: null };
       if (spec.seats) s.promotion.seatPrice = Math.min(s.promotion.price + 10, spec.priceMax || D.PRICE_MAX);
@@ -1502,6 +1546,7 @@ function applyActionCore(state, action) {
         if (facilities.terms.utilities && !facilities.terms.trailer) return fail(state, 'Utilities need a placed trailer');
         if (facilities.terms.preference && !facilities.preference.available) return fail(state, 'The optional changing area needs Sodium Arcade, a connected powered trailer and a cleaner');
       }
+      if (s.venue.id === 'festival' && s.booking.nights > 1 && !(s.booking.run && weekendBooking(s))) return fail(state, 'A Festival weekend needs a lineup booking and held-day terms; book the days again');
       const upfront = upfrontFor(s);
       if (s.mode !== 'sandbox' && upfront > s.cash) return fail(state, `This show needs $${upfront} before doors, but you have $${s.cash}`);
       s.cash -= upfront;
@@ -1514,6 +1559,8 @@ function applyActionCore(state, action) {
       if (s.booking.festival) s.show.festival = festivalBookingPolicy(s.booking.festival, s);
       if (s.booking.curfew) s.show.curfew = curfewTerms(s.booking.curfew, s.venue.id);
       if (s.booking.run) s.show.run = heldRunTerms(s.booking.run);
+      if (s.booking.run && weekendBooking(s)) s.edition = createEdition(s.booking.nights);
+      else delete s.edition;
       if (s.venue.id === 'club' && s.promotion.ticketing) s.show.ticketing = ticketingTerms(s.promotion.ticketing);
       const v = evaluateVenue(s.venue);
       if (action.pilot === true && s.venue.id === 'lot' && v.bars > 0 && v.gates > 0) s.show.pilotCrew = null;
@@ -1575,8 +1622,14 @@ function applyActionCore(state, action) {
       if (action.cancelRemaining !== undefined && typeof action.cancelRemaining !== 'boolean') return fail(state, 'Choose whether to cancel the remaining nights');
       if (cancel && (!run || !run.remaining)) return fail(state, 'There are no contracted remaining nights to cancel');
       const signingCash = s.cash + settlementPayout(r, s.booking.deal);
-      if (run?.remaining && !cancel && s.mode !== 'sandbox' && upfrontFor(s) > signingCash) {
-        return fail(state, `Next night needs $${upfrontFor(s)}; signing leaves $${signingCash}. Choose cancellation for $${run.penalty} to end the run.`);
+      const edition = editionFor(s);
+      if (action.overnight !== undefined && (!edition || !run?.remaining || cancel || !OVERNIGHT_PLANS.includes(action.overnight))) return fail(state, 'Choose an overnight crew plan between weekend days');
+      const tomorrow = edition && run?.remaining && !cancel ? advanceDay(s, action.overnight ?? D.FEST_WEEKEND.defaultOvernight) : null;
+      const overnightCost = tomorrow ? tomorrow.cost : 0;
+      if (run?.remaining && !cancel && s.mode !== 'sandbox' && upfrontFor(s) + overnightCost > signingCash) {
+        return edition
+          ? fail(state, `Day ${edition.day + 1} needs $${upfrontFor(s) + overnightCost} with the overnight crew; signing leaves $${signingCash}. Choose a cheaper crew or cancel for $${run.penalty}.`)
+          : fail(state, `Next night needs $${upfrontFor(s)}; signing leaves $${signingCash}. Choose cancellation for $${run.penalty} to end the run.`);
       }
       s.cash = signingCash - (cancel ? run.penalty : 0);
       if (cancel) s.show.cancelled = true;
@@ -1602,27 +1655,41 @@ function applyActionCore(state, action) {
         settledAt: typeof action.at === 'string' ? action.at : null,
         venueId: s.venue.id,
         night,
+        ...(edition ? { edition: edition.days } : {}),
       });
+      if (edition) {
+        const wear = dayWear(edition.carry, r.attendance / Math.max(1, evaluateVenue(s.venue).capacity));
+        s.edition.log.push({ day: edition.day, attendance: r.attendance, satisfaction: r.satisfaction, net: r.net, wear,
+          overnight: tomorrow ? tomorrow.plan : null, overnightCost });
+      }
       if (s.history.length > HISTORY_LIMIT) s.history = s.history.slice(-HISTORY_LIMIT);
       const repHold = (s.show.repHold || 0) + r.repDelta;
       const relHold = (s.show.relHold || 0) + r.relDelta;
       if (night < nights && !cancel) {
         const upfront = upfrontFor(s);
-        if (s.mode !== 'sandbox' && upfront > s.cash) {
+        if (s.mode !== 'sandbox' && upfront + overnightCost > s.cash) {
+          if (edition) Object.assign(s.edition.log.at(-1), { overnight: null, overnightCost: 0 });
           applyRep(s, repHold, relHold);
           applyUnlocks(s);
           s.phase = 'done';
           return { state: s, error: null };
         }
-        s.cash -= upfront;
+        s.cash -= upfront + overnightCost;
         const nextNight = night + 1;
+        if (edition) {
+          s.edition.day = nextNight;
+          s.edition.carry = tomorrow.carry;
+        }
         s.show = {
           night: nextNight,
           incidentId: incidentFor(s.seed, s.booking.artistId, s.venue, s.forcedIncident, nextNight),
           responseId: null,
-          venueRep: s.show.venueRep,
+          // B2: a weekend sells each day with the reputation it has earned so far.
+          venueRep: s.venue.id === 'festival' ? clamp(s.reputation.venue + repHold, 0, 100) : s.show.venueRep,
           repHold,
           relHold,
+          ...(s.venue.id === 'festival' && s.show.stages ? { stages: clone(s.show.stages) } : {}),
+          ...(s.venue.id === 'festival' && s.show.festival ? { festival: clone(s.show.festival) } : {}),
           ...(s.show.equipment ? { equipment: clone(s.show.equipment) } : {}),
           ...(s.show.seating ? { seating: clone(s.show.seating) } : {}),
           ...(s.show.curfew ? { curfew: clone(s.show.curfew) } : {}),
@@ -1778,7 +1845,20 @@ export function backupSave(storage, namespace, text, now = Date.now()) {
 export function migrateSave(raw) {
   if (!isObj(raw) || !isInt(raw.schema)) return raw;
   let s = raw;
+  const fromV1 = s.schema === 1;
   if (s.schema === 1) s = migrateV1toV2(s);
+  if (s.schema === 2) s = migrateV2toV3(s);
+  if (fromV1) s = closeV1Show(s);
+  return s;
+}
+
+// Version 3 (B2, CT-DEC-47) adds Festival weekend editions: an optional top-level `edition` and an
+// optional `edition` day count on history rows. A version 2 save cannot hold a weekend (Split Acre
+// booked one day only), so the conversion only moves the schema number; every field is kept.
+function migrateV2toV3(raw) {
+  const s = clone(raw);
+  s.schema = 3;
+  delete s.edition;
   return s;
 }
 
@@ -1805,7 +1885,12 @@ function migrateV1toV2(raw) {
     s.history = s.history.map((h) => (isObj(h)
       ? { ...h, attendance: half(h.attendance), net: half(h.net), artistPay: half(h.artistPay) } : h));
   }
-  if (s.phase !== 'done') return s;
+  return s;
+}
+
+// After a version 1 save reaches the current schema, its finished show is closed (see above).
+function closeV1Show(s) {
+  if (!isObj(s) || s.phase !== 'done') return s;
   const state = normalizeState(s, isInt(s.seed) ? s.seed : 1);
   if (state.phase !== 'done') return state;
   const next = applyAction(state, { type: 'nextShow' });
@@ -1906,14 +1991,6 @@ export function normalizeState(raw, fallbackSeed = 1) {
     catch { s.curfewNotice = 'Invalid curfew booking removed; cash and signed history were preserved'; }
   }
   if (typeof raw.curfewNotice === 'string' && raw.curfewNotice) s.curfewNotice ||= 'Earlier curfew recovery preserved cash; original set terms may be incomplete';
-  if (booking.run !== undefined) {
-    try {
-      const terms = heldRunTerms(booking.run);
-      if (room.id !== 'amphitheater' || terms.nights !== s.booking.nights || terms.ask !== s.booking.terms?.ask) throw new TypeError('Mismatched run');
-      s.booking.run = terms;
-    } catch { s.runNotice = 'Invalid held-run booking removed; cash was preserved'; }
-  }
-  if (typeof raw.runNotice === 'string' && raw.runNotice) s.runNotice ||= 'Earlier held-run recovery preserved cash; original terms may be incomplete';
   if (room.secondStage && own(D.ARTISTS, booking.secondId)) {
     s.booking.secondId = booking.secondId;
     const st = isObj(booking.secondTerms) ? booking.secondTerms : null;
@@ -1930,6 +2007,15 @@ export function normalizeState(raw, fallbackSeed = 1) {
     catch { s.stagesNotice = 'Invalid Festival booking condition removed; cash and history were preserved'; }
   }
   if (typeof raw.stagesNotice === 'string' && raw.stagesNotice) s.stagesNotice ||= 'Earlier Festival recovery preserved cash; original terms may be incomplete';
+  if (booking.run !== undefined) {
+    try {
+      const terms = heldRunTerms(booking.run);
+      const ask = room.id === 'festival' ? (weekendBooking(s) ? weekendAsk(s) : null) : room.id === 'amphitheater' ? s.booking.terms?.ask : null;
+      if (ask === null || ask === undefined || terms.nights !== s.booking.nights || terms.ask !== ask) throw new TypeError('Mismatched run');
+      s.booking.run = terms;
+    } catch { s.runNotice = 'Invalid held-run booking removed; cash was preserved'; }
+  }
+  if (typeof raw.runNotice === 'string' && raw.runNotice) s.runNotice ||= 'Earlier held-run recovery preserved cash; original terms may be incomplete';
   if (isObj(raw.layouts)) {
     for (const id of D.VENUE_ORDER) {
       if (!Array.isArray(raw.layouts[id])) continue;
@@ -1986,6 +2072,7 @@ export function normalizeState(raw, fallbackSeed = 1) {
       settledAt: typeof h.settledAt === 'string' ? h.settledAt : null,
       venueId: own(D.VENUES, h.venueId) ? h.venueId : 'lot',
       night: isInt(h.night) && h.night > 0 ? h.night : 1,
+      ...(D.FEST_WEEKEND.days.includes(h.edition) ? { edition: h.edition } : {}),
     }));
   }
 
@@ -2026,8 +2113,9 @@ export function normalizeState(raw, fallbackSeed = 1) {
     }
     if (raw.show.run !== undefined) {
       try {
-        if (room.id !== 'amphitheater') throw new TypeError('Wrong held-run room');
+        if (room.id !== 'amphitheater' && !(room.id === 'festival' && s.booking.run)) throw new TypeError('Wrong held-run room');
         const quote = heldRunQuote(raw.show.run, s.show.night);
+        if (room.id === 'festival' && JSON.stringify(quote.terms) !== JSON.stringify(s.booking.run)) throw new TypeError('Mismatched weekend terms');
         s.show.run = quote.terms;
         if (raw.phase === 'done' && raw.show.cancelled === true && quote.remaining) s.show.cancelled = true;
       } catch { s.runNotice = 'Invalid held-run show terms removed; cash and signed history were preserved'; }
@@ -2105,5 +2193,33 @@ export function normalizeState(raw, fallbackSeed = 1) {
     s.show = null;
     s.promotion.confirmed = false;
   }
+  normalizeEdition(s, raw);
   return s;
+}
+
+// B2: the weekend edition is kept only with the paid weekend it belongs to. A damaged one restarts
+// the carry-over from a fresh site for the remaining days; cash, receipts and history stay.
+function normalizeEdition(s, raw) {
+  delete s.edition;
+  if (typeof raw.editionNotice === 'string' && raw.editionNotice) s.editionNotice = 'Earlier weekend recovery preserved cash; carry-over may be incomplete';
+  if (!s.show || !s.show.run || s.venue.id !== 'festival' || !weekendBooking(s)) {
+    if (raw.edition !== undefined && raw.edition !== null && s.show) s.editionNotice = 'Invalid weekend edition removed; cash and history were preserved';
+    return;
+  }
+  const signedNow = s.phase === 'done';
+  try {
+    const e = editionTerms(raw.edition);
+    if (e.days !== s.show.run.nights || e.day !== s.show.night) throw new TypeError('Mismatched weekend day');
+    if ((e.log.at(-1)?.day === e.day) !== signedNow) throw new TypeError('Mismatched weekend signing');
+    if (!e.recovered && e.log.length !== e.day - (signedNow ? 0 : 1)) throw new TypeError('Missing weekend day rows');
+    s.edition = e;
+  } catch {
+    s.edition = { ...createEdition(s.show.run.nights), day: s.show.night, recovered: true };
+    if (signedNow) {
+      const last = s.history.at(-1);
+      s.edition.log.push({ day: s.show.night, attendance: last?.attendance ?? 0, satisfaction: last?.satisfaction ?? 0, net: last?.net ?? 0,
+        wear: { ...D.FEST_WEEKEND.start }, overnight: null, overnightCost: 0 });
+    }
+    s.editionNotice = 'Invalid weekend carry-over restarted from a fresh site; cash and history were preserved';
+  }
 }

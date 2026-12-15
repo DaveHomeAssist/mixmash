@@ -32,6 +32,27 @@ async function fit(page) {
     assert.deepEqual(result, { root: [0, 0], bad: [] }, `${name}: ${JSON.stringify(result)}`);
   }
 }
+// Real-time live playback advances on animation frames, which a loaded shared runner can starve
+// (CI 48140858859: WebKit 375 timed out at 30 s waiting for the 12x clock to reach the incident).
+// Wait for the condition; if the live minute stops moving for `stallMs`, advance it with the
+// player's own +5 min control, which runs the same stepLive path. The condition is unchanged.
+async function waitForLiveProgress(page, predicate, { timeout = 120_000, stallMs = 8_000 } = {}) {
+  const deadline = Date.now() + timeout;
+  const minute = async () => (await text(page)).services?.minute ?? null;
+  let last = await minute(), movedAt = Date.now();
+  while (Date.now() < deadline) {
+    try { await page.waitForFunction(predicate, null, { timeout: 2_000, polling: 250 }); return; } catch {}
+    const now = await minute();
+    if (now !== last) { last = now; movedAt = Date.now(); continue; }
+    if (Date.now() - movedAt >= stallMs) {
+      const step = page.locator('[data-act="live-step"]:visible:not([disabled])');
+      if (await step.count()) await step.first().click();
+      movedAt = Date.now();
+    }
+  }
+  await page.waitForFunction(predicate, null, { timeout: 1_000 });
+}
+
 try {
   for (const [browserName, launcher] of Object.entries({ chromium, webkit })) {
     const browser = await launcher.launch();
@@ -68,7 +89,7 @@ try {
         await page.locator('[data-act="live-step"]').click();
         await page.selectOption('#live-speed', '1');
         await page.locator('#live-play').click();
-        await page.waitForFunction(() => JSON.parse(window.render_game_to_text()).services.minute >= 11);
+        await waitForLiveProgress(page, () => JSON.parse(window.render_game_to_text()).services.minute >= 11);
         await page.locator('#live-play').click();
         assert.equal((await text(page)).playback.paused, true);
         await fit(page);
@@ -85,7 +106,7 @@ try {
         await tab(page, 'Controls');
         await page.selectOption('#live-speed', '12');
         await page.locator('#live-play').click();
-        await page.waitForFunction(() => document.querySelector('#live-play').disabled && JSON.parse(render_game_to_text()).playback.paused);
+        await waitForLiveProgress(page, () => document.querySelector('#live-play').disabled && JSON.parse(render_game_to_text()).playback.paused);
         assert.equal(await page.locator('#live-play').isDisabled(), true);
         await page.locator('[data-act="respond"]:not([disabled]):visible').first().click();
         assert.equal((await text(page)).phase, 'show');
@@ -97,7 +118,7 @@ try {
         assert.equal(await page.locator('[data-act="live-worker"][data-station="gate"]').isDisabled(), true);
         await fit(page); await tab(page, 'Controls');
         await page.selectOption('#live-speed', '1'); await page.locator('#live-play').click();
-        await page.waitForFunction(() => JSON.parse(render_game_to_text()).services.minute >= 241);
+        await waitForLiveProgress(page, () => JSON.parse(render_game_to_text()).services.minute >= 241);
         await page.locator('#live-play').click();
         assert.equal((await text(page)).playback.paused, true);
         assert.equal((await text(page)).phase, 'show');

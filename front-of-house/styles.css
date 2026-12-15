@@ -1245,3 +1245,19 @@ p.lineup-issues { padding-left: 0; }
 #win[data-kind='lineup'] .development-summary { margin: 0; font-family: var(--font-mono); font-size: 0.74rem; }
 #win[data-kind='lineup'] .lineup-board-tab { display: flex; flex-direction: column; gap: 8px; }
 @media (pointer: coarse) { #win[data-kind='lineup'] .drag-hint { display: none; } }
+
+/* B2: Festival weekend window (overnight crew, day receipts). */
+#win .weekend-carry, #win .weekend-days { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 2px 0 6px; }
+#win .weekend-carry th, #win .weekend-carry td, #win .weekend-days th, #win .weekend-days td { padding: 2px 6px; text-align: left; border-bottom: 1px solid var(--border); }
+#win .weekend-carry thead th, #win .weekend-days thead th { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 500; color: var(--text-muted); }
+#win .weekend-carry thead th:not(:first-child), #win .weekend-days thead th:not(:first-child),
+#win .weekend-carry .num, #win .weekend-days .num { text-align: right; font-variant-numeric: tabular-nums; }
+#win .weekend-days tfoot th, #win .weekend-days tfoot td { border-bottom: 0; font-weight: 600; }
+#win .overnight-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin: 4px 0; }
+#win .overnight-plans button { min-width: 0; padding-inline: 4px; font-size: 0.74rem; white-space: normal; }
+#win .overnight-plans button[aria-pressed="true"] { border-color: var(--cyan); color: var(--cyan); background: rgba(0, 240, 255, 0.08); }
+#win .weekend-effect { margin: 2px 0; font-size: 0.78rem; }
+.nights.compact button { min-height: 32px; padding-block: 4px; font-size: 0.78rem; }
+@media (min-width: 681px) { .nights.compact button { min-height: 20px; padding-block: 0; line-height: 1.2; } .nights.compact .nights-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+.nights.compact > button { flex: 0 0 auto; padding-inline: 12px; }
+.nights.compact .nights-note { flex: 1 1 0; min-width: 0; font-size: 0.74rem; line-height: 1.2; color: var(--text-muted); }
