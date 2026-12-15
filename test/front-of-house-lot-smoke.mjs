@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { launchOptions, startStaticServer } from './static-server.mjs';
+import { slowRunner } from './front-of-house-ready.mjs';
 
 const server = await startStaticServer();
 const output = process.env.FRONT_OF_HOUSE_LOT_OUTPUT || await mkdtemp(join(tmpdir(), 'foh-lot-backend-'));
 await mkdir(output, { recursive: true });
-const browser = await chromium.launch(launchOptions());
+const browser = await slowRunner(await chromium.launch(launchOptions()));
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 const paRoof = JSON.parse(await readFile(new URL('../front-of-house/lot-assets.json', import.meta.url), 'utf8')).assets.find(a => a.id === 'pa-m').visualBounds.max[1];
 const errors = [];

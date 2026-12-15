@@ -4415,6 +4415,16 @@
       "open": null
     },
     {
+      "path": "test/horseshoes-evidence.mjs",
+      "project": "horseshoes",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "horseshoes-evidence.mjs",
+      "description": "Evidence screenshots for the Horseshoes smokes. Playwright's page.screenshot() asks Chromium for a compositor frame (CDP Page.captureScreenshot). On the shared box runners, while SwiftShader renders the WebGL court,…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/horseshoes-evidence.mjs",
+      "open": null
+    },
+    {
       "path": "test/horseshoes-layout-security-smoke.mjs",
       "project": "horseshoes",
       "category": "tests",

@@ -7,7 +7,8 @@ import { overviewTransform } from '../front-of-house/site-map-geometry.mjs';
 import { mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-const server = await startStaticServer(), browser = await chromium.launch(launchOptions()), output = await mkdtemp(join(tmpdir(), 'foh-navigation-'));
+import { slowRunner } from './front-of-house-ready.mjs';
+const server = await startStaticServer(), browser = await slowRunner(await chromium.launch(launchOptions())), output = await mkdtemp(join(tmpdir(), 'foh-navigation-'));
 const url = process.env.FRONT_OF_HOUSE_BASE_URL || `${server.origin}/front-of-house/`;
 let fixture = E.createGame(8, { mode: 'sandbox' });
 for (const a of [{ type: 'chooseVenue', venueId: 'festival' }, { type: 'chooseDeal', deal: 'guarantee', artistId: 'paper-voltage', secondId: 'hollow-census', stagePolicy: 1 }, { type: 'setLayout', objects: D.VENUES.festival.starter }]) { const r = E.applyAction(fixture, a); assert.equal(r.error, null); fixture = r.state; }
