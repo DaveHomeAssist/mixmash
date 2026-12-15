@@ -31,6 +31,64 @@ async function fit(page, label) {
   });
   assert.deepEqual(state, { root: [0,0], clipped: [] }, `${label}: ${JSON.stringify(state)}`);
 }
+// Open a game's detail view by its #game-<id> link. page.goto() to a URL that differs only in the
+// fragment is a same-document navigation, and the hub switches views from its own hashchange listener.
+// Set the hash inside the page instead, the way clicking the card's Details link does, then make the hub
+// re-read it by dispatching hashchange. Then poll the detail view's own hidden flag from Node with
+// page.evaluate (a plain round trip) rather than page.waitForFunction, whose default polling rides
+// requestAnimationFrame. On failure, report the hash and which views are shown.
+async function openDetail(page, id, label, timeout = 10000) {
+  await page.evaluate(gameId => {
+    const next = `#game-${gameId}`;
+    if (location.hash !== next) location.hash = next;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }, id);
+  const deadline = Date.now() + timeout;
+  let diag;
+  for (;;) {
+    diag = await page.evaluate(gameId => {
+      const view = document.getElementById(`game-${gameId}`);
+      return {
+        shown: !!view && !view.hidden,
+        hash: location.hash,
+        ready: document.readyState,
+        enhanced: document.documentElement.classList.contains('enhanced'),
+        visibility: document.visibilityState,
+        target: view ? (view.hidden ? 'hidden' : 'shown') : 'missing',
+        views: [...document.querySelectorAll('.view')].map(v => `${v.id}:${v.hidden ? 'hidden' : 'shown'}`),
+      };
+    }, id);
+    if (diag.shown) return;
+    if (Date.now() > deadline) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error(`${label} ${id} details did not open within ${timeout} ms: ${JSON.stringify(diag)}`);
+}
+
+// Click a link/button and wait for the state it should cause, polled from Node. A plain locator.click()
+// waits on actionability (visible, stable, enabled, receiving events) using rAF-driven checks and failed
+// with a 10 s TimeoutError on a loaded runner (back-link in CI run 49551121257). Wait for the element to be
+// attached and visible, try a short real click, fall back to el.click() in the page (same click event, same
+// hub handler), then poll the expected state with page.evaluate until it holds. On failure, report the hash
+// and which views are shown.
+async function activate(page, selector, label, isDone, arg, timeout = 10000) {
+  const target = page.locator(selector).first();
+  await target.waitFor({ state: 'visible', timeout });
+  try { await target.click({ timeout: 3000 }); }
+  catch { await target.evaluate(el => el.click()); }
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    if (await page.evaluate(isDone, arg)) return;
+    if (Date.now() > deadline) break;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  const diag = await page.evaluate(() => ({ hash: location.hash, views: [...document.querySelectorAll('.view')].map(v => v.id + ':' + (v.hidden ? 'hidden' : 'shown')) }));
+  throw new Error(label + ' ' + selector + ' did not reach its expected state within ' + timeout + ' ms: ' + JSON.stringify(diag));
+}
+const gamesShown = () => !document.getElementById('games').hidden;
+const viewShown = id => { const v = document.getElementById(id); return !!v && !v.hidden; };
+const hashIsGame = () => /^#game-/.test(location.hash);
+
 try {
  for (const [engine, launcher] of Object.entries({ chromium, webkit })) {
   const browser = await launcher.launch();
@@ -82,8 +140,7 @@ try {
     await fit(page, `${engine} ${width} dark`);
     await page.screenshot({ path: join(output, `${engine}-${width}-dark.png`) });
     for (const game of playableGames) {
-      await page.goto(new URL(`#game-${game.id}`, origin).href);
-      await page.waitForFunction(id => !document.getElementById(`game-${id}`).hidden, game.id);
+      await openDetail(page, game.id, `${engine} ${width}`);
       const view = page.locator(`#game-${game.id}`);
       assert.ok(await view.locator('.back-link').isVisible(), 'detail controls are rendered');
       assert.equal(await view.locator('.primary').getAttribute('href'), game.route);
@@ -91,15 +148,14 @@ try {
       const artwork = view.locator('.detail-art img');
       if (await artwork.isVisible()) await artwork.evaluate(img => img.decode());
       await fit(page, `${engine} ${width} ${game.id} details`);
-      await view.locator('.back-link').click();
-      await page.waitForFunction(() => !document.getElementById('games').hidden);
+      await activate(page, `#game-${game.id} .back-link`, `${engine} ${width} ${game.id} Back`, gamesShown);
       assert.equal(await page.locator(':focus').getAttribute('id'), `details-${game.id}`, 'Back restores originating title');
     }
-    await page.locator('#pick-game').click();
+    await activate(page, '#pick-game', `${engine} ${width} Pick for me`, hashIsGame);
     const firstPick = new URL(page.url()).hash;
     assert.ok(playableGames.some(g => firstPick === `#game-${g.id}`));
-    await page.locator('.detail-view:visible .back-link').click();
-    await page.locator('#pick-game').click();
+    await activate(page, '.detail-view:not([hidden]) .back-link', `${engine} ${width} Back after pick`, gamesShown);
+    await activate(page, '#pick-game', `${engine} ${width} Pick for me again`, hashIsGame);
     assert.notEqual(new URL(page.url()).hash, firstPick, 'Pick for me avoids immediate repeat');
     await page.goBack();
     await page.waitForFunction(() => !document.getElementById('games').hidden);
@@ -132,12 +188,10 @@ try {
     // Wait for the wheel's final pixel before sampling the position to restore.
     await page.waitForFunction(selector => { const e = document.querySelector(selector); return e.scrollTop > 0 && e.scrollTop >= e.scrollHeight - e.clientHeight; }, selector);
     const scroll = await panel.evaluate(e => e.scrollTop);
-    await page.locator('#game-mars .back-link').click();
-    await page.waitForFunction(() => !document.getElementById('games').hidden);
+    await activate(page, '#game-mars .back-link', `${engine} direct detail Back`, gamesShown);
     assert.ok(await page.locator('#details-mars').isVisible(), 'direct-link return exposes originating card');
     assert.equal(await page.locator(':focus').getAttribute('id'), 'details-mars');
-    await page.locator('#details-mars').click();
-    await page.waitForFunction(() => !document.getElementById('game-mars').hidden);
+    await activate(page, '#details-mars', `${engine} direct detail reopen`, viewShown, 'game-mars');
     assert.equal(await panel.evaluate(e => e.scrollTop), scroll, 'detail scroll restored after navigation');
     // Restoration must hold against styled layout: sample after the load event, by which the hub has
     // redone any restore that ran before its stylesheet applied.

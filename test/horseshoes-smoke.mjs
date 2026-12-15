@@ -1,6 +1,7 @@
 // Browser regression for local two-player Horseshoes and practice.
 import { createRequire } from 'node:module';
 import { startStaticServer } from './static-server.mjs';
+import { saveEvidence } from './horseshoes-evidence.mjs';
 const require = createRequire(import.meta.url);
 const server = process.env.HORSESHOES_BASE_URL ? null : await startStaticServer();
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -79,7 +80,7 @@ fs.mkdirSync(output, { recursive: true });
           );
         }
         await activate('#play-tab');
-        await page.screenshot({ path: `${output}/${width}-${theme}.png` });
+        await saveEvidence(page, `${output}/${width}-${theme}.png`);
         if (theme === 'light') await activate('#theme-button');
       }
       // Pointer/touch aiming and strength.
@@ -182,7 +183,7 @@ fs.mkdirSync(output, { recursive: true });
       assert.deepEqual(interacting.match.scores, [2, 0]);
       assert.equal(interacting.match.result.shoes.filter((shoe) => shoe.foul).length, 0);
       assert.notDeepEqual(interacting.shoes[0].position, firstPosition);
-      await page.screenshot({ path: `${output}/${width}-four-shoes.png` });
+      await saveEvidence(page, `${output}/${width}-four-shoes.png`);
       await activate('#settings-tab');
       await activate('#restart-button');
       // Entire game via real throws. Player 1's first shoe is close; the other three
@@ -225,7 +226,7 @@ fs.mkdirSync(output, { recursive: true });
       assert.equal(throws, 84);
       assert.equal(await page.locator('#throw-button').isDisabled(), true);
       await activate('#score-tab');
-      await page.screenshot({ path: `${output}/${width}-complete.png` });
+      await saveEvidence(page, `${output}/${width}-complete.png`);
       assert.equal(await page.locator('#history li').count(), 21);
       if (!touch) {
         await page.locator('#score-tab').focus();
@@ -355,7 +356,7 @@ fs.mkdirSync(output, { recursive: true });
       for (const end of [0, 1]) {
         assert.equal((await state()).match.end, end);
         assert.equal((await state()).cameraPose.end, end);
-        await page.screenshot({ path: `${output}/${width}-fallback-end-${end}.png` });
+        await saveEvidence(page, `${output}/${width}-fallback-end-${end}.png`);
         for (let n = 0; n < 4; n++) {
           await page.locator('#strength').fill(n === 0 ? '50' : '0');
           await page.locator('#strength').dispatchEvent('input');
@@ -365,7 +366,7 @@ fs.mkdirSync(output, { recursive: true });
         assert.equal((await state()).match.scores[0], end + 1);
         assert.equal((await state()).camera, 'close');
         assert.equal((await state()).cameraPose.end, end);
-        await page.screenshot({ path: `${output}/${width}-fallback-score-${end}.png` });
+        await saveEvidence(page, `${output}/${width}-fallback-score-${end}.png`);
         if (end === 0) await activate('#next-button');
       }
       await activate('#settings-tab');
