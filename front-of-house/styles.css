@@ -840,6 +840,9 @@ body[data-phase='done'] .lot-webgl { filter: brightness(0.55) saturate(0.8); }
 .food-icon { color: #69c59d; font-size: 2rem; line-height: 1; }
 #food-plan { min-height: 44px; max-width: 100%; font: inherit; }
 body[data-phase='promote'] .actions button { padding-inline: 8px; }
+/* A2 (0.9.0): Split Acre's five Promote actions (live services, stage accounts, lineup) stay on one row at 1024 x 700. */
+body[data-phase='promote'] .actions:has(#live-settings[data-short]) { gap: 4px; }
+body[data-phase='promote'] .actions:has(#live-settings[data-short]) button { padding-inline: 6px; }
 
 /* Facilities use explicit pages at every width to keep the window contained. */
 #win[data-kind="food-settings"] .tabbar { display: flex; gap: 4px; flex: none; }

@@ -1043,7 +1043,7 @@ function promotePanel() {
     </div>
     <div class="actions">
       <button type="button" data-act="back" id="promo-back">Back to Build</button>
-      ${liveServicesAvailable(state) ? '<button type="button" data-act="live-settings" id="live-settings">Live services: Off</button>' : ''}
+      ${liveServicesAvailable(state) ? `<button type="button" data-act="live-settings" id="live-settings"${[seatingPlanFor(state), stagePlanFor(state), festivalLineupFor(state), spec.id === 'club', spec.id === 'lot'].filter(Boolean).length > 1 ? ' data-short="1"' : ''}>Live services: Off</button>` : ''}
       ${seatingPlanFor(state) ? '<button type="button" data-act="seating-open" id="seating-settings">Seats and lawn</button>' : ''}
       ${stagePlanFor(state) ? '<button type="button" data-act="stages-open" id="stage-settings">Stage accounts</button>' : ''}
       ${festivalLineupFor(state) ? `<button type="button" data-act="lineup-open" id="lineup-settings">Lineup ${lineupEffectsFor(state).filled}/${lineupSlots(state.venue).filter((x) => !x.closer).length}</button>` : ''}
@@ -1056,7 +1056,13 @@ function promotePanel() {
 function updatePromote() {
   const p = state.promotion;
   const settings = $('#live-settings');
-  if (settings) settings.textContent = `Live services: ${liveServicesOn() ? 'On' : 'Off'}`;
+  // A2: with five Promote actions (Split Acre's stage accounts and lineup) the label shortens so the
+  // row stays one line at 1024 x 700; the accessible name stays whole.
+  if (settings) {
+    const on = liveServicesOn() ? 'On' : 'Off';
+    settings.textContent = `${settings.dataset.short ? 'Live' : 'Live services'}: ${on}`;
+    settings.setAttribute('aria-label', `Live services: ${on}`);
+  }
   const ticketingSettings = $('#ticketing-settings');
   if (ticketingSettings) ticketingSettings.textContent = `Ticketing: ${ticketingPlanFor(state)?.plan === 'platform' ? 'Platform' : 'Direct'}`;
   const foodSettings = $('#food-settings');
