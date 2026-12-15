@@ -19,7 +19,7 @@ const CORRUPT = '{"ns":"front_of_house_v1","v":2,"state":{"schema":2,"cash":12';
 
 const server = await startStaticServer();
 const browser = await chromium.launch(launchOptions());
-const url = `${server.origin}/front-of-house/?renderer=2d`;
+const url = `${server.origin}/front-of-house/?live-services=0&renderer=2d`;
 
 // A reload can cancel an image the previous page was still fetching (restroom.png,
 // net::ERR_ABORTED). That is navigation noise, not a failed load: real 404/500s are

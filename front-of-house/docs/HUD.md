@@ -305,3 +305,7 @@ B1 of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7
 
 B2 of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38). At Split Acre the Book sheet's day row (**1 day / 2 days / 3 days**, compact 32 px buttons) carries a one-line note instead of the usual lede, so the sheet still fits 1024 × 700 without scrolling. The Show card and the Settle eyebrow read **Day N of M** during a weekend. The settlement foot adds **Weekend receipt** once the weekend is signed. **Weekend** (the held-nights window kind, menu item `#held-run-menu` relabelled at Split Acre) has tabs Overnight (carry table tonight vs tomorrow, three crew buttons, the effect line, **Sign and open day N**), Days (people, crowd score, net, crew per day and the total), Cancel and Rules. Checked by `test/front-of-house-weekend-smoke.mjs` at 1440 × 900 and 1024 × 700 in Chromium and 390 × 844 touch in WebKit.
 
+### 2026-12-15 live services in every room (0.9.0)
+
+A2 of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38), CT-DEC-43 A. A live show in any room uses the existing live-services plates (Services bottom-left, Controls bottom-right, the clock card top-left), so the 2% lot-coverage cap is unchanged. Only the worker line (**Bar crew of N**) and the Services money line change outside the Lot. The A1 show clock plates still run every show that is not live.
+

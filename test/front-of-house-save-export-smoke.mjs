@@ -12,7 +12,7 @@ try {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     const page = await context.newPage();
     const failures = trackPageFailures(page, server.origin);
-    await page.goto(`${server.origin}/front-of-house/?renderer=2d`);
+    await page.goto(`${server.origin}/front-of-house/?live-services=0&renderer=2d`);
     await waitForFrontOfHouse(page);
     const original = await page.evaluate(key => localStorage.getItem(key), SAVE_NAMESPACE);
     if (blocked) await page.evaluate(key => {
@@ -34,7 +34,7 @@ try {
     assert.deepEqual(exported.state, current, `export uses current progress when storage is ${blocked ? 'full' : 'available'}`);
     const restoredContext = await browser.newContext({ serviceWorkers: 'block' });
     const restored = await restoredContext.newPage();
-    await restored.goto(`${server.origin}/front-of-house/?renderer=2d`);
+    await restored.goto(`${server.origin}/front-of-house/?live-services=0&renderer=2d`);
     await waitForFrontOfHouse(restored);
     assert.equal(await restored.evaluate(code => window.__frontOfHouse.importCode(code), code), true);
     assert.deepEqual(await restored.evaluate(() => window.__frontOfHouse.state()), current);

@@ -24,7 +24,7 @@ try {
     assert.equal(state.show.incidentId, 'pa-dropout');
     const context = await browser.newContext({ viewport: { width, height }, reducedMotion: 'no-preference', serviceWorkers: 'block' });
     const page = await context.newPage(), errors = trackPageFailures(page, new URL(origin).origin);
-    await page.goto(origin + '?renderer=3d'); await page.waitForFunction(() => window.__frontOfHouse);
+    await page.goto(origin + '?live-services=0&renderer=3d'); await page.waitForFunction(() => window.__frontOfHouse);
     const code = Buffer.from(JSON.stringify({ ns: SAVE_NAMESPACE, v: SCHEMA_VERSION, savedAt: 0, state })).toString('base64');
     assert.equal(await page.evaluate(c => __frontOfHouse.importCode(c), code), true);
     await page.waitForFunction(() => __frontOfHouse.rendererStatus().active);
@@ -44,7 +44,7 @@ try {
     assert.deepEqual(await page.evaluate(() => __frontOfHouse.state()), before);
     assert.deepEqual(settlementFor(await page.evaluate(() => __frontOfHouse.state())), settlementFor(before));
     if (artistId === 'sodium-arcade') {
-      await page.goto(origin + '?renderer=2d'); await page.waitForFunction(() => window.__frontOfHouse);
+      await page.goto(origin + '?live-services=0&renderer=2d'); await page.waitForFunction(() => window.__frontOfHouse);
       assert.deepEqual(await page.evaluate(() => __frontOfHouse.state()), before);
       await page.waitForTimeout(250); await page.screenshot({ path: `${output}/classic-${width}.png` });
     }

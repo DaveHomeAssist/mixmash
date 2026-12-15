@@ -38,10 +38,10 @@ The client never changes state itself; it sends one of these to `applyAction(sta
 | `remove` | Remove the object at a list index | `index` | build | stays | 1 |
 | `confirmBuild` | Lock the layout once the venue is ready | — | build | promote | 1 |
 | `setPromotion` | Set ticket price, ad spend and (with seats) seat price | `price`, `ads`, `services`, `foodPlan`, `ticketing`, `sanitation`, `seatPrice` | promote | stays | 11 |
-| `confirmPromotion` | Pay what is due before doors and open them; rolls the incident | `services`, `pilot`, `flow` | promote | show | 16 |
+| `confirmPromotion` | Pay what is due before doors and open them; rolls the incident | `services`, `pilot`, `flow` | promote | show | 17 |
 | `chooseDoorCrew` | Opt-in doors trial only: put the spare worker on the bar or the gate | `choice` | show | stays | 2 |
-| `advanceLive` | Live pilot: advance whole game minutes, pausing at the unanswered incident | `minute` | show | settle | 2 |
-| `assignLiveWorker` | Live pilot: transfer the worker between admission and bar | `station` | show | stays | 2 |
+| `advanceLive` | Live services: advance whole game minutes, pausing at the unanswered incident | `minute` | show | settle | 2 |
+| `assignLiveWorker` | Live services: transfer the worker (or the room crew, as one team) between admission and bar | `station` | show | stays | 2 |
 | `respond` | Answer the incident; pays its cost | `responseId` | show | stays | 5 |
 | `acceptSettlement` | Sign the sheet: cash, history, reputation, unlocks; continue (a weekend picks an overnight crew) or explicitly cancel remaining contracted nights | `cancelRemaining`, `overnight`, `at` | settle | done or show | 5 |
 | `back` | Step back from Build to Book, or Promote to Build | — | build, promote | book or build | 1 |
@@ -118,7 +118,7 @@ What the engine says when it refuses an action, as written in the source (`${…
 | `setPromotion` | The sponsor contract fixes tickets at $${sponsorPrice} |
 | `setPromotion` | Unknown ad channel "${c}" |
 | `setPromotion` | Ad spend must be a whole number from 0 to ${D.AD_MAX_PER_CHANNEL} |
-| `setPromotion` | Choose live services only for the Lot |
+| `setPromotion` | Live services needs a bar or bar tent |
 | `setPromotion` | Choose a valid Lot food plan |
 | `setPromotion` | Ticketing options are available in Fathom Hall |
 | `setPromotion` | Choose valid ticketing terms |
@@ -128,9 +128,10 @@ What the engine says when it refuses an action, as written in the source (`${…
 | `confirmPromotion` | Restore the sponsor ticket price of $${sponsorPrice} before opening |
 | `confirmPromotion` | That room is still locked |
 | `confirmPromotion` | Set ticket prices from $${D.PRICE_MIN} to $${priceMax} before opening |
-| `confirmPromotion` | Live services needs the Lot and a bar, without the doors snapshot |
+| `confirmPromotion` | Live services needs a bar or bar tent, without the doors snapshot |
 | `confirmPromotion` | Unknown live flow version |
 | `confirmPromotion` | Normal departure requires live services |
+| `confirmPromotion` | Normal departure runs on the Lot only |
 | `confirmPromotion` | Connect admission, a bar and an exit to the main audience floor before opening doors |
 | `confirmPromotion` | Food needs live services and one connected stall before doors |
 | `confirmPromotion` | The assigned asset needs a placed small PA before doors |

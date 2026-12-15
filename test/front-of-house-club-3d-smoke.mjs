@@ -27,7 +27,7 @@ try {
     console.log(`Club viewport ${width}`);
     const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 }, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
     const p = await context.newPage(); p.on('pageerror', e => errors.push(e.message));
-    await p.goto(`${server.origin}/front-of-house/?renderer=3d`); await p.waitForFunction(() => window.__frontOfHouse);
+    await p.goto(`${server.origin}/front-of-house/?live-services=0&renderer=3d`); await p.waitForFunction(() => window.__frontOfHouse);
     await load(p, fixture()); await p.waitForFunction(() => __frontOfHouse.rendererStatus().active && __frontOfHouse.board().venue === 'club');
     const original = await state(p), info = await p.evaluate(() => __frontOfHouse.board());
     assert.deepEqual(info.grid, { w: 20, h: 14 }); assert.equal(info.permanent.filter(n => /^club-pillar-\d/.test(n)).length, 4);
@@ -64,7 +64,7 @@ try {
   }
   for (const three of [false, true]) {
     const c = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await c.newPage();
-    p.on('pageerror', e => errors.push(e.message)); await p.goto(`${server.origin}/front-of-house/?renderer=${three ? '3d' : '2d'}`); await p.waitForFunction(() => window.__frontOfHouse);
+    p.on('pageerror', e => errors.push(e.message)); await p.goto(`${server.origin}/front-of-house/?live-services=0&renderer=${three ? '3d' : '2d'}`); await p.waitForFunction(() => window.__frontOfHouse);
     await load(p, fixture()); if (three) await p.waitForFunction(() => __frontOfHouse.rendererStatus().active && __frontOfHouse.board().venue === 'club');
     await p.click('[data-act="confirm-build"]'); await p.click('[data-act="confirm-promo"]');
     assert.equal((await state(p)).phase, 'show'); const before = await state(p); await p.reload(); await p.waitForFunction(() => window.__frontOfHouse);

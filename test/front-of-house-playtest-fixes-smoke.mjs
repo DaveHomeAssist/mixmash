@@ -16,7 +16,7 @@ async function open(options = {}, renderer = '2d') {
   const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, ...options });
   const page = await context.newPage();
   const failures = trackPageFailures(page, server.origin);
-  await page.goto(`${server.origin}/front-of-house/?renderer=${renderer}`);
+  await page.goto(`${server.origin}/front-of-house/?live-services=0&renderer=${renderer}`);
   await waitForFrontOfHouse(page);
   return { context, page, failures };
 }

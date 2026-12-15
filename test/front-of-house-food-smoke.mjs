@@ -43,7 +43,7 @@ try {
       for (const three of name === 'chromium' ? [false, true] : [false]) for (const width of [1440, 375]) {
         const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 }, hasTouch: width < 500, reducedMotion: 'reduce', serviceWorkers: 'block' });
         const page = await context.newPage(), errors = trackPageFailures(page, new URL(url).origin);
-        await page.goto(url + `?renderer=${three ? '3d' : '2d'}`);
+        await page.goto(url + `?live-services=0&renderer=${three ? '3d' : '2d'}`);
         await waitForFrontOfHouse(page);
         await page.evaluate(c => __frontOfHouse.importCode(c), code);
         if (three) await waitForRenderer(page);

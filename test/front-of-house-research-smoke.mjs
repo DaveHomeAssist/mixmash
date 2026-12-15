@@ -42,7 +42,7 @@ try{
    const context=await browser.newContext({viewport:{width,height},hasTouch:width===375,reducedMotion:'reduce',serviceWorkers:'block'}),page=await context.newPage();
    if(width===1024)await page.addInitScript(()=>localStorage.setItem('front_of_house_theme','dark'));
    const errors=trackPageFailures(page,new URL(url).origin);const imagesLoaded=trackImages(page,new URL(url).origin);
-   await page.goto(url+`?renderer=${three?'3d':'2d'}`);await waitForFrontOfHouse(page);
+   await page.goto(url+`?live-services=0&renderer=${three?'3d':'2d'}`);await waitForFrontOfHouse(page);
    await page.evaluate(c=>__frontOfHouse.importCode(c),code);if(three)await waitForRenderer(page);
    await page.locator('#panel [data-act="development"]').click();await fit(page);
    await page.locator('[data-act="research-enable"]').click();await fit(page);

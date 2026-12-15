@@ -1,6 +1,6 @@
 // Presentation-only Advisory desk. Readers never consume a draw or change a show.
 import { artistFor, evaluateVenue, forecast, heldRunFor, liveAccessFor, liveServicesFor,
-  offersFor, settlementFor, seatingPlanFor, stagePlanFor, termsFor, upfrontFor,
+  offersFor, settlementFor, liveServicesAvailable, seatingPlanFor, stagePlanFor, termsFor, upfrontFor,
   venueSpec, equipmentPlanFor, sanitationPlanFor, festivalPolicyFor } from './engine.mjs';
 
 // Use the same observed results and denominators as the amenity score.
@@ -31,7 +31,7 @@ const row = (label, value) => ({ label, value: String(value) });
 function doorReason(state, enabled) {
   const v = evaluateVenue(state.venue), policy = festivalPolicyFor(state);
   if (policy?.sponsorPrice !== undefined && state.promotion.price !== policy.sponsorPrice) return `Restore the sponsor ticket price of $${policy.sponsorPrice} before opening`;
-  if (enabled && (state.venue.id !== 'lot' || !v.bars)) return 'Live services needs the Lot and a bar, without the doors snapshot';
+  if (enabled && !liveServicesAvailable(state)) return 'Live services needs a bar or bar tent, without the doors snapshot';
   const access = state.venue.id === 'lot' && enabled ? liveAccessFor(state) : null;
   if (access && (!access.usableGates || !access.usableExits || !access.usableBars)) return 'Connect admission, a bar and an exit to the main audience floor before opening doors';
   if (state.promotion.foodPlan && (!enabled || access?.usableVendors !== 1)) return 'Food needs live services and one connected stall before doors';

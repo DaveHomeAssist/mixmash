@@ -29,7 +29,7 @@ try {
   for (const [width, height] of [[1440, 900], [375, 812], [2560, 720]]) {
     const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await context.newPage();
     const failures = trackPageFailures(p, new URL(url).origin);
-    await p.goto(`${url}?renderer=3d`); await p.waitForFunction(() => window.__frontOfHouse); await load(p, fixture()); await ready(p);
+    await p.goto(`${url}?live-services=0&renderer=3d`); await p.waitForFunction(() => window.__frontOfHouse); await load(p, fixture()); await ready(p);
     const original = await state(p), info = await p.evaluate(() => __frontOfHouse.board());
     assert.deepEqual(info.grid, { w: 28, h: 18 }); assert.equal(info.seatingGuides.capacity, 400); assert.equal(info.seatingGuides.ids.length, 12);
     for (const yaw of [37, 135]) {
@@ -60,7 +60,7 @@ try {
   for (const width of [1440, 375]) for (const three of [false, true]) {
     const context = await browser.newContext({ viewport: { width, height: width === 375 ? 812 : 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await context.newPage();
     const failures = trackPageFailures(p, new URL(url).origin);
-    await p.goto(url + `?renderer=${three ? '3d' : '2d'}`); await p.waitForFunction(() => window.__frontOfHouse); await load(p, fixture()); if (three) await ready(p);
+    await p.goto(url + `?live-services=0&renderer=${three ? '3d' : '2d'}`); await p.waitForFunction(() => window.__frontOfHouse); await load(p, fixture()); if (three) await ready(p);
     const actions = p.locator('#panel [data-tab-name="Actions"]:visible'); if (await actions.count()) await actions.click();
     await p.click('[data-act="confirm-build"]');
     const prices = p.locator('#panel [data-tab-name="Price and ads"]:visible'); if (await prices.count()) await prices.click();

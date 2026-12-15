@@ -21,7 +21,7 @@ export function createServiceLayout(objects, grid = { w: 24, h: 16 }, access = n
   const free = [];
   for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) if (!occupied.has(key({ x, y })) && (!accessible || accessible.has(key({ x, y })))) free.push({ x, y });
   const near = target => [...free].sort((a, b) => distance(a, target) - distance(b, target) || a.y - b.y || a.x - b.x);
-  const gate = access ? access.portals.find(o => o.type === 'gate' && o.usable) : objects.find(o => o.type === 'gate'), bar = access ? access.bars[0] : objects.find(o => o.type === 'bar');
+  const gate = access ? access.portals.find(o => o.type === 'gate' && o.usable) : objects.find(o => o.type === 'gate'), bar = access ? access.bars[0] : (objects.find(o => o.type === 'bar') || objects.find(o => o.type === 'bar-tent'));
   const food = access ? access.vendors?.[0] : objects.find(o => o.type === 'food');
   const sanitation = access ? (access.restrooms?.[0] || access.trailers?.[0]) : objects.find(o => o.type === 'restroom' || o.type === 'trailer');
   const sanitationCell = sanitation && near(sanitation)[0];

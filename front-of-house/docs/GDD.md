@@ -55,6 +55,10 @@ One venue, one artist, one show, from booking to settlement. The target session 
 
 The deal choice is the central tension. A door deal pays the promoter more when attendance is strong but upsets the artist; a guarantee keeps the artist happy but hurts when attendance is weak. The worked example in [RULES.md](RULES.md#worked-example) shows both outcomes. The first playable exists to prove this choice is fun.
 
+### Live operations in every room (0.9.0)
+
+Since 0.9.0 (CT-DEC-43 A) a new booking in any room with a bar runs the night live by default: arrivals queue at the gates, admitted guests queue at the bar, and the player moves the bar crew (one worker on the Lot, 2 to 4 in bigger rooms) between bar and admission while the incident plays out. Queues set bar income and the entry and amenity parts of the crowd score; the Lot also takes ticket money at the gate. Saved shows keep the rules they were played with. Rules are in [RULES.md](RULES.md) R-LIVE-01 to R-LIVE-03.
+
 ## 5. Progression
 
 Four tiers, from the tier ladder in the art direction ([CT-DEC-09](DECISIONS.md#ct-dec-09-career-tier-ladder)). Tier 1 is a career of its own since Phase 4: a run of shows on the Lot with a roster of three acts, terms that follow each act's relationship, and a four-part goal that unlocks the Club ([CT-DEC-10](DECISIONS.md#ct-dec-10-the-lot-career), [RULES.md](RULES.md#the-lot-career) R-19 to R-21).

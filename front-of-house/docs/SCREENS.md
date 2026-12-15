@@ -205,6 +205,10 @@ Every key above comes from one table, `front-of-house/controls.mjs`, which both 
 
 Update this file in the same change as any new screen, window, tab, control or edge path. A new phase or action also needs a line in `tools/docs.mjs`, which fails the build until it has one.
 
+## Live services in every room (0.9.0, CT-DEC-43 A)
+
+Promote shows the **Live services: On/Off** button in every room with a bar or bar tent (it was Lot only), next to the room's other settings. The window is titled **Live services**; the checkbox starts checked for a new booking. Outside the Lot it names the crew size, says tickets settle on the room's own rules, and lists gates, bars and bar tents instead of the Lot's connected-access line. In the show, the Controls readout says **Bar crew of N at admission/the bar** outside the Lot, and the Services money line reads **Bar $X, paid at settlement. Tickets settle on this room's own sale rules.** Everything else is the Lot screen below. Checked by the room journeys in `test/front-of-house-live-smoke.mjs` (Club, Loam Shell, Split Acre at 1440 × 900).
+
 ## Live Lot services trial (FOH-O01b)
 
 Promote gains a Live services settings button on the Lot, showing On/Off. Its window contains the opt-in checkbox. It explains the effect on settlement, the required bar, the known arrival pattern and paused starting clock. It is saved with the promotion and show; the existing doors snapshot remains a separate experiment.

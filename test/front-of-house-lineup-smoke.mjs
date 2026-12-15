@@ -25,7 +25,7 @@ try {
       const context = await browser.newContext({ viewport: { width, height }, hasTouch: touch, isMobile: touch && name !== 'webkit' ? true : undefined, serviceWorkers: 'block' }), p = await context.newPage();
       const press = (sel) => touch ? p.locator(sel).first().tap() : p.locator(sel).first().click();
       const errors = trackPageFailures(p, new URL(url).origin);
-      await p.goto(url + '?renderer=2d'); await p.waitForFunction(() => window.__frontOfHouse);
+      await p.goto(url + '?live-services=0&renderer=2d'); await p.waitForFunction(() => window.__frontOfHouse);
       assert.equal(await p.evaluate(c => __frontOfHouse.importCode(c), code), true);
       for (const sel of ['#menu-btn', '#menu [data-mode="sandbox"]', '[data-venue="festival"]']) await press(sel);
       await p.waitForFunction(() => __frontOfHouse.state().venue.id === 'festival');

@@ -12,7 +12,7 @@ import { waitForDealChoice, waitForFrontOfHouse } from './front-of-house-ready.m
 import { PAD_BUTTONS } from '../front-of-house/controls.mjs';
 
 const server = await startStaticServer();
-const url = `${server.origin}/front-of-house/?renderer=2d`;
+const url = `${server.origin}/front-of-house/?live-services=0&renderer=2d`;
 const ok = (name) => console.log(`  ok  ${name}`);
 const PHONES = [[390, 844], [375, 812], [360, 780]];
 

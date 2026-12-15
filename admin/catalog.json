@@ -3005,6 +3005,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-live-services.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-live-services.mjs",
+      "description": "Tests for live services in every room (CT-DEC-43 A) and the Split Acre entry gates (FOH-FLOW-01).",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-live-services.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-lot-camera.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3430,7 +3440,7 @@
       "category": "tests",
       "kind": "MJS",
       "title": "front-of-house-live-smoke.mjs",
-      "description": "Live service pilot browser acceptance: controls, clock, reload, receipts and responsive tabs.",
+      "description": "Live services browser acceptance: controls, clock, reload, receipts and responsive tabs, plus the A2 default in every room (CT-DEC-43 A).",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-live-smoke.mjs",
       "open": null
     },
@@ -4170,7 +4180,7 @@
       "category": "source",
       "kind": "MJS",
       "title": "services.mjs",
-      "description": "Deterministic aggregate admission/bar service model for the optional live Lot pilot. Unselected careers retain their existing show and doors-snapshot rules.",
+      "description": "Deterministic aggregate admission/bar service model: the live clock for new bookings in every room (A2, CT-DEC-43 A). Unselected careers retain their existing show and doors-snapshot rules.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/services.mjs",
       "open": null
     },

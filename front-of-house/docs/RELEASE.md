@@ -19,6 +19,7 @@ The site is the `gh-pages` branch served as-is by GitHub Pages; a merge into `gh
 - [ ] A save field changed → follow the [migration policy](SAVE_FORMAT.md#migration-policy). Compatible optional fields use `normalizeState` defaults, with tests for older saves and the new field, and updated schema documentation. Only a change that breaks older saves bumps `version` and `schema`; it also needs `migrateSave`, a frozen fixture in `test/fixtures/`, and migration tests. Preserve the existing namespace unless an intentional fresh start is approved.
 - [ ] `game.js`, `board.js`, `engine.mjs`, `data.mjs`, `styles.css` or `index.html` changed → the service worker `VERSION` in `/sw.js` is bumped.
 - [ ] A new screen, window, control or edge path → [SCREENS.md](SCREENS.md) updated.
+- [ ] A browser smoke that plays an aggregate (non-live) show opens the page with `?live-services=0`: live services is on by default for new bookings since 0.9.0 (CT-DEC-43 A). `test/front-of-house-live-smoke.mjs` covers the default in every room.
 - [ ] A design choice was made → a `CT-DEC-NN` entry in [DECISIONS.md](DECISIONS.md). Record autonomous choices authorized under CT-DEC-19 as Accepted; unapproved proposals remain Proposed. Neither status substitutes for device or human acceptance.
 - [ ] A new act or room name → a name check in [WORLD.md](WORLD.md) (CT-DEC-03).
 - [ ] [`progress.md`](../progress.md) has a dated entry, and the root `CHANGELOG.md` an `[Unreleased]` line.

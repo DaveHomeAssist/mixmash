@@ -65,6 +65,16 @@ export const LIVE_SERVICES = {
   closeAt: 240, steadyArrivalMinutes: 36, surgeArrivalMinutes: 6, surgeEvery: 3,
   gatePatience: 12, barPatience: 12, travelMinutes: 2,
   workerRate: 2, gateWorkerRate: 5, barBaseRate: 1, extraBarRate: 3,
+  // A2 (CT-DEC-43 A, 0.9.0): new bookings run this minute model in every room with a bar. The Lot
+  // keeps its trial numbers, so saved Lot shows replay unchanged. Larger rooms bring a bigger crew
+  // that moves as one (crew x worker rates) and a doors window as long as DOORS_MINUTES. A bar tent
+  // counts as BAR_TENT.serves / BAR_RATIO bars of service.
+  rooms: {
+    lot: { crew: 1 },
+    club: { crew: 2, steadyArrivalMinutes: 60, surgeArrivalMinutes: 20 },
+    amphitheater: { crew: 3, steadyArrivalMinutes: 60, surgeArrivalMinutes: 20 },
+    festival: { crew: 4, steadyArrivalMinutes: 60, surgeArrivalMinutes: 20 },
+  },
 };
 
 // Normal departure pilot: gameplay throughput, never occupancy or evacuation capacity.
@@ -281,7 +291,10 @@ export const FEST_STARTER = [
   { type: 'restroom-block', x: 34, y: 9, rot: 0 },
   { type: 'restroom-block', x: 36, y: 9, rot: 0 },
   { type: 'restroom-block', x: 38, y: 9, rot: 0 },
-  { type: 'gate', x: 20, y: 23, rot: 0 },
+  // FOH-FLOW-01 (CT-DEC-37, Dave 2026-10-19, confirmed 2026-12-15): one gate admits GATE_RATE x
+  // DOORS_MINUTES = 300 guests, so twenty gates along the south boundary cover the 6,000 permit.
+  // Each gate adds one door staffer (DOOR_STAFF_PER_GATE).
+  ...Array.from({ length: 20 }, (_, i) => ({ type: 'gate', x: 10 + i, y: 23, rot: 0 })),
   { type: 'exit', x: 0, y: 12, rot: 0 },
   { type: 'exit', x: 39, y: 12, rot: 0 },
   { type: 'exit', x: 0, y: 22, rot: 0 },
