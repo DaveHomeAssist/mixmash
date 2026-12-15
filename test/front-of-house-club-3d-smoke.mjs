@@ -7,7 +7,8 @@ import { VENUES, SAVE_NAMESPACE, SCHEMA_VERSION } from '../front-of-house/data.m
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-const server = await startStaticServer(), browser = await chromium.launch(launchOptions());
+import { slowRunner } from './front-of-house-ready.mjs';
+const server = await startStaticServer(), browser = await slowRunner(await chromium.launch(launchOptions()));
 const output = process.env.FRONT_OF_HOUSE_CLUB_OUTPUT || await mkdtemp(join(tmpdir(), 'foh-club-3d-'));
 await mkdir(output, { recursive: true });
 function fixture(venue = 'club', build = true) {

@@ -158,3 +158,17 @@ export async function waitForRenderer(page, { timeout = RENDERER_TIMEOUT } = {})
     { timeout },
   ));
 }
+
+/**
+ * Loaded shared runners can take longer than Playwright's 30 s default to reach the `load`
+ * event or a WebGL-ready renderer (CI 48446414245 attempt 2: lighting smoke page.goto on
+ * ?renderer=3d). Give every context and page made from this browser 90 s for navigation and
+ * waits. Assertions are unchanged; only how long a slow machine may take to get there.
+ */
+export function slowRunner(browser, { timeout = 90_000 } = {}) {
+  const tune = (context) => { context.setDefaultTimeout(timeout); context.setDefaultNavigationTimeout(timeout); return context; };
+  const newContext = browser.newContext.bind(browser), newPage = browser.newPage.bind(browser);
+  browser.newContext = async (...args) => tune(await newContext(...args));
+  browser.newPage = async (...args) => { const page = await newPage(...args); page.setDefaultTimeout(timeout); page.setDefaultNavigationTimeout(timeout); return page; };
+  return browser;
+}
