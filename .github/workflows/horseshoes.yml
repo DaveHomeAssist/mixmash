@@ -32,7 +32,7 @@ on:
   workflow_dispatch:
     inputs:
       self_hosted:
-        description: 'Run on the self-hosted box runner instead of GitHub-hosted ubuntu-latest (repo members only)'
+        description: 'Run on the self-hosted box runner instead of GitHub-hosted ubuntu-24.04 (repo members only)'
         type: boolean
         default: false
 # GitHub-hosted by default; the self-hosted box runner only for a manual
@@ -44,7 +44,7 @@ jobs:
     # already passed on that head as a pull_request run, the push run would only
     # repeat it. Direct pushes always run the full job.
     if: github.event_name == 'push'
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted) && fromJSON('["self-hosted","Linux","X64","mixmash"]') || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted) && fromJSON('["self-hosted","Linux","X64","mixmash"]') || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions:
       actions: read
@@ -84,7 +84,7 @@ jobs:
   horseshoes:
     needs: scope
     if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.run == 'true') }}
-    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted) && fromJSON('["self-hosted","Linux","X64","mixmash"]') || 'ubuntu-latest' }}
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted) && fromJSON('["self-hosted","Linux","X64","mixmash"]') || 'ubuntu-24.04' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
