@@ -15,7 +15,7 @@ This validates the current mechanics. Festival VIP/bus requirements are included
 | careless | lot | 100/100 | 100 | None |
 | careless | club | 100/100 | 100 | None |
 | careless | amphitheater | 100/100 | 100 | None |
-| careless | festival | 90/100 | 100 | 9, 14, 18, 26, 33, 39, 40, 56, 75, 93 |
+| careless | festival | 65/100 | 100 | 2, 6, 7, 9, 14, 18, 20, 26, 29, 33, 37, 39, 40, 42, 43, 45, 46, 51, 56, 58, 59, 63, 66, 70, 73, 75, 81, 82, 85, 87, 88, 93, 95, 97, 100 |
 
 ## Verdicts
 

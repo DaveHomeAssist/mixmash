@@ -1936,7 +1936,8 @@ function careerHtml() {
       : spec.id === 'festival'
         ? `${row(fest.attendance >= fest.goal.attendance, `A day of ${fest.goal.attendance}: best ${fest.attendance}`)}
            ${row(p.cash >= fest.goal.cash, `${money(fest.goal.cash)} banked: ${money(p.cash)}`)}
-           ${row(fest.loyalAct >= fest.goal.loyalAct, `A grounds act at +${fest.goal.loyalAct}: best ${signed(fest.loyalAct)}`)}`
+           ${row(fest.loyalAct >= fest.goal.loyalAct, `A grounds act at +${fest.goal.loyalAct}: best ${signed(fest.loyalAct)}`)}
+           ${row(fest.headliners >= fest.goal.headliners, `${fest.goal.headliners} headline shows (a pass at satisfaction ${fest.goal.headlineSatisfaction}+), ending on one: ${fest.headliners} so far`)}`
         : `${row(p.met.sellouts, `Sell out the Lot (${D.PERMIT_CAP} people): ${p.sellouts} so far`)}
            ${row(p.met.venueRep, `Venue reputation ${D.LOT_GOAL.venueRep}: now ${p.venueRep}`)}
            ${row(p.met.cash, `${money(D.LOT_GOAL.cash)} in the bank: now ${money(p.cash)}`)}

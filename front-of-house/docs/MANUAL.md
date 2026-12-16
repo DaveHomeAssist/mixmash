@@ -78,7 +78,7 @@ Focus the overview with Tab. Arrow keys pan, Enter or Space centers the site, Ho
 | Oak St. Lot | Start with the layout and incident loop. Live operations (on by default) make admission, bar queues and a transferable worker visible. |
 | Fathom Hall | **Ticketing** compares direct and outsourced presales. **Sound and views → Room/Lighting** explains the included house sound and lights for new bookings. Check frozen terms and receipts. |
 | Loam Shell | **Seats and lawn** separates prices, forecasts and receipts. Its Room page explains the included shell system and sloped sightlines for new marked bookings. A placed portable PA replaces house coverage and can reduce it. |
-| Split Acre | Choose the side act through **Stage bill** before accepting the main deal. **Stage accounts** separates Main, Side, Site and Cash. Guests buy one site ticket; side-stage attendance is not extra ticket revenue. |
+| Split Acre | Choose the side act through **Stage bill** before accepting the main deal. **Stage accounts** separates Main, Side, Site and Cash. Guests buy one site ticket; side-stage attendance is not extra ticket revenue. To finish the career, sign 4 headline shows (a pass with satisfaction 70+); the last show must be one. |
 
 **Sound and views** reports the Festival house system and calculated viewing areas for new bookings. The **Delay** tool adds coverage beyond the main system where a placed tower reaches open floor. Overlapping areas count once, and a placed portable PA disables the delay benefit. Check the Delay page for coverage and recurring rental/operator costs before opening.
 

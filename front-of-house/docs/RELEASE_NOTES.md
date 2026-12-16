@@ -5,6 +5,16 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.9.1 — 2026-12-15
+
+A quality-led Festival finale: FOH-BAL-02, decided by Dave as C, the Festival part of the A7 retune.
+
+- **Headline shows:** finishing the career at Split Acre now also needs **4 headline shows**, each a passing Split Acre show (profit and satisfaction 60+) with satisfaction **70 or better**, and the career completes on one of them. A cheap retry-quality night no longer ends the career. Attendance 5,000, $80,000 banked and a grounds act at +10 are unchanged. The career card counts your headline shows.
+- In the sims a competent career now spends a median 4 shows at the Festival (was 2) and an adaptive beginner 7 (was 2). Money, costs and the cash goal are unchanged.
+- A finished career stays finished; a saved Festival career counts the headline shows already in its history. No save schema change (still 3).
+- The 4 shows and the 70 bar are first values Dave can change (`FEST_GOAL` in `data.mjs`).
+- Cache v114.
+
 ## 0.9.0 — 2026-12-15
 
 Live services in every room, and Split Acre's entry gates. A2 of the implementation plan, with Dave's CT-DEC-43 A and his reconfirmed D12 A (CT-DEC-37).

@@ -178,7 +178,7 @@ Sandbox skips the cash checks before doors and before the next show. Start over 
 | Oak St. Lot | `lot` | 1 | 24 × 16 | 150 | 20 kW | $525 | Rent | — | 1 | rain, pa-dropout, gate-jam | Gravel Hymnal, Sodium Arcade, Juniper Switchboard | 1 sellout · venue rep 60 · $6,000 cash · an act at +20 |
 | Fathom Hall | `club` | 2 | 20 × 14 | 360 | 60 kW | $1,600 | House M | — | 1 | rain, pa-dropout, gate-jam | Salt Ledger, Pallet Chorus, Tin Relay | 1 sellout · venue rep 70 · $18,000 cash · an act at +15 |
 | Loam Shell | `amphitheater` | 3 | 28 × 18 | 700 | 120 kW | $5,500 | House M | 400 | 1, 2, 3 | rain, pa-dropout, gate-jam, curfew | Gutter Census, Hollow Census, Amber Turnout | 1 sellout · venue rep 80 · $50,000 cash · an act at +15 |
-| Split Acre | `festival` | 4 | 40 × 24 | 6,000 | 250 kW | $16,000 | House M | — | 1, 2, 3 | rain, pa-dropout, gate-jam, curfew | Paper Voltage, North Kettle, Gutter Census | 5,000 attending · $80,000 cash · an act at +10 |
+| Split Acre | `festival` | 4 | 40 × 24 | 6,000 | 250 kW | $16,000 | House M | — | 1, 2, 3 | rain, pa-dropout, gate-jam, curfew | Paper Voltage, North Kettle, Gutter Census | 5,000 attending · $80,000 cash · an act at +10 · 4 headline shows · headline at satisfaction 70+, finale on one |
 
 ## 7. Incidents
 
