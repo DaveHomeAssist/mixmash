@@ -3,7 +3,7 @@
  *
  * `window.__frontOfHouse` is assigned in game.js just before the first render, so
  * a hook-only wait can still race the Book sheet (or a title screen on routes
- * without ?renderer= / ?qa=). Wait for the ready phase, dismiss an opening if
+ * without ?live-services=0&renderer= / ?qa=). Wait for the ready phase, dismiss an opening if
  * it is up, and for deal clicks wait until a visible, enabled choice is not
  * covered by an inert overlay.
  */
@@ -162,7 +162,7 @@ export async function waitForRenderer(page, { timeout = RENDERER_TIMEOUT } = {})
 /**
  * Loaded shared runners can take longer than Playwright's 30 s default to reach the `load`
  * event or a WebGL-ready renderer (CI 48446414245 attempt 2: lighting smoke page.goto on
- * ?renderer=3d). Give every context and page made from this browser 90 s for navigation and
+ * ?live-services=0&renderer=3d). Give every context and page made from this browser 90 s for navigation and
  * waits. Assertions are unchanged; only how long a slow machine may take to get there.
  */
 export function slowRunner(browser, { timeout = 90_000 } = {}) {

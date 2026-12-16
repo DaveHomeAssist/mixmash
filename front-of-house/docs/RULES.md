@@ -228,9 +228,9 @@ This is a balance reference, engine test `R-WORKED-01`, and a verdict in the bal
 | Guarantee | $500 | **+$248** | Pass | +13 | **+5** |
 | Door | $77 | **+$671** | Pass | +13 | **−12** |
 
-## R-LIVE-01 Optional live Lot services
+## R-LIVE-01 Live services (Lot numbers)
 
-CT-DEC-20 enables this experiment only when selected on Promote (or opened with `?live-services=1` and confirmed). It is separate from `?night-slice=1`; other venues and existing unselected careers retain their rules. Adjustable values live in `LIVE_SERVICES` in `data.mjs`.
+Since 0.9.0 (CT-DEC-43 A) live services is the default for new bookings in every room with a bar or bar tent; R-LIVE-03 scales it to the other rooms. This section states the Lot's numbers, which are unchanged. History: CT-DEC-20 first enabled it as a Lot experiment only when selected on Promote (or opened with `?live-services=1` and confirmed); `?live-services=0` now starts a page with it off. It is separate from `?night-slice=1`; other venues and existing unselected careers retain their rules. Adjustable values live in `LIVE_SERVICES` in `data.mjs`.
 
 - The show advances through integer minutes 0–240 (19:00–23:00). The clock starts paused. Play, Pause, 1×/4×/12×, +5 min and Next event/Close show all issue the same engine action. An unanswered incident clamps advance at its seeded minute; after response, the remaining night continues. Neither frame rate nor camera changes calculate money.
 - Planned presales and walk-ups come from the booked show's existing draw/price/ad rules before incidents. Every third seed uses a six-minute concentrated rush; other shows spread arrivals over 36 minutes. Promote discloses the arrival pattern without revealing the hidden draw. Cumulative integer splitting conserves each population.
@@ -250,6 +250,15 @@ Client-opened live Lot shows record flow version 1. The largest connected free-f
 Service closes at minute 240 with the existing queue expiry/refund rules. Admitted guests then depart at `GUEST_FLOW.exitRate` per usable exit per whole game minute. Inside plus departed equals cumulative admitted attendance; departure neither earns nor refunds cash. Play/Pause, speed and +5 minutes continue the same logical clock. Close show reaches service closing, while Finish departure reaches the last departure minute. Settlement remains unavailable until all admitted guests have left. Geometry remains locked throughout the show.
 
 The engine reconstructs counts, routes and departure events; only the flow version and elapsed departure minute are saved. Older live shows without the marker retain their historical closing behavior. This is normal game flow, not an emergency evacuation prediction or a grant of additional occupancy.
+
+### R-LIVE-03 — Every room (A2, CT-DEC-43 A)
+
+- **Eligibility:** any room with a bar or bar tent. A bar is one service unit; a bar tent is `BAR_TENT.serves / BAR_RATIO` (8) units. Bar service is `barBaseRate` + `extraBarRate` per extra unit, as on the Lot. Gates serve `GATE_RATE` each.
+- **Crew:** `LIVE_SERVICES.rooms` sets the crew: Lot 1, Club 2, Loam Shell 3, Split Acre 4. The crew moves as one team; at the bar it adds crew × `workerRate`, at admission crew × `gateWorkerRate`. Travel and patience are the Lot's.
+- **Arrivals:** Club, Loam Shell and Split Acre spread the night's sale over 60 minutes, or 20 minutes on every third seed (the Lot keeps 36 and 6). Totals equal the room's own forecast attendance (seats and lawn, both stages).
+- **Money:** only the Lot takes ticket money at the live gate. The other rooms keep their own ticket rules (ticketing, seats and lawn, stage accounts) and sold attendance; live services sets bar income (served requests × `BAR_NET_PER_HEAD`), the entry part of the crowd score (admitted / arrived) and the bar half of amenities.
+- **Runs:** every night of a held run, or day of a weekend, booked live gets its own clock (seeded by night). Normal departure, food and sanitation stay Lot first-night trials.
+- **Split Acre entry (FOH-FLOW-01, CT-DEC-37):** the Suggested layout has 20 gates, enough for 6,000 at `GATE_RATE × DOORS_MINUTES`; each adds `DOOR_STAFF_PER_GATE` door staff.
 
 ## R-FOOD-01 Optional Lot vendor
 

@@ -17,7 +17,7 @@ try {
   const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'}),page=await context.newPage();
   const errors=trackPageFailures(page,new URL(origin).origin);
   await page.addInitScript(t=>localStorage.setItem('front_of_house_theme',t),theme);
-  await page.goto(origin+'?renderer=3d');await page.waitForFunction(()=>window.__frontOfHouse?.rendererStatus().active);
+  await page.goto(origin+'?live-services=0&renderer=3d');await page.waitForFunction(()=>window.__frontOfHouse?.rendererStatus().active);
   let state=createGame(3);state.mode='sandbox';
   if(theme==='dark')state=act(state,{type:'enableEquipment'});
   const house=theme==='dark'&&width===1440;

@@ -5,10 +5,10 @@
   "repos": [
     "DaveHomeAssist/mixmash"
   ],
-  "head": "0.8.0 live (cache v112, save schema 3, #236 merged 2026-12-15 as ce66689): Festival B2 weekend editions",
+  "head": "0.9.0 releasing (cache v113, save schema 3): live services in every room (A2, CT-DEC-43 A) and Split Acre entry gates (FOH-FLOW-01); live is 0.8.0 (cache v112, #236)",
   "lastActivity": "2026-12-15",
   "status": "green",
-  "statusReason": "Live is 0.8.0 (cache v112, save schema 3, #236 merged 2026-12-15): Festival B2 weekend editions on Split Acre, 1 to 3 days of the same lineup, overnight crew choice, carry-over between days, per-day and weekend receipts. 0.7.1 (cache v109, #234, merged 2026-12-08) wrapped lineup names and steadied the FOH smokes. CT-DEC-50 shipped with defaults (crew Skeleton $0, Standard $3,000, Full $7,500; 25% cancel fee; same lineup every day), pending Dave's confirmation. #179 recorded CT-DEC-37 (conditional early access and seeded replay) on 2026-12-15.",
+  "statusReason": "Live is 0.8.0 (cache v112, save schema 3, #236 merged 2026-12-15): Festival B2 weekend editions. 0.9.0 (cache v113, no schema change) makes live services the default for new bookings in every room with a bar (CT-DEC-43 A, decided by Dave 2026-12-15; saved shows not converted) and gives the Split Acre Suggested layout 20 entry gates (FOH-FLOW-01, D12 A / CT-DEC-37 reconfirmed 2026-12-15). Outside the Lot a bar crew of 2/3/4 moves as one team and tickets keep the room's sale rules. Not yet: per-station workers (services v2), per-stage Festival queues, live sims (KI-15). CT-DEC-50 defaults remain pending Dave's confirmation. Dave set FOH-BAL-02 = C (Festival finale driven by quality) on 2026-12-15 for the A7 retune.",
   "activity30d": {
     "headline": "PA, lighting, stage/site cards, performers and narrow-window fixes released; stale delivery records reconciled."
   },
@@ -64,8 +64,8 @@
     "#179: recorded CT-DEC-37 (conditional early access and seeded replay), docs only, merged 3961762 on 2026-12-15."
   ],
   "nextStep": {
-    "title": "B3 camping, vendors and staff zones",
-    "why": "B2 weekend editions are live in 0.8.0; B3 adds the camping site, vendor pitches and staff zones that the weekend carry-over feeds. A2 (live services by default) waits on CT-DEC-43.",
+    "title": "B3 camping, vendors and staff zones, then the A2 follow-up",
+    "why": "0.9.0 delivers A2 live services in every room and the Split Acre gates. B3 adds camping, vendor pitches and staff zones that the weekend carry-over feeds; the A2 follow-up adds per-station workers (show.services version 2), one queue set per Festival stage and live policies in the sims before A7.",
     "doneWhen": "B3 plays through a weekend with camping, vendors and staff zones on save schema 3, CI passes, the change merges and Pages serves it live."
   },
   "amenitySettlementAdvice20261127": {
@@ -212,13 +212,13 @@
       "id": "FOH-FLOW-01",
       "type": "balance",
       "sev": "P2",
-      "title": "Proposed: entry flow has the same scale problem at Split Acre",
-      "detail": "Found while verifying FOH-AMEN-01. One gate admits GATE_RATE 5 x DOORS_MINUTES 60 = 300 guests, so the Split Acre Suggested layout (one gate) scores about 5% for entry flow at 6,000 guests and the retry tip says 'Add a gate' when about 20 are needed. Unlike amenities this is achievable on the boundary, but the Suggested layout is far below it. Not changed in 0.3.0. Needs a product choice (for example a festival entry plaza object, per-venue gate rates, or more gates in the Suggested layout) before any brief.",
+      "title": "Delivered in 0.9.0: Split Acre Suggested layout has 20 entry gates",
+      "detail": "Found while verifying FOH-AMEN-01. One gate admits GATE_RATE 5 x DOORS_MINUTES 60 = 300 guests, so the Split Acre Suggested layout (one gate) scores about 5% for entry flow at 6,000 guests and the retry tip says 'Add a gate' when about 20 are needed. Unlike amenities this is achievable on the boundary, but the Suggested layout is far below it. Not changed in 0.3.0. Needs a product choice (for example a festival entry plaza object, per-venue gate rates, or more gates in the Suggested layout) before any brief. Resolved by CT-DEC-37 (more gates in the Suggested layout, Dave 2026-10-19, reconfirmed 2026-12-15) and delivered in 0.9.0: FEST_STARTER has 20 gates on the south boundary (x 10 to 29), aggregate entry flow is 1.0 at 6,000; each gate adds one door staffer.",
       "files": [
         "front-of-house/data.mjs",
         "front-of-house/engine.mjs"
       ],
-      "evidence": "engine fixture: weak Split Acre night flow part 0.03-0.05",
+      "evidence": "front-of-house/test-live-services.mjs FOH-FLOW-01 test; TIER_BASELINE careless Festival 90/100 (was 91) from the extra door staff",
       "phase": 2
     }
   ],
@@ -2857,5 +2857,34 @@
       "test/front-of-house-lineup-smoke.mjs"
     ],
     "next": "B3 camping, vendors and staff zones (B1 shipped in 0.7.0, B2 shipped in 0.8.0); A2 live services by default waits on CT-DEC-43"
+  },
+  "a2LiveServices_20261215": {
+    "version": "0.9.0",
+    "cache": "v113",
+    "saveSchema": 3,
+    "milestone": "A2 live operations in every show (first slice) and FOH-FLOW-01 Split Acre entry gates",
+    "plan": "https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38",
+    "branch": "foh/gates-live-services",
+    "base": "gh-pages 3961762 plus foh/next-steps-080 (#238)",
+    "decisions": "CT-DEC-43 A (Dave 2026-12-15); D12 A / CT-DEC-37 Festival entry reconfirmed (Dave 2026-12-15)",
+    "implementationChoices": [
+      "Crew per room 1/2/3/4 moved as one team (crew x worker rates)",
+      "Arrivals over 60 minutes (20-minute rush every third seed) outside the Lot",
+      "Bar tent = 8 bar service units",
+      "Only the Lot takes ticket money at the live gate; other rooms keep their sale rules and sold attendance",
+      "Runs and weekends get a live clock per night",
+      "Sims still measure the aggregate show"
+    ],
+    "files": [
+      "front-of-house/engine.mjs",
+      "front-of-house/data.mjs",
+      "front-of-house/game.js",
+      "front-of-house/advisory.mjs",
+      "front-of-house/service-crowd.mjs",
+      "front-of-house/test-live-services.mjs",
+      "test/front-of-house-live-smoke.mjs"
+    ],
+    "state": "releasing",
+    "next": "B3 camping, vendors and staff zones; A2 follow-up (services v2 workers, per-stage Festival queues, live sims) before A7"
   }
 }

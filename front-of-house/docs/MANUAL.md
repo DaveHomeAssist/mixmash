@@ -75,7 +75,7 @@ Focus the overview with Tab. Arrow keys pan, Enter or Space centers the site, Ho
 
 | Venue | Useful controls |
 | --- | --- |
-| Oak St. Lot | Start with the layout and incident loop. Optional live operations make admission, bar queues and a transferable worker visible. |
+| Oak St. Lot | Start with the layout and incident loop. Live operations (on by default) make admission, bar queues and a transferable worker visible. |
 | Fathom Hall | **Ticketing** compares direct and outsourced presales. **Sound and views → Room/Lighting** explains the included house sound and lights for new bookings. Check frozen terms and receipts. |
 | Loam Shell | **Seats and lawn** separates prices, forecasts and receipts. Its Room page explains the included shell system and sloped sightlines for new marked bookings. A placed portable PA replaces house coverage and can reduce it. |
 | Split Acre | Choose the side act through **Stage bill** before accepting the main deal. **Stage accounts** separates Main, Side, Site and Cash. Guests buy one site ticket; side-stage attendance is not extra ticket revenue. |
@@ -122,7 +122,7 @@ Read the final cash before signing. A cancellation can leave debt, and continuin
 
 Use the available detail windows to read a system's terms before enabling or changing it. Features apply where their controls and recorded booking support them.
 
-- **Live operations:** the show starts paused. Watch admission wait, bar demand and worker status. Sending the transferable worker to admission reduces bar capacity; travel takes time. Returning the worker restores future service, not missed sales. Reload preserves the recorded operation.
+- **Live operations:** on by default for a new booking in every room with a bar or bar tent; turn it off under **Live services** in Promote. The Lot has one transferable worker; Club, Loam Shell and Split Acre move a bar crew of 2, 3 or 4 as one team. Outside the Lot tickets settle on the room's own rules, and the queues set bar income and the crowd score. The show starts paused. Watch admission wait, bar demand and worker status. Sending the transferable worker to admission reduces bar capacity; travel takes time. Returning the worker restores future service, not missed sales. Reload preserves the recorded operation.
 - **Food and facilities:** place the relevant equipment, read the plan's staffing, supply and cost, and inspect the receipts. Queue colors illustrate recorded groups; the same admitted guest is not a second ticket sale when visiting a service.
 - **Development:** compare project costs, progress and effects. A project advances through its recorded conditions; buying it is not the same as finishing it.
 - **Equipment:** enable the inventory and cash journal, then compare buying, deploying, renting and selling. An owned item must be assigned as described by its controls. Available cash includes purchases, sales, research and show movements; itemized history is separate from the full retained totals.

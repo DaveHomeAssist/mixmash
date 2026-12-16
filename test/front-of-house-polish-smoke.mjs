@@ -23,7 +23,7 @@ function fakePad() {
   };
 }
 
-async function open(options, url = '/front-of-house/?renderer=2d') {
+async function open(options, url = '/front-of-house/?live-services=0&renderer=2d') {
   const context = await browser.newContext({ serviceWorkers: 'block', ...options });
   const page = await context.newPage();
   const failures = trackPageFailures(page, server.origin);
@@ -51,7 +51,7 @@ try {
     await cdp.send('Network.enable');
     await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 150, downloadThroughput: 200000, uploadThroughput: 93750 });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-    await page.goto(`${server.origin}/front-of-house/?renderer=2d`);
+    await page.goto(`${server.origin}/front-of-house/?live-services=0&renderer=2d`);
     await page.waitForFunction(() => document.body.dataset.phase === 'book', null, { timeout: 60000 });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await page.waitForTimeout(1500);

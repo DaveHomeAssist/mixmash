@@ -11,7 +11,7 @@ import { launchOptions, startStaticServer, trackPageFailures } from './static-se
 import { waitForFrontOfHouse } from './front-of-house-ready.mjs';
 
 const server = await startStaticServer();
-const url = `${server.origin}/front-of-house/?renderer=2d`;
+const url = `${server.origin}/front-of-house/?live-services=0&renderer=2d`;
 const ok = (name) => console.log(`  ok  ${name}`);
 async function open(browser, options) {
   const context = await browser.newContext({ serviceWorkers: 'block', acceptDownloads: true, ...options });

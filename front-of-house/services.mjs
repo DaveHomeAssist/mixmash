@@ -1,4 +1,4 @@
-// Deterministic aggregate admission/bar service model for the optional live Lot pilot.
+// Deterministic aggregate admission/bar service model: the live clock for new bookings in every room (A2, CT-DEC-43 A).
 // Unselected careers retain their existing show and doors-snapshot rules.
 const VERSION = 1;
 const copy = (value) => structuredClone(value);

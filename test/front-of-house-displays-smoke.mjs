@@ -33,7 +33,7 @@ try {
   const cdp = await context.newCDPSession(page), { targetInfo } = await cdp.send('Target.getTargetInfo');
   // Permission belongs only to this temporary context and loopback origin, never the user's profile.
   await cdp.send('Browser.setPermission', { permission: { name: 'window-management' }, setting: 'granted', origin: server.origin, browserContextId: targetInfo.browserContextId });
-  await page.goto(`${server.origin}/front-of-house/?renderer=3d`); await page.waitForFunction(() => window.__frontOfHouse);
+  await page.goto(`${server.origin}/front-of-house/?live-services=0&renderer=3d`); await page.waitForFunction(() => window.__frontOfHouse);
   await page.evaluate(save => __frontOfHouse.importCode(save), code); await page.waitForFunction(() => __frontOfHouse.rendererStatus().active);
   const displays = await page.evaluate(async () => {
     const details = await getScreenDetails();

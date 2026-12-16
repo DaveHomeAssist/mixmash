@@ -116,7 +116,7 @@ try {
   }
   {
     const context = await browser.newContext({serviceWorkers:'block'}), page = await context.newPage();
-    await page.goto(url); await page.locator('.opening [data-intro="skip"]').click();
+    await page.goto(url + '?live-services=0'); await page.locator('.opening [data-intro="skip"]').click();
     await page.locator('.opening [data-intro="enter"]').click();
     await page.locator('[data-act="deal"]:not([disabled])').first().click();
     await page.locator('[data-act="starter"]').click(); await page.locator('[data-act="confirm-build"]').click();
@@ -147,7 +147,7 @@ try {
     const title = await context.newPage(); await title.goto(url);
     await waitForOpeningActions(title);
     assert.equal(await title.locator('.opening [data-intro="enter"]').textContent(), 'New game');
-    const other = await context.newPage(); await other.goto(url + '?renderer=2d');
+    const other = await context.newPage(); await other.goto(url + '?live-services=0&renderer=2d');
     await other.locator('[data-act="deal"]:not([disabled])').first().click();
     await title.waitForFunction(() => document.querySelector('.opening [data-intro="enter"]').textContent === 'Continue');
     assert.equal(await title.locator('.opening [data-intro="new"]').isVisible(),true);

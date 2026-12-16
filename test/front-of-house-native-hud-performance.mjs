@@ -47,7 +47,7 @@ try {
     const context = await browser.newContext({ viewport: null, reducedMotion: 'no-preference', serviceWorkers: 'block' });
     try {
       const page = await context.newPage(), errors = trackPageFailures(page, server.origin);
-      await page.goto(`${server.origin}/front-of-house/?renderer=3d`); await page.waitForFunction(() => window.__frontOfHouse);
+      await page.goto(`${server.origin}/front-of-house/?live-services=0&renderer=3d`); await page.waitForFunction(() => window.__frontOfHouse);
       const cdp = await context.newCDPSession(page), { windowId } = await cdp.send('Browser.getWindowForTarget');
       const available = await page.evaluate(() => ({ left: screen.availLeft, top: screen.availTop, width: screen.availWidth, height: screen.availHeight }));
       await cdp.send('Browser.setWindowBounds', { windowId, bounds: { ...available, windowState: 'normal' } });

@@ -17,7 +17,7 @@ await mkdir(output, { recursive: true });
 try {
   const page = await browser.newPage();
   const errors = trackPageFailures(page, server.origin);
-  await page.goto(`${server.origin}/front-of-house/?renderer=2d`);
+  await page.goto(`${server.origin}/front-of-house/?live-services=0&renderer=2d`);
   await page.waitForFunction(() => window.__frontOfHouse);
   if (await page.locator('#win').isVisible()) await page.keyboard.press('Escape');
   for (const [width, height] of [[1440,900],[1024,700],[390,844],[375,812],[360,780],[2560,1080]]) {

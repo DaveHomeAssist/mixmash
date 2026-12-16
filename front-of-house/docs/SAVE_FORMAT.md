@@ -100,7 +100,7 @@ edition: {
 1. Reject anything that is not an object, or whose `schema` is unknown, and start a new game instead.
 2. Accept a room id, act id or object type only when it is the content table's own entry, never an inherited name such as `constructor`. Clamp numbers to their valid ranges: cash as a whole number, `price` from 10 to 40, ad spend at 0 or more, reputation from 0 to 100, relationships from −100 to 100. Booking terms need a whole-number ask of at least $1 (settlement divides by it); terms without one are dropped, and the booking settles on the act's base ask.
 3. Drop objects with an unknown `type`, objects outside the grid, and overlapping objects. An object that fails only the touch-the-stage rule is kept: Build leaves a PA in place when its stage is removed, and the save loads as it was left, with the same problem shown.
-   Settings that belong to one room (Lot live services, food and facilities, a Festival side act, held nights, a sponsor deal, a seat price, prices above the room's ceiling) are dropped or clamped for other rooms; `chooseVenue` applies the same rule in play, so a reload never changes the booking screen.
+   Settings that belong to one room (Lot food and facilities, a Festival side act, held nights, a sponsor deal, a seat price, prices above the room's ceiling) are dropped or clamped for other rooms; `chooseVenue` applies the same rule in play, so a reload never changes the booking screen.
    `history` keeps the latest 200 signed shows, in play and in saves. Show numbers are kept across that window; damaged or repeated numbers are renumbered upward.
 4. Reset `phase` to the last phase the remaining state can support. For example, `promote` without a chosen deal goes back to `book`. A save rolled back to before the show loses its show and its confirmed promotion; the cash it already paid is not refunded, which only matters for damaged or edited saves.
 5. Never read computed values from the save; recompute them. The incident comes from the seed, not from `show.incidentId`.
@@ -297,3 +297,14 @@ New player Amphitheater/Festival bookings write `booking.curfew: {version:1}` an
 ### Optional Festival touring support
 
 `venue.support = { version: 1 }` records the new Festival touring requirements. Only an explicit `chooseDeal.supportPolicy:1` adds it; old unmarked shows remain unchanged. The marker survives next-show/reload, and a room change clears it. `vip-deck` and `bus-compound` are ordinary grid objects with distinct maximum-one groups. Imported derived costs are ignored. Invalid optional markers are removed with a `supportNotice`; paid cash, cash journal and signed history are preserved. Cached layouts retain object geometry when changing rooms, but placement commands require marked Festival terms.
+
+## 0.9.0 live services in every room (CT-DEC-43 A)
+
+No schema change: saves stay schema 3 and every 0.8.0 save loads unchanged.
+
+- `promotion.liveServices` (boolean, optional) is now kept in every room instead of only the Lot. Missing means the player has not chosen; the client treats it as On for a room with a bar or bar tent.
+- `show.services` is the existing version 1 checkpoint (`{ version: 1, spec, minute, commands }`). It may now appear in Club, Loam Shell and Split Acre shows. The spec is rebuilt from the booked show on load, so only the minute and commands are trusted. Lot checkpoints written by 0.3 to 0.8 rebuild the same spec and replay unchanged.
+- Saved shows are not converted: a show saved without `show.services` stays aggregate after load.
+- `show.flow`, `show.food` and `show.sanitation` remain Lot only.
+- Downgrade: a 0.8.0 client that loads a 0.9.0 save with live services outside the Lot drops the live clock for that show and settles it on the aggregate rules; cash already paid is kept.
+

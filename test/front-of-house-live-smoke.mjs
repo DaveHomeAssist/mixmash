@@ -1,4 +1,5 @@
-// Live service pilot browser acceptance: controls, clock, reload, receipts and responsive tabs.
+// Live services browser acceptance: controls, clock, reload, receipts and responsive tabs, plus the
+// A2 default in every room (CT-DEC-43 A).
 import assert from 'node:assert/strict';
 import { mkdir, mkdtemp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -68,6 +69,7 @@ try {
         await page.locator('[data-act="starter"]').click();
         await page.locator('[data-act="confirm-build"]').click();
         await page.locator('[data-act="live-settings"]').click();
+        assert.equal(await page.locator('#live-services').isChecked(), true, 'live services is on by default (CT-DEC-43)');
         await page.locator('#live-services').check();
         await page.locator('#win [data-win="close"]').first().click();
         await page.reload(); await waitForFrontOfHouse(page);
@@ -161,5 +163,58 @@ try {
       }
     } finally { await browser.close(); }
   }
+  // A2 (CT-DEC-43 A, 0.9.0): a new booking in every room opens doors with live services on by
+  // default; the crew moves, the incident is answered and the live settlement signs exactly.
+  {
+    const { applyAction, offersFor, venueSpec } = await import('../front-of-house/engine.mjs');
+    const { FESTIVAL_SUPPORT_LAYOUT } = await import('../front-of-house/data.mjs');
+    const step = (s, a) => { const r = applyAction(s, a); assert.equal(r.error, null, `${a.type}: ${r.error}`); return r.state; };
+    const browser = await chromium.launch();
+    try {
+      for (const room of ['club', 'amphitheater', 'festival']) {
+        let s = step(createGame(8, { mode: 'sandbox' }), { type: 'chooseVenue', venueId: room });
+        s = step(s, { type: 'chooseDeal', artistId: offersFor(s)[0], deal: 'guarantee', nights: 1,
+          ...(room === 'festival' ? { secondId: 'hollow-census', stagePolicy: 1, festivalPolicy: 1, supportPolicy: 1, roomPolicy: 1 } : {}),
+          ...(room === 'amphitheater' ? { seatingPolicy: 1, roomPolicy: 1 } : {}) });
+        s = step(s, { type: 'setLayout', objects: [...venueSpec(s.venue).starter, ...(room === 'festival' ? FESTIVAL_SUPPORT_LAYOUT : [])] });
+        s = step(s, { type: 'confirmBuild' });
+        const roomCode = Buffer.from(JSON.stringify({ ns: SAVE_NAMESPACE, v: SCHEMA_VERSION, savedAt: 0, state: s })).toString('base64');
+        const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+        const page = await context.newPage(), errors = trackPageFailures(page, new URL(url).origin);
+        await page.goto(`${url}?renderer=2d`); await waitForFrontOfHouse(page);
+        assert.equal(await page.evaluate(c => window.__frontOfHouse.importCode(c), roomCode), true);
+        assert.equal((await text(page)).phase, 'promote', room);
+        await page.locator('[data-act="live-settings"]').click();
+        assert.equal(await page.locator('#live-services').isChecked(), true, `${room}: live services is on by default`);
+        await page.locator('#win [data-win="close"]').first().click();
+        await page.locator('[data-act="confirm-promo"]').click();
+        assert.equal((await text(page)).services.minute, 0, room);
+        await tab(page, 'Controls');
+        await page.locator('[data-act="live-worker"][data-station="gate"]').click();
+        await page.locator('[data-act="live-step"]').click();
+        assert.equal((await text(page)).services.worker.station, 'gate', `${room}: the crew reached admission`);
+        await page.reload(); await waitForFrontOfHouse(page);
+        assert.equal((await text(page)).services.worker.station, 'gate', `${room}: reload keeps the crew`);
+        await tab(page, 'Controls');
+        await page.locator('[data-act="live-next"]').click();
+        await page.locator('[data-act="respond"]:not([disabled]):visible').first().click();
+        await tab(page, 'Services');
+        await page.screenshot({ path: join(output, `room-${room}-services.png`) });
+        await tab(page, 'Controls');
+        if ((await text(page)).phase === 'show') await page.locator('[data-act="live-next"]').click();
+        await page.waitForFunction(() => JSON.parse(render_game_to_text()).phase === 'settle');
+        const settled = await page.evaluate(() => window.__frontOfHouse.state());
+        const result = settlementFor(settled), live = (await text(page)).services;
+        assert.equal(live.serviceClosed ?? live.closed, true, room);
+        assert.equal(result.bar, live.barCash, `${room}: bar money is the served bar`);
+        assert.equal(live.ticketCash, 0, `${room}: tickets settle on the room's own sale rules`);
+        await page.locator('[data-act="accept"]').click();
+        assert.equal((await text(page)).cash, settled.cash + settlementPayout(result, settled.booking.deal), room);
+        assert.deepEqual(errors, [], room);
+        await context.close();
+        console.log(`  ok live ${room}: on by default, crew move, reload, incident and exact signing`);
+      }
+    } finally { await browser.close(); }
+  }
 } finally { await server.close(); }
-console.log(`Live services: 4 browser/viewport journeys passed. Screenshots: ${output}`);
+console.log(`Live services: 4 browser/viewport journeys and 3 rooms passed. Screenshots: ${output}`);

@@ -21,7 +21,7 @@ const errors = [];
 async function open(three, viewport = { width: 1440, height: 900 }) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true, reducedMotion: 'reduce', serviceWorkers: 'block' });
   const page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
-  await page.goto(`${server.origin}/front-of-house/?renderer=${three ? '3d' : '2d'}`);
+  await page.goto(`${server.origin}/front-of-house/?live-services=0&renderer=${three ? '3d' : '2d'}`);
   await page.waitForFunction(() => window.__frontOfHouse);
   await page.evaluate(save => __frontOfHouse.importCode(save), code(fixture));
   if (three) await page.waitForFunction(() => __frontOfHouse.rendererStatus().active);
@@ -45,7 +45,7 @@ try {
   assert.equal(await preferencePage.evaluate(() => __frontOfHouse.rendererStatus().enabled), false, 'explicit 2D survives reload');
   await preferencePage.click('#renderer-btn'); await preferencePage.waitForFunction(() => __frontOfHouse.rendererStatus().active);
   assert.equal(await preferencePage.evaluate(() => localStorage.getItem('front_of_house_renderer')), '3d');
-  await preferencePage.goto(`${server.origin}/front-of-house/?renderer=2d`); await preferencePage.waitForFunction(() => window.__frontOfHouse);
+  await preferencePage.goto(`${server.origin}/front-of-house/?live-services=0&renderer=2d`); await preferencePage.waitForFunction(() => window.__frontOfHouse);
   assert.equal(await preferencePage.evaluate(() => __frontOfHouse.rendererStatus().enabled), false, 'query override supports deterministic classic journeys');
   assert.equal(await preferencePage.evaluate(() => localStorage.getItem('front_of_house_renderer')), '3d', 'query override does not replace the player preference');
   await preferencePage.goto(`${server.origin}/front-of-house/`); await preferencePage.waitForFunction(() => __frontOfHouse.rendererStatus().active);
@@ -129,7 +129,7 @@ try {
   // A missing module is an expected failure, caught by the adapter with a playable classic board.
   const blocked = await browser.newContext({ serviceWorkers: 'block' }), p = await blocked.newPage();
   await p.route('**/lot-renderer.mjs', route => route.abort());
-  await p.goto(`${server.origin}/front-of-house/?renderer=3d`); await p.waitForFunction(() => window.__frontOfHouse?.rendererStatus().reason.includes('could not start'));
+  await p.goto(`${server.origin}/front-of-house/?live-services=0&renderer=3d`); await p.waitForFunction(() => window.__frontOfHouse?.rendererStatus().reason.includes('could not start'));
   await p.locator('[data-deal="door"]').first().click(); assert.equal((await state(p)).phase, 'build');
   assert.equal(await p.evaluate(() => __frontOfHouse.board().renderer), 'canvas-2d');
   const beforeRetry = await state(p);

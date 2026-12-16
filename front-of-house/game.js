@@ -8,7 +8,7 @@ import * as D from './data.mjs';
 import { equipmentCardInfo, SITE_CARD_TYPES } from './equipment-cards.mjs';
 import {
   amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor, festivalLineupFor, lineupEffectsFor,
-  careerProgress, completedShows, migrateSave, normalizeState, offersFor, presaleSplit, rollShow, settlementFor, liveServicesFor, liveIncidentMinute, liveArrivalPlan, liveAccessFor, liveEndMinute,
+  careerProgress, completedShows, migrateSave, normalizeState, offersFor, presaleSplit, rollShow, settlementFor, liveServicesFor, liveIncidentMinute, liveArrivalPlan, liveAccessFor, liveEndMinute, liveServicesAvailable, liveServiceRule, liveTicketsAtGate,
   settlementPayout, sanitationPlanFor, equipmentFor, equipmentPlanFor, careerLedgerFor, heldRunFor, seatingPlanFor, seatingForecastFor, ticketingPlanFor, ticketingForecastFor, researchFor, researchEffectsFor, researchNightFor, showPreview, sightlineTiles, termsFor, upfrontFor, validatePlacement, venueSpec,
   editionFor, advanceDay, weekendSettlement,
 } from './engine.mjs';
@@ -38,7 +38,10 @@ import { bookSuggestions, buildSuggestion, hasPlacementRule, incidentSuggestion,
 // settlement). Presentation only: the engine has already decided the night.
 const NIGHT = D.SHOW_CLOCK.nightMinutes;
 const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-const liveServicesPilot = new URLSearchParams(window.location.search).get('live-services') === '1';
+// A2 (CT-DEC-43 A, 0.9.0): live services is on by default for new bookings in every room with a bar.
+// ?live-services=0 starts with it off (the player's own choice in Promote always wins).
+const liveServicesPilot = new URLSearchParams(window.location.search).get('live-services') !== '0';
+const liveServicesOn = () => liveServicesAvailable(state) && (state.promotion.liveServices ?? liveServicesPilot);
 const lotNightSlice = new URLSearchParams(window.location.search).get('night-slice') === '1';
 const rendererQuery = new URLSearchParams(window.location.search).get('renderer');
 const PLACEABLE = ['stage', 'pa-s', 'pa-m', 'lights', 'bar', 'restroom', 'gate', 'exit', 'food', 'trailer', 'delay', 'vip-deck', 'bus-compound', 'bar-tent', 'restroom-block'];
@@ -1040,7 +1043,7 @@ function promotePanel() {
     </div>
     <div class="actions">
       <button type="button" data-act="back" id="promo-back">Back to Build</button>
-      ${spec.id === 'lot' ? '<button type="button" data-act="live-settings" id="live-settings">Live services: Off</button>' : ''}
+      ${liveServicesAvailable(state) ? `<button type="button" data-act="live-settings" id="live-settings"${[seatingPlanFor(state), stagePlanFor(state), festivalLineupFor(state), spec.id === 'club', spec.id === 'lot'].filter(Boolean).length > 1 ? ' data-short="1"' : ''}>Live services: Off</button>` : ''}
       ${seatingPlanFor(state) ? '<button type="button" data-act="seating-open" id="seating-settings">Seats and lawn</button>' : ''}
       ${stagePlanFor(state) ? '<button type="button" data-act="stages-open" id="stage-settings">Stage accounts</button>' : ''}
       ${festivalLineupFor(state) ? `<button type="button" data-act="lineup-open" id="lineup-settings">Lineup ${lineupEffectsFor(state).filled}/${lineupSlots(state.venue).filter((x) => !x.closer).length}</button>` : ''}
@@ -1053,7 +1056,13 @@ function promotePanel() {
 function updatePromote() {
   const p = state.promotion;
   const settings = $('#live-settings');
-  if (settings) settings.textContent = `Live services: ${(p.liveServices ?? liveServicesPilot) ? 'On' : 'Off'}`;
+  // A2: with five Promote actions (Split Acre's stage accounts and lineup) the label shortens so the
+  // row stays one line at 1024 x 700; the accessible name stays whole.
+  if (settings) {
+    const on = liveServicesOn() ? 'On' : 'Off';
+    settings.textContent = `${settings.dataset.short ? 'Live' : 'Live services'}: ${on}`;
+    settings.setAttribute('aria-label', `Live services: ${on}`);
+  }
   const ticketingSettings = $('#ticketing-settings');
   if (ticketingSettings) ticketingSettings.textContent = `Ticketing: ${ticketingPlanFor(state)?.plan === 'platform' ? 'Platform' : 'Direct'}`;
   const foodSettings = $('#food-settings');
@@ -1238,6 +1247,12 @@ function foodDetails(food) {
     <p class="hint">Only the house share reaches career cash, once at settlement. Green guests are waiting for food. Six-minute patience; stock and closing limit sales.</p>`;
 }
 
+// A2: the Lot has one bar worker; bigger rooms move a crew as one team (LIVE_SERVICES.rooms).
+function crewLabel() {
+  const crew = liveServiceRule(state.venue.id).crew;
+  return crew > 1 ? `Bar crew of ${crew}` : 'Worker';
+}
+
 function liveServicesPanel() {
   return `
     <div class="plate at-tl card-plate">
@@ -1278,8 +1293,9 @@ function updateLiveServices() {
   $('#live-heading').textContent = r.departure?.active ? 'Normal departure' : 'Service pressure';
   $('#live-hint').textContent = r.departure?.active ? 'Service is closed. Guests leave through connected exits; receipts are unchanged.' : 'Wait estimates use current staffing; new arrivals can change them.';
   if (r.departure?.active) $('#live-queues').innerHTML = row('Still inside', r.inside) + row('Departed', r.departed) + row('Usable exits', r.departure.exits) + row('Per minute', r.departure.rate) + row('Time remaining', r.departure.blocked ? 'Route blocked' : `${r.departure.duration - r.departure.minute}m`);
-  $('#live-money').textContent = `Held ticket receipts ${money(r.ticketCash)} (refunds ${money(r.refunds)}) · Bar ${money(r.barCash)}. Paid to the career at settlement.`;
-  $('#live-worker').textContent = r.departure?.active ? 'Service staff are finished. Connected exits set the departure rate.' : r.worker.destination ? `Travelling to ${r.worker.destination === 'gate' ? 'admission' : 'the bar'} · ${r.worker.arrivesAt - r.minute}m left. No service in transit.` : `Worker at ${r.worker.station === 'gate' ? 'admission' : 'the bar'} · transfer takes ${D.LIVE_SERVICES.travelMinutes}m.`;
+  $('#live-money').textContent = liveTicketsAtGate(state) ? `Held ticket receipts ${money(r.ticketCash)} (refunds ${money(r.refunds)}) · Bar ${money(r.barCash)}. Paid to the career at settlement.`
+    : `Bar ${money(r.barCash)}, paid at settlement. Tickets settle on this room's own sale rules.`;
+  $('#live-worker').textContent = r.departure?.active ? 'Service staff are finished. Connected exits set the departure rate.' : r.worker.destination ? `Travelling to ${r.worker.destination === 'gate' ? 'admission' : 'the bar'} · ${r.worker.arrivesAt - r.minute}m left. No service in transit.` : `${crewLabel()} at ${r.worker.station === 'gate' ? 'admission' : 'the bar'} · transfer takes ${D.LIVE_SERVICES.travelMinutes}m.`;
   for (const b of el.panel.querySelectorAll('[data-act="live-worker"]')) b.disabled = r.serviceClosed || !!r.worker.destination || b.dataset.station === r.worker.station;
   $('[data-act="live-worker"]').parentElement.hidden = !!r.serviceClosed;
   if (r.departure?.active) $('#locate-incident').hidden = true;
@@ -3131,10 +3147,10 @@ function onAct(e) {
   }
   else if (a === 'confirm-build') act({ type: 'confirmBuild' });
   else if (a === 'confirm-promo') {
-    const services = state.venue.id === 'lot' && (state.promotion.liveServices ?? liveServicesPilot);
+    const services = liveServicesOn();
     const opened = { artistId: state.booking.artistId, deal: state.booking.deal, price: state.promotion.price, ads: { ...state.promotion.ads } };
     // Remembered only once the player opens the doors, so an abandoned plan is never suggested.
-    if (act({ type: 'confirmPromotion', services, ...(services ? { flow: 1 } : {}), pilot: lotNightSlice && !services })) updatePrefs(rememberAct(prefs, opened.artistId, opened));
+    if (act({ type: 'confirmPromotion', services, ...(services && state.venue.id === 'lot' ? { flow: 1 } : {}), pilot: lotNightSlice && !services })) updatePrefs(rememberAct(prefs, opened.artistId, opened));
   }
   else if (a === 'skip') skipToIncident();
   else if (a === 'skip-curfew') skipToCurfew();
@@ -3142,8 +3158,10 @@ function onAct(e) {
   else if (a === 'show-speed') setShowSpeedTo(Number(target.dataset.speed));
   else if (a === 'live-settings' && state.phase === 'promote') {
     const access = liveAccessFor(state), placed = evaluateVenue(state.venue);
-    openWindow('live-settings', 'Live services trial', `<label class="live-optin"><input id="live-services" type="checkbox" data-input="services" ${(state.promotion.liveServices ?? liveServicesPilot) ? 'checked' : ''} /> Run live arrivals and bar queues</label>
-      <p>Move one bar worker to admission and back. Served demand, lost sales and ticket refunds change this show's settlement. Requires a bar.</p><p>Connected gates ${access.usableGates}/${placed.gates} · exits ${access.usableExits}/${placed.exits} · bars ${access.usableBars}/${placed.bars}. Keep a path to the main floor. After service closes, finish guest departure before settlement.</p>
+    const lot = state.venue.id === 'lot', crew = liveServiceRule(state.venue.id).crew;
+    openWindow('live-settings', 'Live services', `<label class="live-optin"><input id="live-services" type="checkbox" data-input="services" ${liveServicesOn() ? 'checked' : ''} /> Run live arrivals and bar queues</label>
+      <p>${crew > 1 ? `Move your bar crew of ${crew} to admission and back as one team.` : 'Move one bar worker to admission and back.'} ${lot ? "Served demand, lost sales and ticket refunds change this show's settlement." : "Bar sales and the entry score come from the live queues; tickets settle on this room's own sale rules."} On by default for new bookings; needs a bar or bar tent.</p>
+      ${lot ? `<p>Connected gates ${access.usableGates}/${placed.gates} · exits ${access.usableExits}/${placed.exits} · bars ${access.usableBars}/${placed.bars}. Keep a path to the main floor. After service closes, finish guest departure before settlement.</p>` : `<p>Gates ${placed.gates} · bars ${placed.bars} · bar tents ${placed.barTents || 0}. Each gate admits ${D.GATE_RATE} guests a minute.</p>`}
       <p>${liveArrivalPlan(state).label} over ${liveArrivalPlan(state).minutes} minutes. The clock starts paused; your choice is saved with this show.</p><p>Blue: admission queue. Gold: bar queue. Orange: worker. Grey: departing admission guests. Up to 180 guest samples illustrate the totals; bar customers are already admitted.</p>`, target, { foot: '<button data-win="close">Done</button>' });
   }
   else if (a === 'food-settings' && state.phase === 'promote') {
@@ -3346,7 +3364,7 @@ function advisoryBackButton(compact = false) {
 function currentAdvice() {
   return advisoryFor(state, {
     incidentPrompt: state.phase === 'show' && !$('#incident-box')?.hidden ? $('#incident-title')?.textContent : null,
-    liveServicesEnabled: state.venue.id === 'lot' && (state.promotion.liveServices ?? liveServicesPilot),
+    liveServicesEnabled: liveServicesOn(),
   });
 }
 

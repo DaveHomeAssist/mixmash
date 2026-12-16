@@ -20,7 +20,7 @@ try {for(const [name,launcher] of Object.entries({chromium,webkit})){
   const context=await browser.newContext({viewport:{width:1440,height:900}}),page=await context.newPage();
   const root=new URL('../',origin).href;
   await page.goto(root+'offline.html');await page.evaluate(async()=>{await navigator.serviceWorker.register('/sw.js');await navigator.serviceWorker.ready;});
-  await context.setOffline(true);await page.goto(origin+'?renderer=2d');await page.waitForFunction(()=>window.__frontOfHouse);
+  await context.setOffline(true);await page.goto(origin+'?live-services=0&renderer=2d');await page.waitForFunction(()=>window.__frontOfHouse);
   const before=await page.evaluate(()=>__frontOfHouse.state());
   await page.locator('#menu-btn').click();await page.locator('#menu [data-act="site-equipment-open"]').click();
   for(const type of SITE_CARD_TYPES){await page.locator('[data-input="equipment-model"]').selectOption(type);await page.locator('#win .pa-equipment-card img').evaluate(i=>i.decode());}
@@ -29,7 +29,7 @@ try {for(const [name,launcher] of Object.entries({chromium,webkit})){
  }
  for(const theme of ['light','dark'])for(const [width,height]of name==='chromium'?[[1440,900],[375,812],[360,800],[1024,700],[844,390],[320,256],[3840,1080]]:[[1440,900],[375,812]]){
   const context=await browser.newContext({viewport:{width,height},reducedMotion:'reduce',serviceWorkers:'block'}),page=await context.newPage(),errors=trackPageFailures(page,new URL(origin).origin);
-  await page.addInitScript(t=>localStorage.setItem('front_of_house_theme',t),theme);await page.goto(origin+'?renderer=3d');await page.waitForFunction(()=>window.__frontOfHouse);assert.equal(await page.evaluate(c=>__frontOfHouse.importCode(c),code),true);
+  await page.addInitScript(t=>localStorage.setItem('front_of_house_theme',t),theme);await page.goto(origin+'?live-services=0&renderer=3d');await page.waitForFunction(()=>window.__frontOfHouse);assert.equal(await page.evaluate(c=>__frontOfHouse.importCode(c),code),true);
   const before=await page.evaluate(()=>__frontOfHouse.state()),receipt=settlementFor(before);
   await page.locator('#menu-btn').click();await page.locator('#menu [data-act="site-equipment-open"]').click();
   for(const type of SITE_CARD_TYPES){

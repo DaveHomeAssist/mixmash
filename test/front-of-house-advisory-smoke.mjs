@@ -20,7 +20,7 @@ const ok = name => { checks.push(name); console.log(`ok ${name}`); };
 const game = () => page.evaluate(() => window.__frontOfHouse.state());
 const snapshot = () => page.evaluate(ns => ({ state: window.__frontOfHouse.state(), save: localStorage.getItem(ns) }), D.SAVE_NAMESPACE);
 async function load(state) {
-  await page.goto(`${base}?renderer=2d`);
+  await page.goto(`${base}?live-services=0&renderer=2d`);
   await page.waitForFunction(() => window.__frontOfHouse);
   if (await page.locator('#win').isVisible()) await page.keyboard.press('Escape');
   await page.click('#menu-btn');

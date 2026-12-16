@@ -631,11 +631,11 @@ export function evaluateShow(inputs) {
   const walkupAfterIncident = inputs.stageSales ? inputs.stageSales.walkup : zoneSales ? zoneSales.walkup : Math.round(walkup * walkupMult);
   const plannedAttendance = Math.max(0, Math.min(v.capacity, presale + walkupAfterIncident));
   const doorRush = doorRushPilot(v, plannedAttendance, presale, inputs.pilotCrew);
-  const live = inputs.services || null;
-  const attendance = live ? live.admitted : doorRush ? doorRush.admitted : plannedAttendance;
+  const live = inputs.services || null, liveGate = live && inputs.liveTickets !== false;
+  const attendance = liveGate ? live.admitted : doorRush ? doorRush.admitted : plannedAttendance;
   const seatPrice = isInt(inputs.seatPrice) ? inputs.seatPrice : inputs.price;
   const seated = zoneSales ? zoneSales.seats.attendance : v.seats ? Math.min(v.seats, attendance) : 0;
-  const ticketGross = live ? live.ticketCash : inputs.stageSales ? inputs.stageSales.ticketGross : zoneSales ? zoneSales.ticketGross : seated * seatPrice + (attendance - seated) * inputs.price;
+  const ticketGross = liveGate ? live.ticketCash : inputs.stageSales ? inputs.stageSales.ticketGross : zoneSales ? zoneSales.ticketGross : seated * seatPrice + (attendance - seated) * inputs.price;
   const per = (supply) => (attendance > 0 ? Math.min(1, supply / attendance) : 1);
   const supply = amenitySupply(v);
   const sanitation = live?.sanitation;
@@ -749,6 +749,7 @@ function showInputs(state, venueStats, withIncident) {
     responseId: withIncident && state.show ? state.show.responseId : null,
     pilotCrew: state.show && state.venue.id === 'lot' ? state.show.pilotCrew : undefined,
     services: withIncident ? liveServicesFor(state) : null,
+    ...(state.show?.services && !liveTicketsAtGate(state) ? { liveTickets: false } : {}),
     facilities: sanitationPlanFor(state),
   };
 }
@@ -1098,24 +1099,49 @@ export function liveIncidentMinute(state) {
   return Math.ceil(incidentAtFor(state.show.incidentId, roll.timing) * D.LIVE_SERVICES.closeAt);
 }
 
+// A2 (CT-DEC-43 A): the room's live-services rule, the Lot trial numbers plus the room's crew and
+// doors window (LIVE_SERVICES.rooms).
+export function liveServiceRule(venueId) {
+  const { rooms, ...base } = D.LIVE_SERVICES;
+  return { ...base, crew: 1, ...(rooms?.[venueId] || {}) };
+}
+
+// Bar service units: a bar is one, a bar tent serves as many guests as BAR_TENT.serves / BAR_RATIO bars.
+function liveBarUnits(stats) {
+  return (stats.bars || 0) + (stats.barTents || 0) * Math.round(D.BAR_TENT.serves / D.BAR_RATIO);
+}
+
+// Live services needs somewhere to serve; a room without a bar or bar tent keeps the aggregate show.
+export function liveServicesAvailable(state) {
+  return !!state?.venue && liveBarUnits(evaluateVenue(state.venue)) > 0;
+}
+
+// Only the Lot's live clock takes ticket money at the gate; the other rooms keep their own sale
+// rules (seats and lawn, ticketing, stage accounts), and live services sets queues, bar and flow.
+export function liveTicketsAtGate(state) {
+  return state?.venue?.id === 'lot';
+}
+
 export function liveArrivalPlan(state) {
-  const surge = state.seed % D.LIVE_SERVICES.surgeEvery === 0;
-  return { minutes: surge ? D.LIVE_SERVICES.surgeArrivalMinutes : D.LIVE_SERVICES.steadyArrivalMinutes, label: surge ? 'Concentrated doors rush' : 'Steady arrivals' };
+  const rule = liveServiceRule(state.venue?.id);
+  const surge = state.seed % rule.surgeEvery === 0;
+  return { minutes: surge ? rule.surgeArrivalMinutes : rule.steadyArrivalMinutes, label: surge ? 'Concentrated doors rush' : 'Steady arrivals' };
 }
 
 function liveServiceSpec(state) {
   const source = { ...state, show: { ...state.show, services: undefined } };
   const preview = showPreview(source), venue = evaluateVenue(state.venue);
-  const rule = D.LIVE_SERVICES, research = researchEffectsFor(state);
+  const rule = liveServiceRule(state.venue.id), research = researchEffectsFor(state);
   const access = state.show.flow?.version === 1 ? liveAccessFor(state) : null;
   const minutes = liveArrivalPlan(state).minutes;
   const split = (n, i) => Math.floor(n * i / minutes) - Math.floor(n * (i - 1) / minutes);
+  const barUnits = access ? access.usableBars : liveBarUnits(venue);
   return { id: 'show_' + state.seed + '_' + (state.show.night || 1), closeAt: rule.closeAt,
     gateRate: (access?.usableGates ?? venue.gates) * (D.GATE_RATE + research.gateRate),
-    barRate: rule.barBaseRate + Math.max(0, (access?.usableBars ?? venue.bars) - 1) * rule.extraBarRate,
-    workerRate: rule.workerRate + research.barWorkerRate, gateWorkerRate: rule.gateWorkerRate,
+    barRate: rule.barBaseRate + Math.max(0, barUnits - 1) * rule.extraBarRate,
+    workerRate: (rule.workerRate + research.barWorkerRate) * rule.crew, gateWorkerRate: rule.gateWorkerRate * rule.crew,
     gatePatience: rule.gatePatience, barPatience: rule.barPatience, travelMinutes: rule.travelMinutes,
-    ticketPrice: state.promotion.price, barNet: D.BAR_NET_PER_HEAD,
+    ticketPrice: liveTicketsAtGate(state) ? state.promotion.price : 0, barNet: D.BAR_NET_PER_HEAD,
     arrivals: Array.from({ length: minutes }, (_, i) => ({ minute: i + 1,
       prepaid: split(preview.presale, i + 1), walkup: split(preview.attendance - preview.presale, i + 1) })) };
 }
@@ -1425,7 +1451,7 @@ function applyActionCore(state, action) {
         s.promotion.price = clamp(s.promotion.price, D.PRICE_MIN, priceMax);
         s.promotion.seatPrice = spec.seats ? clamp(isInt(s.promotion.seatPrice) ? s.promotion.seatPrice : s.promotion.price + 10, D.PRICE_MIN, priceMax) : null;
         if (id !== 'lot') {
-          delete s.promotion.liveServices;
+          // A2: the live-services choice belongs to the career, not the Lot.
           delete s.promotion.foodPlan;
           delete s.promotion.sanitation;
         }
@@ -1491,7 +1517,7 @@ function applyActionCore(state, action) {
       s.promotion.price = price;
       s.promotion.ads = ads;
       if (action.services !== undefined) {
-        if (typeof action.services !== 'boolean' || (action.services && s.venue.id !== 'lot')) return fail(state, 'Choose live services only for the Lot');
+        if (typeof action.services !== 'boolean' || (action.services && !liveServicesAvailable(s))) return fail(state, 'Live services needs a bar or bar tent');
         s.promotion.liveServices = action.services;
       }
       if (action.foodPlan !== undefined) {
@@ -1526,12 +1552,13 @@ function applyActionCore(state, action) {
       const inRange = (price) => isInt(price) && price >= D.PRICE_MIN && price <= priceMax;
       if (!inRange(s.promotion.price) || (room.seats && !inRange(s.promotion.seatPrice))) return fail(state, `Set ticket prices from $${D.PRICE_MIN} to $${priceMax} before opening`);
       const useServices = action.services === undefined ? s.promotion.liveServices === true : action.services === true;
-      if (useServices && (action.pilot === true || s.venue.id !== 'lot' || !evaluateVenue(s.venue).bars)) {
-        return fail(state, 'Live services needs the Lot and a bar, without the doors snapshot');
+      if (useServices && (action.pilot === true || !liveServicesAvailable(s))) {
+        return fail(state, 'Live services needs a bar or bar tent, without the doors snapshot');
       }
       if (action.flow !== undefined && action.flow !== 1) return fail(state, 'Unknown live flow version');
       if (action.flow === 1) {
         if (!useServices) return fail(state, 'Normal departure requires live services');
+        if (s.venue.id !== 'lot') return fail(state, 'Normal departure runs on the Lot only');
         const access = liveAccessFor(s);
         if (!access.usableGates || !access.usableExits || !access.usableBars) return fail(state, 'Connect admission, a bar and an exit to the main audience floor before opening doors');
       }
@@ -1675,7 +1702,7 @@ function applyActionCore(state, action) {
           return { state: s, error: null };
         }
         s.cash -= upfront + overnightCost;
-        const nextNight = night + 1;
+        const nextNight = night + 1, hadServices = !!s.show.services;
         if (edition) {
           s.edition.day = nextNight;
           s.edition.carry = tomorrow.carry;
@@ -1695,6 +1722,9 @@ function applyActionCore(state, action) {
           ...(s.show.curfew ? { curfew: clone(s.show.curfew) } : {}),
           ...(s.show.run ? { run: clone(s.show.run) } : {}),
         };
+        // A2: a run or weekend booked with live services runs every night live (queues and bar
+        // only; the Lot's departure, food and sanitation trial stays with its first night).
+        if (hadServices) s.show.services = Services.saveServices(Services.createServices(liveServiceSpec(s)));
         s.phase = 'show';
         return { state: s, error: null };
       }
@@ -2035,7 +2065,7 @@ export function normalizeState(raw, fallbackSeed = 1) {
   const ads = isObj(promo.ads) ? promo.ads : {};
   for (const c of D.AD_CHANNELS) s.promotion.ads[c] = clamp(intOr(ads[c], 0), 0, D.AD_MAX_PER_CHANNEL);
   s.promotion.confirmed = promo.confirmed === true;
-  if (room.id === 'lot' && typeof promo.liveServices === 'boolean') s.promotion.liveServices = promo.liveServices;
+  if (typeof promo.liveServices === 'boolean') s.promotion.liveServices = promo.liveServices;
   if (room.id === 'lot' && (promo.foodPlan === null || Object.hasOwn(FOOD_PLANS, promo.foodPlan))) s.promotion.foodPlan = promo.foodPlan;
   if (room.id === 'lot' && promo.sanitation !== undefined) {
     try { s.promotion.sanitation = promo.sanitation === null ? null : facilityTerms(promo.sanitation); } catch { s.promotion.sanitation = null; }
@@ -2136,8 +2166,8 @@ export function normalizeState(raw, fallbackSeed = 1) {
     }
   }
 
-  if (s.show && s.venue.id === 'lot' && s.venue.objects.some(o => o.type === 'bar') && isObj(raw.show?.services)) {
-    if (raw.show.flow !== undefined) { s.show.flow = { version: 1, minute: 0 }; if (raw.show.flow?.version !== 1) s.show.serviceRecovered = true; }
+  if (s.show && liveServicesAvailable(s) && isObj(raw.show?.services)) {
+    if (raw.show.flow !== undefined && s.venue.id === 'lot') { s.show.flow = { version: 1, minute: 0 }; if (raw.show.flow?.version !== 1) s.show.serviceRecovered = true; }
     const spec = liveServiceSpec(s), stored = raw.show.services;
     try {
       if (!Array.isArray(stored.commands)) throw new Error('Missing service commands');

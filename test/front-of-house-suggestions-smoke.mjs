@@ -28,7 +28,7 @@ async function run({ three, width, height, phone }) {
   const context = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone, reducedMotion: 'reduce', serviceWorkers: 'block' });
   const page = await context.newPage();
   const errors = trackPageFailures(page, new URL(base).origin);
-  await page.goto(`${base}?renderer=${three ? '3d' : '2d'}`);
+  await page.goto(`${base}?live-services=0&renderer=${three ? '3d' : '2d'}`);
   await page.waitForFunction(() => window.__frontOfHouse);
   // A fixed career seed, so every run meets the same offers and incident.
   await page.evaluate((code) => __frontOfHouse.importCode(code), fixedCareer);

@@ -5,6 +5,19 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.9.0 — 2026-12-15
+
+Live services in every room, and Split Acre's entry gates. A2 of the implementation plan, with Dave's CT-DEC-43 A and his reconfirmed D12 A (CT-DEC-37).
+
+- **Live services is on by default** for a new booking in every room with a bar or bar tent: the Lot, Club, Loam Shell and Split Acre. Turn it off in Promote under **Live services**. Saved shows keep the rules they were played with.
+- Bigger rooms bring a bigger bar crew that moves as one team: Club 2, Loam Shell 3, Split Acre 4 (the Lot keeps its one worker). Arrivals there spread over 60 minutes, or a 20-minute rush every third seed. A bar tent serves like 8 bars.
+- Outside the Lot, tickets still settle on the room's own rules (ticketing, seats and lawn, stage accounts); the live queues set bar income and the entry and amenity parts of the crowd score. On the Lot nothing changes.
+- Every night of a held run, and every day of a Festival weekend, booked live gets its own live clock.
+- **Split Acre entry gates (FOH-FLOW-01):** the Suggested layout now has 20 gates along the south edge instead of 1, so a 6,000 sell-out gets through the doors. Each gate adds one door staffer ($75).
+- Seeded replay stays allowed (D12 A): a save code restores a night exactly so you can try a different response.
+- No save schema change (still 3); see [SAVE_FORMAT.md](SAVE_FORMAT.md). The balance baseline (Lot) is unchanged; the tier and career baselines move only through the Split Acre gate staff. Sims still measure the aggregate show.
+- Cache v113.
+
 ## 0.8.0 — 2026-12-08
 
 Festival weekends: Split Acre can now run the same lineup for 2 or 3 days, with an overnight crew between days and one weekend receipt. Second milestone (B2) of the festival track.
