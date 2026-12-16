@@ -31,12 +31,12 @@ on:
       - '.github/scripts/box-browser.sh'
   workflow_dispatch:
     inputs:
-      hosted:
-        description: 'Run on GitHub-hosted ubuntu-latest instead of the self-hosted box runner (spends hosted minutes)'
+      self_hosted:
+        description: 'Run on the self-hosted box runner instead of GitHub-hosted ubuntu-latest (repo members only)'
         type: boolean
         default: false
-# Self-hosted box runner by default; hosted only for a manual hosted: true run
-# or a pull request from a fork (forks must never reach the box).
+# GitHub-hosted by default; the self-hosted box runner only for a manual
+# self_hosted: true run (fork code never reaches the box).
 jobs:
   scope:
     # Same post-merge skip as ci.yml: when the pushed commit has exactly the
@@ -44,7 +44,7 @@ jobs:
     # already passed on that head as a pull_request run, the push run would only
     # repeat it. Direct pushes always run the full job.
     if: github.event_name == 'push'
-    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.hosted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","mixmash"]') }}
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted) && fromJSON('["self-hosted","Linux","X64","mixmash"]') || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
       actions: read
@@ -84,7 +84,7 @@ jobs:
   horseshoes:
     needs: scope
     if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.run == 'true') }}
-    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.hosted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-latest' || fromJSON('["self-hosted","Linux","X64","mixmash"]') }}
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted) && fromJSON('["self-hosted","Linux","X64","mixmash"]') || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4

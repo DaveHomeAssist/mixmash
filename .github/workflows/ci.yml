@@ -8,8 +8,8 @@ on:
   pull_request:
   workflow_dispatch:
     inputs:
-      hosted:
-        description: 'Run on GitHub-hosted ubuntu-24.04 instead of the self-hosted box runner (spends hosted minutes)'
+      self_hosted:
+        description: 'Run on the self-hosted box runner instead of GitHub-hosted ubuntu-24.04 (repo members only)'
         type: boolean
         default: false
       foh_performance:
@@ -25,11 +25,11 @@ on:
         type: boolean
         default: true
 
-# Runner routing: the test job runs on the self-hosted box runner
-# (/home/box/actions-runner-mixmash, labels self-hosted/Linux/X64/mixmash).
-# It falls back to GitHub-hosted ubuntu-24.04 only when dispatched by hand with
-# hosted: true, or for pull requests from forks, which must never reach the box.
-# The fallback is pinned, not ubuntu-latest: ubuntu-latest moved to 26.04, where
+# Runner routing: the test job runs on GitHub-hosted ubuntu-24.04, so pushes
+# and PRs never wait on a home machine. The self-hosted box runner
+# (/home/box/actions-runner-mixmash, labels self-hosted/Linux/X64/mixmash) runs
+# it only when dispatched by hand with self_hosted: true; fork code never
+# reaches the box. The hosted image is pinned, not ubuntu-latest: ubuntu-latest moved to 26.04, where
 # Playwright's WebKit build fails the Front of House floor smoke's exact
 # cached/direct pixel check (896 channels differ), while ubuntu-24.04 passes it.
 # foh-performance and foh-regression stay on hosted ubuntu-24.04 on purpose:
@@ -45,7 +45,7 @@ jobs:
     # FOH releases also bump sw.js, CHANGELOG.md and admin/catalog.json, so (b)
     # alone almost never applied. Direct pushes always run the full job.
     if: github.event_name == 'push'
-    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.hosted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","Linux","X64","mixmash"]') }}
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted) && fromJSON('["self-hosted","Linux","X64","mixmash"]') || 'ubuntu-24.04' }}
     timeout-minutes: 5
     permissions:
       actions: read
@@ -93,7 +93,7 @@ jobs:
   test:
     needs: scope
     if: ${{ !cancelled() && (needs.scope.result != 'success' || needs.scope.outputs.run == 'true') }}
-    runs-on: ${{ ((github.event_name == 'workflow_dispatch' && inputs.hosted) || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository)) && 'ubuntu-24.04' || fromJSON('["self-hosted","Linux","X64","mixmash"]') }}
+    runs-on: ${{ (github.event_name == 'workflow_dispatch' && inputs.self_hosted) && fromJSON('["self-hosted","Linux","X64","mixmash"]') || 'ubuntu-24.04' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
