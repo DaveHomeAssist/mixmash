@@ -72,6 +72,8 @@ Four tiers, from the tier ladder in the art direction ([CT-DEC-09](DECISIONS.md#
 
 Phase 3 retuned the first playable to tier 1: the Oak St. Lot is permitted for 150, and every per-person and money value was halved from the 300-person version, so the balance checks carried over ([ROADMAP.md](../ROADMAP.md)).
 
+**Finale (FOH-BAL-02 C, 0.9.1):** the career ends on show quality, not a fast cash finish. Beyond 5,000 attending, $80,000 banked and a grounds act at +10, Split Acre needs 4 headline shows (a passing show with satisfaction 70 or better), and the career completes on one of them ([DECISIONS.md](DECISIONS.md#foh-bal-02-festival-pacing-a-quality-led-finale)).
+
 **Career milestones (examples):** sell out a 500-capacity show; book an artist on a $10,000 guarantee; run a three-day festival without a major incident; reach a net worth that unlocks the Festival Grounds.
 **Scenario fail states:** the venue loses its operating license; cash reaches zero with debts still owed; reputation falls below a minimum.
 

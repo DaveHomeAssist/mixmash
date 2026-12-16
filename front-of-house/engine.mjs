@@ -245,6 +245,12 @@ export function careerProgress(state) {
   };
 }
 
+// A headline show: a signed Split Acre show that passed (profit and the pass bar) at the
+// Festival quality bar (FEST_GOAL.headlineSatisfaction).
+export function isHeadline(h) {
+  return !!h && h.venueId === 'festival' && h.result === 'pass' && h.satisfaction >= D.FEST_GOAL.headlineSatisfaction;
+}
+
 function countTier(state, id, permit) {
   return state.history.filter((h) => h.venueId === id && h.attendance >= permit).length;
 }
@@ -258,6 +264,8 @@ function tierGoals(state) {
   const amp = D.VENUES.amphitheater;
   const fest = D.VENUES.festival;
   const festAttendance = state.history.filter((h) => h.venueId === 'festival').reduce((s, h) => Math.max(s, h.attendance), 0);
+  const headliners = state.history.filter(isHeadline).length;
+  const finale = isHeadline(state.history.at(-1));
   return {
     club: {
       goal: D.CLUB_GOAL,
@@ -281,9 +289,15 @@ function tierGoals(state) {
       goal: D.FEST_GOAL,
       attendance: festAttendance,
       loyalAct: bestRel(state, D.FEST_ROSTER),
+      headliners,
+      finale,
+      // FOH-BAL-02 C: the finale is earned by show quality. The career completes on a
+      // headline show (a passing Split Acre show at the quality bar) once enough of them are signed.
       met: festAttendance >= D.FEST_GOAL.attendance
         && state.cash >= D.FEST_GOAL.cash
-        && bestRel(state, D.FEST_ROSTER) >= D.FEST_GOAL.loyalAct,
+        && bestRel(state, D.FEST_ROSTER) >= D.FEST_GOAL.loyalAct
+        && headliners >= D.FEST_GOAL.headliners
+        && finale,
     },
   };
 }

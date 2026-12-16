@@ -344,7 +344,7 @@ function catalogDoc() {
     Object.entries(g.unlocks).filter(([k, v]) => v && k !== 'complete').map(([k]) => D.VENUES[k].name).join(', ') || 'Lot only']);
 
   const goals = { lot: D.LOT_GOAL, club: D.CLUB_GOAL, amphitheater: D.AMP_GOAL, festival: D.FEST_GOAL };
-  const goalText = (g) => Object.entries(g).map(([k, v]) => (k === 'cash' ? `${usd(v)} cash` : k === 'venueRep' ? `venue rep ${v}` : k === 'loyalAct' ? `an act at +${v}` : k === 'sellouts' ? `${v} sellout` : k === 'attendance' ? `${v.toLocaleString('en-US')} attending` : `${k} ${v}`)).join(' · ');
+  const goalText = (g) => Object.entries(g).map(([k, v]) => (k === 'cash' ? `${usd(v)} cash` : k === 'venueRep' ? `venue rep ${v}` : k === 'loyalAct' ? `an act at +${v}` : k === 'sellouts' ? `${v} sellout` : k === 'attendance' ? `${v.toLocaleString('en-US')} attending` : k === 'headliners' ? `${v} headline shows` : k === 'headlineSatisfaction' ? `headline at satisfaction ${v}+, finale on one` : `${k} ${v}`)).join(' · ');
   const roomRows = D.VENUE_ORDER.map((id) => {
     const v = D.VENUES[id];
     return [v.name, `\`${id}\``, v.tier, `${v.grid.w} × ${v.grid.h}`, v.permit.toLocaleString('en-US'), `${v.watts / 1000} kW`, usd(v.rental + v.permitFee),

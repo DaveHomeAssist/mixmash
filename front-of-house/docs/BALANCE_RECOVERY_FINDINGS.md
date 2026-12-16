@@ -147,10 +147,51 @@ completion thresholds or requiring a passing finale is outside this approval.
 3. Inspect the cash goal and quality/completion mismatch as separate product
    decisions. Do not silently add a passing-finale rule while tuning money.
 
-FOH-BAL-01 investigation A is accepted and measured. **FOH-BAL-02**, pacing target
-choice, remains open: A (recommended) test the gradual ranges above; B retain the
-current fast finale and focus on guidance; C scope a separate quality-led finale
-experiment. None changes the live game without later explicit authorization.
+FOH-BAL-01 investigation A is accepted and measured. **FOH-BAL-02** was decided by
+Dave on 2026-12-15: **C, a quality-led finale** (A, gradual Festival pacing, and B,
+the fast finale with guidance, were declined). It shipped in 0.9.1; see below.
+
+## FOH-BAL-02 C: quality-led finale (0.9.1)
+
+Measured December 15, 2026 on the box, Node 24, with the workbench policies on
+fresh seeds 3001 through 3060 (60 per policy, 60-show horizon); seeds 3041 to 3060
+were also run alone as a held-out check before the values were fixed. Phase length
+counts every signed show after first Festival entry, among entrants that complete.
+
+The Split Acre goal adds `headliners` headline shows (a pass at satisfaction
+`headlineSatisfaction` or better) and completes only on one. Income, costs and the
+$80,000 cash goal are unchanged.
+
+| Policy | Before: complete / entrants | Before: median, p90 | After (4 at 70): complete / entrants | After: median, p90 |
+| --- | --- | --- | --- | --- |
+| cautious | 60/60 | 2, 3 | 60/60 | 4, 5 |
+| growth | 60/60 | 2, 3 | 60/60 | 4, 5 |
+| aggressive | 60/60 | 2, 4 | 60/60 | 5, 5 |
+| profit | 60/60 | 2, 3 | 60/60 | 4, 5 |
+| beginner-adaptive | 54/55 | 2, 5 | 54/55 | 7, 14 |
+| random-recovery | 48/58 | 3, 7 | 48/58 | 7, 10 |
+
+Sweep on seeds 3001 to 3040 (competent median, p90; adaptive beginner median, p90; adaptive completions of 36 entrants):
+
+| Headline shows | Bar 60 | Bar 65 | Bar 70 | Bar 75 |
+| --- | --- | --- | --- | --- |
+| 3 | 3, 4; 4, 7; 36 | | 3, 4; 5, 13; 36 | 3, 4; 15, 19; 17 |
+| 4 | 4 to 5, 5; 6, 10; 36 | 4 to 5, 5; 6, 10; 36 | 4 to 5, 5; 8, 15; 36 | 4 to 5, 5; 19, 26; 15 |
+| 5 | 5 to 6, 6 to 7; 8, 12; 36 | | 5 to 6, 6 to 7; 9, 18; 36 | 5 to 6, 6 to 7; 24, 32; 14 |
+
+Four headline shows at a bar of 70 is the default: it is the only tested setting
+above the plain pass bar that meets every pacing target (competent 4 to 6 with p90
+at most 8, adaptive beginner 6 to 10 with p90 at most 15, competent completion at
+least 90%). Held out (3041 to 3060) it gives competent median 4, p90 4 to 5 and
+adaptive beginner 18/19, median 6, p90 8. Every completion now ends on a passing
+show at the bar; before, 78 of 83 adaptive completions in the October cohort ended
+on a retry-quality show.
+
+The fixed career sim moves from a median of 2 Festival shows (range 1 to 4) to 4
+on all 30 seeds, and the careful tier cohort still completes 99/100 within 8
+Festival shows. Careless play completes 65/100 within 8 (was 90/100): quality,
+not cash, now separates careful from careless Festival play. The cash gate stays
+nonbinding on entry; option A's cash-gate target is outside C.
 
 ## Verification and reproducibility
 

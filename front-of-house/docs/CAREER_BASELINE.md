@@ -10,42 +10,42 @@ Normal career actions only: no injected cash, unlocks, relationships, future dra
 
 After the current incident is revealed, choose its strongest affordable response by authored incident score, breaking ties by lower cost. This fixed policy does not preview settlements or use the hidden draw. The Festival booking score uses the average public gross bounds less the opening quote; it is an approximate planning policy, not a net forecast. Every booking choice is checked against an alternative future seed while holding published offers fixed. Each career repeats with JSON save normalization after every applied action; full receipts, cash, journal, choices, history, relationships and unlocks must match.
 
-These fixed seeds demonstrate automated feasibility and recovery. They do not approve economy balance, minimum completion rates, human comprehension or device/art acceptance. A completion can include a retry-quality night: the current Festival goal requires attendance, cash and loyalty, rather than every show passing. Alternate deals, held-night cancellation and imported legacy policies retain their focused suites.
+These fixed seeds demonstrate automated feasibility and recovery. They do not approve economy balance, minimum completion rates, human comprehension or device/art acceptance. Since FOH-BAL-02 C (0.9.1) the Festival goal also needs four headline shows (a pass at satisfaction 70 or better) and the career completes only on one, so no completion ends on a retry-quality night. Alternate deals, held-night cancellation and imported legacy policies retain their focused suites.
 
 ## Outcomes
 
 | Seed | Lot shows | Club shows | Shell shows | Festival shows | Total | Final cash | Lowest cash | Complete |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 6 | 5 | 4 | 3 | 18 | 1509413 | 832 | Yes |
-| 2 | 8 | 3 | 4 | 3 | 18 | 1554637 | 845 | Yes |
-| 3 | 6 | 5 | 5 | 1 | 17 | 609146 | 845 | Yes |
-| 4 | 6 | 4 | 5 | 1 | 16 | 651569 | 845 | Yes |
-| 5 | 7 | 3 | 5 | 1 | 16 | 646112 | 1020 | Yes |
-| 6 | 10 | 3 | 3 | 3 | 19 | 1529709 | 845 | Yes |
-| 7 | 11 | 3 | 5 | 1 | 20 | 649593 | 845 | Yes |
-| 8 | 7 | 4 | 4 | 3 | 18 | 1503424 | 779 | Yes |
-| 9 | 10 | 5 | 3 | 3 | 21 | 1540142 | 1020 | Yes |
-| 10 | 8 | 5 | 3 | 3 | 19 | 1496715 | 1020 | Yes |
-| 11 | 7 | 5 | 5 | 1 | 18 | 656347 | 995 | Yes |
-| 12 | 7 | 4 | 3 | 2 | 16 | 1002956 | 641 | Yes |
-| 13 | 7 | 3 | 5 | 1 | 16 | 645339 | 995 | Yes |
-| 14 | 7 | 3 | 3 | 3 | 16 | 1476652 | 995 | Yes |
+| 1 | 6 | 5 | 4 | 4 | 19 | 1997422 | 832 | Yes |
+| 2 | 8 | 3 | 4 | 4 | 19 | 1993558 | 845 | Yes |
+| 3 | 6 | 5 | 5 | 4 | 20 | 2066474 | 845 | Yes |
+| 4 | 6 | 4 | 5 | 4 | 19 | 1550345 | 845 | Yes |
+| 5 | 7 | 3 | 5 | 4 | 19 | 2061790 | 1020 | Yes |
+| 6 | 10 | 3 | 3 | 4 | 20 | 2013900 | 845 | Yes |
+| 7 | 11 | 3 | 5 | 4 | 23 | 2061245 | 845 | Yes |
+| 8 | 7 | 4 | 4 | 4 | 19 | 1945164 | 779 | Yes |
+| 9 | 10 | 5 | 3 | 4 | 22 | 1557391 | 1020 | Yes |
+| 10 | 8 | 5 | 3 | 4 | 20 | 1983625 | 1020 | Yes |
+| 11 | 7 | 5 | 5 | 4 | 21 | 2025179 | 995 | Yes |
+| 12 | 7 | 4 | 3 | 4 | 18 | 1487089 | 641 | Yes |
+| 13 | 7 | 3 | 5 | 4 | 19 | 1629296 | 995 | Yes |
+| 14 | 7 | 3 | 3 | 4 | 17 | 1918392 | 995 | Yes |
 | 15 | 6 | 3 | 4 | 4 | 17 | 1545220 | 995 | Yes |
-| 16 | 6 | 4 | 3 | 2 | 15 | 1092275 | 832 | Yes |
-| 17 | 7 | 3 | 4 | 2 | 16 | 1114010 | 845 | Yes |
-| 18 | 7 | 3 | 5 | 1 | 16 | 644882 | 793 | Yes |
-| 19 | 6 | 4 | 5 | 1 | 16 | 606181 | 388 | Yes |
-| 20 | 7 | 5 | 5 | 1 | 18 | 658982 | 995 | Yes |
-| 21 | 6 | 4 | 4 | 2 | 16 | 1115449 | 994 | Yes |
-| 22 | 6 | 3 | 3 | 2 | 14 | 1080846 | 845 | Yes |
-| 23 | 7 | 5 | 3 | 3 | 18 | 1528069 | 845 | Yes |
-| 24 | 9 | 3 | 3 | 3 | 18 | 1487327 | 909 | Yes |
-| 25 | 6 | 5 | 5 | 1 | 17 | 658096 | 1020 | Yes |
-| 26 | 6 | 5 | 3 | 3 | 17 | 1540919 | 875 | Yes |
-| 27 | 8 | 5 | 3 | 2 | 18 | 1102372 | 695 | Yes |
-| 28 | 8 | 5 | 3 | 2 | 18 | 1094105 | 1020 | Yes |
-| 29 | 7 | 3 | 5 | 1 | 16 | 651021 | 662 | Yes |
-| 30 | 6 | 5 | 5 | 1 | 17 | 654879 | 1020 | Yes |
+| 16 | 6 | 4 | 3 | 4 | 17 | 2063965 | 832 | Yes |
+| 17 | 7 | 3 | 4 | 4 | 18 | 2042559 | 845 | Yes |
+| 18 | 7 | 3 | 5 | 4 | 19 | 1689080 | 793 | Yes |
+| 19 | 6 | 4 | 5 | 4 | 19 | 2067689 | 388 | Yes |
+| 20 | 7 | 5 | 5 | 4 | 21 | 1649456 | 995 | Yes |
+| 21 | 6 | 4 | 4 | 4 | 18 | 2092283 | 994 | Yes |
+| 22 | 6 | 3 | 3 | 4 | 16 | 2009944 | 845 | Yes |
+| 23 | 7 | 5 | 3 | 4 | 19 | 2016078 | 845 | Yes |
+| 24 | 9 | 3 | 3 | 4 | 19 | 1974237 | 909 | Yes |
+| 25 | 6 | 5 | 5 | 4 | 20 | 2122278 | 1020 | Yes |
+| 26 | 6 | 5 | 3 | 4 | 18 | 1616113 | 875 | Yes |
+| 27 | 8 | 5 | 3 | 4 | 20 | 2028308 | 695 | Yes |
+| 28 | 8 | 5 | 3 | 4 | 20 | 2022654 | 1020 | Yes |
+| 29 | 7 | 3 | 5 | 4 | 19 | 2058658 | 662 | Yes |
+| 30 | 6 | 5 | 5 | 4 | 20 | 2023853 | 1020 | Yes |
 
 ## Tier evidence
 
@@ -54,7 +54,7 @@ These fixed seeds demonstrate automated feasibility and recovery. They do not ap
 | Oak St. Lot | 215 | 215 | 150 | 78–92 |
 | Fathom Hall | 120 | 120 | 360 | 71–82 |
 | Loam Shell | 120 | 120 | 700 | 82–84 |
-| Split Acre | 60 | 60 | 6000 | 92–99 |
+| Split Acre | 120 | 120 | 6000 | 92–99 |
 
 ## Verdicts
 

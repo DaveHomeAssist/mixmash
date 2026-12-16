@@ -222,7 +222,10 @@ export const FEST_HEADLINE_RELATIONSHIP = 20;
 
 export const CLUB_GOAL = { sellouts: 1, venueRep: 70, cash: 18000, loyalAct: 15 };
 export const AMP_GOAL = { sellouts: 1, venueRep: 80, cash: 50000, loyalAct: 15 };
-export const FEST_GOAL = { attendance: 5000, cash: 80000, loyalAct: 10 };
+// FOH-BAL-02 C (Dave, 2026-12-15): a quality-led finale. Besides attendance, cash and loyalty the
+// career needs headline shows (passing Split Acre shows at headlineSatisfaction or better) and
+// completes only on one of them.
+export const FEST_GOAL = { attendance: 5000, cash: 80000, loyalAct: 10, headliners: 4, headlineSatisfaction: 70 };
 
 export const CLUB_STARTER = [
   { type: 'fence', x: 0, y: 0, rot: 0 },

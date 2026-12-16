@@ -5,10 +5,10 @@
   "repos": [
     "DaveHomeAssist/mixmash"
   ],
-  "head": "0.9.0 releasing (cache v113, save schema 3): live services in every room (A2, CT-DEC-43 A) and Split Acre entry gates (FOH-FLOW-01); live is 0.8.0 (cache v112, #236)",
+  "head": "0.9.1 releasing (cache v114, save schema 3): quality-led Festival finale (FOH-BAL-02 C); live is 0.9.0 (cache v113, #239, live services in every room and Split Acre gates)",
   "lastActivity": "2026-12-15",
   "status": "green",
-  "statusReason": "Live is 0.8.0 (cache v112, save schema 3, #236 merged 2026-12-15): Festival B2 weekend editions. 0.9.0 (cache v113, no schema change) makes live services the default for new bookings in every room with a bar (CT-DEC-43 A, decided by Dave 2026-12-15; saved shows not converted) and gives the Split Acre Suggested layout 20 entry gates (FOH-FLOW-01, D12 A / CT-DEC-37 reconfirmed 2026-12-15). Outside the Lot a bar crew of 2/3/4 moves as one team and tickets keep the room's sale rules. Not yet: per-station workers (services v2), per-stage Festival queues, live sims (KI-15). CT-DEC-50 defaults remain pending Dave's confirmation. Dave set FOH-BAL-02 = C (Festival finale driven by quality) on 2026-12-15 for the A7 retune.",
+  "statusReason": "Live is 0.9.0 (cache v113, save schema 3, #239 merged 2026-12-15): live services on by default for new bookings in every room with a bar (CT-DEC-43 A; saved shows not converted) and 20 Split Acre entry gates (FOH-FLOW-01). 0.9.1 (cache v114, no schema change) ships FOH-BAL-02 C, decided by Dave 2026-12-15: Split Acre completion adds 4 headline shows (a pass at satisfaction 70+) and ends on one; economy unchanged. Sim Festival phase: competent median 4 (was 2), adaptive beginner 7 (was 2). Not yet: per-station workers (services v2), per-stage Festival queues, live sims (KI-15), rest of A7. CT-DEC-50 defaults remain pending Dave\u2019s confirmation.",
   "activity30d": {
     "headline": "PA, lighting, stage/site cards, performers and narrow-window fixes released; stale delivery records reconciled."
   },
@@ -303,9 +303,10 @@
       },
       "recommended": "A",
       "confidence": "medium",
-      "blocks": "Future tuning only; no game changes in this investigation",
+      "blocks": "Nothing; decided and delivered in 0.9.1",
       "source": "front-of-house/docs/BALANCE_RECOVERY_FINDINGS.md",
-      "humanAnswer": null
+      "humanAnswer": "C: quality-led finale (\u201cfinale driven by quality\u201d). Shipped in 0.9.1: 4 headline shows (pass at satisfaction 70+), completion on one; defaults Dave can change.",
+      "answeredAt": "2026-12-15"
     }
   ],
   "files": [
@@ -2886,5 +2887,37 @@
     ],
     "state": "releasing",
     "next": "B3 camping, vendors and staff zones; A2 follow-up (services v2 workers, per-stage Festival queues, live sims) before A7"
+  },
+  "bal02QualityFinale_20261215": {
+    "decision": "FOH-BAL-02 = C (Dave, 2026-12-15 5:21 PM ET)",
+    "version": "0.9.1",
+    "cache": "v114",
+    "saveSchema": 3,
+    "rule": "FEST_GOAL adds headliners 4 and headlineSatisfaction 70; isHeadline(h) = Split Acre, pass, satisfaction >= 70; tier met also needs the last signed show to be a headline",
+    "defaults": {
+      "headliners": 4,
+      "headlineSatisfaction": 70,
+      "note": "Implementation choices against the FOH-BAL-02 pacing targets; Dave can change them"
+    },
+    "measured": {
+      "seeds": "3001-3060 workbench, 60-show horizon",
+      "competentMedianBefore": 2,
+      "competentMedianAfter": 4,
+      "competentP90After": 5,
+      "adaptiveMedianBefore": 2,
+      "adaptiveMedianAfter": 7,
+      "adaptiveP90After": 14,
+      "careerSimFestivalShows": "median 2 -> 4 on all 30 seeds"
+    },
+    "files": [
+      "front-of-house/data.mjs",
+      "front-of-house/engine.mjs",
+      "front-of-house/game.js",
+      "front-of-house/test-tier-career.mjs",
+      "front-of-house/docs/BALANCE_RECOVERY_FINDINGS.md",
+      "front-of-house/docs/DECISIONS.md"
+    ],
+    "state": "releasing",
+    "next": "B3 camping, vendors and staff zones; A2 follow-up (services v2 workers, per-stage Festival queues, live sims); rest of A7"
   }
 }
