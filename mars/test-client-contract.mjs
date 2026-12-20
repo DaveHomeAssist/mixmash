@@ -150,3 +150,14 @@ test('the client renders the state-dependent postgame nodes, not the static arra
   assert.deepEqual(staticUses.map((m) => m[0]), [],
     'every node lookup should go through visibleNodes()');
 });
+
+test('a returning player sees their saved Sol on the boot card before the authority answers', () => {
+  // Live check Dec 20: a Sol 4 save showed "Mission Sol 1 / Start Expedition" until the
+  // authority call came back, because the boot card was only drawn after it.
+  const bootStart = source.indexOf('async function boot');
+  assert.ok(bootStart > 0, 'boot should still be locatable');
+  const sessionCall = source.indexOf("apiPost('sessions'", bootStart);
+  const firstBootCard = source.indexOf('renderBootMission()', bootStart);
+  assert.ok(sessionCall > bootStart, 'boot still posts the session');
+  assert.ok(firstBootCard > bootStart && firstBootCard < sessionCall, 'boot card renders from the local save before the authority call');
+});

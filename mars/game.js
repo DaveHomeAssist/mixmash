@@ -287,6 +287,7 @@ async function boot() {
     if (local.migratedFrom === 'v3') await writeLocalEnvelope(local.signature || '');
   }
   render();
+  renderBootMission();
   try {
     const payload = await apiPost('sessions', { sessionId, state });
     if (!authorityServesColony(payload)) {
