@@ -31,6 +31,8 @@ Open <http://localhost:8787/mars/>. Use `MARSSCAPE_PORT=8788 npm run start:mars`
 npm test
 ```
 
+CI also runs a report-only `mars-3d-report` job when `mars/` changes. It records Jezero frame time and draw calls against `view3d/budget-report.json`, label crowding on the classic `?view=2d` board, and 3D tap targets closer than 24 px. The numbers land in the job summary and the screenshots in the run's artifact. It never blocks a merge. Run it locally with `node mars/tools/jezero-ci-report.mjs <outDir>`.
+
 ## Art
 
 DEC-80 (2026-12-06) supersedes the DEC-79 sign-off gate. Art is AI-generated or procedural, and Dave approves it from in-game screenshots. The next target is 3D models (three.js, GLB). There is no 2D production pipeline and no golden-scene approval page.
