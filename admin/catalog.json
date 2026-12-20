@@ -186,9 +186,9 @@
       "id": "front-of-house",
       "name": "Front of House",
       "kind": "Concert promotion management",
-      "lifecycle": "Unlisted",
+      "lifecycle": "Early playable",
       "route": "/front-of-house/",
-      "summary": "A concert-promotion management game at the Lot tier: a pure rules engine, a balance simulator whose baseline CI checks for drift, and a full design-document set. The route is noindex with no hub card until Dave signs off the first playable.",
+      "summary": "A concert-promotion management game at the Lot tier: a pure rules engine, a balance simulator whose baseline CI checks for drift, and a full design-document set. Listed on the hub as Early playable (HOME-02 A); the route stays noindex and out of sitemap.xml until CT-DEC-37 launch prerequisites pass.",
       "pinned": [
         "front-of-house/README.md",
         "front-of-house/docs/GDD.md",
@@ -203,7 +203,7 @@
       "references": [
         {
           "private": false,
-          "note": "noindex; no hub card yet.",
+          "note": "Early playable hub card (HOME-02 A); route stays noindex until CT-DEC-37 sign-off.",
           "label": "Play Lot Night",
           "url": "/front-of-house/",
           "kind": "live route"
@@ -2070,7 +2070,7 @@
       "category": "planning",
       "kind": "MD",
       "title": "Front of House Roadmap",
-      "description": "Delivery reconciliation — 2026-12-15 (0.9.0): 0.9.0 / cache v113 / save schema 3 makes live services the default for new bookings in every room with a bar (A2 first slice, CT-DEC-43 A decided by Dave on Dec 15; saved…",
+      "description": "Delivery reconciliation — 2026-12-15 (0.9.1): 0.9.1 / cache v114 / save schema 3 ships FOH-BAL-02 C (decided by Dave on Dec 15): a quality-led Festival finale.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/ROADMAP.md",
       "open": null
     },
