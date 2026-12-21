@@ -6,11 +6,11 @@
     "DaveHomeAssist/mixmash"
   ],
   "head": "0.1.2 QA audit fixes implemented and tested; merge, deploy and human acceptance pending",
-  "lastActivity": "2026-10-07",
+  "lastActivity": "2026-10-08",
   "status": "amber",
   "statusReason": "Front of House 0.1.2/cache v75 fixes the 2026-10-07 QA audit of production ad03910 (0.1.1): three P1 (Loam Shell seat price above its ceiling after Back and rebook, with a reload removing the paid seat contract; Start over beginning inside a locked room; a Lot food plan blocking Fathom Hall doors) and eight P2/P3 save and state defects. No P0 was found. Runner checks: npm test with test-qa-integrity.mjs (fails on 0.1.1, passes on 0.1.2), version/vendor/asset/performance tests, vercel-build, Lot/tier/career simulations with byte-identical baselines and regenerated CATALOG/STRINGS. PR, CI, merge, Pages and live verification are recorded separately when they exist. Human art/camera/career, physical devices, real Safari, calibration and original-image rights remain open. Front of House0.1.1/cachev74 is delivered through PR138 at 3fbe3bb. Final-head general CI and paired regression attempt2, Pages, seven-file hosted parity, live Dominic classic/3D desktop/phone behavior, exact-merge post-merge CI and annotated tag front-of-house-v0.1.1 pass. Engine, balance, accounting and save schema2 remain unchanged. No executable automated phase remains in FOH-U04. Human art/camera/career, supported physical devices, measured venue calibration and original-image rights remain open.",
   "activity30d": {
-    "headline": "Front of House 0.1.2 candidate fixes the QA audit's three P1 and eight P2/P3 integrity defects (reload, Back/rebook, Start over, storage, tabs) with no balance, rule or schema change; 0.1.1 remains the live release until merge. FOH-U05 still scopes a presentation-only advisory desk."
+    "headline": "2026-10-08 Studio detail page has a scoped, uncommitted 3D gameplay cover and responsive/action layout fix; local catalog/build and desktop/tablet/mobile browser checks pass. Release and live proof remain open. Front of House 0.1.2 candidate fixes the QA audit's three P1 and eight P2/P3 integrity defects (reload, Back/rebook, Start over, storage, tabs) with no balance, rule or schema change; 0.1.1 remains the live release until merge. FOH-U05 still scopes a presentation-only advisory desk."
   },
   "shipped": [
     "PR #49: centralized key table, conflict tests and session-only 50-step Build undo/redo; merged CI passed.",
