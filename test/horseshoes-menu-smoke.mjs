@@ -23,6 +23,9 @@ try{for(const [width,height,touch] of [[1440,900,false],[375,812,true],[667,375,
   assert.ok(layout.fit);assert.equal(new Set(layout.colors).size,4);
   await page.screenshot({path:`${output}/${width}-${theme}-court.png`});
  }
+ // advanceTime alone drives play from here (the menu pause is gated in tick). A live render loop makes every frame a ~100 ms
+ // SwiftShader task that touch-tap acks queue behind; one CI tap on #replay-last went unacked for 30 s.
+ await page.evaluate(()=>__horseshoes.stop());
  await press('#throw-button');await press('#settings-tab');const paused=await state();await page.evaluate(()=>advanceTime(5000));
  assert.deepEqual((await state()).shoe,paused.shoe);assert.deepEqual((await state()).match,paused.match);
  await page.keyboard.press('Escape');await page.evaluate(()=>advanceTime(13000));assert.equal((await state()).match.delivered,1);
