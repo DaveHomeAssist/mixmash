@@ -321,3 +321,55 @@ jobs:
           path: ${{ runner.temp }}/foh-pair/**/*.json
           if-no-files-found: warn
           retention-days: 30
+
+  mars-3d-report:
+    # Report only: Jezero frame time and draw counts against mars/view3d/budget-report.json,
+    # classic map label crowding, and 3D tap targets closer than 24 px. It never blocks
+    # a merge; read the numbers in the job summary and the PNGs in the artifact.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select Mars changes
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = workflow_dispatch ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq '^(mars/|test/static-server\.mjs$|package-lock\.json$|\.github/workflows/ci\.yml$)'; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run == 'true'
+        with:
+          node-version: 22
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci
+      - name: Install Chromium
+        if: steps.scope.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Measure Jezero and the classic map
+        if: steps.scope.outputs.run == 'true'
+        run: |
+          node mars/tools/jezero-ci-report.mjs "$RUNNER_TEMP/mars-3d-report"
+          cat "$RUNNER_TEMP/mars-3d-report/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the screenshots
+        if: always() && steps.scope.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: mars-3d-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/mars-3d-report/
+          if-no-files-found: warn
+          retention-days: 30

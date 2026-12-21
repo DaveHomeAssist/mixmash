@@ -1335,6 +1335,16 @@
       "open": null
     },
     {
+      "path": "mars/test-jezero-report.mjs",
+      "project": "mars",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-jezero-report.mjs",
+      "description": "Tests for the report-only Mars CI job: label overlap, close tap targets, frame percentiles and the job summary.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/test-jezero-report.mjs",
+      "open": null
+    },
+    {
       "path": "mars/test-legacy-import.mjs",
       "project": "mars",
       "category": "tests",
@@ -1532,6 +1542,26 @@
       "title": "capture-jezero.mjs",
       "description": "Headless Jezero frames for the style review and the draw-call budget. Desktop 1280x800 and phone 390x844 at deviceScaleFactor 2, SwiftShader. Low tier is the phone capture. Art bytes stay 0: the scene is procedural.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/tools/capture-jezero.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/tools/jezero-ci-report.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "jezero-ci-report.mjs",
+      "description": "Report-only Mars check for CI: Jezero 3D frame time and draw counts against the Dec 6 budget report, classic map label crowding, and 3D tap targets that sit too close together.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/tools/jezero-ci-report.mjs",
+      "open": null
+    },
+    {
+      "path": "mars/tools/jezero-report-lib.mjs",
+      "project": "mars",
+      "category": "source",
+      "kind": "MJS",
+      "title": "jezero-report-lib.mjs",
+      "description": "Pure helpers for the report-only Mars CI job (mars/tools/jezero-ci-report.mjs). Kept free of Playwright so node --test can cover them without a browser.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/tools/jezero-report-lib.mjs",
       "open": null
     },
     {

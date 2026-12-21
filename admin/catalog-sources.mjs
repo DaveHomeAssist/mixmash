@@ -421,6 +421,7 @@ export const FILE_NOTES = {
   'mars/test-api.mjs': { description: 'Authority API tests: sessions, commands, the trust model and request limits.' },
   'mars/test-commissioned-art.mjs': { description: 'Commissioned-art runtime tests: hash verification, decoding, fallback and failure suppression.' },
   'mars/test-engine.mjs': { description: 'Engine rule tests: gathering, building, smelting, crafting, research, storms and gear stats.' },
+  'mars/test-jezero-report.mjs': { description: 'Tests for the report-only Mars CI job: label overlap, close tap targets, frame percentiles and the job summary.' },
   'mars/test-legacy-import.mjs': { description: 'Tests for importing legacy marsscape_v1 saves.' },
   'mars/test-render-contract.mjs': { description: 'Render contract geometry, footprint and asset-id tests.' },
   'mars/test-sim.mjs': { description: 'Balance baseline comparison tests.' },
