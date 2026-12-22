@@ -26,10 +26,10 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `notes:` Finding (2026-12-22, local and live https://mixmash.games/play/, desktop and touch emulation): hiding the tab stops the game loop, but coming back restarts it with the match still `playing`, so play resumes on its own and no resume is asked for. Fix in PR #246 (`fix/q-002-mixmash-hidden-pause`, commit `8d9f6a9`): hiding the tab moves a `playing` or `training` match to `paused`, so returning leaves the pause screen up, which offers P / Start and, on touch, "Tap to resume" (a stage tap resumes). Regression test `test/play-hidden-pause-smoke.mjs` runs in `npm run smoke:play`; it fails on the old code and passes with the fix. Local: `npm test` 608/608, `smoke:play` pass. Shipped 2026-12-22 1:51 AM ET: squash-merged as `4df15ca` (PR #246). CI on PR #246 green (`test` 42m58s, `horseshoes` 16m58s, `foh-regression`, `mars-3d-report`). GitHub Pages deployment for `4df15ca` succeeded; live https://mixmash.games/play/ returns HTTP 200 and serves the merged `play/index.html` byte-for-byte (includes the `visibilitychange` handler that pauses a live match and the touch "Tap to resume" pause screen). Live readback `SMOKE_BASE_URL=https://mixmash.games/ node test/play-hidden-pause-smoke.mjs`: ok.
 
 - [ ] **Q-003** — Shared nav contrast and HUD overlap on `/empires/` and `/play/`
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `grokbot:mixmash`
+  - `claimed_at:` `2026-12-22T01:53:36-05:00`
+  - `lease_until:` `2026-12-22T03:53:36-05:00`
   - `branch_or_pr:` `none`
   - `done_when:` The shared hub navigation on `/empires/` and `/play/` is checked on phone and iPad landscape sizes for readable contrast and for overlap with each game's HUD. Findings are recorded with screenshots; any overlap or contrast bug found is fixed, tested and verified live.
   - `notes:` Verification first.
