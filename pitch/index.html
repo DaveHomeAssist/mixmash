@@ -577,6 +577,13 @@ html, body {
     keys.clear();
     if (game.state === STATE.PLAY || game.state === STATE.HALFTIME) pauseGame();
   });
+  // Hiding the tab (switching apps or tabs) pauses the same way losing focus does.
+  // Coming back leaves the pause screen up, so play never restarts unasked.
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    keys.clear();
+    if (game.state === STATE.PLAY || game.state === STATE.HALFTIME) pauseGame();
+  });
 
   // ---------------------------------------------------------------------------
   // PR-102: audio. A tiny WebAudio SFX layer so the master volume control on the
@@ -909,10 +916,13 @@ html, body {
     game.prevState = game.state;
     game.state = STATE.PAUSE;
     document.getElementById("pause").hidden = false;
+    stopMusic();   // the terrace bed should not keep playing behind the pause screen
   }
   function resumeGame() {
     if (game.state !== STATE.PAUSE) return;
     game.state = game.prevState;
+    // Pick the bed back up for whichever state the pause interrupted.
+    startMusic(game.state === STATE.HALFTIME ? "halftime" : "match");
     document.getElementById("pause").hidden = true;
     lastTime = performance.now();  // avoid a huge dt jump
   }
