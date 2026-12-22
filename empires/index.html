@@ -877,6 +877,13 @@
       /* Selection names wrap instead of clipping. */
       #hud-sel-title { min-width: 0; overflow-wrap: anywhere; }
       .action-name { overflow-wrap: break-word; }
+
+      /* Q-003: while the shared nav bar is open during a match, drop the resource row
+         below it so the bar never covers food, wood, gold, stone, population or age.
+         The idle 44 px handle keeps its reserved spot at the left of the row. */
+      body.empires-nav-open .hud-top {
+        padding-top: calc(max(8px, env(safe-area-inset-top)) + var(--empires-nav-strip, 54px));
+      }
     </style>
     <script src="/src/kit/pwa.js" defer></script>
   </head>
@@ -1104,6 +1111,35 @@
 
     <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="-1"></canvas>
     <script src="../src/kit/nav.js"></script>
+    <script>
+      // Q-003: keep the open shared nav bar off the EMPIRES resource row (see .empires-nav-open).
+      (function () {
+        var bar = null;
+        function sync() {
+          bar = bar || document.querySelector('.mixnav');
+          var hud = document.getElementById('hud');
+          var inMatch = !!(hud && !hud.hidden);
+          var open = !!(bar && bar.getAttribute('data-state') === 'expanded' && bar.getAttribute('data-collapsible') !== 'false');
+          if (bar && open) {
+            var strip = Math.max(0, Math.ceil(bar.getBoundingClientRect().bottom + 6 - 8));
+            document.documentElement.style.setProperty('--empires-nav-strip', strip + 'px');
+          }
+          document.body.classList.toggle('empires-nav-open', inMatch && open);
+          var top = document.querySelector('.hud-top');
+          if (top && top.offsetHeight && inMatch) document.documentElement.style.setProperty('--hud-top', top.offsetHeight + 'px');
+        }
+        function init() {
+          bar = document.querySelector('.mixnav');
+          if (bar) new MutationObserver(sync).observe(bar, { attributes: true, attributeFilter: ['data-state', 'data-collapsible'] });
+          var hud = document.getElementById('hud');
+          if (hud) new MutationObserver(sync).observe(hud, { attributes: true, attributeFilter: ['hidden'] });
+          window.addEventListener('resize', sync);
+          sync();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+        else init();
+      })();
+    </script>
     <script src="./assets/shell.js"></script>
     <script src="./assets/ui.js"></script>
     <script src="./assets/aoe2-clone.js?v=57335c7"></script>

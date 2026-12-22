@@ -9669,5 +9669,56 @@ applySharePresetFromUrl();
 resizeCanvas();
 loopHandle = requestAnimationFrame(gameLoop);
 </script>
+<script>
+// Q-003: on wide, short screens the open shared nav bar reaches the top-centre Time Match
+// clock and the top-left Platform Rush card. While a match shows one of those, move the
+// bar down below it (same idea as Hockey Havoc, which parks its bar below the HUD header).
+(function () {
+  var BASE_W = 960, BASE_H = 640;
+  var last = null;
+  function hudBottomInBase(matchType) {
+    if (matchType === 'time') return 40;   // clock baseline 35, bold 24 px
+    if (matchType === 'rush') return 98;   // card at y 12, height 86
+    return 0;
+  }
+  function place() {
+    var nav = window.__mixmashNav;
+    var cv = document.getElementById('game');
+    if (!nav || !cv || typeof window.render_game_to_text !== 'function') return;
+    var st;
+    try { st = JSON.parse(window.render_game_to_text()); } catch (e) { return; }
+    var offset = 0;
+    var active = st.mode === 'playing' || st.mode === 'paused' || st.mode === 'countdown';
+    var hudBase = active ? hudBottomInBase(st.matchType) : 0;
+    if (hudBase) {
+      var cr = cv.getBoundingClientRect();
+      if (cr.width > 0 && cv.width > 0) {
+        var scale = Math.min(cv.width / BASE_W, cv.height / BASE_H);
+        var oy = (cv.height - BASE_H * scale) / 2;
+        var sy = cr.height / cv.height;
+        var hudBottom = cr.top + (oy + hudBase * scale) * sy;
+        var bar = document.querySelector('.mixnav');
+        var navTop = 12, navBottom = 56;
+        var applied = parseFloat(bar && bar.style.getPropertyValue('--mixnav-offset-top')) || 0;
+        if (bar) { var br = bar.getBoundingClientRect(); navTop = br.top - applied; navBottom = br.bottom - applied; }
+        if (hudBottom > navTop && cr.top < navBottom && cr.right > 12) {
+          offset = Math.ceil(hudBottom + 6 - navTop);
+        }
+      }
+    }
+    if (offset !== last) {
+      last = offset;
+      nav.setSlot('top-left', offset ? { top: offset } : undefined);
+    }
+  }
+  function init() {
+    place();
+    window.addEventListener('resize', place);
+    setInterval(place, 250);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+})();
+</script>
 </body>
 </html>
