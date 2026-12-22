@@ -1151,3 +1151,21 @@ quality. Acceptance: exact action replay, reload and ledger invariants; original
 six policies remain behaviorally identical; all economic/runtime sources stay
 byte-identical. Recommend targets as proposals only. No UI, save, balance,
 completion, equipment, service, research or dependency changes.
+
+
+## Festival B3 — camping, vendors and staff zones (provisional, 2026-12-21)
+
+Provisional scope and defaults for Festival Track B3 under [CT-DEC-51](DECISIONS.md#ct-dec-51-festival-b3-scope-camping-vendors-and-staff-zones-provisional) (Dave can override).
+
+- **Player problem:** Split Acre weekends (B2) carry cleanliness, stock, and fatigue across 2–3 days, but the player's only site levers are bars, restrooms, delay towers, and touring riders. Adding camping, food/craft vendors, and staff compounds turns the `40×24` Split Acre field into a spatial operations layout with real multi-day trade-offs.
+- **Smallest slice:** Add a pure `front-of-house/festival-zones.mjs` module and three Split Acre-only placeable objects (`camp-zone`, `vendor-row`, `staff-zone`) on the existing `OBJECT_TYPES` grid, gated by optional `booking.festival.zonesPolicy: 1`. Keep save schema 3, existing 50-step Build undo/redo, and all non-Festival rooms and sims unchanged.
+- **Provisional constants (`FEST_ZONES` in `data.mjs`):**
+  - `camp-zone`: `6×4`, `2000W`, max `2`, `blocksSight: false`, setup `$2,500`/day, capacity `600`/zone, weekend revenue `$8`/covered attendee/played day, fatigue wear reduction up to `30%` (`campShare`), cleanliness wear addition `+10 × campShare`.
+  - `vendor-row`: `4×2`, `3000W`, max `4`, `blocksSight: true` (height `1.8`), setup `$1,500`/day, serves `800`/row. `vendorPlan` in Promote: `flat` (`$3,200`/row, `$0`/head, `+0` sat), `split` default (`$1,200`/row, `$3.50`/served, `+1` sat per `25%` coverage, cap `+3`), `curated` (`$0`/row, `$2.50`/served, `+2` sat per `25%` coverage, cap `+5`; halved if no `restroom-block` within `10` tiles).
+  - `staff-zone`: `4×3`, `2000W`, max `2`, `blocksSight: true` (height `1.6`), setup `$1,800`/day, radius `12` Euclidean tiles over `bar-tent`, `bar`, `restroom-block`, `restroom`, `vendor-row`. Cuts weekend overnight crew cost by `round(20% × staffCoverage)`, cuts weekend cleanliness/stock wear by `round(15% × staffCoverage)`, adds `round(2 × staffCoverage)` satisfaction, and adds `+1` live-services crew per zone covering a bar/bar-tent (cap `+2`).
+- **Save schema 3 & undo/redo contract:** No schema bump. `camp-zone`, `vendor-row`, and `staff-zone` serialize in `venue.layout`; `booking.festival` adds optional `zonesPolicy: 1` and `vendorPlan`. Older schema 3 saves (0.8.0–0.9.1) load and settle identically. Invalid markers strip cleanly with a `zonesNotice`. All zone place/move/rotate/delete commands flow through the existing 50-step session Build undo/redo stack with deterministic coverage recomputation.
+- **UI & `390×844` phone contract:** Place the three objects in the existing Split Acre Build palette without horizontal overflow at `390×844` (tap targets ≥ 44px). Show a compact single-row Vendor deal selector (`Flat` / `Split` / `Curated`) and 1-line coverage readout (`Camp / Vendors / Staff %`) in Promote only when Split Acre is active (selector shown when ≥ 1 `vendor-row` is placed). Show `Camping`, `Vendors`, and `Site zones` settlement lines only when non-zero.
+- **Acceptance criteria for implementation (`Q-003`):**
+  1. Unit tests (`front-of-house/test-festival-zones.mjs`): coverage math, vendor plan accounting (`flat`/`split`/`curated`, integer rounding, no double-charge, reload replay), weekend wear & overnight discount math, 0.9.1 schema 3 backward compatibility, invalid marker recovery, and Build undo/redo invariants.
+  2. Browser smoke test (`test/front-of-house-zones-smoke.mjs`): desktop and `390×844` phone checks (no overflow, readable coverage, Build undo/redo, Promote vendor selector, Settlement receipt).
+  3. `npm run docs:front-of-house`, `npm test`, `npm run admin:index` (for new files), and CI (`test` + `foh-regression`) green before merge.
