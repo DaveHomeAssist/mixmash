@@ -24,14 +24,14 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
   - `done_when:` Live `mixmash.games/front-of-house/` serves `0.9.1` with cache `v114` and save schema 3.
   - `notes:` Verified 2026-12-21: merge `12f92eb` (#240, 2026-12-16) is live at `0.9.1`, cache `v114`, save schema 3 (quality-led Festival finale, FOH-BAL-02 C).
 
-- [ ] **Q-002** — `[proposed]` Write Festival B3 (camping, vendors, staff zones) scope & provisional defaults brief matching the B1/B2 decision pattern
-  - `status:` `claimed`
+- [x] **Q-002** — `[proposed]` Write Festival B3 (camping, vendors, staff zones) scope & provisional defaults brief matching the B1/B2 decision pattern
+  - `status:` `done`
   - `claimed_by:` `grokbot:foh`
   - `claimed_at:` `2026-12-21T23:50:20-05:00`
   - `lease_until:` `2026-12-22T01:50:20-05:00`
-  - `branch_or_pr:` `foh/b3-scope-brief`
+  - `branch_or_pr:` `https://github.com/DaveHomeAssist/mixmash/pull/245`
   - `done_when:` Provisional `CT-DEC-51` decision entry in `front-of-house/docs/DECISIONS.md` and matching scoped brief in `front-of-house/docs/FEATURE_BRIEFS.md` (plus cross-links in `front-of-house/ROADMAP.md` and `front-of-house/docs/NEXT_STEPS.json`) define exact Split Acre objects/zones, accounting, save schema 3 compatibility, undo/redo, phone-layout constraints, and test acceptance criteria so `Q-003` can start without ambiguity; all local FOH checks and CI green, merged to `gh-pages`.
-  - `notes:` Unblocks `Q-003`. Matches `CT-DEC-49` (B1) and `CT-DEC-50` (B2) provisional decision pattern.
+  - `notes:` Done 2026-12-22 12:52 AM ET: squash-merged `6feb592` (#245). Provisional `CT-DEC-51` in `DECISIONS.md`, scoped B3 brief in `FEATURE_BRIEFS.md`, roadmap and NEXT_STEPS cross-links. CI run 50975861607: `test` passed (59m29s), `foh-regression` passed (6s, docs-only so measurement skipped), `mars-3d-report` passed. Local before push: 371/371 FOH + admin-catalog tests, `docs:front-of-house` zero drift. Unblocks `Q-003`. Dave can override the provisional B3 defaults.
 
 - [ ] **Q-003** — Implement Festival B3 (camping, vendors, staff zones on save schema 3)
   - `status:` `open`
