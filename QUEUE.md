@@ -8,11 +8,11 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
 ## Phase 1 — Verify unknown-state backlog items before coding
 
 - [ ] **Q-001** — Pitch Riot: stop the music while paused
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
-  - `branch_or_pr:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `grokbot:mixmash`
+  - `claimed_at:` `2026-12-21T23:48:11-05:00`
+  - `lease_until:` `2026-12-22T01:48:11-05:00`
+  - `branch_or_pr:` `fix/q-001-pitch-riot-pause-music`
   - `done_when:` In `/pitch/`, pausing (P, Escape, pause pill, gamepad Start, window blur) stops the music bed; hiding the tab (`visibilitychange` to hidden) pauses the match or halftime show and stops the music; resuming restarts the cue for the state being resumed (match or halftime) exactly once. A focused regression test covers pause/hide stopping music and resume restoring it once, and CI is green.
   - `notes:` Source check on 2026-12-21 (`gh-pages` 6ab9275): `pauseGame()` does not call `stopMusic()`, and there is a `blur` handler but no `visibilitychange` handler.
 
