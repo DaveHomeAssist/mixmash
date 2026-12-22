@@ -1,0 +1,253 @@
+{
+  "schemaVersion": "1.0",
+  "id": "front-of-house",
+  "name": "Front of House",
+  "tagline": "A concert-promotion tycoon: build the venue, book the act, settle the night.",
+  "shortDescription": "Front of House is a browser management game in the tradition of RollerCoaster Tycoon and Zoo Tycoon, set in concert promotion and live production. The player builds a venue, books an artist, sells the show, gets through show night and settles the money. A career starts with a rented parking lot and a PA and runs through Fathom Hall, Loam Shell and Split Acre toward running a festival.",
+  "targetAudience": "Players of tycoon and management games who enjoy concert promotion and live production.",
+  "status": "alpha",
+  "version": "0.9.1",
+  "techStack": [
+    "JavaScript (ES modules)",
+    "HTML/CSS",
+    "three.js (3D view)",
+    "GSAP 3.15.0"
+  ],
+  "platforms": [
+    "Web browser (desktop and phone layouts)"
+  ],
+  "testedEnvironments": [
+    "Native Edge on AMD: model 15 full-HUD windows at about 60 Hz (docs/KNOWN_ISSUES.md KI-14)",
+    "Phone widths 360, 375 and 390 CSS px (FOH-F01 phone containment)",
+    "Local Node test suite and hosted foh-regression CI"
+  ],
+  "pricing": {
+    "model": "TBD",
+    "price": "TBD",
+    "details": "TBD"
+  },
+  "license": "All rights reserved (repository LICENSE: Copyright (c) 2026 Dave Robertson)",
+  "links": {
+    "repo": "https://github.com/DaveHomeAssist/mixmash/tree/gh-pages/front-of-house",
+    "docs": "front-of-house/docs/MANUAL.md in the repository",
+    "download": "TBD",
+    "homepage": "https://mixmash.games/front-of-house/",
+    "issues": "TBD"
+  },
+  "features": [
+    {
+      "benefit": "Career across four rooms",
+      "detail": "Start at Oak St. Lot and progress through Fathom Hall, Loam Shell and Split Acre. Sandbox and a wet-lot scenario are also available."
+    },
+    {
+      "benefit": "Book, build, promote, run, settle",
+      "detail": "Choose a guarantee or door deal, lay out the stage, PA, lights, bars, restrooms, gates and exits, set ticket price and ads, run show night with incidents, then sign the settlement."
+    },
+    {
+      "benefit": "3D and 2D views",
+      "detail": "The 3D view is the fresh-session default; 2D stays available, and classic view keeps the show playable if 3D fails."
+    },
+    {
+      "benefit": "Live services",
+      "detail": "On by default for new bookings in every room with a bar or bar tent. Bigger rooms bring bigger bar crews; live queues drive bar income and crowd scores."
+    },
+    {
+      "benefit": "Festival days and weekends",
+      "detail": "Split Acre runs a 12:00 to 23:00 festival day with a drafted lineup, or a 2 or 3 day weekend with an overnight crew choice and carry-over of cleanliness, stock, fatigue and reputation."
+    },
+    {
+      "benefit": "Quality-led Festival finale",
+      "detail": "Finishing the career at Split Acre needs 4 headline shows with satisfaction 70 or better, alongside attendance 5,000, $80,000 banked and a grounds act at +10."
+    },
+    {
+      "benefit": "Advisory desk and suggestions",
+      "detail": "The Advisory desk shows one current priority with its evidence. Suggestions point at your own past choices without acting for you, and can be turned off."
+    },
+    {
+      "benefit": "Saves you can carry",
+      "detail": "The game saves automatically in the browser. Export a save code or download a save file and load it in another browser; previously visited content can reopen offline from the browser cache."
+    },
+    {
+      "benefit": "Keyboard, mouse, touch and controller",
+      "detail": "Board shortcuts, mouse and touch controls, and standard gamepad support in every phase. Phone and short-window layouts split content into tabs or pages."
+    }
+  ],
+  "media": [
+    {
+      "type": "screenshot",
+      "src": "TBD",
+      "caption": "TBD",
+      "alt": "TBD"
+    }
+  ],
+  "systemRequirements": {
+    "minimum": {
+      "os": "TBD",
+      "cpu": "TBD",
+      "ram": "TBD",
+      "storage": "TBD",
+      "dependencies": "A modern web browser; 3D needs WebGL."
+    },
+    "recommended": {
+      "os": "TBD",
+      "cpu": "TBD",
+      "ram": "TBD",
+      "storage": "TBD",
+      "dependencies": "TBD"
+    }
+  },
+  "quickStart": [
+    {
+      "title": "Open the game",
+      "detail": "Go to https://mixmash.games/front-of-house/. The first visit builds an empty lot into a show before revealing New game; Skip intro or Escape goes to the title menu."
+    },
+    {
+      "title": "Book",
+      "detail": "Read the act's draw, usual ticket price and ask, then choose an available deal."
+    },
+    {
+      "title": "Build",
+      "detail": "Choose Suggested layout for a working starting point, adjust the room, then choose Lock the layout."
+    },
+    {
+      "title": "Promote",
+      "detail": "Set the ticket price and advertising, compare the forecast with capacity and the amount due, then open the doors when the bill is affordable."
+    },
+    {
+      "title": "Show and settle",
+      "detail": "Run the night from 19:00 doors to 23:00 curfew, answer incidents, then sign the settlement and book the next show."
+    }
+  ],
+  "roadmap": {
+    "now": [
+      {
+        "title": "Festival B3: camping, vendors and staff zones on save schema 3 (Q-003)",
+        "status": "planned",
+        "note": "Scope and provisional defaults are in CT-DEC-51 and FEATURE_BRIEFS.md (Q-002 done)."
+      }
+    ],
+    "next": [
+      {
+        "title": "A2 follow-up (KI-15): per-station workers, Festival stage queues, live policies in sims (Q-004)",
+        "status": "planned"
+      },
+      {
+        "title": "Re-measure Festival phase length for remaining A7 (Q-005)",
+        "status": "planned"
+      }
+    ],
+    "later": [
+      {
+        "title": "Track A3/A4: crowd energy and mood, live decision deck",
+        "status": "blocked",
+        "note": "Waits on Dave deciding CT-DEC-44 and CT-DEC-45 (Q-007)."
+      },
+      {
+        "title": "Festival B4 site scale and spin-off decision, B5 festival brand career",
+        "status": "planned",
+        "note": "From front-of-house/ROADMAP.md festival track."
+      },
+      {
+        "title": "Public launch promotion",
+        "status": "blocked",
+        "note": "CT-DEC-10 and CT-DEC-11 are still Proposed (Q-008); noindex and sitemap exclusion remain."
+      }
+    ]
+  },
+  "knownIssues": [
+    {
+      "summary": "Incident stakes need playtesting: a strong layout can still pass with a weak incident response (KI-01).",
+      "workaround": "TBD",
+      "severity": "medium"
+    },
+    {
+      "summary": "The door deal is the answer on the Lot: at the fair $20 price it nets more than the guarantee at every draw (KI-02).",
+      "workaround": "TBD",
+      "severity": "medium"
+    },
+    {
+      "summary": "Building is solved in one click: the suggested layout scores 98 to 100 at every draw (KI-03).",
+      "workaround": "TBD",
+      "severity": "medium"
+    },
+    {
+      "summary": "Live services outside the Lot is a first slice: one crew moves as a team, Split Acre has one queue set for both stages, and sims still measure the aggregate show (KI-15).",
+      "workaround": "TBD",
+      "severity": "low"
+    },
+    {
+      "summary": "Supported phone, low-power, physical-display, current-Mac and broader sustained performance qualification remain open (KI-14).",
+      "workaround": "TBD",
+      "severity": "medium"
+    },
+    {
+      "summary": "Full launch gates remain open: human career, art and device acceptance, CT-DEC-10 and CT-DEC-11 still Proposed (KI-12).",
+      "workaround": "TBD",
+      "severity": "low"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "0.9.1",
+      "date": "2026-12-15",
+      "added": [
+        "Quality-led Festival finale (FOH-BAL-02 C): finishing at Split Acre needs 4 headline shows at satisfaction 70 or better",
+        "The career card counts headline shows"
+      ],
+      "changed": [
+        "In sims a competent career spends a median 4 shows at the Festival (was 2); money, costs and the cash goal are unchanged"
+      ],
+      "fixed": [
+        "TBD"
+      ]
+    },
+    {
+      "version": "0.9.0",
+      "date": "2026-12-15",
+      "added": [
+        "Live services on by default for new bookings in every room with a bar or bar tent",
+        "Split Acre Suggested layout has 20 entry gates instead of 1 (FOH-FLOW-01)"
+      ],
+      "changed": [
+        "Bigger rooms bring bigger bar crews: Club 2, Loam Shell 3, Split Acre 4"
+      ],
+      "fixed": [
+        "TBD"
+      ]
+    },
+    {
+      "version": "0.8.0",
+      "date": "2026-12-08",
+      "added": [
+        "Festival weekends: book Split Acre for 1, 2 or 3 days with the same lineup",
+        "Overnight crew choice (Skeleton, Standard, Full) and carry-over between days",
+        "Weekend window with per-day rows, weekend receipt and cancellation",
+        "Save schema 3 for weekend editions; schema 1 and 2 saves migrate on load"
+      ],
+      "changed": [
+        "TBD"
+      ],
+      "fixed": [
+        "TBD"
+      ]
+    }
+  ],
+  "support": {
+    "contact": "TBD",
+    "docsUrl": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/MANUAL.md",
+    "issuesUrl": "TBD"
+  },
+  "contributing": {
+    "summary": "TBD",
+    "url": "TBD"
+  },
+  "tags": [
+    "game",
+    "tycoon",
+    "management",
+    "browser",
+    "concerts",
+    "festival"
+  ],
+  "updatedAt": "2026-12-22"
+}

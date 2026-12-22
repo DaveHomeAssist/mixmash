@@ -3905,6 +3905,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/catalog.project.json",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Front of House software catalog entry",
+      "description": "Verified Front of House project entry (schema 1.0) for Dave's master software catalog: summary, features, requirements, roadmap, known issues and support.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/catalog.project.json",
+      "open": null
+    },
+    {
       "path": "front-of-house/concessions.mjs",
       "project": "front-of-house",
       "category": "source",
