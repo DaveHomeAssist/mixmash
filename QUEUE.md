@@ -30,9 +30,9 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `claimed_by:` `grokbot:mixmash`
   - `claimed_at:` `2026-12-22T01:53:36-05:00`
   - `lease_until:` `2026-12-22T03:53:36-05:00`
-  - `branch_or_pr:` `none`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/247
   - `done_when:` The shared hub navigation on `/empires/` and `/play/` is checked on phone and iPad landscape sizes for readable contrast and for overlap with each game's HUD. Findings are recorded with screenshots; any overlap or contrast bug found is fixed, tested and verified live.
-  - `notes:` Verification first.
+  - `notes:` Finding (2026-12-22, live and local, headless Chromium): nav contrast is fine (labels 15.15:1 to 17.68:1 on the opaque bar) and nav targets are 44 px, but the open nav bar covered HUD content. EMPIRES: covered the resource chips at 390x844, 844x390, 667x375, 1024x768, 1180x820, 1280x720 and 1440x900. /play/ Time Match: covered the top-centre clock on 844x390 and 667x375. /play/ Platform Rush: covered the top-left Rush card on 844x390, 667x375, 1180x820, 1280x720 and 1440x900. Fix in PR #247 (`fix/q-003-nav-hud-overlap`, commit `2ce49ac`): in EMPIRES the resource row drops below the open bar during a match; in /play/ the nav moves down below the clock or Rush card while such a match is on screen. Regression test `test/nav-hud-overlap-smoke.mjs` runs in `npm run smoke:mobile`; it fails on gh-pages (15 overlaps) and passes with the fix. Local: `npm test` 608/608, `empires-shell-smoke` ok, `smoke:play` ok. Waiting on CI, then merge and live check.
 
 - [ ] **Q-004** — MIXMASH fighter picker (Brawl) on live `/play/`
   - `status:` `open`
