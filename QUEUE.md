@@ -17,10 +17,10 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `notes:` Shipped 2026-12-22: squash-merged as `932d6e2` (PR #244). Adds a `visibilitychange` handler that pauses the match or halftime show when the tab is hidden, `stopMusic()` in `pauseGame()`, and `startMusic()` for the interrupted state in `resumeGame()`. Regression test `test/pitch-pause-music-smoke.mjs` runs in `npm run smoke:mobile`. CI on PR #244 green (`test`, `foh-regression`, `mars-3d-report`, `horseshoes`). GitHub Pages deployment for `932d6e2` succeeded; live https://mixmash.games/pitch/ returns HTTP 200 and serves the merged `pitch/index.html` byte-for-byte (includes the `visibilitychange` pause handler, `stopMusic()` in `pauseGame()` and the resume `startMusic()` call).
 
 - [ ] **Q-002** — MIXMASH: pause when the tab is hidden, with a touch-accessible resume
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `grokbot:mixmash`
+  - `claimed_at:` `2026-12-22T00:57:05-05:00`
+  - `lease_until:` `2026-12-22T02:57:05-05:00`
   - `branch_or_pr:` `none`
   - `done_when:` On live `/play/`, hiding the tab pauses play. Verify there is an explicit resume a touch-only player can reach; if play restarts on its own when the tab returns, add a visible "Tap to resume" control. Record the finding, and ship a fix only if one is needed.
   - `notes:` Verification first; current behavior not yet confirmed.
