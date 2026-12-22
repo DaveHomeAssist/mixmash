@@ -9387,6 +9387,12 @@ document.addEventListener('visibilitychange', () => {
     saveActiveMatchSnapshot(true);
     clearPressedInput();
     stopMusicScheduler();
+    // Q-002: a live match or training session waits on the pause screen, so coming
+    // back never restarts play unasked. The pause screen offers P / Start, and
+    // "Tap to resume" on touch, so a touch-only player can resume.
+    if (!domMenuOpen && (state.mode === 'playing' || state.mode === 'training')) {
+      state.mode = 'paused';
+    }
   } else {
     resumeFromHidden();
   }

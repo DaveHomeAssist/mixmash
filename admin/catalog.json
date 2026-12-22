@@ -855,6 +855,16 @@
       "open": null
     },
     {
+      "path": "test/play-hidden-pause-smoke.mjs",
+      "project": "mixmash",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "play-hidden-pause-smoke.mjs",
+      "description": "Q-002: MIXMASH (/play/) pauses a live match when the tab is hidden and stays paused when the tab comes back, so play never restarts unasked.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/play-hidden-pause-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "test/play-resume-smoke.mjs",
       "project": "mixmash",
       "category": "tests",
