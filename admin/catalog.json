@@ -624,7 +624,7 @@
         },
         {
           "name": "npm run smoke:mobile",
-          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs"
+          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs && node test/pitch-pause-music-smoke.mjs"
         },
         {
           "name": "npm run smoke:catalog",
@@ -5962,6 +5962,16 @@
       "title": "mobile-touch-smoke.mjs",
       "description": "MixKit mobile and tablet touch rail (Mobile & Tablet Fix program, Phase 1).",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/mobile-touch-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/pitch-pause-music-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "pitch-pause-music-smoke.mjs",
+      "description": "Q-001: Pitch Riot stops its music bed while paused, including when the tab is hidden, and picks the right bed back up exactly once on resume.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/pitch-pause-music-smoke.mjs",
       "open": null
     },
     {
