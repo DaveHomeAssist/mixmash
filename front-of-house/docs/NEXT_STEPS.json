@@ -3017,7 +3017,7 @@
     "path": "front-of-house/QUEUE.md",
     "baseBranch": "gh-pages",
     "protocol": "git-backed claim lock (status/claimed_by/claimed_at/lease_until/branch_or_pr/done_when/notes; 2h lease; no force-push)",
-    "updatedAt": "2026-12-21T23:50:00-05:00",
+    "updatedAt": "2026-12-21T23:50:20-05:00",
     "tasks": [
       {
         "id": "Q-001",
@@ -3029,9 +3029,11 @@
       {
         "id": "Q-002",
         "title": "[proposed] Write Festival B3 (camping, vendors, staff zones) scope & provisional defaults brief matching the B1/B2 decision pattern",
-        "status": "open",
-        "claimed_by": "none",
-        "branch_or_pr": "none"
+        "status": "claimed",
+        "claimed_by": "grokbot:foh",
+        "branch_or_pr": "foh/b3-scope-brief",
+        "claimed_at": "2026-12-21T23:50:20-05:00",
+        "lease_until": "2026-12-22T01:50:20-05:00"
       },
       {
         "id": "Q-003",
