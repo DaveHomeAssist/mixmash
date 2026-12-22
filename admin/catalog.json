@@ -5445,6 +5445,16 @@
       "open": null
     },
     {
+      "path": "QUEUE.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "QUEUE.md — MixMash two-week queue (2026-12-21 to 2027-01-04)",
+      "description": "Any agent (Grok Bot, Codex, Claude) works from this file. Sync first (git fetch and rebase on gh-pages), pick the highest-priority open task whose dependencies are done, then claim it by commit queue: claim Q-00N…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/QUEUE.md",
+      "open": null
+    },
+    {
       "path": "README.md",
       "project": "studio",
       "category": "docs",

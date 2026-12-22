@@ -1,0 +1,126 @@
+# QUEUE.md — MixMash two-week queue (2026-12-21 to 2027-01-04)
+
+## How to Claim
+Any agent (Grok Bot, Codex, Claude) works from this file. Sync first (`git fetch` and rebase on `gh-pages`), pick the highest-priority `open` task whose dependencies are `done`, then claim it by commit `queue: claim Q-00N (<agent>:<host>)` pushed to `gh-pages` (this repo's default branch; there is no `main`). If the push is rejected, rebase and re-read this file: if someone else claimed it, pick the next `open` task. Never force-push or overwrite an active claim. Do the work on a feature branch/PR, merge when CI is green, verify live, then commit `queue: complete Q-00N (<agent>:<host>)`. Leases default to 2 hours; one active claim per agent. Spending, destructive deletions, external sends and project-tracker writes are parked as `blocked`.
+
+Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `codex:<host>`, `claude:<host>`.
+
+## Phase 1 — Verify unknown-state backlog items before coding
+
+- [ ] **Q-001** — Pitch Riot: stop the music while paused
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` In `/pitch/`, pausing (P, Escape, pause pill, gamepad Start, window blur) stops the music bed; hiding the tab (`visibilitychange` to hidden) pauses the match or halftime show and stops the music; resuming restarts the cue for the state being resumed (match or halftime) exactly once. A focused regression test covers pause/hide stopping music and resume restoring it once, and CI is green.
+  - `notes:` Source check on 2026-12-21 (`gh-pages` 6ab9275): `pauseGame()` does not call `stopMusic()`, and there is a `blur` handler but no `visibilitychange` handler.
+
+- [ ] **Q-002** — MIXMASH: pause when the tab is hidden, with a touch-accessible resume
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` On live `/play/`, hiding the tab pauses play. Verify there is an explicit resume a touch-only player can reach; if play restarts on its own when the tab returns, add a visible "Tap to resume" control. Record the finding, and ship a fix only if one is needed.
+  - `notes:` Verification first; current behavior not yet confirmed.
+
+- [ ] **Q-003** — Shared nav contrast and HUD overlap on `/empires/` and `/play/`
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` The shared hub navigation on `/empires/` and `/play/` is checked on phone and iPad landscape sizes for readable contrast and for overlap with each game's HUD. Findings are recorded with screenshots; any overlap or contrast bug found is fixed, tested and verified live.
+  - `notes:` Verification first.
+
+- [ ] **Q-004** — MIXMASH fighter picker (Brawl) on live `/play/`
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` On live `/play/`, the fighter picker is checked with desktop (keyboard/mouse) and touch input: every fighter can be selected, the selection is shown, and the match starts with it. Findings recorded; bugs fixed and verified live.
+  - `notes:` Verification first.
+
+- [ ] **Q-005** — MarsScape 44 px touch targets
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` On live `/mars/` at phone and tablet sizes, interactive controls are at least 44x44 CSS px, confirming the mobile phase 3b fix. Findings recorded; any undersized control is fixed and verified live.
+  - `notes:` Verification first.
+
+## Phase 2 — Open ship-queue items
+
+- [ ] **Q-006** — MarsScape authority hang timeout (P0, share gate)
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` When the colony authority does not answer, the boot screen stops waiting after a bounded timeout and offers Retry, Continue offline and Export save; a test covers the timeout path; verified live on `/mars/`.
+  - `notes:` Highest-priority ship item (P0).
+
+- [ ] **Q-007** — MarsScape meta description (P1)
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` The `/mars/` meta description is plain MixMash Studio copy consistent with the homepage MarsScape description; tests pass; verified live.
+  - `notes:` Current description: "MarsScape is an authoritative browser colony skiller about gathering, crafting, building, and surviving on Mars."
+
+- [ ] **Q-008** — EMPIRES share image (P1)
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` `/empires/` has `og:image` (and matching Twitter image) pointing at the EMPIRES share card, consistent with the other game pages; tests pass; verified live.
+  - `notes:` Source check on 2026-12-21: `empires/index.html` has og:title, og:description and og:url but no og:image.
+
+- [ ] **Q-009** — Pitch Riot title casing (P1)
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` `/pitch/` and the homepage use one consistent casing for the game name; tests pass; verified live.
+  - `notes:` Source check on 2026-12-21: `/pitch/` title and og:title say "PITCH RIOT"; the homepage card, details and JSON-LD say "Pitch Riot". Which casing is canonical is not recorded; default to the homepage's "Pitch Riot" unless a decision says otherwise.
+
+- [ ] **Q-010** — Per-game metadata package audit and completion (P1)
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` Each public game page has a canonical title, meta description, OG image, canonical URL and status consistent with the homepage; gaps are listed and filled; tests pass; verified live.
+  - `notes:` Do after Q-007, Q-008 and Q-009 so their fixes are included.
+
+## Phase 3 — Embeds (only when the owner releases)
+
+- [ ] **Q-011** — Garden OS and Front of House embed sync on owner release
+  - `status:` `blocked`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` When the Garden OS or Front of House owner merges a release, the released files are copied into the hub embed, the embed is re-checked after wrapper changes, CI is green and the embed is verified live.
+  - `notes:` Blocked until an owner merges a release. EMPIRES embed is current; its source repo is only one CI commit ahead of the embedded build.
+
+## Held
+
+- [ ] **Q-012** — Ko-fi supporter tiers (draft PR #209)
+  - `status:` `blocked`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/209
+  - `done_when:` Dave has created the $3 and $7 Ko-fi tiers and approves the supporter tiers; then the draft is finished, tested, merged and verified live.
+  - `notes:` On hold: waiting on Dave to create the $3/$7 tiers. Do not merge.
+
+## Out of scope
+- Horseshoes: stopped by Dave on 2026-12-20. Not tested, patched or deployed.
+- Project-tracker reconciliation waits while tracker writes are paused.
