@@ -7,14 +7,14 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
 
 ## Phase 1 — Verify unknown-state backlog items before coding
 
-- [ ] **Q-001** — Pitch Riot: stop the music while paused
-  - `status:` `claimed`
+- [x] **Q-001** — Pitch Riot: stop the music while paused
+  - `status:` `done`
   - `claimed_by:` `grokbot:mixmash`
   - `claimed_at:` `2026-12-21T23:48:11-05:00`
   - `lease_until:` `2026-12-22T01:48:11-05:00`
-  - `branch_or_pr:` `fix/q-001-pitch-riot-pause-music`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/244
   - `done_when:` In `/pitch/`, pausing (P, Escape, pause pill, gamepad Start, window blur) stops the music bed; hiding the tab (`visibilitychange` to hidden) pauses the match or halftime show and stops the music; resuming restarts the cue for the state being resumed (match or halftime) exactly once. A focused regression test covers pause/hide stopping music and resume restoring it once, and CI is green.
-  - `notes:` Source check on 2026-12-21 (`gh-pages` 6ab9275): `pauseGame()` does not call `stopMusic()`, and there is a `blur` handler but no `visibilitychange` handler.
+  - `notes:` Shipped 2026-12-22: squash-merged as `932d6e2` (PR #244). Adds a `visibilitychange` handler that pauses the match or halftime show when the tab is hidden, `stopMusic()` in `pauseGame()`, and `startMusic()` for the interrupted state in `resumeGame()`. Regression test `test/pitch-pause-music-smoke.mjs` runs in `npm run smoke:mobile`. CI on PR #244 green (`test`, `foh-regression`, `mars-3d-report`, `horseshoes`). GitHub Pages deployment for `932d6e2` succeeded; live https://mixmash.games/pitch/ returns HTTP 200 and serves the merged `pitch/index.html` byte-for-byte (includes the `visibilitychange` pause handler, `stopMusic()` in `pauseGame()` and the resume `startMusic()` call).
 
 - [ ] **Q-002** — MIXMASH: pause when the tab is hidden, with a touch-accessible resume
   - `status:` `open`
