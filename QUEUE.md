@@ -21,9 +21,9 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `claimed_by:` `grokbot:mixmash`
   - `claimed_at:` `2026-12-22T00:57:05-05:00`
   - `lease_until:` `2026-12-22T02:57:05-05:00`
-  - `branch_or_pr:` `none`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/246
   - `done_when:` On live `/play/`, hiding the tab pauses play. Verify there is an explicit resume a touch-only player can reach; if play restarts on its own when the tab returns, add a visible "Tap to resume" control. Record the finding, and ship a fix only if one is needed.
-  - `notes:` Verification first; current behavior not yet confirmed.
+  - `notes:` Finding (2026-12-22, local and live https://mixmash.games/play/, desktop and touch emulation): hiding the tab stops the game loop, but coming back restarts it with the match still `playing`, so play resumes on its own and no resume is asked for. Fix in PR #246 (`fix/q-002-mixmash-hidden-pause`, commit `8d9f6a9`): hiding the tab moves a `playing` or `training` match to `paused`, so returning leaves the pause screen up, which offers P / Start and, on touch, "Tap to resume" (a stage tap resumes). Regression test `test/play-hidden-pause-smoke.mjs` runs in `npm run smoke:play`; it fails on the old code and passes with the fix. Local: `npm test` 608/608, `smoke:play` pass. Waiting on CI, then merge and live check.
 
 - [ ] **Q-003** — Shared nav contrast and HUD overlap on `/empires/` and `/play/`
   - `status:` `open`
