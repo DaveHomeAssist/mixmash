@@ -337,6 +337,7 @@ export const FILE_NOTES = {
   'AGENTS.md': { title: 'Agent rules', description: 'Rules for agents working in this repo: the one-string status naming format and keeping this admin index current.' },
   'CNAME': { description: 'GitHub Pages custom-domain binding for mixmash.games.' },
   'LICENSE': { description: 'Repository license.' },
+  'catalog.project.json': { title: 'MixMash Studio software catalog entry', description: 'Verified MixMash Studio project entry (schema 1.0) for Dave\'s master software catalog: summary, features, requirements, roadmap, known issues and support.' },
   'brand.html': { description: 'MIXMASH brand guide: Mainstage Neons colour tokens, type, components and voice.' },
   'favicon.svg': { description: 'Studio favicon used by every route.' },
   'manifest.webmanifest': { description: 'PWA manifest: name, icons, theme colours and start URL.' },

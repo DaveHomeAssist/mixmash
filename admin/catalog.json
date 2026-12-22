@@ -6135,6 +6135,16 @@
       "open": null
     },
     {
+      "path": "catalog.project.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "MixMash Studio software catalog entry",
+      "description": "Verified MixMash Studio project entry (schema 1.0) for Dave's master software catalog: summary, features, requirements, roadmap, known issues and support.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/catalog.project.json",
+      "open": null
+    },
+    {
       "path": "docs/HOMEPAGE_STATUS.json",
       "project": "studio",
       "category": "source",

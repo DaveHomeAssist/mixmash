@@ -1,0 +1,277 @@
+{
+  "schemaVersion": "1.0",
+  "id": "mixmash",
+  "name": "MixMash Studio",
+  "tagline": "Free browser games from one studio hub at mixmash.games.",
+  "shortDescription": "MixMash Studio is the studio hub at mixmash.games, served from the gh-pages branch of DaveHomeAssist/mixmash. Its homepage lists seven published browser games, from the MIXMASH platform fighter to MarsScape, EMPIRES, Pitch Riot and Gritty's Hockey Havoc. Every game is free to play in the browser, with no install and no account.",
+  "targetAudience": "Players who want free games that run in a desktop or mobile browser.",
+  "status": "TBD",
+  "version": "TBD",
+  "techStack": [
+    "Static HTML, CSS and vanilla JavaScript (no build step for the static site)",
+    "Canvas 2D",
+    "WebAssembly (EMPIRES build of aoe2-clone)",
+    "Three.js 0.184.0",
+    "Node.js (node:sqlite) authority server and Vercel serverless functions with Vercel Blob (MarsScape)",
+    "Service worker and web app manifest (installable, offline fallback)",
+    "Node.js built-in test runner (node --test) and Playwright",
+    "GitHub Pages and GitHub Actions CI"
+  ],
+  "platforms": [
+    "Web browser (desktop)",
+    "Web browser (phone and tablet)",
+    "Installable web app (PWA manifest)"
+  ],
+  "testedEnvironments": [
+    "Landing smoke rail at 320, 390, 768, 1024 and 1440 px",
+    "Mobile touch rail: 12 phone and tablet configs in WebKit and Chromium, both orientations",
+    "Physical phones, tablets, controllers and two-person local play are not certified by browser emulation (ROADMAP.md)"
+  ],
+  "pricing": {
+    "model": "free",
+    "price": "Free",
+    "details": "The games are free to play at https://mixmash.games. An optional Support MixMash on Ko-fi link (https://ko-fi.com/avbydave) is on the homepage. Ads are off."
+  },
+  "license": "All rights reserved (Copyright (c) 2026 Dave Robertson); not licensed for reuse, modification or redistribution. The games are free to play.",
+  "links": {
+    "repo": "https://github.com/DaveHomeAssist/mixmash",
+    "docs": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/README.md",
+    "download": "TBD",
+    "homepage": "https://mixmash.games/",
+    "issues": "https://github.com/DaveHomeAssist/mixmash/issues"
+  },
+  "features": [
+    {
+      "benefit": "One hub for the studio lineup",
+      "detail": "The homepage catalog (src/hub/catalog.mjs) lists seven published games with status, players, controls and saving notes: MIXMASH, Front of House, Pitch Riot, Gritty's Hockey Havoc, MarsScape, Garden OS: Story Mode and EMPIRES. It offers Pick for me and resumes the last game opened."
+    },
+    {
+      "benefit": "MIXMASH platform fighter",
+      "detail": "/play/ is a DJ-powered platform fighter with 14 fighters and 11 stages. Modes: Stock Match, Time Match, Training and the solo Platform Rush. Keyboard, gamepad and on-screen touch buttons; 1 or 2 players locally or against the CPU; match resume snapshots and shareable URL presets."
+    },
+    {
+      "benefit": "MarsScape colony survival",
+      "detail": "/mars/ is a canvas isometric colony game with a server-authoritative backend (Node/SQLite locally, Vercel functions with Blob storage in production). Commands are applied server-side, and an HMAC-signed offline mode replays queued commands when the API returns."
+    },
+    {
+      "benefit": "EMPIRES real-time strategy",
+      "detail": "/empires/ is a WebAssembly build of the aoe2-clone RTS, also called Age of Dave: 7 civilizations, combat and an AI opponent, as a local skirmish with no in-browser multiplayer. Phones and tablets can play by touch."
+    },
+    {
+      "benefit": "Arcade sports games",
+      "detail": "Pitch Riot (/pitch/) is a self-contained arcade soccer game against the CPU with a halftime cover-ops minigame, difficulty select, keyboard and touch. Gritty's Hockey Havoc (/hockey-havoc/) is an arcade hockey platformer in one HTML file that loads nothing from a third party and plays offline."
+    },
+    {
+      "benefit": "Embedded games from other projects",
+      "detail": "Garden OS: Story Mode (/garden/) is a full-viewport iframe of the live Garden OS story mode. Front of House (/front-of-house/) is listed as Early playable and stays noindex and out of the sitemap; its game is maintained separately."
+    },
+    {
+      "benefit": "MixKit shared game layer",
+      "detail": "src/kit/ gives every game the same nav (hub, mute all, fullscreen), touch input and gestures, pause lifecycle, safe-area viewport and canvas stage fitting, save helpers and service-worker registration."
+    },
+    {
+      "benefit": "Offline play and install",
+      "detail": "A service worker (sw.js, currently v114) caches the site network-first with the cache as an offline fallback, and manifest.webmanifest lets the hub be installed as a web app."
+    },
+    {
+      "benefit": "Tested on every change",
+      "detail": "CI runs on pull requests and pushes to gh-pages: npm test, the Vercel build check, simulations, and Playwright rails for the landing page, catalog, games, admin index and mobile touch."
+    },
+    {
+      "benefit": "Admin index",
+      "detail": "/admin/ lists every tracked file by game and purpose, with search and filters, generated into admin/catalog.json. It is noindex and not in the sitemap."
+    }
+  ],
+  "media": [
+    {
+      "type": "screenshot",
+      "src": "https://mixmash.games/assets/previews/mixmash.webp",
+      "caption": "MIXMASH gameplay preview used on the homepage.",
+      "alt": "MIXMASH gameplay preview"
+    },
+    {
+      "type": "screenshot",
+      "src": "https://mixmash.games/assets/previews/mars.webp",
+      "caption": "MarsScape gameplay preview used on the homepage.",
+      "alt": "MarsScape gameplay preview"
+    },
+    {
+      "type": "screenshot",
+      "src": "https://mixmash.games/assets/previews/empires.webp",
+      "caption": "EMPIRES gameplay preview used on the homepage.",
+      "alt": "EMPIRES gameplay preview"
+    },
+    {
+      "type": "screenshot",
+      "src": "https://mixmash.games/assets/previews/pitch.webp",
+      "caption": "Pitch Riot gameplay preview used on the homepage.",
+      "alt": "Pitch Riot gameplay preview"
+    }
+  ],
+  "systemRequirements": {
+    "minimum": {
+      "os": "TBD",
+      "cpu": "TBD",
+      "ram": "TBD",
+      "storage": "TBD",
+      "dependencies": "A web browser; EMPIRES needs WebAssembly"
+    },
+    "recommended": {
+      "os": "TBD",
+      "cpu": "TBD",
+      "ram": "TBD",
+      "storage": "TBD",
+      "dependencies": "TBD"
+    }
+  },
+  "quickStart": [
+    {
+      "title": "Play in the browser",
+      "detail": "Open the hub and pick a game. No install or account.",
+      "code": "https://mixmash.games/",
+      "language": "text"
+    },
+    {
+      "title": "Get the source",
+      "detail": "gh-pages is the default branch and the one served live.",
+      "code": "git clone https://github.com/DaveHomeAssist/mixmash.git\ncd mixmash\nnpm install",
+      "language": "bash"
+    },
+    {
+      "title": "Run the tests",
+      "detail": "Unit tests with Node's built-in runner; browser rails use Playwright.",
+      "code": "npm test",
+      "language": "bash"
+    },
+    {
+      "title": "Run MarsScape locally",
+      "detail": "Starts the Node/SQLite authority server at http://localhost:8787/mars/.",
+      "code": "npm run start:mars",
+      "language": "bash"
+    }
+  ],
+  "roadmap": {
+    "now": [
+      {
+        "title": "Verify shared nav contrast and HUD overlap on /empires/ and /play/ (Q-003)",
+        "status": "in-progress",
+        "note": "Fix is in PR #247."
+      },
+      {
+        "title": "Verify the MIXMASH fighter picker and MarsScape 44 px touch targets on live (Q-004, Q-005)",
+        "status": "planned",
+        "note": "Verification first."
+      }
+    ],
+    "next": [
+      {
+        "title": "MarsScape authority hang timeout with Retry, Continue offline and Export save (Q-006, P0)",
+        "status": "planned",
+        "note": "Share gate."
+      },
+      {
+        "title": "MarsScape meta description, EMPIRES share image, Pitch Riot title casing and per-game metadata audit (Q-007 to Q-010)",
+        "status": "planned",
+        "note": "P1."
+      },
+      {
+        "title": "Sync Garden OS and Front of House embeds when their owners release (Q-011)",
+        "status": "blocked",
+        "note": "Waits for an owner release."
+      }
+    ],
+    "later": [
+      {
+        "title": "Ko-fi supporter tiers (Q-012, draft PR #209)",
+        "status": "blocked",
+        "note": "Waiting on Dave to create the $3 and $7 tiers."
+      }
+    ]
+  },
+  "knownIssues": [
+    {
+      "summary": "Physical-device, controller and two-person local play acceptance is not verified; touch checks use browser emulation.",
+      "workaround": "TBD",
+      "severity": "TBD"
+    },
+    {
+      "summary": "On Windows, mars/test-vercel-handler.mjs can fail in test teardown with EBUSY deleting a temp .sqlite-shm file.",
+      "workaround": "A Windows file-locking quirk, not a defect; the assertions pass.",
+      "severity": "TBD"
+    }
+  ],
+  "changelog": [
+    {
+      "version": "Unreleased",
+      "date": "TBD",
+      "added": [
+        "EMPIRES test-only debug bridge (?debug=1)"
+      ],
+      "changed": [
+        "TBD"
+      ],
+      "fixed": [
+        "Pitch Riot stops its music while paused and when the tab is hidden (Q-001, #244)",
+        "MIXMASH pauses a live match when the tab is hidden (Q-002, #246)"
+      ]
+    },
+    {
+      "version": "TBD",
+      "date": "2026-07-07",
+      "added": [
+        "TBD"
+      ],
+      "changed": [
+        "EMPIRES replaced with the real aoe2-clone build"
+      ],
+      "fixed": [
+        "TBD"
+      ]
+    },
+    {
+      "version": "TBD",
+      "date": "2026-07-06",
+      "added": [
+        "TBD"
+      ],
+      "changed": [
+        "MarsScape rebuilt as a server-authoritative app"
+      ],
+      "fixed": [
+        "TBD"
+      ]
+    },
+    {
+      "version": "TBD",
+      "date": "2026-07-03",
+      "added": [
+        "MixMash Studio hub consolidation",
+        "MIXMASH Phase 1: stability, tests, SEO"
+      ],
+      "changed": [
+        "MarsScape refreshed to v0.4.0"
+      ],
+      "fixed": [
+        "TBD"
+      ]
+    }
+  ],
+  "support": {
+    "contact": "avbydave@gmail.com",
+    "docsUrl": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/docs/PLAYER_GUIDE.md",
+    "issuesUrl": "https://github.com/DaveHomeAssist/mixmash/issues"
+  },
+  "contributing": {
+    "summary": "TBD",
+    "url": "TBD"
+  },
+  "tags": [
+    "browser games",
+    "studio hub",
+    "platform fighter",
+    "PWA",
+    "JavaScript",
+    "GitHub Pages"
+  ],
+  "updatedAt": "2026-12-22"
+}
