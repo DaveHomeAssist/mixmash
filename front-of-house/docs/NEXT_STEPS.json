@@ -149,6 +149,7 @@
       "Public launch gates (RELEASE.md section 3)"
     ],
     "openDecisions": [
+      "CT-DEC-51 B3 defaults (camping $8/day, vendor flat/split/curated plans, staff zone 12-tile radius & 20% overnight discount): authored provisional 2026-12-21, Dave can override",
       "CT-DEC-50 B2 defaults (overnight crew costs, 25% cancel fee, same lineup every day): shipped provisional, pending Dave's confirmation",
       "0.9.1 headline defaults: 4 headline shows and a 70 satisfaction bar, Dave can change",
       "CT-DEC-42, 48, 46, 47, 49: provisional, Dave can override",
