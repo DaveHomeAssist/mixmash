@@ -1,0 +1,101 @@
+# Front of House — Claimable Execution Queue
+
+Shared git-backed task lock for the Front of House lane (`front-of-house/` in `DaveHomeAssist/mixmash`, base branch `gh-pages`). Codex, Claude, and Grok Bots all claim and close tasks here so work never collides.
+
+## How to Claim
+- **Base branch:** `gh-pages` (never force-push). **Lane boundary:** touch `front-of-house/` only (plus `admin/catalog.json` via `npm run admin:index` when adding, removing, or renaming tracked files, and release-only bumps when shipping a numbered version).
+- **Sync first:** `git fetch origin && git pull --rebase origin gh-pages`.
+- **Pick:** Highest-priority `open` task whose dependencies are `done`. Reclaim a `claimed` task only if `lease_until` is expired by >15 min and its branch/PR has no commits in 30 min.
+- **Claim & push:** Set `status: claimed`, `claimed_by: <agent>:<host-or-bot>` (e.g. `grokbot:foh`, `codex:mickey`, `claude:duncan`), `claimed_at`, `lease_until` (+2h ET). Commit `queue: claim Q-XXX (<agent>)` and push to `gh-pages`. On push conflict, `git pull --rebase` and abort if another agent claimed it.
+- **Execute & verify:** Do the work on a feature branch/PR, run local FOH tests/docs/sims before pushing (PRs touching `.mjs`/renderer/lot JSON run ~29 min hosted `foh-regression`, so batch pushes and never re-run CI). Merge when green without waiting for Dave (Dec 15 rule).
+- **Close or block:** Mark `[x]` / `status: done` with `branch_or_pr` and proof (`queue: complete Q-XXX (<agent>)`), or park as `status: blocked` with `claimed_by: none` and exact blocker in `notes:`. Keep `front-of-house/docs/NEXT_STEPS.json` in sync.
+- **Guardrails:** Never autonomously spend money, delete destructively, send external messages, or write to Notion (Dec 20 hold). One active claim per agent.
+
+---
+
+## Active Two-Week Queue (2026-12-21 to 2027-01-04)
+
+- [x] **Q-001** — Verify Front of House `0.9.1` live on production
+  - `status:` `done`
+  - `claimed_by:` `grokbot:foh`
+  - `claimed_at:` `2026-12-21T23:25:00-05:00`
+  - `lease_until:` `2026-12-22T01:25:00-05:00`
+  - `branch_or_pr:` `https://github.com/DaveHomeAssist/mixmash/pull/240`
+  - `done_when:` Live `mixmash.games/front-of-house/` serves `0.9.1` with cache `v114` and save schema 3.
+  - `notes:` Verified 2026-12-21: merge `12f92eb` (#240, 2026-12-16) is live at `0.9.1`, cache `v114`, save schema 3 (quality-led Festival finale, FOH-BAL-02 C).
+
+- [ ] **Q-002** — `[proposed]` Write Festival B3 (camping, vendors, staff zones) scope & provisional defaults brief matching the B1/B2 decision pattern
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` Provisional `CT-DEC-51` decision entry in `front-of-house/docs/DECISIONS.md` and matching scoped brief in `front-of-house/docs/FEATURE_BRIEFS.md` (plus cross-links in `front-of-house/ROADMAP.md` and `front-of-house/docs/NEXT_STEPS.json`) define exact Split Acre objects/zones, accounting, save schema 3 compatibility, undo/redo, phone-layout constraints, and test acceptance criteria so `Q-003` can start without ambiguity; all local FOH checks and CI green, merged to `gh-pages`.
+  - `notes:` Unblocks `Q-003`. Matches `CT-DEC-49` (B1) and `CT-DEC-50` (B2) provisional decision pattern.
+
+- [ ] **Q-003** — Implement Festival B3 (camping, vendors, staff zones on save schema 3)
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` Depends on `Q-002`. Coverage, vendor accounting, and zone undo/redo unit + smoke tests pass; older save schema 3 saves load unchanged; `390x844` phone layout check passes; `npm run docs:front-of-house` and all sims clean; CI green and merged live on `gh-pages`.
+  - `notes:` Core Festival Track B3 implementation per `CT-DEC-51`.
+
+- [ ] **Q-004** — A2 follow-up (`KI-15`): workers per station (`show.services` v2), Festival stage queues + calibrated live-services regression scene, and live policies in sims
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` Per-station assignable workers with `show.services` v2 checkpoint (v1 saves replay unchanged), per-stage Festival live queues, calibrated Festival live-services `foh-regression` scene, and live-service policies in balance/tier/career/workbench sims pass with CI green and merged live on `gh-pages`.
+  - `notes:` Closes `KI-15` from `0.9.0` (CT-DEC-43 A). Batch pushes carefully because `foh-regression` runs ~29 min.
+
+- [ ] **Q-005** — Re-measure Festival phase length for remaining A7
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` Fresh workbench/career measurement of Festival phase length with lineup, weekend, and live-services play recorded in `front-of-house/docs/BALANCE_RECOVERY_FINDINGS.md` (and baselines if unchanged/updated per gate), CI green, merged on `gh-pages`.
+  - `notes:` Energy spread and incident spend share targets wait on A3 (`CT-DEC-45`) and are not in this 2-week window.
+
+---
+
+## Blocked / Parked Items (Do Not Run Autonomously)
+
+- [ ] **Q-006** — Confirm or override provisional Festival & `0.9.1` defaults (`CT-DEC-50`, `0.9.1` headline bar, `CT-DEC-42/46/47/48/49`)
+  - `status:` `blocked`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` Dave confirms or edits the provisional defaults in `front-of-house/docs/DECISIONS.md`.
+  - `notes:` needs Dave: confirm or override `CT-DEC-50` weekend defaults (overnight crew costs $0/$3k/$7.5k, 25% cancel fee, same lineup every day), `0.9.1` headline defaults (4 headline shows, 70 satisfaction bar), and `CT-DEC-42/46/47/48/49`. Does not block `Q-002`..`Q-005`.
+
+- [ ] **Q-007** — Decide `CT-DEC-44` (decisions per night) & `CT-DEC-45` (crowd energy affects money) to unblock Track A3/A4
+  - `status:` `blocked`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` `CT-DEC-44` and `CT-DEC-45` recorded as decided in `front-of-house/docs/DECISIONS.md`.
+  - `notes:` needs Dave: neither decision is recorded in `DECISIONS.md`; blocks A3 (crowd energy and mood) and A4 (live decision deck).
+
+- [ ] **Q-008** — Decide `CT-DEC-10` & `CT-DEC-11` public launch gates
+  - `status:` `blocked`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` `CT-DEC-10` and `CT-DEC-11` promoted from Proposed to Accepted in `front-of-house/docs/DECISIONS.md`.
+  - `notes:` needs Dave: still Proposed; blocks public launch promotion per `front-of-house/docs/RELEASE.md` section 3.
+
+- [ ] **Q-009** — Update `PRJ | Front of House` Notion callout for `0.9.1`
+  - `status:` `blocked`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` `none`
+  - `done_when:` `PRJ | Front of House` page reflects `0.9.1` (cache `v114`, save schema 3) once Notion writes are re-enabled.
+  - `notes:` held per Dave's Dec 20 Notion write pause; do not write to Notion until the hold is lifted.
