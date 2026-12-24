@@ -43,5 +43,5 @@ Preserve Dave's manual titles and protected or uncertain sessions. Status belong
 
 ## Work queue
 
-The shared two-week work queue and claim protocol are in [QUEUE.md](QUEUE.md).
+The shared two-week work queue and claim protocol are in [QUEUE.md](QUEUE.md). Each task is also a row in `DB | Agent Work Queue` in Dave's Notion, the one task list for every agent: add, claim and close the row to match, with the date, the result and a commit or PR link.
 Claim a task there before starting it so agents do not collide.
