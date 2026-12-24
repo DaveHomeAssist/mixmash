@@ -624,7 +624,7 @@
         },
         {
           "name": "npm run smoke:mobile",
-          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs && node test/pitch-pause-music-smoke.mjs"
+          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs && node test/pitch-pause-music-smoke.mjs && node test/nav-hud-overlap-smoke.mjs"
         },
         {
           "name": "npm run smoke:catalog",
@@ -5982,6 +5982,16 @@
       "title": "mobile-touch-smoke.mjs",
       "description": "MixKit mobile and tablet touch rail (Mobile & Tablet Fix program, Phase 1).",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/mobile-touch-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/nav-hud-overlap-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "nav-hud-overlap-smoke.mjs",
+      "description": "Q-003 regression: the shared MixMash nav must never cover game HUD content on /empires/ and /play/.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/nav-hud-overlap-smoke.mjs",
       "open": null
     },
     {
