@@ -252,6 +252,10 @@ const vercelFn = (route, what) => ({ description: `Vercel function for ${route}:
 // library. A file's own entry in FILE_NOTES wins over a pattern.
 export const PATTERN_NOTES = [
   {
+    match: /^tools\/roadmap\/evals\/expected\/(\d+-[a-z0-9-]+)\.json$/,
+    note: ([, name]) => ({ title: `Roadmap eval result: ${name}`, description: `Expected validator output for the roadmap eval case ${name}.` }),
+  },
+  {
     match: /^horseshoes\/assets\/(.+)\.(js|css|json)$/,
     note: ([, name, type]) => ({
       title: `Horseshoes production ${type.toUpperCase()}`,
@@ -277,6 +281,18 @@ export const PATTERN_NOTES = [
 ];
 
 export const FILE_NOTES = {
+  'front-of-house/catalog.project.json': { title: 'Front of House software catalog entry', description: 'Verified Front of House project entry (schema 1.0) for Dave\'s master software catalog: summary, features, requirements, roadmap, known issues and support.' },
+  'front-of-house/roadmap/roadmap.json': { title: 'Front of House roadmap model', description: 'Generated from front-of-house/ROADMAP.md by tools/roadmap/scripts/embed.py; the roadmap page reads it.' },
+  '.github/workflows/roadmap.yml': { title: 'Roadmap workflow', description: 'Runs the roadmap evals, validates front-of-house/ROADMAP.md and checks that the rendered page is current.' },
+  'tools/roadmap/roadmap.config.json': { title: 'Roadmap tool config', description: 'Paths, repository, theme and limits for the Front of House roadmap.' },
+  'tools/roadmap/schema/roadmap.schema.json': { title: 'Roadmap model schema', description: 'Shape of the generated roadmap.json.' },
+  'tools/roadmap/evals/run_evals.py': { title: 'Roadmap evals', description: 'Runs the validator over fixed cases and self tests the tool.' },
+  'tools/roadmap/scripts/build.py': { title: 'Roadmap model builder', description: 'Builds roadmap.json from ROADMAP.md and refuses on errors.' },
+  'tools/roadmap/scripts/embed.py': { title: 'Roadmap refresh', description: 'Validates, builds and renders the roadmap; --check fails when anything is stale.' },
+  'tools/roadmap/scripts/render.py': { title: 'Roadmap page renderer', description: 'Renders roadmap.json and a theme into one self-contained page.' },
+  'tools/roadmap/scripts/roadmap_core.py': { title: 'Roadmap core', description: 'Status vocabulary, parser, validator rules and model builder.' },
+  'tools/roadmap/scripts/validate.py': { title: 'Roadmap validator', description: 'Checks ROADMAP.md for markers, evidence and measurable exit gates.' },
+  'tools/roadmap/scripts/vendor.py': { title: 'Roadmap tool copier', description: 'Copies the roadmap tool into another repository.' },
   'workers/report-intake/wrangler.toml': { title: 'Report intake Worker config', description: 'Cloudflare Worker name, allowed origins and the two report rate limits. Secrets are set with wrangler, never committed.' },
   'front-of-house/sim/recovery-baseline.json': { title: 'Front of House recovery study baseline', description: 'Fresh matched cohort statistics, recovery episodes and source digests; proposed pacing only.' },
   'front-of-house/sim/workbench-baseline.json': { title: 'Front of House workbench baseline', description: 'Source digests and measured600-career development/held-out outcome distributions; no game balance changes.' },

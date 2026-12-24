@@ -339,7 +339,7 @@ Dave accepted all seven recommendations in [HUD.md](HUD.md) section 9:
 3. The mouse wheel zooms.
 4. The MixMash nav keeps hub and mute in the top strip; fullscreen and the GitHub link move into the menu.
 5. Phones get a bottom sheet.
-6. **The minimap is deferred**, and it stays on the canonical roadmap as step 7 of the HUD build order ([ROADMAP.md](../ROADMAP.md#hud-layout-ct-dec-12)).
+6. **The minimap is deferred**, and it stays on the canonical roadmap as step 7 of the HUD build order ([ROADMAP.md](ROADMAP_HISTORY.md#hud-layout-ct-dec-12)).
 7. Near-opaque floating backplates join the production-desk look.
 
 ### Settled on 2026-10-02: panels never scroll
@@ -355,7 +355,7 @@ After step 2 shipped, Dave asked that the panels not scroll either. He agreed to
 
 ### Consequences
 
-- The build order is in [HUD.md](HUD.md) section 10 and [ROADMAP.md](../ROADMAP.md#hud-layout-ct-dec-12). Step 1, the board camera, is next.
+- The build order is in [HUD.md](HUD.md) section 10 and [ROADMAP.md](ROADMAP_HISTORY.md#hud-layout-ct-dec-12). Step 1, the board camera, is next.
 - The done criteria in [HUD.md](HUD.md) section 11 are checked by the smoke rail as each step lands.
 
 ### Evidence and links
@@ -384,7 +384,7 @@ The career currently unlocks rooms through show milestones. The GDD lists later 
 
 ### Consequences
 
-- [RESEARCH.md](RESEARCH.md) owns the proposed mechanics, tree, UI and acceptance criteria; [GDD.md](GDD.md#research-and-operational-development-proposed) summarizes the design and [ROADMAP.md](../ROADMAP.md#research-and-upgrades-proposed-development-track) scopes the possible slices.
+- [RESEARCH.md](RESEARCH.md) owns the proposed mechanics, tree, UI and acceptance criteria; [GDD.md](GDD.md#research-and-operational-development-proposed) summarizes the design and [ROADMAP.md](ROADMAP_HISTORY.md#research-and-upgrades-proposed-development-track) scopes the possible slices.
 - CT-DEC-10 and CT-DEC-11 keep their existing statuses. Previously unlocked venues and current facilities are not retroactively research-gated.
 - The organizational research tree extends the earlier future-plan scope. It does not require an individual employee skill tree, new renderer or individually simulated crowd.
 - This documentation does not change code, tuning, schema, service-worker behavior or public-launch status. Values and human playtest acceptance remain open.

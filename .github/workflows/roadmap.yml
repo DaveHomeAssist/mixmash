@@ -1,0 +1,32 @@
+name: Roadmap
+
+on:
+  push:
+    branches: [gh-pages]
+    paths:
+      - 'front-of-house/ROADMAP.md'
+      - 'front-of-house/roadmap/**'
+      - 'tools/roadmap/**'
+      - '.github/workflows/roadmap.yml'
+  pull_request:
+    paths:
+      - 'front-of-house/ROADMAP.md'
+      - 'front-of-house/roadmap/**'
+      - 'tools/roadmap/**'
+      - '.github/workflows/roadmap.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  roadmap:
+    name: Validate and render check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Roadmap evals
+        run: python3 -I tools/roadmap/evals/run_evals.py
+      - name: Validate ROADMAP.md and check the rendered page is current
+        run: python3 -I tools/roadmap/scripts/embed.py --check

@@ -70,7 +70,7 @@ Four tiers, from the tier ladder in the art direction ([CT-DEC-09](DECISIONS.md#
 | 3. The Amphitheater | 600 to 2,500 | National acts, runs of several nights |
 | 4. The Festival Grounds | 2,500 to 25,000+ | Headliner bookings, sponsorship deals, multi-stage festival operations, broadcast rights |
 
-Phase 3 retuned the first playable to tier 1: the Oak St. Lot is permitted for 150, and every per-person and money value was halved from the 300-person version, so the balance checks carried over ([ROADMAP.md](../ROADMAP.md)).
+Phase 3 retuned the first playable to tier 1: the Oak St. Lot is permitted for 150, and every per-person and money value was halved from the 300-person version, so the balance checks carried over ([ROADMAP.md](ROADMAP_HISTORY.md)).
 
 **Finale (FOH-BAL-02 C, 0.9.1):** the career ends on show quality, not a fast cash finish. Beyond 5,000 attending, $80,000 banked and a grounds act at +10, Split Acre needs 4 headline shows (a passing show with satisfaction 70 or better), and the career completes on one of them ([DECISIONS.md](DECISIONS.md#foh-bal-02-festival-pacing-a-quality-led-finale)).
 

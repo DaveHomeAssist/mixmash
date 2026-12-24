@@ -4,6 +4,8 @@ All notable changes to the MixMash Studio site (`gh-pages` branch, served at mix
 
 ## [Unreleased]
 
+- Front of House docs: the roadmap is rebuilt as releases 0.4 to 1.0 with evidence and exit gates, checked by `tools/roadmap` and rendered at `/front-of-house/roadmap/` (noindex). Earlier phase records moved to `front-of-house/docs/ROADMAP_HISTORY.md`. No game change.
+
 - Front of House 0.9.1: a quality-led Festival finale (FOH-BAL-02 C, decided by Dave). Completing the career at Split Acre also needs 4 headline shows (a pass at satisfaction 70+) and ends on one; in the sims competent careers play a median 4 Festival shows (was 2) and adaptive beginners 7 (was 2). Economy unchanged, save schema 3, cache v114.
 
 - Front of House 0.9.0: live services is on by default for new bookings in every room with a bar (Lot, Club, Loam Shell, Split Acre; CT-DEC-43 A, saved shows not converted). Bigger rooms move a bar crew of 2 to 4 as one team, with 60-minute arrivals; outside the Lot tickets keep the room's sale rules and the queues set bar income and the crowd score. Runs and weekends play every night live. The Split Acre Suggested layout has 20 entry gates (FOH-FLOW-01, CT-DEC-37 / D12 A reconfirmed). No save schema change. Cache v113.
