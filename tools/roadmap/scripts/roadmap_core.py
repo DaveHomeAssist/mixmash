@@ -469,7 +469,7 @@ def finalize(model: dict, issues: list[Issue], cfg: Config | None = None, verify
             E("E_EVIDENCE_MISSING", it["line"],
               f"[{s}] {STATUS[s]['label']} claims an event; link a commit, PR, deploy URL or verification doc")
         if it["children"] and it["explicit"]:
-            if s == "✅" and d != "✅":
+            if s == "✅" and d is not None and d != "✅":
                 E("E_PARENT_DONE_OPEN_CHILD", it["line"],
                   f"parent is [✅] but its children roll up to [{d}]; close every child first")
             elif STATUS[s]["kind"] == "landed" and d and STATUS[d]["kind"] not in ("landed", "closed"):
