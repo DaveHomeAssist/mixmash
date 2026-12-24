@@ -1,0 +1,18 @@
+{
+  "repo_root": "../..",
+  "source": "../../front-of-house/ROADMAP.md",
+  "model_out": "../../front-of-house/roadmap/roadmap.json",
+  "html_out": "../../front-of-house/roadmap/index.html",
+  "live_model_url": "roadmap.json",
+  "template": "templates/page.html",
+  "themes_dir": "themes",
+  "theme": "plain",
+  "repo_url": "https://github.com/DaveHomeAssist/mixmash",
+  "branch": "gh-pages",
+  "max_item_chars": 200,
+  "meta_display": [
+    "Stage",
+    "Last updated"
+  ],
+  "page_title": "Front of House Roadmap"
+}

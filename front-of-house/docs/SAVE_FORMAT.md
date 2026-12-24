@@ -133,7 +133,7 @@ Tests: the frozen version 1 fixture migrates to the expected state; a version 1 
 
 ## Proposed next save and economy transition
 
-**Status: proposal only.** These rules describe how to evaluate owned equipment, an append-only ledger and a dated show model from software spec v0.1. None of them is implemented or an accepted change to schema 2. Do not increase `SCHEMA_VERSION`, create a ledger from historical totals, or charge for existing layouts in order to satisfy this draft. [ROADMAP.md](../ROADMAP.md#software-spec-v01-reconciliation-proposal) tracks the design status.
+**Status: proposal only.** These rules describe how to evaluate owned equipment, an append-only ledger and a dated show model from software spec v0.1. None of them is implemented or an accepted change to schema 2. Do not increase `SCHEMA_VERSION`, create a ledger from historical totals, or charge for existing layouts in order to satisfy this draft. [ROADMAP.md](ROADMAP_HISTORY.md#software-spec-v01-reconciliation-proposal) tracks the design status.
 
 ### Ownership and existing layouts
 

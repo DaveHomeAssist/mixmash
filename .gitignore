@@ -6,3 +6,5 @@ mars/output/
 .art-validation/
 
 front-of-house/sim/output/
+
+__pycache__/

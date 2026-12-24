@@ -1,7 +1,7 @@
 # Front of House HUD layout (spec)
 
 - Date: 2026-10-01
-- Status: **Accepted by Dave on 2026-10-01** ([CT-DEC-12](DECISIONS.md#ct-dec-12-hud-layout)), with every recommendation in section 9. The minimap is deferred to step 7 of the build order and is on the [roadmap](../ROADMAP.md#hud-layout-ct-dec-12). On 2026-10-02 Dave added that no panel scrolls either (section 9). Steps 1 to 5 are built (the camera, the full-window board that never scrolls, the Build and Show corner HUD, the sheets and windows, and the phone tabs); steps 6 and 7 are not.
+- Status: **Accepted by Dave on 2026-10-01** ([CT-DEC-12](DECISIONS.md#ct-dec-12-hud-layout)), with every recommendation in section 9. The minimap is deferred to step 7 of the build order and is on the [roadmap](ROADMAP_HISTORY.md#hud-layout-ct-dec-12). On 2026-10-02 Dave added that no panel scrolls either (section 9). Steps 1 to 5 are built (the camera, the full-window board that never scrolls, the Build and Show corner HUD, the sheets and windows, and the phone tabs); steps 6 and 7 are not.
 - Owner: Dave Robertson
 - Asked for: "a redesign of the UI before we get too far... more HUD like, with the map expanded to take up a much larger percentage of the screen real estate."
 
@@ -188,7 +188,7 @@ After step 2, Dave asked that the panels not scroll either, "especially not when
 
 ## 10. Build order
 
-Each step is its own pull request with its smoke updates and a service worker bump. The same steps are in [`ROADMAP.md`](../ROADMAP.md#hud-layout-ct-dec-12).
+Each step is its own pull request with its smoke updates and a service worker bump. The same steps are in [`ROADMAP.md`](ROADMAP_HISTORY.md#hud-layout-ct-dec-12).
 
 1. **Camera.** Safe rectangle, fit, zoom and pan in `board.js`, behind today's layout. Tests: `tileAt(iso(x, y))` round-trips at every zoom and view turn; clicks still hit the right prop. **Done 2026-10-01.** The safe rectangle is the whole canvas until step 2 gives the board the window.
 2. **Full-window board and top strip.** The canvas fills the window; the header becomes the strip; the save bar, help and credit move into the menu. **Done 2026-10-01.** The page never scrolls at any size, phones included: the canvas covers the window, and the panel and the menu scroll inside themselves. Until steps 3 and 4 split it up, the phase panel stays whole: docked on the right, with the lot fit into the space left of it and below the strip, and a bottom sheet on phones. The camera group sits in the lot's empty bottom-left corner. Full screen and the source link moved from the MixMash nav into the menu (`?`), with the keys and save and load. The lot's share of the window in Build is 15% at 1024 × 700, 18% at 1280 × 800, 19% at 1440 × 900 and 26% at 1920 × 1080; the 30% and 35% targets need step 3, when the panel leaves the right side.

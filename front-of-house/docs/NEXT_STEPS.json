@@ -6,7 +6,7 @@
     "DaveHomeAssist/mixmash"
   ],
   "head": "0.9.1 live (cache v114, save schema 3, #240 merged 2026-12-16): quality-led Festival finale (FOH-BAL-02 C). Next: Festival B3 camping, vendors and staff zones.",
-  "lastActivity": "2026-12-21",
+  "lastActivity": "2026-12-24",
   "status": "green",
   "statusReason": "Live is 0.9.1 (cache v114, save schema 3, #240 merged 2026-12-16 12:19 AM ET): FOH-BAL-02 C, decided by Dave 2026-12-15, adds 4 headline shows (a pass at satisfaction 70+) and ends on one; economy unchanged. 0.9.0 (#239, cache v113) made live services the default for new bookings in every room with a bar (CT-DEC-43 A; saved shows not converted) and gave Split Acre 20 entry gates (FOH-FLOW-01, D12 A / CT-DEC-37). B3 camping, vendors and staff zones is not started. Still open: per-station workers (services v2), per-stage Festival queues, live sims (KI-15), rest of A7. Provisional defaults awaiting Dave: CT-DEC-42, 48, 46, 47, 49, 50; the 0.9.1 headline defaults (4 shows, 70 bar).",
   "activity30d": {
@@ -3090,5 +3090,14 @@
         "blocker": "held per Dave's Dec 20 Notion write pause"
       }
     ]
+  },
+  "roadmap20261224": {
+    "date": "2026-12-24",
+    "state": "ROADMAP.md rebuilt as releases 0.4 to 1.0, validated and rendered by tools/roadmap; docs only",
+    "page": "front-of-house/roadmap/index.html (noindex)",
+    "history": "front-of-house/docs/ROADMAP_HISTORY.md",
+    "numbering": "Versions after 0.9.1 are proposed, not decided",
+    "openQuestion": "nextStep and the implementation plan put security posts, medical posts and overnight incidents in B3; CT-DEC-51 leaves them out. Dave decides.",
+    "boardSync": "Private Next Steps Board not refreshed: it is not reachable from this cloud session."
   }
 }

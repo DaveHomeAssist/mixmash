@@ -1745,6 +1745,16 @@
       "open": "/front-of-house/"
     },
     {
+      "path": "front-of-house/roadmap/index.html",
+      "project": "front-of-house",
+      "category": "surface",
+      "kind": "HTML",
+      "title": "Front of House Roadmap",
+      "description": "Start with a rented parking lot and a PA. End running your own festival grounds. Every choice is one a real promoter makes, and the money follows real settlement logic.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/roadmap/index.html",
+      "open": "/front-of-house/roadmap/"
+    },
+    {
       "path": "front-of-house/docs/ANTICIPATORY_UX.md",
       "project": "front-of-house",
       "category": "docs",
@@ -2005,6 +2015,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/docs/ROADMAP_HISTORY.md",
+      "project": "front-of-house",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Front of House Roadmap History",
+      "description": "Delivery reconciliation — 2026-12-15 (0.9.1): 0.9.1 / cache v114 / save schema 3 ships FOH-BAL-02 C (decided by Dave on Dec 15): a quality-led Festival finale.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/ROADMAP_HISTORY.md",
+      "open": null
+    },
+    {
       "path": "front-of-house/docs/RULES.md",
       "project": "front-of-house",
       "category": "docs",
@@ -2120,7 +2140,7 @@
       "category": "planning",
       "kind": "MD",
       "title": "Front of House Roadmap",
-      "description": "Delivery reconciliation — 2026-12-15 (0.9.1): 0.9.1 / cache v114 / save schema 3 ships FOH-BAL-02 C (decided by Dave on Dec 15): a quality-led Festival finale.",
+      "description": "Start with a rented parking lot and a PA. End running your own festival grounds. Every choice is one a real promoter makes, and the money follows real settlement logic.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/ROADMAP.md",
       "open": null
     },
@@ -4185,6 +4205,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/roadmap/roadmap.json",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Front of House roadmap model",
+      "description": "Generated from front-of-house/ROADMAP.md by tools/roadmap/scripts/embed.py; the roadmap page reads it.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/roadmap/roadmap.json",
+      "open": null
+    },
+    {
       "path": "front-of-house/room-profile.mjs",
       "project": "front-of-house",
       "category": "source",
@@ -5365,6 +5395,16 @@
       "open": "/src/hub/template.html"
     },
     {
+      "path": "tools/roadmap/templates/page.html",
+      "project": "studio",
+      "category": "surface",
+      "kind": "HTML",
+      "title": "{{TITLE}}",
+      "description": "{{DESCRIPTION}}",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/templates/page.html",
+      "open": "/tools/roadmap/templates/page.html"
+    },
+    {
       "path": "assets/covers/README.md",
       "project": "studio",
       "category": "docs",
@@ -5505,6 +5545,176 @@
       "open": null
     },
     {
+      "path": "tools/roadmap/evals/cases/01-valid-minimal.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/01-valid-minimal.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/02-gate2b-parent-done-open-child.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/02-gate2b-parent-done-open-child.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/03-evidence-missing.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/03-evidence-missing.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/04-gate-not-measurable.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/04-gate-not-measurable.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/05-release-missing-fields.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/05-release-missing-fields.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/06-unknown-status.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/06-unknown-status.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/07-tabs-links-five-releases.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/07-tabs-links-five-releases.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/08-release-done-open.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/08-release-done-open.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/09-long-item.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/09-long-item.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/10-doc-not-found.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/10-doc-not-found.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/11-log-excluded-from-progress.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "Test vision.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/11-log-excluded-from-progress.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/12-evidence-comment-and-checkbox.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "status: 🚧 goal: Evidence in HTML comments and task-list checkboxes count.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/12-evidence-comment-and-checkbox.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/13-checkbox-without-evidence.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "status: 🚧 goal: A ticked box is a claim and needs evidence.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/13-checkbox-without-evidence.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/14-bad-nesting.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "status: 🚧 goal: Indentation must form a clean tree.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/14-bad-nesting.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/15-release-duplicate-and-order.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "status: 🔵 goal: Ship one.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/15-release-duplicate-and-order.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/cases/16-reason-and-group-size.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "Eval roadmap",
+      "description": "status: 🚧 goal: Blocked items say why; groups stay small.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/cases/16-reason-and-group-size.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/SKILL.md",
+      "project": "studio",
+      "category": "docs",
+      "kind": "MD",
+      "title": "SKILL.md",
+      "description": "name: roadmap-builder description: Write, update, validate and render a project ROADMAP.md with explicit status markers, evidence-linked claims and measurable exit gates, then build its viewport-locked HTML view.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/SKILL.md",
+      "open": null
+    },
+    {
       "path": "workers/report-intake/README.md",
       "project": "studio",
       "category": "docs",
@@ -5562,6 +5772,16 @@
       "title": "Studio progress log",
       "description": "Session log for hub-level work: the public roster and arena count correction, the landing polish and this admin index.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/progress.md",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/templates/ROADMAP.md",
+      "project": "studio",
+      "category": "planning",
+      "kind": "MD",
+      "title": "Product Roadmap: Example Project",
+      "description": "in roadmap.config.json \"meta_display\". -->",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/templates/ROADMAP.md",
       "open": null
     },
     {
@@ -6355,6 +6575,286 @@
       "open": null
     },
     {
+      "path": "tools/roadmap/evals/expected/01-valid-minimal.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 01-valid-minimal",
+      "description": "Expected validator output for the roadmap eval case 01-valid-minimal.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/01-valid-minimal.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/02-gate2b-parent-done-open-child.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 02-gate2b-parent-done-open-child",
+      "description": "Expected validator output for the roadmap eval case 02-gate2b-parent-done-open-child.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/02-gate2b-parent-done-open-child.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/03-evidence-missing.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 03-evidence-missing",
+      "description": "Expected validator output for the roadmap eval case 03-evidence-missing.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/03-evidence-missing.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/04-gate-not-measurable.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 04-gate-not-measurable",
+      "description": "Expected validator output for the roadmap eval case 04-gate-not-measurable.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/04-gate-not-measurable.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/05-release-missing-fields.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 05-release-missing-fields",
+      "description": "Expected validator output for the roadmap eval case 05-release-missing-fields.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/05-release-missing-fields.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/06-unknown-status.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 06-unknown-status",
+      "description": "Expected validator output for the roadmap eval case 06-unknown-status.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/06-unknown-status.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/07-tabs-links-five-releases.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 07-tabs-links-five-releases",
+      "description": "Expected validator output for the roadmap eval case 07-tabs-links-five-releases.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/07-tabs-links-five-releases.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/08-release-done-open.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 08-release-done-open",
+      "description": "Expected validator output for the roadmap eval case 08-release-done-open.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/08-release-done-open.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/09-long-item.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 09-long-item",
+      "description": "Expected validator output for the roadmap eval case 09-long-item.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/09-long-item.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/10-doc-not-found.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 10-doc-not-found",
+      "description": "Expected validator output for the roadmap eval case 10-doc-not-found.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/10-doc-not-found.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/11-log-excluded-from-progress.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 11-log-excluded-from-progress",
+      "description": "Expected validator output for the roadmap eval case 11-log-excluded-from-progress.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/11-log-excluded-from-progress.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/12-evidence-comment-and-checkbox.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 12-evidence-comment-and-checkbox",
+      "description": "Expected validator output for the roadmap eval case 12-evidence-comment-and-checkbox.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/12-evidence-comment-and-checkbox.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/13-checkbox-without-evidence.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 13-checkbox-without-evidence",
+      "description": "Expected validator output for the roadmap eval case 13-checkbox-without-evidence.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/13-checkbox-without-evidence.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/14-bad-nesting.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 14-bad-nesting",
+      "description": "Expected validator output for the roadmap eval case 14-bad-nesting.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/14-bad-nesting.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/15-release-duplicate-and-order.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 15-release-duplicate-and-order",
+      "description": "Expected validator output for the roadmap eval case 15-release-duplicate-and-order.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/15-release-duplicate-and-order.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/expected/16-reason-and-group-size.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap eval result: 16-reason-and-group-size",
+      "description": "Expected validator output for the roadmap eval case 16-reason-and-group-size.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/expected/16-reason-and-group-size.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/evals/run_evals.py",
+      "project": "studio",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Roadmap evals",
+      "description": "Runs the validator over fixed cases and self tests the tool.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/evals/run_evals.py",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/roadmap.config.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap tool config",
+      "description": "Paths, repository, theme and limits for the Front of House roadmap.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/roadmap.config.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/schema/roadmap.schema.json",
+      "project": "studio",
+      "category": "source",
+      "kind": "JSON",
+      "title": "Roadmap model schema",
+      "description": "Shape of the generated roadmap.json.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/schema/roadmap.schema.json",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/scripts/build.py",
+      "project": "studio",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Roadmap model builder",
+      "description": "Builds roadmap.json from ROADMAP.md and refuses on errors.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/scripts/build.py",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/scripts/embed.py",
+      "project": "studio",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Roadmap refresh",
+      "description": "Validates, builds and renders the roadmap; --check fails when anything is stale.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/scripts/embed.py",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/scripts/render.py",
+      "project": "studio",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Roadmap page renderer",
+      "description": "Renders roadmap.json and a theme into one self-contained page.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/scripts/render.py",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/scripts/roadmap_core.py",
+      "project": "studio",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Roadmap core",
+      "description": "Status vocabulary, parser, validator rules and model builder.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/scripts/roadmap_core.py",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/scripts/validate.py",
+      "project": "studio",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Roadmap validator",
+      "description": "Checks ROADMAP.md for markers, evidence and measurable exit gates.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/scripts/validate.py",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/scripts/vendor.py",
+      "project": "studio",
+      "category": "source",
+      "kind": "TXT",
+      "title": "Roadmap tool copier",
+      "description": "Copies the roadmap tool into another repository.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/scripts/vendor.py",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/themes/dark.css",
+      "project": "studio",
+      "category": "source",
+      "kind": "CSS",
+      "title": "dark.css",
+      "description": "dark: tokens only. The plain layout at night by default; still has a light palette because every page ships both (WEB-1).",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/themes/dark.css",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/themes/laser-scope.css",
+      "project": "studio",
+      "category": "source",
+      "kind": "CSS",
+      "title": "laser-scope.css",
+      "description": "laser-scope: tokens only. A vector scope. Accents are the LaserCube's diodes (520 nm green, 445 nm blue, 635 nm red, combined white) and the background is a 10 x 8 graticule. System fonts only: no network.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/themes/laser-scope.css",
+      "open": null
+    },
+    {
+      "path": "tools/roadmap/themes/plain.css",
+      "project": "studio",
+      "category": "source",
+      "kind": "CSS",
+      "title": "plain.css",
+      "description": "plain: tokens only. Quiet document look for any project. System fonts.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/tools/roadmap/themes/plain.css",
+      "open": null
+    },
+    {
       "path": "workers/report-intake/src/index.mjs",
       "project": "studio",
       "category": "source",
@@ -6402,6 +6902,16 @@
       "title": "Horseshoes smoke workflow",
       "description": "Browser regression for Horseshoes assets, native keyboard controls, touch, throwing, retry and stable physics.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/.github/workflows/horseshoes.yml",
+      "open": null
+    },
+    {
+      "path": ".github/workflows/roadmap.yml",
+      "project": "studio",
+      "category": "ops",
+      "kind": "YAML",
+      "title": "Roadmap workflow",
+      "description": "Runs the roadmap evals, validates front-of-house/ROADMAP.md and checks that the rendered page is current.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/.github/workflows/roadmap.yml",
       "open": null
     },
     {

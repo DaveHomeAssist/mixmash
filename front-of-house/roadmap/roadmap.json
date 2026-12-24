@@ -1,0 +1,1958 @@
+{
+ "meta": {
+  "Last updated": "2026-12-24",
+  "Live": "https://mixmash.games/front-of-house/",
+  "Project": "Front of House, a concert promoter and producer simulator",
+  "Repo": "https://github.com/DaveHomeAssist/mixmash/tree/gh-pages/front-of-house",
+  "Stage": "0.9.1, early playable"
+ },
+ "model_version": 1,
+ "pillars": [
+  {
+   "body_html": "Deals, prices, ads and rentals follow real settlement logic.",
+   "children": [],
+   "derived": null,
+   "evidence": [],
+   "status": null,
+   "status_key": null,
+   "status_kind": null,
+   "status_label": null,
+   "title": "Real promoter decisions",
+   "title_html": "Real promoter decisions"
+  },
+  {
+   "body_html": "The player lays out the venue, then watches the show play out in it.",
+   "children": [],
+   "derived": null,
+   "evidence": [],
+   "status": null,
+   "status_key": null,
+   "status_kind": null,
+   "status_label": null,
+   "title": "Build it, then live it",
+   "title_html": "Build it, then live it"
+  },
+  {
+   "body_html": "Incidents are recoverable choices with trade offs, not random punishment.",
+   "children": [],
+   "derived": null,
+   "evidence": [],
+   "status": null,
+   "status_key": null,
+   "status_kind": null,
+   "status_label": null,
+   "title": "Mistakes become stories",
+   "title_html": "Mistakes become stories"
+  },
+  {
+   "body_html": "One show takes minutes; a career is many shows.",
+   "children": [],
+   "derived": null,
+   "evidence": [],
+   "status": null,
+   "status_key": null,
+   "status_kind": null,
+   "status_label": null,
+   "title": "Short sessions, long arc",
+   "title_html": "Short sessions, long arc"
+  }
+ ],
+ "pillars_heading": "Pillars",
+ "releases": [
+  {
+   "gate": [
+    {
+     "body_html": "Thirty fixed career seeds finish with exact save and reload parity.",
+     "children": [],
+     "derived": null,
+     "evidence": [
+      {
+       "kind": "doc",
+       "ref": "front-of-house/docs/CAREER_BASELINE.md",
+       "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/CAREER_BASELINE.md"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "The careful tier cohort completes at least 99 of 100 seeds.",
+     "children": [],
+     "derived": null,
+     "evidence": [
+      {
+       "kind": "doc",
+       "ref": "front-of-house/docs/TIER_BASELINE.md",
+       "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/TIER_BASELINE.md"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Carry a promoter from the Lot to Split Acre with real deals, rooms, services and settlements.",
+   "goal_html": "Carry a promoter from the Lot to Split Acre with real deals, rooms, services and settlements.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "The Lot, Fathom Hall, Loam Shell and Split Acre play through with saved progress.",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "doc",
+         "ref": "front-of-house/docs/CAREER_BASELINE.md",
+         "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/CAREER_BASELINE.md"
+        },
+        {
+         "kind": "commit",
+         "ref": "40da936",
+         "url": "https://github.com/DaveHomeAssist/mixmash/commit/40da936"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Four room career",
+       "title_html": "Four room career"
+      },
+      {
+       "body_html": "One result, one win and one priority up front, with every receipt in the Ledger (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/132\">#132</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/132",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/132"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Settlement Summary and Ledger",
+       "title_html": "Settlement Summary and Ledger"
+      },
+      {
+       "body_html": "Bar tents and restroom blocks make large rooms servable (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/146\">#146</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/146",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/146"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Venue scale bars and restrooms",
+       "title_html": "Venue scale bars and restrooms"
+      },
+      {
+       "body_html": "A save this build cannot read is never overwritten (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/208\">#208</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/208",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/208"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Save safety",
+       "title_html": "Save safety"
+      }
+     ],
+     "log": false,
+     "title": "Career and money",
+     "title_html": "Career and money"
+    },
+    {
+     "items": [
+      {
+       "body_html": "Free orbit with four presets is live; final art, scale and camera acceptance stay in 1.0 (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/136\">#136</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/136",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/136"
+        }
+       ],
+       "status": "🔘",
+       "status_key": "validating",
+       "status_kind": "landed",
+       "status_label": "Post-release validation",
+       "title": "3D view by default",
+       "title_html": "3D view by default"
+      },
+      {
+       "body_html": "A zoomed site gets a bounded overview that moves the camera (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/107\">#107</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/107",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/107"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Site overview",
+       "title_html": "Site overview"
+      },
+      {
+       "body_html": "Paired CI limits are live; phone, low power and current Mac qualification stay in 1.0.",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "doc",
+         "ref": "front-of-house/docs/PERFORMANCE.md",
+         "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/PERFORMANCE.md"
+        }
+       ],
+       "status": "🔘",
+       "status_key": "validating",
+       "status_kind": "landed",
+       "status_label": "Post-release validation",
+       "title": "Performance gate",
+       "title_html": "Performance gate"
+      }
+     ],
+     "log": false,
+     "title": "View and controls",
+     "title_html": "View and controls"
+    }
+   ],
+   "name": "Career foundation",
+   "name_html": "Career foundation",
+   "notes_html": [],
+   "progress": {
+    "closed": 5,
+    "landed": 2,
+    "total": 7
+   },
+   "status": "🔘",
+   "status_key": "validating",
+   "status_kind": "landed",
+   "status_label": "Post-release validation",
+   "tag": "",
+   "version": "0.4"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "A Lot night runs 4 minutes at 1× with zero change to the balance baselines (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/221\">#221</a>).",
+     "children": [],
+     "derived": null,
+     "evidence": [
+      {
+       "kind": "link",
+       "ref": "https://github.com/DaveHomeAssist/mixmash/pull/221",
+       "url": "https://github.com/DaveHomeAssist/mixmash/pull/221"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Make a show last minutes instead of 12 seconds, with time under the player's control.",
+   "goal_html": "Make a show last minutes instead of 12 seconds, with time under the player's control.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "One game minute per second at 1×, drawn as doors, act and curfew segments (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/221\">#221</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/221",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/221"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Clock and set timeline",
+       "title_html": "Clock and set timeline"
+      },
+      {
+       "body_html": "Pause, 1×, 2×, 4×, skip to next decision and skip to curfew on keys, touch and controller (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/221\">#221</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/221",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/221"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Time controls",
+       "title_html": "Time controls"
+      }
+     ],
+     "log": false,
+     "title": "Show time",
+     "title_html": "Show time"
+    }
+   ],
+   "name": "Show clock",
+   "name_html": "Show clock",
+   "notes_html": [],
+   "progress": {
+    "closed": 2,
+    "landed": 0,
+    "total": 2
+   },
+   "status": "✅",
+   "status_key": "verified",
+   "status_kind": "closed",
+   "status_label": "Complete and verified",
+   "tag": "",
+   "version": "0.5"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "A lineup with only the two closers settles with zero difference from the earlier bill (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/223\">#223</a>).",
+     "children": [],
+     "derived": null,
+     "evidence": [
+      {
+       "kind": "link",
+       "ref": "https://github.com/DaveHomeAssist/mixmash/pull/223",
+       "url": "https://github.com/DaveHomeAssist/mixmash/pull/223"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Let the player draft and run a full festival day at Split Acre.",
+   "goal_html": "Let the player draft and run a full festival day at Split Acre.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "Seven day slots across two stages, with fees, riders, scene fit and clashes (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/223\">#223</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/223",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/223"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Lineup draft",
+       "title_html": "Lineup draft"
+      },
+      {
+       "body_html": "Split Acre plays 12:00 to 23:00 with one strip row per stage (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/223\">#223</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/223",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/223"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Day timeline",
+       "title_html": "Day timeline"
+      }
+     ],
+     "log": false,
+     "title": "Festival day",
+     "title_html": "Festival day"
+    }
+   ],
+   "name": "Festival day",
+   "name_html": "Festival day",
+   "notes_html": [],
+   "progress": {
+    "closed": 2,
+    "landed": 0,
+    "total": 2
+   },
+   "status": "✅",
+   "status_key": "verified",
+   "status_kind": "closed",
+   "status_label": "Complete and verified",
+   "tag": "",
+   "version": "0.7"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Every older save schema loads and migrates, checked by frozen fixtures (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/236\">#236</a>).",
+     "children": [],
+     "derived": null,
+     "evidence": [
+      {
+       "kind": "link",
+       "ref": "https://github.com/DaveHomeAssist/mixmash/pull/236",
+       "url": "https://github.com/DaveHomeAssist/mixmash/pull/236"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Turn a festival day into a 2 or 3 day weekend with consequences that carry overnight.",
+   "goal_html": "Turn a festival day into a 2 or 3 day weekend with consequences that carry overnight.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "Cleanliness, stock, fatigue and reputation move between days, with a crew choice at signing (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/236\">#236</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/236",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/236"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Overnight carry",
+       "title_html": "Overnight carry"
+      },
+      {
+       "body_html": "Schema 1 and 2 saves migrate on load (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/236\">#236</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/236",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/236"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Save schema 3",
+       "title_html": "Save schema 3"
+      }
+     ],
+     "log": false,
+     "title": "Weekend",
+     "title_html": "Weekend"
+    }
+   ],
+   "name": "Weekend editions",
+   "name_html": "Weekend editions",
+   "notes_html": [],
+   "progress": {
+    "closed": 2,
+    "landed": 0,
+    "total": 2
+   },
+   "status": "✅",
+   "status_key": "verified",
+   "status_kind": "closed",
+   "status_label": "Complete and verified",
+   "tag": "",
+   "version": "0.8"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Competent play finishes in a median of 4 to 6 Festival shows, with at least 90% completing.",
+     "children": [],
+     "derived": null,
+     "evidence": [
+      {
+       "kind": "doc",
+       "ref": "front-of-house/docs/BALANCE_RECOVERY_FINDINGS.md",
+       "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/BALANCE_RECOVERY_FINDINGS.md"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "The live site serves 0.9.1, checked 2026-12-21.",
+     "children": [],
+     "derived": null,
+     "evidence": [
+      {
+       "kind": "commit",
+       "ref": "12f92eb",
+       "url": "https://github.com/DaveHomeAssist/mixmash/commit/12f92eb"
+      },
+      {
+       "kind": "doc",
+       "ref": "front-of-house/QUEUE.md",
+       "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/QUEUE.md"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Run queues live in every room and make the career end on a good show.",
+   "goal_html": "Run queues live in every room and make the career end on a good show.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "New bookings in every room with a bar run live queues; saved shows are not converted (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/239\">#239</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/239",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/239"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Live services by default",
+       "title_html": "Live services by default"
+      },
+      {
+       "body_html": "The Suggested layout has 20 gates, enough for the 6,000 permit (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/239\">#239</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/239",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/239"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Split Acre entry gates",
+       "title_html": "Split Acre entry gates"
+      },
+      {
+       "body_html": "The career needs 4 headline shows at satisfaction 70 and ends on one (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/240\">#240</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/240",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/240"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Quality led finale",
+       "title_html": "Quality led finale"
+      }
+     ],
+     "log": false,
+     "title": "Shipped in 0.9",
+     "title_html": "Shipped in 0.9"
+    }
+   ],
+   "name": "Live services and finale",
+   "name_html": "Live services and finale",
+   "notes_html": [],
+   "progress": {
+    "closed": 3,
+    "landed": 0,
+    "total": 3
+   },
+   "status": "✅",
+   "status_key": "verified",
+   "status_kind": "closed",
+   "status_label": "Complete and verified",
+   "tag": "",
+   "version": "0.9"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Zone coverage, vendor accounting and undo tests pass with zero failures.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "Every schema 3 save from 0.8.0 to 0.9.1 loads and settles unchanged.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "No horizontal overflow at 390×844 and every tap target is at least 44 px.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Make the Split Acre field a layout problem with real multi day trade offs.",
+   "goal_html": "Make the Split Acre field a layout problem with real multi day trade offs.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "CT-DEC-51 and the B3 brief fix sizes, prices, save fields and tests (<a href=\"https://github.com/DaveHomeAssist/mixmash/pull/245\">#245</a>).",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "link",
+         "ref": "https://github.com/DaveHomeAssist/mixmash/pull/245",
+         "url": "https://github.com/DaveHomeAssist/mixmash/pull/245"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
+       "title": "Scope and defaults",
+       "title_html": "Scope and defaults"
+      },
+      {
+       "body_html": "Up to 2 zones earn per covered guest, ease fatigue and add mess.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🎬",
+       "status_key": "ready",
+       "status_kind": "open",
+       "status_label": "Ready to begin",
+       "title": "Camping zones",
+       "title_html": "Camping zones"
+      },
+      {
+       "body_html": "Up to 4 rows on a flat, split or curated deal chosen in Promote.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🎬",
+       "status_key": "ready",
+       "status_kind": "open",
+       "status_label": "Ready to begin",
+       "title": "Vendor rows",
+       "title_html": "Vendor rows"
+      },
+      {
+       "body_html": "Up to 2 compounds cut crew cost and wear for stations within 12 tiles.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🎬",
+       "status_key": "ready",
+       "status_kind": "open",
+       "status_label": "Ready to begin",
+       "title": "Staff zones",
+       "title_html": "Staff zones"
+      },
+      {
+       "body_html": "New tools fit 390×844 and use the existing 50 step undo.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🎬",
+       "status_key": "ready",
+       "status_kind": "open",
+       "status_label": "Ready to begin",
+       "title": "Phone layout and undo",
+       "title_html": "Phone layout and undo"
+      }
+     ],
+     "log": false,
+     "title": "Build (Q-003)",
+     "title_html": "Build (Q-003)"
+    },
+    {
+     "items": [
+      {
+       "body_html": "Dave decides: the plan and NEXT_STEPS put these in B3, but CT-DEC-51 leaves them out.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🟣",
+       "status_key": "decision",
+       "status_kind": "blocked",
+       "status_label": "Decision required",
+       "title": "Security, medical and overnight incidents",
+       "title_html": "Security, medical and overnight incidents"
+      },
+      {
+       "body_html": "Dave confirms or changes CT-DEC-42, 46 to 51 and the headline bar; this does not stop the build.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🟣",
+       "status_key": "decision",
+       "status_kind": "blocked",
+       "status_label": "Decision required",
+       "title": "Provisional festival defaults",
+       "title_html": "Provisional festival defaults"
+      }
+     ],
+     "log": false,
+     "title": "Decisions",
+     "title_html": "Decisions"
+    }
+   ],
+   "name": "Camping, vendors and staff zones",
+   "name_html": "Camping, vendors and staff zones",
+   "notes_html": [],
+   "progress": {
+    "closed": 1,
+    "landed": 0,
+    "total": 7
+   },
+   "status": "🎬",
+   "status_key": "ready",
+   "status_kind": "open",
+   "status_label": "Ready to begin",
+   "tag": "",
+   "version": "0.10"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Every version 1 services checkpoint replays unchanged.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "The calibrated Festival live scene passes the frame and CPU limits in <code>foh-regression</code>.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Finish live services so crews, stages and the simulators all use the same night.",
+   "goal_html": "Finish live services so crews, stages and the simulators all use the same night.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "Assign each worker to a station in every room, on a version 2 services record.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Workers per station",
+       "title_html": "Workers per station"
+      },
+      {
+       "body_html": "Split Acre runs one queue set per stage.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Queues per Festival stage",
+       "title_html": "Queues per Festival stage"
+      },
+      {
+       "body_html": "Live Split Acre follows the 12:00 lineup day instead of the 240 minute evening clock.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Lineup day live clock",
+       "title_html": "Lineup day live clock"
+      },
+      {
+       "body_html": "Balance, tier, career and workbench runs measure live services, not only the aggregate show.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Live policies in the sims",
+       "title_html": "Live policies in the sims"
+      }
+     ],
+     "log": false,
+     "title": "Build (Q-004, KI-15)",
+     "title_html": "Build (Q-004, KI-15)"
+    },
+    {
+     "items": [
+      {
+       "body_html": "Re-measure with lineup, weekend and live play; no balance change without Dave.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Festival length again",
+       "title_html": "Festival length again"
+      }
+     ],
+     "log": false,
+     "title": "Measure (Q-005)",
+     "title_html": "Measure (Q-005)"
+    }
+   ],
+   "name": "Station crews and stage queues",
+   "name_html": "Station crews and stage queues",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 5
+   },
+   "status": "🔵",
+   "status_key": "queued",
+   "status_kind": "open",
+   "status_label": "Planned or queued",
+   "tag": "",
+   "version": "0.11"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Better sound never lowers energy across every tested seed.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "Computing the curve takes under 2 ms in Node.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Show the crowd's mood minute by minute, with a visible cause for each change; waits on Dave's CT-DEC-45 call.",
+   "goal_html": "Show the crowd's mood minute by minute, with a visible cause for each change; waits on Dave's CT-DEC-45 call.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "Dave decides CT-DEC-45; the plan recommends yes, through satisfaction, bar and merch demand.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🟣",
+       "status_key": "decision",
+       "status_kind": "blocked",
+       "status_label": "Decision required",
+       "title": "Does energy affect money",
+       "title_html": "Does energy affect money"
+      },
+      {
+       "body_html": "Music, comfort, thirst, weather and safety move a 0 to 100 meter.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Energy curve and drivers",
+       "title_html": "Energy curve and drivers"
+      },
+      {
+       "body_html": "The feed shows the top three reasons, with counts.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Guest thoughts",
+       "title_html": "Guest thoughts"
+      }
+     ],
+     "log": false,
+     "title": "Build (A3)",
+     "title_html": "Build (A3)"
+    }
+   ],
+   "name": "Crowd energy",
+   "name_html": "Crowd energy",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 3
+   },
+   "status": "🟣",
+   "status_key": "decision",
+   "status_kind": "blocked",
+   "status_label": "Decision required",
+   "tag": "",
+   "version": "0.12"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "The Lot gets 2 cards and no room gets more than 4.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "Every older save with one incident scores exactly as before.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Give every night two to four real decisions instead of one incident; waits on Dave's CT-DEC-44 call.",
+   "goal_html": "Give every night two to four real decisions instead of one incident; waits on Dave's CT-DEC-44 call.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "Dave decides CT-DEC-44; the plan recommends 2 to 4 cards from segment windows.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🟣",
+       "status_key": "decision",
+       "status_kind": "blocked",
+       "status_label": "Decision required",
+       "title": "Decisions per night",
+       "title_html": "Decisions per night"
+      },
+      {
+       "body_html": "New cards cover crush at the barrier, bar runs dry, noise, heat, power, late artist and medical.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Decision deck",
+       "title_html": "Decision deck"
+      },
+      {
+       "body_html": "Security posture, bar price tier, and light and sound cues stay adjustable all night.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Standing controls",
+       "title_html": "Standing controls"
+      }
+     ],
+     "log": false,
+     "title": "Build (A4)",
+     "title_html": "Build (A4)"
+    }
+   ],
+   "name": "Live decisions",
+   "name_html": "Live decisions",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 3
+   },
+   "status": "🟣",
+   "status_key": "decision",
+   "status_kind": "blocked",
+   "status_label": "Decision required",
+   "tag": "",
+   "version": "0.13"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "The support picker fits 390×844 with zero page scroll.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Shape the night around the headliner with support, changeovers and an encore call.",
+   "goal_html": "Shape the night around the headliner with support, changeovers and an encore call.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "Book an opener with its own terms and relationship.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Support act",
+       "title_html": "Support act"
+      },
+      {
+       "body_html": "Length depends on stage crew and gear.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Changeovers",
+       "title_html": "Changeovers"
+      },
+      {
+       "body_html": "Trade crowd energy against the curfew risk.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Encore call",
+       "title_html": "Encore call"
+      }
+     ],
+     "log": false,
+     "title": "Build (A5)",
+     "title_html": "Build (A5)"
+    }
+   ],
+   "name": "Openers and encores",
+   "name_html": "Openers and encores",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 3
+   },
+   "status": "🔵",
+   "status_key": "queued",
+   "status_kind": "open",
+   "status_label": "Planned or queued",
+   "tag": "",
+   "version": "0.14"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Every new prop has a recorded source and passes the asset check.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Add income and risk the player can prepare for before doors.",
+   "goal_html": "Add income and risk the player can prepare for before doors.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "A placeable table sells on attendance, energy, price and the agreed split.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Merch table and split",
+       "title_html": "Merch table and split"
+      },
+      {
+       "body_html": "A seeded forecast rewards canopies and ponchos bought in Build.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Weather and prep",
+       "title_html": "Weather and prep"
+      },
+      {
+       "body_html": "Presets the player can fire during the set.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Light and sound cues",
+       "title_html": "Light and sound cues"
+      }
+     ],
+     "log": false,
+     "title": "Build (A6)",
+     "title_html": "Build (A6)"
+    }
+   ],
+   "name": "Merch and weather",
+   "name_html": "Merch and weather",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 3
+   },
+   "status": "🔵",
+   "status_key": "queued",
+   "status_kind": "open",
+   "status_label": "Planned or queued",
+   "tag": "",
+   "version": "0.15"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "All simulator verdicts pass on the 100 seed tier cohort and the 30 seed career run.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Retune once, after every new lever exists, and set new baselines.",
+   "goal_html": "Retune once, after every new lever exists, and set new baselines.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "Energy spread, incident spend share and Festival length are written down before the cohort runs.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Declared targets first",
+       "title_html": "Declared targets first"
+      },
+      {
+       "body_html": "The careful strategy stops reading the hidden draw (KI-10).",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Screen only simulator policy",
+       "title_html": "Screen only simulator policy"
+      },
+      {
+       "body_html": "Balance, tier and career baselines are regenerated together.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "One retune",
+       "title_html": "One retune"
+      }
+     ],
+     "log": false,
+     "title": "Build (A7)",
+     "title_html": "Build (A7)"
+    }
+   ],
+   "name": "Economy retune",
+   "name_html": "Economy retune",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 3
+   },
+   "status": "🔵",
+   "status_key": "queued",
+   "status_kind": "open",
+   "status_label": "Planned or queued",
+   "tag": "",
+   "version": "0.16"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Sustained windows on the Intel HD630 host pass recalibrated limits.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Outgrow the 40×24 field, then choose whether the festival stays inside Front of House.",
+   "goal_html": "Outgrow the 40×24 field, then choose whether the festival stays inside Front of House.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "About 64×40 tiles with 3 or more stages; the size is an estimate.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Larger grounds",
+       "title_html": "Larger grounds"
+      },
+      {
+       "body_html": "Distant objects simplify so the larger site stays smooth.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Renderer detail levels",
+       "title_html": "Renderer detail levels"
+      },
+      {
+       "body_html": "Dave revisits CT-DEC-46 once the larger site is playable.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Spin off gate",
+       "title_html": "Spin off gate"
+      }
+     ],
+     "log": false,
+     "title": "Build (B4)",
+     "title_html": "Build (B4)"
+    }
+   ],
+   "name": "Bigger site",
+   "name_html": "Bigger site",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 3
+   },
+   "status": "🔵",
+   "status_key": "queued",
+   "status_kind": "open",
+   "status_label": "Planned or queued",
+   "tag": "",
+   "version": "0.17"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Two editions in a row settle and reload with zero accounting drift.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Give a finished career a reason to run the festival again next year.",
+   "goal_html": "Give a finished career a reason to run the festival again next year.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "The festival's name and standing carry from one edition to the next.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Annual editions",
+       "title_html": "Annual editions"
+      },
+      {
+       "body_html": "Sponsor money arrives with conditions to meet.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Sponsors with demands",
+       "title_html": "Sponsors with demands"
+      },
+      {
+       "body_html": "Day, weekend and VIP tickets.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Ticket tiers",
+       "title_html": "Ticket tiers"
+      },
+      {
+       "body_html": "Competition for acts and audience.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Rival festivals",
+       "title_html": "Rival festivals"
+      }
+     ],
+     "log": false,
+     "title": "Build (B5)",
+     "title_html": "Build (B5)"
+    }
+   ],
+   "name": "Festival brand",
+   "name_html": "Festival brand",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 4
+   },
+   "status": "🔵",
+   "status_key": "queued",
+   "status_kind": "open",
+   "status_label": "Planned or queued",
+   "tag": "",
+   "version": "0.18"
+  },
+  {
+   "gate": [
+    {
+     "body_html": "Every item in section 3 of <code>front-of-house/docs/RELEASE.md</code> is checked.",
+     "children": [],
+     "derived": null,
+     "evidence": [
+      {
+       "kind": "doc",
+       "ref": "front-of-house/docs/RELEASE.md",
+       "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/RELEASE.md"
+      }
+     ],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "Desktop holds 60 fps and the named low power tier holds 30 fps.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    },
+    {
+     "body_html": "The route leaves noindex and joins the sitemap in one change with green CI.",
+     "children": [],
+     "derived": null,
+     "evidence": [],
+     "status": "🔵",
+     "status_key": "queued",
+     "status_kind": "open",
+     "status_label": "Planned or queued",
+     "title": "",
+     "title_html": ""
+    }
+   ],
+   "goal": "Remove noindex and promote the game; it waits on Dave, and none of its gates needs 0.10 to 0.18.",
+   "goal_html": "Remove noindex and promote the game; it waits on Dave, and none of its gates needs 0.10 to 0.18.",
+   "groups": [
+    {
+     "items": [
+      {
+       "body_html": "Play Book to Done on each, with a reload halfway through the show.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🎬",
+       "status_key": "ready",
+       "status_kind": "open",
+       "status_label": "Ready to begin",
+       "title": "Desktop and phone playthrough",
+       "title_html": "Desktop and phone playthrough"
+      },
+      {
+       "body_html": "Record a verdict on Club, Amphitheater and Festival progression.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🎬",
+       "status_key": "ready",
+       "status_kind": "open",
+       "status_label": "Ready to begin",
+       "title": "Career review",
+       "title_html": "Career review"
+      },
+      {
+       "body_html": "Dated approval of the four camera presets in day and show light.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🎬",
+       "status_key": "ready",
+       "status_kind": "open",
+       "status_label": "Ready to begin",
+       "title": "Visual and camera sign off",
+       "title_html": "Visual and camera sign off"
+      },
+      {
+       "body_html": "Name the supported phones and low power machines, then measure them (KI-14).",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Device qualification",
+       "title_html": "Device qualification"
+      }
+     ],
+     "log": false,
+     "title": "Hands on checks (Dave)",
+     "title_html": "Hands on checks (Dave)"
+    },
+    {
+     "items": [
+      {
+       "body_html": "Dave decides CT-DEC-10 and CT-DEC-11, both still Proposed.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🟣",
+       "status_key": "decision",
+       "status_kind": "blocked",
+       "status_label": "Decision required",
+       "title": "Accept the career rules",
+       "title_html": "Accept the career rules"
+      },
+      {
+       "body_html": "Dave decides KI-02 and KI-03 after the playthrough: the door deal and Suggested layout usually win.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🟣",
+       "status_key": "decision",
+       "status_kind": "blocked",
+       "status_label": "Decision required",
+       "title": "Lot balance",
+       "title_html": "Lot balance"
+      },
+      {
+       "body_html": "Dave confirms what \"items 7-8\" in CT-DEC-37 refers to.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🟣",
+       "status_key": "decision",
+       "status_kind": "blocked",
+       "status_label": "Decision required",
+       "title": "Launch prerequisite wording",
+       "title_html": "Launch prerequisite wording"
+      }
+     ],
+     "log": false,
+     "title": "Decisions (Dave)",
+     "title_html": "Decisions (Dave)"
+    },
+    {
+     "items": [
+      {
+       "body_html": "Blocked: nothing records where 40 legacy images came from or their terms (KI-07).",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔴",
+       "status_key": "blocked",
+       "status_kind": "blocked",
+       "status_label": "Blocked",
+       "title": "Image source and licence",
+       "title_html": "Image source and licence"
+      },
+      {
+       "body_html": "Decide what to keep of 19.6 MB that nothing draws (KI-08).",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Unused sprite library",
+       "title_html": "Unused sprite library"
+      },
+      {
+       "body_html": "Tag the shipped releases that CT-DEC-33 requires; none exists after 0.4.1.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Release tags",
+       "title_html": "Release tags"
+      },
+      {
+       "body_html": "Refresh each name check in <code>front-of-house/docs/WORLD.md</code>.",
+       "children": [],
+       "derived": null,
+       "evidence": [
+        {
+         "kind": "doc",
+         "ref": "front-of-house/docs/WORLD.md",
+         "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/WORLD.md"
+        }
+       ],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Act and room names",
+       "title_html": "Act and room names"
+      }
+     ],
+     "log": false,
+     "title": "Rights and records",
+     "title_html": "Rights and records"
+    },
+    {
+     "items": [
+      {
+       "body_html": "Map mouse, keyboard, touch and controller for all four phases, with conflicts and gaps listed.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Control scheme spec",
+       "title_html": "Control scheme spec"
+      },
+      {
+       "body_html": "Define Escape, Close, Back, repeat press and reopen before and after signing.",
+       "children": [],
+       "derived": null,
+       "evidence": [],
+       "status": "🔵",
+       "status_key": "queued",
+       "status_kind": "open",
+       "status_label": "Planned or queued",
+       "title": "Settlement state rules",
+       "title_html": "Settlement state rules"
+      }
+     ],
+     "log": false,
+     "title": "Controls",
+     "title_html": "Controls"
+    }
+   ],
+   "name": "Public launch",
+   "name_html": "Public launch",
+   "notes_html": [],
+   "progress": {
+    "closed": 0,
+    "landed": 0,
+    "total": 13
+   },
+   "status": "🟣",
+   "status_key": "decision",
+   "status_kind": "blocked",
+   "status_label": "Decision required",
+   "tag": "",
+   "version": "1.0"
+  }
+ ],
+ "source": "ROADMAP.md",
+ "statuses": {
+  "⚪": {
+   "emoji": "⚪",
+   "evidence": false,
+   "key": "unknown",
+   "kind": "open",
+   "label": "No reliable state"
+  },
+  "⛔": {
+   "emoji": "⛔",
+   "evidence": false,
+   "key": "canceled",
+   "kind": "dropped",
+   "label": "Canceled"
+  },
+  "✅": {
+   "emoji": "✅",
+   "evidence": true,
+   "key": "verified",
+   "kind": "closed",
+   "label": "Complete and verified"
+  },
+  "⬆": {
+   "emoji": "⬆",
+   "evidence": true,
+   "key": "pushed",
+   "kind": "landed",
+   "label": "Pushed to remote"
+  },
+  "🌐": {
+   "emoji": "🌐",
+   "evidence": true,
+   "key": "live",
+   "kind": "landed",
+   "label": "Live or deployed"
+  },
+  "🎬": {
+   "emoji": "🎬",
+   "evidence": false,
+   "key": "ready",
+   "kind": "open",
+   "label": "Ready to begin"
+  },
+  "🏝": {
+   "emoji": "🏝",
+   "evidence": false,
+   "key": "waiting",
+   "kind": "open",
+   "label": "Waiting or dormant"
+  },
+  "🔀": {
+   "emoji": "🔀",
+   "evidence": true,
+   "key": "merged",
+   "kind": "landed",
+   "label": "Merged to target branch"
+  },
+  "🔘": {
+   "emoji": "🔘",
+   "evidence": true,
+   "key": "validating",
+   "kind": "landed",
+   "label": "Post-release validation"
+  },
+  "🔴": {
+   "emoji": "🔴",
+   "evidence": false,
+   "key": "blocked",
+   "kind": "blocked",
+   "label": "Blocked"
+  },
+  "🔵": {
+   "emoji": "🔵",
+   "evidence": false,
+   "key": "queued",
+   "kind": "open",
+   "label": "Planned or queued"
+  },
+  "🚚": {
+   "emoji": "🚚",
+   "evidence": true,
+   "key": "delivered",
+   "kind": "landed",
+   "label": "Handed off or delivered"
+  },
+  "🚧": {
+   "emoji": "🚧",
+   "evidence": false,
+   "key": "building",
+   "kind": "active",
+   "label": "Hands-on work underway"
+  },
+  "🛸": {
+   "emoji": "🛸",
+   "evidence": false,
+   "key": "exploratory",
+   "kind": "active",
+   "label": "Exploratory"
+  },
+  "🟠": {
+   "emoji": "🟠",
+   "evidence": false,
+   "key": "at-risk",
+   "kind": "active",
+   "label": "At risk"
+  },
+  "🟡": {
+   "emoji": "🟡",
+   "evidence": false,
+   "key": "attention",
+   "kind": "active",
+   "label": "Attention needed"
+  },
+  "🟢": {
+   "emoji": "🟢",
+   "evidence": false,
+   "key": "on-track",
+   "kind": "active",
+   "label": "Progressing normally"
+  },
+  "🟣": {
+   "emoji": "🟣",
+   "evidence": false,
+   "key": "decision",
+   "kind": "blocked",
+   "label": "Decision required"
+  },
+  "🟤": {
+   "emoji": "🟤",
+   "evidence": false,
+   "key": "deferred",
+   "kind": "open",
+   "label": "Deliberately deferred"
+  },
+  "🥷": {
+   "emoji": "🥷",
+   "evidence": false,
+   "key": "private",
+   "kind": "open",
+   "label": "Private"
+  },
+  "🧨": {
+   "emoji": "🧨",
+   "evidence": true,
+   "key": "incident",
+   "kind": "blocked",
+   "label": "Severe incident"
+  },
+  "🪦": {
+   "emoji": "🪦",
+   "evidence": false,
+   "key": "retired",
+   "kind": "dropped",
+   "label": "Retired"
+  }
+ },
+ "title": "Front of House Roadmap",
+ "vision": {
+  "advantages": [
+   {
+    "body_html": "Guarantees, door splits, prepaid costs and stage accounts reconcile to the dollar on every signed show.",
+    "children": [],
+    "derived": null,
+    "evidence": [],
+    "status": null,
+    "status_key": null,
+    "status_kind": null,
+    "status_label": null,
+    "title": "Real settlement math",
+    "title_html": "Real settlement math"
+   },
+   {
+    "body_html": "Seeded shows replay exactly from a save code, so rules, balance and recovery can all be tested.",
+    "children": [],
+    "derived": null,
+    "evidence": [],
+    "status": null,
+    "status_key": null,
+    "status_kind": null,
+    "status_label": null,
+    "title": "Reproducible nights",
+    "title_html": "Reproducible nights"
+   },
+   {
+    "body_html": "It runs in the browser with 3D and 2D views, keyboard, touch and controller input.",
+    "children": [],
+    "derived": null,
+    "evidence": [],
+    "status": null,
+    "status_key": null,
+    "status_kind": null,
+    "status_label": null,
+    "title": "Nothing to install",
+    "title_html": "Nothing to install"
+   }
+  ],
+  "advantages_title": "Advantages",
+  "facts": [
+   "Shipped: 0.9.1 on 2026-12-15, four rooms from the Lot to Split Acre",
+   "Next build: 0.10, camping, vendors and staff zones, ready to claim as Q-003",
+   "Numbering: versions after 0.9.1 are proposed; order follows the queue and the implementation plan",
+   "History: earlier phase records are in docs/ROADMAP_HISTORY.md"
+  ],
+  "heading": "Vision",
+  "more_html": [],
+  "statement_html": "Start with a rented parking lot and a PA. End running your own festival grounds. Every choice is one a real promoter makes, and the money follows real settlement logic."
+ }
+}

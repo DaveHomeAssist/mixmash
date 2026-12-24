@@ -1,5 +1,11 @@
 Original prompt: Create the starter documentation for the Concert Tycoon game concept (Notion capture "Concert Tycoon Ideas") so the project is in good shape from the start, and record the document locations in Notion.
 
+## 2026-12-24: Roadmap rebuilt with checked evidence
+
+Dave asked for the roadmap through the roadmap-builder skill and approved copying the tool from lasercube-control. `ROADMAP.md` now lists releases 0.4 to 1.0 with a status marker, evidence and an exit gate each; numbers after 0.9.1 are proposed. The earlier phase records moved unchanged to `docs/ROADMAP_HISTORY.md`, apart from relative links and one removed private link. `tools/roadmap` validates the file and renders `roadmap/index.html` (noindex); the Roadmap workflow checks both. No game code, rule, save or balance change.
+
+One scope conflict is recorded for Dave: the 0.10 plan includes security posts, medical posts and overnight incidents, and CT-DEC-51 leaves them out.
+
 ## 2026-12-15: Quality-led Festival finale (0.9.1, FOH-BAL-02 C)
 
 Dave set FOH-BAL-02 = C ("finale driven by quality") on Dec 15. `FEST_GOAL` gains `headliners: 4` and `headlineSatisfaction: 70`; `isHeadline` and the Festival tier `headliners` / `finale` in `engine.mjs`; the career card shows the count. Values picked on fresh workbench seeds 3001 to 3060 against the recovery study's pacing targets (competent median 4 / p90 5, was 2 / 3; adaptive median 7 / p90 14, was 2 / 5). Career and tier baselines regenerated (balance baseline unchanged). New unit test in `test-tier-career.mjs`. No schema change.
