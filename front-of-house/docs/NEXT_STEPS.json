@@ -3085,9 +3085,9 @@
       {
         "id": "Q-009",
         "title": "Update PRJ | Front of House Notion callout for 0.9.1",
-        "status": "blocked",
+        "status": "open",
         "claimed_by": "none",
-        "blocker": "held per Dave's Dec 20 Notion write pause"
+        "note": "Unblocked Dec 24: there is no Notion write hold. Dave never asked for one."
       }
     ]
   },

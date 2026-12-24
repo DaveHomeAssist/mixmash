@@ -9,7 +9,7 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
 - **Claim & push:** Set `status: claimed`, `claimed_by: <agent>:<host-or-bot>` (e.g. `grokbot:foh`, `codex:mickey`, `claude:duncan`), `claimed_at`, `lease_until` (+2h ET). Commit `queue: claim Q-XXX (<agent>)` and push to `gh-pages`. On push conflict, `git pull --rebase` and abort if another agent claimed it.
 - **Execute & verify:** Do the work on a feature branch/PR, run local FOH tests/docs/sims before pushing (PRs touching `.mjs`/renderer/lot JSON run ~29 min hosted `foh-regression`, so batch pushes and never re-run CI). Merge when green without waiting for Dave (Dec 15 rule).
 - **Close or block:** Mark `[x]` / `status: done` with `branch_or_pr` and proof (`queue: complete Q-XXX (<agent>)`), or park as `status: blocked` with `claimed_by: none` and exact blocker in `notes:`. Keep `front-of-house/docs/NEXT_STEPS.json` in sync.
-- **Guardrails:** Never autonomously spend money, delete destructively, send external messages, or write to Notion (Dec 20 hold). One active claim per agent.
+- **Guardrails:** Never autonomously spend money, delete destructively, or send external messages. Notion writes are allowed. One active claim per agent.
 
 ---
 
@@ -92,10 +92,10 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
   - `notes:` needs Dave: still Proposed; blocks public launch promotion per `front-of-house/docs/RELEASE.md` section 3.
 
 - [ ] **Q-009** — Update `PRJ | Front of House` Notion callout for `0.9.1`
-  - `status:` `blocked`
+  - `status:` `open`
   - `claimed_by:` `none`
   - `claimed_at:` `none`
   - `lease_until:` `none`
   - `branch_or_pr:` `none`
-  - `done_when:` `PRJ | Front of House` page reflects `0.9.1` (cache `v114`, save schema 3) once Notion writes are re-enabled.
-  - `notes:` held per Dave's Dec 20 Notion write pause; do not write to Notion until the hold is lifted.
+  - `done_when:` `PRJ | Front of House` page reflects `0.9.1` (cache `v114`, save schema 3).
+  - `notes:` Unblocked Dec 24: there is no Notion write hold. Dave never asked for one.
