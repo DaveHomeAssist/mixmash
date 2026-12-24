@@ -20,8 +20,9 @@ const hit = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const failures = [];
 
-async function tap(p, sel, desktop) {
+async function tap(p, sel, desktop, { mayVanish = false } = {}) {
   const box = await p.locator(sel).first().boundingBox();
+  if (!box && mayVanish && !(await p.locator(sel).first().isVisible())) return;
   if (!box) throw new Error('no box ' + sel);
   if (desktop) await p.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   else await p.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -69,7 +70,8 @@ async function tap(p, sel, desktop) {
         try {
           await p.goto(base + '/play/?mix=1&mode=' + mode + '&start=1', { waitUntil: 'load' });
           await sleep(3000);
-          if (await p.locator('#audio-prompt').isVisible().catch(() => false)) { await tap(p, '#audio-prompt', v.desktop); await sleep(500); }
+          // The game hides this prompt by itself once audio starts, so it can go between the check and the tap.
+          if (await p.locator('#audio-prompt').isVisible().catch(() => false)) { await tap(p, '#audio-prompt', v.desktop, { mayVanish: true }); await sleep(500); }
           await sleep(3500);
           for (const st of ['collapsed', 'expanded']) {
             await p.evaluate((s) => s === 'collapsed' ? window.__mixmashNav.collapse() : window.__mixmashNav.expand(), st);
