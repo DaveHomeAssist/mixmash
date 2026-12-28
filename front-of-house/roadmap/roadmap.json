@@ -641,11 +641,17 @@
      "body_html": "Zone coverage, vendor accounting and undo tests pass with zero failures.",
      "children": [],
      "derived": null,
-     "evidence": [],
-     "status": "🔵",
-     "status_key": "queued",
-     "status_kind": "open",
-     "status_label": "Planned or queued",
+     "evidence": [
+      {
+       "kind": "doc",
+       "ref": "front-of-house/test-festival-zones.mjs",
+       "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-zones.mjs"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
      "title": "",
      "title_html": ""
     },
@@ -653,11 +659,17 @@
      "body_html": "Every schema 3 save from 0.8.0 to 0.9.1 loads and settles unchanged.",
      "children": [],
      "derived": null,
-     "evidence": [],
-     "status": "🔵",
-     "status_key": "queued",
-     "status_kind": "open",
-     "status_label": "Planned or queued",
+     "evidence": [
+      {
+       "kind": "doc",
+       "ref": "front-of-house/test-festival-zones.mjs",
+       "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-zones.mjs"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
      "title": "",
      "title_html": ""
     },
@@ -665,11 +677,17 @@
      "body_html": "No horizontal overflow at 390×844 and every tap target is at least 44 px.",
      "children": [],
      "derived": null,
-     "evidence": [],
-     "status": "🔵",
-     "status_key": "queued",
-     "status_kind": "open",
-     "status_label": "Planned or queued",
+     "evidence": [
+      {
+       "kind": "doc",
+       "ref": "test/front-of-house-zones-smoke.mjs",
+       "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-zones-smoke.mjs"
+      }
+     ],
+     "status": "✅",
+     "status_key": "verified",
+     "status_kind": "closed",
+     "status_label": "Complete and verified",
      "title": "",
      "title_html": ""
     }
@@ -698,50 +716,74 @@
        "title_html": "Scope and defaults"
       },
       {
-       "body_html": "Up to 2 zones earn per covered guest, ease fatigue and add mess.",
+       "body_html": "Up to 2 zones earn per covered guest, ease fatigue and add mess (0.10.0).",
        "children": [],
        "derived": null,
-       "evidence": [],
-       "status": "🎬",
-       "status_key": "ready",
-       "status_kind": "open",
-       "status_label": "Ready to begin",
+       "evidence": [
+        {
+         "kind": "doc",
+         "ref": "front-of-house/test-festival-zones.mjs",
+         "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-zones.mjs"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
        "title": "Camping zones",
        "title_html": "Camping zones"
       },
       {
-       "body_html": "Up to 4 rows on a flat, split or curated deal chosen in Promote.",
+       "body_html": "Up to 4 rows on a flat, split or curated deal chosen in Promote (0.10.0).",
        "children": [],
        "derived": null,
-       "evidence": [],
-       "status": "🎬",
-       "status_key": "ready",
-       "status_kind": "open",
-       "status_label": "Ready to begin",
+       "evidence": [
+        {
+         "kind": "doc",
+         "ref": "test/front-of-house-zones-smoke.mjs",
+         "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-zones-smoke.mjs"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
        "title": "Vendor rows",
        "title_html": "Vendor rows"
       },
       {
-       "body_html": "Up to 2 compounds cut crew cost and wear for stations within 12 tiles.",
+       "body_html": "Up to 2 compounds cut crew cost and wear for stations within 12 tiles (0.10.0).",
        "children": [],
        "derived": null,
-       "evidence": [],
-       "status": "🎬",
-       "status_key": "ready",
-       "status_kind": "open",
-       "status_label": "Ready to begin",
+       "evidence": [
+        {
+         "kind": "doc",
+         "ref": "front-of-house/test-festival-zones.mjs",
+         "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-zones.mjs"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
        "title": "Staff zones",
        "title_html": "Staff zones"
       },
       {
-       "body_html": "New tools fit 390×844 and use the existing 50 step undo.",
+       "body_html": "New tools fit 390×844 and use the existing 50 step undo (0.10.0).",
        "children": [],
        "derived": null,
-       "evidence": [],
-       "status": "🎬",
-       "status_key": "ready",
-       "status_kind": "open",
-       "status_label": "Ready to begin",
+       "evidence": [
+        {
+         "kind": "doc",
+         "ref": "test/front-of-house-zones-smoke.mjs",
+         "url": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-zones-smoke.mjs"
+        }
+       ],
+       "status": "✅",
+       "status_key": "verified",
+       "status_kind": "closed",
+       "status_label": "Complete and verified",
        "title": "Phone layout and undo",
        "title_html": "Phone layout and undo"
       }
@@ -786,7 +828,7 @@
    "name_html": "Camping, vendors and staff zones",
    "notes_html": [],
    "progress": {
-    "closed": 1,
+    "closed": 5,
     "landed": 0,
     "total": 7
    },

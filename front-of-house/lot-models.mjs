@@ -281,6 +281,44 @@ export function createLotModels() {
       for (const z of [-0.93, 0.03]) b([0.03, 0.12, 0.2], [2.685, 0.63, z], 0xe4e4bb);
       for (const x of [-2.8, 2.8]) for (const z of [-1.4, 1.4]) b([0.045, 0.62, 0.045], [x, 0.31, z], COLORS.aluminium, 0.7);
       b([5.6, 0.035, 0.035], [0, 0.6, 1.4], COLORS.aluminium, 0.7);
+    } else if (object.type === 'camp-zone') {
+      // B3: a camping field of ridge tents with a low rope line, inside the reserved footprint.
+      b([w - 0.06, 0.02, h - 0.06], [0, 0.01, 0], 0x5f7a49);
+      const tentColors = [0x3f7f9b, 0xd28b38, 0x6f9a4a, 0xb4503f, 0x7d6aa6, 0x3f8f7a];
+      let i = 0;
+      for (const z of [-h / 4, h / 4]) for (const x of [-w / 3, 0, w / 3]) {
+        const color = tentColors[i++ % tentColors.length];
+        for (const side of [-1, 1]) { const panel = b([1.3, 0.035, 0.68], [x, 0.46, z + side * 0.24], color); panel.rotation.x = side * 0.95; }
+        b([1.3, 0.02, 0.02], [x, 0.86, z], COLORS.aluminium, 0.6);
+      }
+      for (const x of [-w / 2 + 0.1, w / 2 - 0.1]) for (const z of [-h / 2 + 0.1, 0, h / 2 - 0.1]) b([0.04, 0.5, 0.04], [x, 0.25, z], COLORS.wood, 0, 'cylinder');
+      for (const z of [-h / 2 + 0.1, h / 2 - 0.1]) b([w - 0.2, 0.015, 0.015], [0, 0.45, z], 0xe7dfc8);
+    } else if (object.type === 'vendor-row') {
+      // B3: two food and craft stalls under striped canopies, counters facing +Z.
+      b([w - 0.06, 0.03, h - 0.06], [0, 0.015, 0], 0x5c5348);
+      const canopies = [0xd9822b, 0x2f7f8f];
+      [-w / 4, w / 4].forEach((x, k) => {
+        for (const px of [x - w / 4 + 0.1, x + w / 4 - 0.1]) for (const z of [-h / 2 + 0.1, h / 2 - 0.1]) b([0.05, 1.7, 0.05], [px, 0.85, z], COLORS.aluminium, 0.7, 'cylinder');
+        b([w / 2 - 0.08, 0.06, h - 0.1], [x, 1.74, 0], canopies[k]);
+        b([w / 2 - 0.08, 0.18, 0.02], [x, 1.6, h / 2 - 0.05], 0xf1ece0);
+        b([w / 2 - 0.3, 0.9, 0.5], [x, 0.45, h / 2 - 0.45], COLORS.wood);
+        b([w / 2 - 0.2, 0.05, 0.6], [x, 0.925, h / 2 - 0.45], COLORS.steel, 0.2);
+        b([w / 2 - 0.4, 1.1, 0.4], [x, 0.55, -h / 2 + 0.35], 0x8a8f94, 0.4);
+      });
+    } else if (object.type === 'staff-zone') {
+      // B3: a fenced crew compound with two site cabins and a shaded break table.
+      b([w - 0.06, 0.03, h - 0.06], [0, 0.015, 0], 0x4d5358);
+      for (const x of [-w / 4, w / 4]) {
+        b([w / 2 - 0.4, 1.3, 1.2], [x, 0.7, -h / 2 + 0.8], 0xc9ccc4, 0.2);
+        b([w / 2 - 0.3, 0.06, 1.3], [x, 1.38, -h / 2 + 0.8], COLORS.steel, 0.3);
+        b([0.45, 0.8, 0.02], [x, 0.45, -h / 2 + 1.41], 0x3b4a5a, 0.3);
+      }
+      b([1.6, 0.05, 0.7], [0, 0.72, h / 2 - 0.85], COLORS.wood);
+      for (const x of [-0.7, 0.7]) b([0.05, 0.7, 0.6], [x, 0.36, h / 2 - 0.85], COLORS.aluminium, 0.6);
+      b([2.2, 0.04, 1.2], [0, 1.55, h / 2 - 0.85], 0x2f6f8f);
+      for (const x of [-1.05, 1.05]) b([0.04, 1.55, 0.04], [x, 0.775, h / 2 - 0.85], COLORS.aluminium, 0.7, 'cylinder');
+      for (const z of [-h / 2 + 0.05, h / 2 - 0.05]) b([w - 0.1, 0.9, 0.02], [0, 0.45, z], 0x7c8a93, 0.5);
+      for (const x of [-w / 2 + 0.05, w / 2 - 0.05]) b([0.02, 0.9, h - 0.1], [x, 0.45, 0], 0x7c8a93, 0.5);
     } else if (object.type === 'lights') {
       addLightingRig(g, part, AUTHORING_REFERENCE.metresPerTile);
     } else {

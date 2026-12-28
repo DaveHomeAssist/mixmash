@@ -1155,7 +1155,7 @@ completion, equipment, service, research or dependency changes.
 
 ## Festival B3 — camping, vendors and staff zones (provisional, 2026-12-21)
 
-Provisional scope and defaults for Festival Track B3 under [CT-DEC-51](DECISIONS.md#ct-dec-51-festival-b3-scope-camping-vendors-and-staff-zones-provisional) (Dave can override).
+**Implemented in 0.10.0 (2026-12-28).** Provisional scope and defaults for Festival Track B3 under [CT-DEC-51](DECISIONS.md#ct-dec-51-festival-b3-scope-camping-vendors-and-staff-zones-provisional) (Dave can override).
 
 - **Player problem:** Split Acre weekends (B2) carry cleanliness, stock, and fatigue across 2–3 days, but the player's only site levers are bars, restrooms, delay towers, and touring riders. Adding camping, food/craft vendors, and staff compounds turns the `40×24` Split Acre field into a spatial operations layout with real multi-day trade-offs.
 - **Smallest slice:** Add a pure `front-of-house/festival-zones.mjs` module and three Split Acre-only placeable objects (`camp-zone`, `vendor-row`, `staff-zone`) on the existing `OBJECT_TYPES` grid, gated by optional `booking.festival.zonesPolicy: 1`. Keep save schema 3, existing 50-step Build undo/redo, and all non-Festival rooms and sims unchanged.

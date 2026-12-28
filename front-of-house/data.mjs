@@ -125,6 +125,10 @@ export const OBJECT_TYPES = {
   gate: { label: 'Entry gate', w: 1, h: 1, watts: 0, edge: true },
   exit: { label: 'Exit', w: 1, h: 1, watts: 0, edge: true },
   fence: { label: 'Fence kit', kit: true, watts: 0, group: 'fence', max: 1 },
+  // B3 site zones (CT-DEC-51, provisional): Split Acre only, on bookings with booking.festival.zonesPolicy 1.
+  'camp-zone': { label: 'Camping zone', w: 6, h: 4, watts: 2000, group: 'camp-zone', max: 2, festivalOnly: true, zonesOnly: true },
+  'vendor-row': { label: 'Vendor row', w: 4, h: 2, watts: 3000, group: 'vendor-row', max: 4, blocksSight: true, festivalOnly: true, zonesOnly: true },
+  'staff-zone': { label: 'Staff compound', w: 4, h: 3, watts: 2000, group: 'staff-zone', max: 2, blocksSight: true, festivalOnly: true, zonesOnly: true },
 };
 
 // The layout the Build screen offers as "Use the suggested layout". The tests and the
@@ -362,7 +366,7 @@ export const ROOM_PROFILES = Object.freeze({
     version: 1, venueId: 'festival', label: 'Main system', soundCapacity: 3000,
     lawnStart: 0, lawnEnd: 0, risePerTile: 0, sightDegrees: 120, sightRange: 60,
     eyeHeight: 0.83, performerHeight: 2.38,
-    obstacleHeights: Object.freeze({ lights: 4, delay: 4, bar: 0.55, restroom: 1.15, 'bar-tent': 1.5, 'restroom-block': 1.15, 'vip-deck': 1.6, 'bus-compound': 1.8 }),
+    obstacleHeights: Object.freeze({ lights: 4, delay: 4, bar: 0.55, restroom: 1.15, 'bar-tent': 1.5, 'restroom-block': 1.15, 'vip-deck': 1.6, 'bus-compound': 1.8, 'vendor-row': 1.8, 'staff-zone': 1.6 }),
   }),
 });
 
@@ -496,6 +500,28 @@ export const FEST_WEEKEND = Object.freeze({
   // Day effects: points lost at 0 cleanliness and at 100 fatigue; draw lost at 100 fatigue; bar
   // income at 0 stock keeps this share.
   cleanlinessPoints: 15, fatiguePoints: 10, fatigueDrawShare: 0.2, emptyStockBar: 0.5,
+});
+// Festival site zones (B3, CT-DEC-51, provisional; festival-zones.mjs). Setup is paid each played
+// day with the site costs. Camping pays perHead per covered guest on weekend days only, cuts the
+// day's fatigue gain by up to fatigueCut % and adds up to `cleanliness` points of wear (both scaled
+// by campShare = camp capacity / attendance, capped at 1). Vendor rows serve `serves` guests each
+// under the Promote deal: perRow + perHead × served; +satisfactionStep per 25% of the crowd served,
+// capped at satisfactionMax; curated halves its bonus (rounded down) without a restroom block
+// within restroomRange tiles of a vendor row. A staff compound covers the listed stations within
+// `range` tiles of its centre: coverage cuts overnight crew cost by up to overnightCut %, weekend
+// cleanliness and stock wear by up to wearCut %, adds up to `satisfaction` points, and a compound
+// covering a bar or bar tent adds one live-services crew member (cap crewMax).
+export const FEST_ZONES = Object.freeze({
+  camp: Object.freeze({ setup: 2500, capacity: 600, perHead: 8, fatigueCut: 30, cleanliness: 10 }),
+  vendor: Object.freeze({ setup: 1500, serves: 800, restroomRange: 10 }),
+  vendorPlans: Object.freeze({
+    flat: Object.freeze({ label: 'Flat', perRow: 3200, perHead: 0, satisfactionStep: 0, satisfactionMax: 0, needsRestroom: false }),
+    split: Object.freeze({ label: 'Split', perRow: 1200, perHead: 3.5, satisfactionStep: 1, satisfactionMax: 3, needsRestroom: false }),
+    curated: Object.freeze({ label: 'Curated', perRow: 0, perHead: 2.5, satisfactionStep: 2, satisfactionMax: 5, needsRestroom: true }),
+  }),
+  defaultVendorPlan: 'split',
+  staff: Object.freeze({ setup: 1800, range: 12, stations: Object.freeze(['bar-tent', 'bar', 'restroom-block', 'restroom', 'vendor-row']),
+    overnightCut: 20, wearCut: 15, satisfaction: 2, crewMax: 2 }),
 });
 // Scenes for genre fit and clashes. Earlier-tier acts keep their genre text; this maps it.
 export const FEST_SCENES = Object.freeze({ rock: 'Rock', folk: 'Folk', soul: 'Soul', electronic: 'Electronic', pop: 'Pop' });

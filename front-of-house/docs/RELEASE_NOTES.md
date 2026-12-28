@@ -5,6 +5,18 @@ carry compatible fixes. Minor releases add player-facing capability. Save schema
 versions are a separate compatibility contract and change only when saved data
 requires migration.
 
+## 0.10.0 — 2026-12-28
+
+Camping, vendors and staff zones: Festival B3 under CT-DEC-51 (provisional values Dave can change).
+
+- **Three new Split Acre Build tools** on new bookings: **Camping** zone (C, 6×4, 2 kW, up to 2, $2,500 a day), **Vendors** row (E, 4×2, 3 kW, up to 4, $1,500 a day) and **Staff** compound (S, 4×3, 2 kW, up to 2, $1,800 a day). They use floor space; vendor rows and staff compounds block views. Place, move, rotate and remove them like any object; Build undo and redo cover them.
+- **Camping** pays $8 for each covered guest (600 per zone) on every weekend day, eases the crowd's fatigue gain by up to 30% and adds up to 10 points of mess. One-day bookings can place zones but earn no camping.
+- **Vendors** serve 800 guests a row on the deal chosen in Promote: **Flat** ($3,200 a row), **Split** (the default: $1,200 a row + $3.50 a served guest, up to +3 satisfaction) or **Curated** ($2.50 a served guest, up to +5 satisfaction, halved with no restroom block within 10 tiles).
+- **Staff** compounds cover bars, bar tents, restrooms, restroom blocks and vendor rows within 12 tiles. Coverage cuts the overnight crew price by up to 20% and weekend cleanliness and stock wear by up to 15%, adds up to +2 satisfaction, and each compound covering a bar adds one live-services crew member (up to 2).
+- Promote shows the deal row (with a vendor row placed) and one coverage line, **Camp / Vendors / Staff %**, at the middle of the published crowd range. The settlement shows **Camping**, **Vendors** and **Site zones** lines when they are not zero.
+- No save schema change (still 3): new bookings add `zonesPolicy: 1` and `vendorPlan` to `booking.festival`; every older save loads and settles unchanged, and invalid zone terms are removed with a notice. Balance, tier and career baselines are unchanged.
+- Cache v115.
+
 ## 0.9.1 — 2026-12-15
 
 A quality-led Festival finale: FOH-BAL-02, decided by Dave as C, the Festival part of the A7 retune.

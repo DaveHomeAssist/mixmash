@@ -7,13 +7,14 @@
 import * as D from './data.mjs';
 import { equipmentCardInfo, SITE_CARD_TYPES } from './equipment-cards.mjs';
 import {
-  amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor, festivalLineupFor, lineupEffectsFor,
+  amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor, festivalLineupFor, lineupEffectsFor, festivalZonesPolicyFor, festivalZonesFor, zonesForecastFor, overnightCostFor,
   careerProgress, completedShows, migrateSave, normalizeState, offersFor, presaleSplit, rollShow, settlementFor, liveServicesFor, liveIncidentMinute, liveArrivalPlan, liveAccessFor, liveEndMinute, liveServicesAvailable, liveServiceRule, liveTicketsAtGate,
   settlementPayout, sanitationPlanFor, equipmentFor, equipmentPlanFor, careerLedgerFor, heldRunFor, seatingPlanFor, seatingForecastFor, ticketingPlanFor, ticketingForecastFor, researchFor, researchEffectsFor, researchNightFor, showPreview, sightlineTiles, termsFor, upfrontFor, validatePlacement, venueSpec,
   editionFor, advanceDay, weekendSettlement,
 } from './engine.mjs';
 import { heldRunQuote } from './held-run.mjs';
 import { carryEffects } from './festival-weekend.mjs';
+import { VENDOR_PLANS } from './festival-zones.mjs';
 import { roomProfileFor } from './room-profile.mjs';
 import { OWNERSHIP_COMMAND_LIMIT } from './ownership.mjs';
 import { RESEARCH_COMMAND_LIMIT, researchRefundFor } from './research.mjs';
@@ -44,7 +45,7 @@ const liveServicesPilot = new URLSearchParams(window.location.search).get('live-
 const liveServicesOn = () => liveServicesAvailable(state) && (state.promotion.liveServices ?? liveServicesPilot);
 const lotNightSlice = new URLSearchParams(window.location.search).get('night-slice') === '1';
 const rendererQuery = new URLSearchParams(window.location.search).get('renderer');
-const PLACEABLE = ['stage', 'pa-s', 'pa-m', 'lights', 'bar', 'restroom', 'gate', 'exit', 'food', 'trailer', 'delay', 'vip-deck', 'bus-compound', 'bar-tent', 'restroom-block'];
+const PLACEABLE = ['stage', 'pa-s', 'pa-m', 'lights', 'bar', 'restroom', 'gate', 'exit', 'food', 'trailer', 'delay', 'vip-deck', 'bus-compound', 'bar-tent', 'restroom-block', 'camp-zone', 'vendor-row', 'staff-zone'];
 // Screen directions for each stage rotation (rotation 0 faces +y, the lower left on screen).
 const FACING = ['the lower left', 'the upper left', 'the upper right', 'the lower right'];
 const AD_LABELS = { flyers: 'Flyers and posters', social: 'Social ads', radio: 'Local radio' };
@@ -501,7 +502,7 @@ function bookOpener() {
 function dealAction(artistId, deal, secondId = bookOpener() || undefined) {
   const room = state.venue.id;
   return { type: 'chooseDeal', deal, artistId, secondId, nights: state.booking.nights || 1,
-    ...(room === 'festival' ? { stagePolicy: 1, festivalPolicy: 2, roomPolicy: 1, curfewPolicy: 1, supportPolicy: 1 } : {}),
+    ...(room === 'festival' ? { stagePolicy: 1, festivalPolicy: 2, roomPolicy: 1, curfewPolicy: 1, supportPolicy: 1, zonesPolicy: 1 } : {}),
     ...(room === 'club' ? { roomPolicy: 1 } : {}),
     ...(room === 'amphitheater' ? { seatingPolicy: 1, roomPolicy: 1, curfewPolicy: 1 } : {}),
     ...(['amphitheater', 'festival'].includes(room) && state.booking.nights > 1 ? { runPolicy: 1 } : {}) };
@@ -593,10 +594,13 @@ const COSTS = {
   'restroom-block': money(D.RESTROOM_BLOCK.rent),
   gate: `${D.DOOR_STAFF_PER_GATE} door staff`,
   exit: 'free',
+  'camp-zone': `${money(D.FEST_ZONES.camp.setup)}/day · camps ${D.FEST_ZONES.camp.capacity}`,
+  'vendor-row': `${money(D.FEST_ZONES.vendor.setup)}/day · serves ${D.FEST_ZONES.vendor.serves}`,
+  'staff-zone': `${money(D.FEST_ZONES.staff.setup)}/day · ${D.FEST_ZONES.staff.range}-tile reach`,
 };
 
 // Short names for the tool tiles; the full label, size and cost are read out with each.
-const SHORT = { stage: 'Stage', 'pa-s': 'PA S', 'pa-m': 'PA M', lights: 'Lights', bar: 'Bar', restroom: 'Toilet', gate: 'Gate', exit: 'Exit', food: 'Food', trailer: 'Trailer', delay: 'Delay', 'vip-deck': 'VIP deck', 'bus-compound': 'Buses', 'bar-tent': 'Bar tent', 'restroom-block': 'Toilets' };
+const SHORT = { stage: 'Stage', 'pa-s': 'PA S', 'pa-m': 'PA M', lights: 'Lights', bar: 'Bar', restroom: 'Toilet', gate: 'Gate', exit: 'Exit', food: 'Food', trailer: 'Trailer', delay: 'Delay', 'vip-deck': 'VIP deck', 'bus-compound': 'Buses', 'bar-tent': 'Bar tent', 'restroom-block': 'Toilets', 'camp-zone': 'Camping', 'vendor-row': 'Vendors', 'staff-zone': 'Staff' };
 // Guests each bar or restroom serves (R-09), shown with the tool and used for the settlement gap.
 const SERVES = { bar: D.BAR_RATIO, 'bar-tent': D.BAR_TENT.serves, restroom: D.RESTROOM_RATIO, 'restroom-block': D.RESTROOM_BLOCK.serves };
 // The rotation as an arrow on screen, in FACING order.
@@ -606,10 +610,11 @@ const ARROWS = ['↙', '↖', '↗', '↘'];
 function toolOffered(type) {
   const t = D.OBJECT_TYPES[type], spec = venueSpec(state.venue);
   return !(t.lotOnly && spec.id !== 'lot' || t.festivalOnly && spec.id !== 'festival' || t.venues && !t.venues.includes(spec.id)
-    || t.supportOnly && !festivalSupportFor(state.venue));
+    || t.supportOnly && !festivalSupportFor(state.venue) || t.zonesOnly && !festivalZonesPolicyFor(state));
 }
-// Tools past the ninth use a letter; A and W are the venue-scale bar tent and restroom (WC) block.
-const TOOL_LETTERS = { trailer: 'T', delay: 'D', 'vip-deck': 'V', 'bus-compound': 'U', 'bar-tent': 'A', 'restroom-block': 'W' };
+// Tools past the ninth use a letter; A and W are the venue-scale bar tent and restroom (WC) block;
+// C, E and S are the B3 camping zone, vendor (eats) row and staff compound.
+const TOOL_LETTERS = { trailer: 'T', delay: 'D', 'vip-deck': 'V', 'bus-compound': 'U', 'bar-tent': 'A', 'restroom-block': 'W', 'camp-zone': 'C', 'vendor-row': 'E', 'staff-zone': 'S' };
 function toolKey(type) {
   return TOOL_LETTERS[type] || String(PLACEABLE.indexOf(type) + 1);
 }
@@ -898,7 +903,7 @@ function inspectAt(tile) {
 
 function ghostAt(tile) {
   const ghost = { type: ui.tool, x: tile.x, y: tile.y, rot: ui.rot };
-  const { problems } = validatePlacement([...state.venue.objects, ghost], state.venue);
+  const { problems } = validatePlacement([...state.venue.objects, ghost], state.venue, { zones: !!festivalZonesPolicyFor(state) });
   const mine = problems.find((p) => p.index === state.venue.objects.length);
   return { ...ghost, valid: !mine, ...(mine ? { reason: mine.message } : {}) };
 }
@@ -1032,6 +1037,7 @@ function promotePanel() {
         </div>
         ${seats}
         <fieldset><legend>Ad spend</legend>${sliders}</fieldset>
+        ${zonesPromo()}
       </div>
       <div class="col">
         <dl class="stats" id="promo-stats" data-tab="Forecast"></dl>
@@ -1053,8 +1059,27 @@ function promotePanel() {
     </div>`;
 }
 
+// B3 (CT-DEC-51): Split Acre site zones in Promote: one row of vendor deals (with a vendor row
+// placed) and a one-line coverage readout at the middle of the published attendance range.
+const zonePct = (n) => `${Math.round(n * 100)}%`;
+function zoneCoverageLine(fx) {
+  return `Camp ${zonePct(fx.campShare)} · Vendors ${zonePct(fx.vendorCoverage)} · Staff ${zonePct(fx.staffCoverage)}`;
+}
+function zonesPromo() {
+  const fx = zonesForecastFor(state);
+  if (!fx) return '';
+  const deals = fx.site.vendors ? `<div class="actions zone-deal" role="group" aria-label="Vendor deal">${VENDOR_PLANS.map((id) => `<button type="button" data-act="vendor-plan" data-plan="${id}" aria-pressed="${fx.vendorPlan === id}">${esc(D.FEST_ZONES.vendorPlans[id].label)}</button>`).join('')}</div>` : '';
+  return `<div class="zone-promo" id="zone-promo">${deals}<p class="zone-coverage" id="zone-coverage">${zoneCoverageLine(fx)}</p></div>`;
+}
+
 function updatePromote() {
   const p = state.promotion;
+  const coverage = $('#zone-coverage');
+  if (coverage) {
+    const fx = zonesForecastFor(state);
+    if (fx) coverage.textContent = zoneCoverageLine(fx);
+    document.querySelectorAll('[data-act="vendor-plan"]').forEach((b) => b.setAttribute('aria-pressed', String(fx?.vendorPlan === b.dataset.plan)));
+  }
   const settings = $('#live-settings');
   // A2: with five Promote actions (Split Acre's stage accounts and lineup) the label shortens so the
   // row stays one line at 1024 x 700; the accessible name stays whole.
@@ -1701,7 +1726,7 @@ function respond(responseId) {
 
 function settlementRevenue(r) {
   return r.ticketGross + r.bar + (r.foodIncome || 0) + (r.sponsor || 0) + (r.broadcast || 0)
-    + (r.second ? r.second.cash : 0) - (r.ticketing?.fee || 0);
+    + (r.second ? r.second.cash : 0) + (r.zones?.incomeTotal || 0) - (r.ticketing?.fee || 0);
 }
 
 // Use measured service when available and installed capacity for aggregate scoring.
@@ -1763,6 +1788,7 @@ function sheetParts(r, { signed: done }) {
     ['Fence kit', 'Site', r.costs.fence],
     ...(r.costs.vipDeck ? [['VIP deck', 'Touring', r.costs.vipDeck]] : []),
     ...(r.costs.busCompound ? [['Bus compound', 'Touring', r.costs.busCompound]] : []),
+    ...(r.costs.zones ? [['Site zones', 'Site', r.costs.zones]] : []),
     r.equipment ? ['Owned PA operation', 'Audio', r.costs.equipmentOperation] : [`PA rental (${v.paTier === 'M' ? 'medium' : 'small'})`, 'Audio', r.costs.pa],
     ['Light tower', 'Lighting', r.costs.lights],
     ...(r.costs.delays ? [[`Delays + operators (${v.delays})`, 'Main stage', r.costs.delays]] : []),
@@ -1800,6 +1826,8 @@ function sheetParts(r, { signed: done }) {
           <tr><td>Bar</td><td>${r.services ? `${r.services.barServed} served · ${r.services.barLost} lost` : `${r.attendance} guests`}</td><td class="num pos">${money(r.bar)}</td></tr>
           ${r.sponsor ? `<tr><td>Sponsor</td><td>Site deal</td><td class="num pos">${money(r.sponsor)}</td></tr>` : ''}
           ${r.broadcast ? `<tr><td>Broadcast</td><td>${r.attendance} viewers</td><td class="num pos">${money(r.broadcast)}</td></tr>` : ''}
+          ${r.zones?.income.camping ? `<tr><td>Camping</td><td>${r.zones.campCovered} campers × ${money(D.FEST_ZONES.camp.perHead)}</td><td class="num pos">${money(r.zones.income.camping)}</td></tr>` : ''}
+          ${r.zones?.income.vendors ? `<tr><td>Vendors</td><td>${esc(D.FEST_ZONES.vendorPlans[r.zones.vendorPlan].label)} deal · ${r.zones.vendorServed} served</td><td class="num pos">${money(r.zones.income.vendors)}</td></tr>` : ''}
           ${r.second ? `<tr><td>${esc(r.second.name)} (second stage)</td><td>${r.second.attendance} people</td><td class="num pos">${money(r.second.cash)}</td></tr>` : ''}
           ${r.food ? `<tr><td><button class="receipt-link" data-act="food-receipt">Food</button></td><td>25% house share</td><td class="num pos">${money(r.foodIncome)}</td></tr>` : '<tr class="faint"><td>Merch</td><td>No merch tent yet</td><td class="num">$0</td></tr>'}
         </tbody>
@@ -2275,7 +2303,7 @@ function openWeekend(opener) {
   const field = (label, value) => `<div><dt>${label}</dt><dd>${value}</dd></div>`;
   const notices = [state.editionNotice, state.runNotice].filter(Boolean).map(n => `<p role="status">${esc(n)}</p>`).join('');
   const locked = `<p>${done ? 'This weekend is signed.' : 'Finish today to choose.'}</p>`;
-  const plans = Object.entries(W.overnight).map(([id, p]) => `<button data-act="overnight-plan" data-plan="${id}" aria-pressed="${id === plan}">${esc(p.label)} · ${money(p.cost)}</button>`).join('');
+  const plans = Object.entries(W.overnight).map(([id, p]) => `<button data-act="overnight-plan" data-plan="${id}" aria-pressed="${id === plan}">${esc(p.label)} · ${money(overnightCostFor(state, id))}</button>`).join('');
   const fx = tomorrow ? carryLine(tomorrow.carry) : '';
   const overnight = tomorrow ? `<table class="weekend-carry"><thead><tr><th></th><th>Tonight</th><th>Day ${tomorrow.day}</th></tr></thead><tbody>
       ${[['Cleanliness', 'cleanliness'], ['Stock', 'stock'], ['Crowd fatigue', 'fatigue']].map(([label, k]) => `<tr><th>${label}</th><td class="num">${tomorrow.wear[k]}</td><td class="num">${tomorrow.carry[k]}</td></tr>`).join('')}</tbody></table>
@@ -3041,6 +3069,10 @@ function onAct(e) {
     if (act({ type: 'acceptSettlement', cancelRemaining: target.dataset.cancel === 'true', ...(overnight ? { overnight } : {}), at: new Date().toISOString() })) { closeWindow(); focusHeading(); }
     return;
   }
+  if (a === 'vendor-plan') {
+    if (act({ type: 'chooseVendorPlan', plan: target.dataset.plan })) document.querySelector(`[data-act="vendor-plan"][data-plan="${target.dataset.plan}"]`)?.focus();
+    return;
+  }
   if (a === 'overnight-plan') {
     ui.overnightPlan = target.dataset.plan;
     openWeekend(win.opener);
@@ -3765,6 +3797,7 @@ window.render_game_to_text = () => {
     services: liveServicesFor(state),
     serviceView: serviceView ? { coordinates: 'logical tiles; admission samples outside the grid', totals: serviceView.totals, shown: serviceView.shown, worker: serviceView.worker, representative: serviceView.representative, transitions: serviceView.transitions, diagnostic: serviceView.diagnostic } : null,
     stages: state.venue.id === 'festival' ? { terms: stagePlanFor(state), bookingPolicy: festivalPolicyFor(state), eligibleOpeners: state.phase === 'book' ? stageOpenersFor(state) : null, forecast: state.phase === 'promote' ? stageForecastFor(state) : null, receipt: r?.stageAccounts || null, notice: state.stagesNotice || null, lineup: festivalLineupFor(state), lineupEffects: lineupEffectsFor(state) } : null,
+    zones: festivalZonesPolicyFor(state) || state.zonesNotice ? { terms: festivalZonesPolicyFor(state), site: festivalZonesFor(state), forecast: state.phase === 'promote' ? zonesForecastFor(state) : null, receipt: r?.zones || null, notice: state.zonesNotice || null } : null,
     seating: seatingPlanFor(state) ? { terms: seatingPlanFor(state), forecast: state.phase === 'promote' ? seatingForecastFor(state) : null, receipt: r?.seating || null, notice: state.seatingNotice || null } : null,
     heldRun: held ? { terms: held.terms, feeEach: held.feeEach, completedNights: state.show ? state.show.night - (['settle', 'done'].includes(state.phase) ? 0 : 1) : 0, cancellationAfterCurrentNight: state.show ? { remaining: held.remaining, penalty: held.penalty } : null, cancelled: state.show?.cancelled === true, notice: state.runNotice || null } : null,
     weekend: editionFor(state) ? { ...editionFor(state), effects: lineupEffectsFor(state)?.carry || null, tomorrow: state.phase === 'settle' ? advanceDay(state, D.FEST_WEEKEND.overnight[ui.overnightPlan] ? ui.overnightPlan : D.FEST_WEEKEND.defaultOvernight) : null, totals: weekendSettlement(state), notice: state.editionNotice || null } : (state.editionNotice ? { notice: state.editionNotice } : null),

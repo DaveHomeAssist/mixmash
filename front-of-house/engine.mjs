@@ -13,6 +13,7 @@ import * as Journal from './career-ledger.mjs';
 import { festivalTerms, festivalSales, festivalSettlement } from './stage-accounts.mjs';
 import { lineupTerms, openingLineup, draftLineup, billFor, lineupEffects } from './festival-lineup.mjs';
 import { createEdition, editionTerms, carryEffects, dayWear, overnightCarry, weekendTotals, OVERNIGHT_PLANS } from './festival-weekend.mjs';
+import { zonesTerms, zoneSite, zoneDay, zonedWear, zonedOvernightCost, VENDOR_PLANS } from './festival-zones.mjs';
 import { seatingTerms, seatingContract, seatingSales, seatingSatisfaction } from './seating.mjs';
 import { curfewTerms, setTiming } from './curfew.mjs';
 import { heldRunTerms, heldRunQuote } from './held-run.mjs';
@@ -401,12 +402,17 @@ export function validateLayout(objects, venue, { keepDetached = false } = {}) {
 }
 
 // New editing commands enforce fixed pillars; loading and historical evaluation keep their existing semantics.
-export function validatePlacement(objects, venue) {
+// B3: site zones (zonesOnly) need a Festival booking with zonesPolicy 1; callers pass { zones }.
+export function validatePlacement(objects, venue, { zones = false } = {}) {
   const result = validateLayout(objects, venue), pillars = new Set(venueSpec(venue).pillars.map(([x, y]) => key(x, y)));
   objects.forEach((object, index) => {
     if (result.problems.some(p => p.index === index) || D.OBJECT_TYPES[object.type].kit) return;
     if (D.OBJECT_TYPES[object.type].supportOnly && !festivalSupportFor(venue)) {
       result.problems.push({ index, type: object.type, message: 'Touring support needs a new Festival booking' });
+      return;
+    }
+    if (D.OBJECT_TYPES[object.type].zonesOnly && !zones) {
+      result.problems.push({ index, type: object.type, message: 'Site zones need a new Festival booking' });
       return;
     }
     if (footprint(object).some(([x, y]) => pillars.has(key(x, y)))) result.problems.push({ index, type: object.type, message: `${D.OBJECT_TYPES[object.type].label} overlaps a fixed pillar` });
@@ -647,6 +653,8 @@ export function evaluateShow(inputs) {
   const doorRush = doorRushPilot(v, plannedAttendance, presale, inputs.pilotCrew);
   const live = inputs.services || null, liveGate = live && inputs.liveTickets !== false;
   const attendance = liveGate ? live.admitted : doorRush ? doorRush.admitted : plannedAttendance;
+  // B3 (CT-DEC-51): Split Acre site zones settle on the day's authoritative attendance.
+  const zoneFx = inputs.zones ? zoneDay(inputs.zones, { attendance, vendorPlan: inputs.zones.vendorPlan, weekend: inputs.zones.weekend }) : null;
   const seatPrice = isInt(inputs.seatPrice) ? inputs.seatPrice : inputs.price;
   const seated = zoneSales ? zoneSales.seats.attendance : v.seats ? Math.min(v.seats, attendance) : 0;
   const ticketGross = liveGate ? live.ticketCash : inputs.stageSales ? inputs.stageSales.ticketGross : zoneSales ? zoneSales.ticketGross : seated * seatPrice + (attendance - seated) * inputs.price;
@@ -666,7 +674,7 @@ export function evaluateShow(inputs) {
   const sharedSatisfaction = Math.round(Object.keys(weights).reduce((s, k) => s + weights[k] * parts[k], 0));
   const zoneScores = zoneSales ? seatingSatisfaction(zoneSales, sharedSatisfaction) : null;
   // B1: a Festival day lineup adds genre fit and subtracts clashes on the shared score.
-  const satisfaction = clamp((zoneScores ? zoneScores.combined : sharedSatisfaction) + (inputs.lineup?.satisfaction || 0), 0, 100);
+  const satisfaction = clamp((zoneScores ? zoneScores.combined : sharedSatisfaction) + (inputs.lineup?.satisfaction || 0) + (zoneFx?.satisfaction.total || 0), 0, 100);
   const weakest = Object.keys(weights).reduce((worst, k) =>
     (weights[k] * (1 - parts[k]) > weights[worst] * (1 - parts[worst]) ? k : worst), 'sound');
 
@@ -691,6 +699,7 @@ export function evaluateShow(inputs) {
   if (v.vipDeckCost) costs.vipDeck = v.vipDeckCost;
   if (v.busCompoundCost) costs.busCompound = v.busCompoundCost;
   if (inputs.lineup?.fees) costs.lineup = inputs.lineup.fees;
+  if (zoneFx?.setup) costs.zones = zoneFx.setup;
   if (inputs.facilities) costs.facilities = inputs.facilities.cost;
   if (inputs.equipment) costs.equipmentOperation = inputs.equipment.cost;
   costs.total = Object.values(costs).reduce((a, b) => a + b, 0);
@@ -701,7 +710,7 @@ export function evaluateShow(inputs) {
   const broadcast = inputs.broadcast ? attendance * D.BROADCAST_PER_HEAD : 0;
   const food = live?.food || null, foodIncome = food?.totals.houseIncome || 0;
   const ticketing = inputs.ticketing ? ticketingReceipt(inputs.ticketing, { presale, price: inputs.price }) : null;
-  const net = ticketGross + bar + foodIncome + sponsor + broadcast - costs.total - artistPay - (ticketing?.fee || 0);
+  const net = ticketGross + bar + foodIncome + sponsor + broadcast + (zoneFx?.incomeTotal || 0) - costs.total - artistPay - (ticketing?.fee || 0);
   const result = net >= 0 && satisfaction >= D.PASS_SATISFACTION ? 'pass' : 'retry';
 
   const upfront = costs.total - costs.incident + (paidUpFront ? guarantee : 0) - sponsor;
@@ -718,6 +727,7 @@ export function evaluateShow(inputs) {
     ...(ticketing ? { ticketing } : {}),
     ...(zoneSales ? { seating: { ...zoneSales, scores: zoneScores, sharedSatisfaction } } : {}),
     ...(inputs.equipment ? { equipment: inputs.equipment } : {}),
+    ...(zoneFx ? { zones: zoneFx } : {}),
     sponsor, broadcast, seated, seatPrice, doorRush, services: live, ...(food ? { food, foodIncome } : {}),
     ...(inputs.facilities ? { facilities: inputs.facilities, sanitation: live?.sanitation || null, preferenceBonus } : {}),
   };
@@ -739,9 +749,11 @@ function showInputs(state, venueStats, withIncident) {
   const drawSeed = state.show?.run && night > 1 ? (state.seed ^ night) >>> 0 : state.seed;
   const roll = rollShow(drawSeed, state.booking.artistId), equipment = equipmentPlanFor(state), ticketing = ticketingPlanFor(state), seating = seatingPlanFor(state);
   const lineup = state.venue.id === 'festival' ? lineupEffectsFor(state, venueStats) : null;
+  const zones = state.venue.id === 'festival' ? festivalZonesFor(state) : null;
   return {
     venue: venueStats,
     ...(lineup ? { lineup } : {}),
+    ...(zones ? { zones } : {}),
     ...(withIncident && setTimeFor(state) ? { setTime: setTimeFor(state) } : {}),
     ...(equipment ? { equipment } : {}),
     ...(ticketing ? { ticketing } : {}),
@@ -827,6 +839,31 @@ export function festivalLineupFor(state) {
   return policy?.version === 2 ? policy : null;
 }
 
+// B3 (CT-DEC-51): the site-zone terms in force ({ zonesPolicy: 1, vendorPlan }; the paid copy once
+// doors open), or null for bookings without them (older saves and every sim).
+export function festivalZonesPolicyFor(state) {
+  const policy = festivalPolicyFor(state);
+  if (!policy) return null;
+  try { return zonesTerms(policy); } catch { return null; }
+}
+
+// The placed zones and the day's terms for the current site, or null without a zones booking.
+export function festivalZonesFor(state) {
+  const terms = festivalZonesPolicyFor(state);
+  if (!terms) return null;
+  const site = zoneSite(validateLayout(state.venue.objects, state.venue).accepted);
+  return { ...site, vendorPlan: terms.vendorPlan, weekend: state.show ? !!editionFor(state) : weekendBooking(state) };
+}
+
+// The Promote readout: zone coverage at the middle of the published attendance range, so the
+// hidden draw stays hidden. Null without a zones booking.
+export function zonesForecastFor(state) {
+  const zones = festivalZonesFor(state);
+  if (!zones) return null;
+  const f = forecast(state), attendance = Math.round((f.low + f.high) / 2);
+  return { ...zoneDay(zones, { attendance, vendorPlan: zones.vendorPlan, weekend: zones.weekend }), site: zones };
+}
+
 // Lineup fees, day draw and satisfaction for the current site; null without a lineup booking.
 export function lineupEffectsFor(state, venueStats = evaluateVenue(state.venue)) {
   const lineup = festivalLineupFor(state);
@@ -860,9 +897,23 @@ export function editionFor(state) {
 export function advanceDay(state, plan = D.FEST_WEEKEND.defaultOvernight) {
   const e = editionFor(state), r = settlementFor(state);
   if (!e || !r || e.day >= e.days || !OVERNIGHT_PLANS.includes(plan)) return null;
-  const wear = dayWear(e.carry, r.attendance / Math.max(1, evaluateVenue(state.venue).capacity));
+  const wear = weekendWear(state, e.carry, r);
   const reputation = (state.show.repHold || 0) + r.repDelta;
-  return { day: e.day + 1, plan, cost: D.FEST_WEEKEND.overnight[plan].cost, wear, carry: overnightCarry(wear, plan, reputation) };
+  return { day: e.day + 1, plan, cost: overnightCostFor(state, plan), wear, carry: overnightCarry(wear, plan, reputation) };
+}
+
+// B3: the site after a weekend day; staff compounds and camping change the wear on zones bookings.
+function weekendWear(state, carry, r) {
+  const share = r.attendance / Math.max(1, evaluateVenue(state.venue).capacity), zones = festivalZonesFor(state);
+  return zones ? zonedWear(carry, share, zones, r.attendance) : dayWear(carry, share);
+}
+
+// An overnight crew plan's price for this site (staff compounds cut it on zones bookings).
+export function overnightCostFor(state, plan) {
+  const cost = D.FEST_WEEKEND.overnight[plan]?.cost;
+  if (cost === undefined) return null;
+  const zones = festivalZonesFor(state);
+  return zones ? zonedOvernightCost(cost, zones) : cost;
 }
 
 // Weekend totals from the signed days: attendance, net, overnight crew and cancellation spend.
@@ -874,7 +925,18 @@ export function weekendSettlement(state) {
   return { ...totals, day: e.day, finished: state.phase === 'done', cancelled, unplayed: cancelled ? e.days - e.day : 0 };
 }
 
+// B3: valid zone markers ride on either policy version; invalid ones are dropped (see zonesNotice).
 function festivalBookingPolicy(raw, state) {
+  const base = festivalBookingBase(raw, state);
+  let zones = null;
+  try { zones = zonesTerms(raw); } catch { zones = null; }
+  return zones ? { ...base, ...zones } : base;
+}
+function invalidZoneMarkers(raw) {
+  try { zonesTerms(raw); return false; } catch { return true; }
+}
+
+function festivalBookingBase(raw, state) {
   const b = state.booking;
   if (isObj(raw) && raw.version === 2 && state.venue.id === 'festival' && b.stages) return lineupTerms(raw, billFor(state));
   if (!isObj(raw) || raw.version !== 1 || state.venue.id !== 'festival' || !b.stages) throw new TypeError('Invalid Festival booking policy');
@@ -930,7 +992,9 @@ function stageShowFor(state, withIncident) {
       ...(v.delays ? { delays: v.delays } : {}),
       ...(inputs.equipment ? { equipmentOperation: inputs.equipment.cost } : {}) },
     siteCosts: { rental: c.lot, permit: c.permit, fence: c.fence, staff: c.staff, bars: c.bars, restrooms: c.restrooms, ads: c.ads, incident: c.incident,
-      ...(c.vipDeck ? { vipDeck: c.vipDeck } : {}), ...(c.busCompound ? { busCompound: c.busCompound } : {}), ...(c.lineup ? { lineup: c.lineup } : {}) },
+      ...(c.vipDeck ? { vipDeck: c.vipDeck } : {}), ...(c.busCompound ? { busCompound: c.busCompound } : {}), ...(c.lineup ? { lineup: c.lineup } : {}),
+      ...(c.zones ? { zones: c.zones } : {}) },
+    ...(main.zones ? { siteIncome: main.zones.income } : {}),
     mainDeal: state.booking.deal, mainAsk: state.booking.terms.ask, bar: main.bar, broadcast: !!v.broadcast,
   });
   const relation = (pay, ask) => clamp(D.REL_BASE + Math.round(D.REL_SLOPE * (pay / ask - 1)), D.REL_MIN_STEP, D.REL_MAX_STEP);
@@ -1146,6 +1210,8 @@ function liveServiceSpec(state) {
   const source = { ...state, show: { ...state.show, services: undefined } };
   const preview = showPreview(source), venue = evaluateVenue(state.venue);
   const rule = liveServiceRule(state.venue.id), research = researchEffectsFor(state);
+  // B3: a staff compound covering a bar or bar tent adds one crew member (cap FEST_ZONES.staff.crewMax).
+  const crew = rule.crew + (state.venue.id === 'festival' ? festivalZonesFor(state)?.crew || 0 : 0);
   const access = state.show.flow?.version === 1 ? liveAccessFor(state) : null;
   const minutes = liveArrivalPlan(state).minutes;
   const split = (n, i) => Math.floor(n * i / minutes) - Math.floor(n * (i - 1) / minutes);
@@ -1153,7 +1219,7 @@ function liveServiceSpec(state) {
   return { id: 'show_' + state.seed + '_' + (state.show.night || 1), closeAt: rule.closeAt,
     gateRate: (access?.usableGates ?? venue.gates) * (D.GATE_RATE + research.gateRate),
     barRate: rule.barBaseRate + Math.max(0, barUnits - 1) * rule.extraBarRate,
-    workerRate: (rule.workerRate + research.barWorkerRate) * rule.crew, gateWorkerRate: rule.gateWorkerRate * rule.crew,
+    workerRate: (rule.workerRate + research.barWorkerRate) * crew, gateWorkerRate: rule.gateWorkerRate * crew,
     gatePatience: rule.gatePatience, barPatience: rule.barPatience, travelMinutes: rule.travelMinutes,
     ticketPrice: liveTicketsAtGate(state) ? state.promotion.price : 0, barNet: D.BAR_NET_PER_HEAD,
     arrivals: Array.from({ length: minutes }, (_, i) => ({ minute: i + 1,
@@ -1361,8 +1427,15 @@ function applyActionCore(state, action) {
     case 'draftLineup': {
       if (!['build', 'promote'].includes(s.phase)) return fail(state, 'The lineup can only be drafted before doors');
       if (!festivalLineupFor(s)) return fail(state, 'Lineup drafting needs a Festival lineup booking');
-      try { s.booking.festival = draftLineup(s, action.slots); }
+      try { const zones = festivalZonesPolicyFor(s); s.booking.festival = draftLineup(s, action.slots); if (zones) Object.assign(s.booking.festival, zones); }
       catch (e) { return fail(state, e instanceof TypeError ? e.message : 'Invalid Festival lineup draft'); }
+      return { state: s, error: null };
+    }
+    case 'chooseVendorPlan': {
+      if (!['build', 'promote'].includes(s.phase)) return fail(state, 'The vendor deal is set before doors');
+      if (!festivalZonesPolicyFor(s)) return fail(state, 'Vendor deals need a Festival booking with site zones');
+      if (!VENDOR_PLANS.includes(action.plan)) return fail(state, 'Choose a flat, split or curated vendor deal');
+      s.booking.festival = { ...s.booking.festival, vendorPlan: action.plan };
       return { state: s, error: null };
     }
     case 'chooseDeal': {
@@ -1421,6 +1494,11 @@ function applyActionCore(state, action) {
         catch { return fail(state, 'Festival booking policy needs stage accounting'); }
         if (action.deal === 'sponsor') s.promotion.price = s.booking.festival.sponsorPrice;
       }
+      if (action.zonesPolicy !== undefined) {
+        if (action.zonesPolicy !== 1 || spec.id !== 'festival' || !s.booking.festival) return fail(state, 'Site zones need a Festival booking policy');
+        s.booking.festival = { ...s.booking.festival, zonesPolicy: 1, vendorPlan: D.FEST_ZONES.defaultVendorPlan };
+        delete s.zonesNotice;
+      }
       if (action.seatingPolicy !== undefined) {
         if (action.seatingPolicy !== 1 || spec.id !== 'amphitheater') return fail(state, 'That booking cannot use separate seat sales');
         s.booking.seating = seatingTerms({ version: 1 });
@@ -1448,6 +1526,7 @@ function applyActionCore(state, action) {
         delete s.stagesNotice;
         delete s.roomNotice;
         delete s.supportNotice;
+        delete s.zonesNotice;
         delete s.booking.seating;
         delete s.seatingNotice;
         delete s.booking.curfew;
@@ -1480,7 +1559,7 @@ function applyActionCore(state, action) {
       const o = action.object;
       if (!isObj(o)) return fail(state, 'Nothing to place');
       const obj = { type: o.type, x: o.x, y: o.y, rot: o.rot === undefined ? 0 : o.rot };
-      const { problems } = validatePlacement([...s.venue.objects, obj], s.venue);
+      const { problems } = validatePlacement([...s.venue.objects, obj], s.venue, { zones: !!festivalZonesPolicyFor(s) });
       const mine = problems.find((p) => p.index === s.venue.objects.length);
       if (mine) return fail(state, mine.message);
       const t = D.OBJECT_TYPES[obj.type];
@@ -1491,7 +1570,7 @@ function applyActionCore(state, action) {
       if ((err = need('build'))) return fail(state, err);
       if (!Array.isArray(action.objects)) return fail(state, 'A layout is a list of objects');
       const objects = action.objects.map((o) => (isObj(o) ? { type: o.type, x: o.x, y: o.y, rot: o.rot === undefined ? 0 : o.rot } : o));
-      const { accepted, problems } = validatePlacement(objects, s.venue);
+      const { accepted, problems } = validatePlacement(objects, s.venue, { zones: !!festivalZonesPolicyFor(s) });
       if (problems.length) return fail(state, problems[0].message);
       s.venue.objects = accepted;
       return { state: s, error: null };
@@ -1699,7 +1778,7 @@ function applyActionCore(state, action) {
         ...(edition ? { edition: edition.days } : {}),
       });
       if (edition) {
-        const wear = dayWear(edition.carry, r.attendance / Math.max(1, evaluateVenue(s.venue).capacity));
+        const wear = tomorrow ? tomorrow.wear : weekendWear(s, edition.carry, r);
         s.edition.log.push({ day: edition.day, attendance: r.attendance, satisfaction: r.satisfaction, net: r.net, wear,
           overnight: tomorrow ? tomorrow.plan : null, overnightCost });
       }
@@ -2049,7 +2128,9 @@ export function normalizeState(raw, fallbackSeed = 1) {
   if (booking.festival !== undefined) {
     try { s.booking.festival = festivalBookingPolicy(booking.festival, s); }
     catch { s.stagesNotice = 'Invalid Festival booking condition removed; cash and history were preserved'; }
+    if (s.booking.festival && invalidZoneMarkers(booking.festival)) s.zonesNotice = 'Invalid site zone terms removed; cash and history were preserved';
   }
+  if (typeof raw.zonesNotice === 'string' && raw.zonesNotice) s.zonesNotice ||= 'Earlier site-zone recovery preserved cash; original terms may be incomplete';
   if (typeof raw.stagesNotice === 'string' && raw.stagesNotice) s.stagesNotice ||= 'Earlier Festival recovery preserved cash; original terms may be incomplete';
   if (booking.run !== undefined) {
     try {
@@ -2153,6 +2234,7 @@ export function normalizeState(raw, fallbackSeed = 1) {
         const policy = festivalBookingPolicy(raw.show.festival, s);
         if (!s.show.stages || (policy.sponsorPrice !== undefined && policy.sponsorPrice !== s.show.stages.price)) throw new TypeError('Mismatched paid sponsor price');
         s.show.festival = policy;
+        if (invalidZoneMarkers(raw.show.festival)) s.zonesNotice = 'Invalid paid site zone terms removed; cash and signed history were preserved';
       } catch { s.stagesNotice = 'Invalid paid Festival condition removed; cash and signed history were preserved'; }
     }
     if (raw.show.run !== undefined) {

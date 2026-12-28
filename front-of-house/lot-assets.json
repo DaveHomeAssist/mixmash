@@ -85,13 +85,16 @@
     "assets/equipment/restroom-block.png": "7fa5c0b52cba6321cfebafd5ab7782ade59045e7fcbdd4573e370363759aec22",
     "assets/equipment/gate.png": "0a466f668fc8dee320840287a4dc7d6d382409633b6d3b589b6c9f6eafc502c5",
     "assets/equipment/exit.png": "bc398018fcdd801e6a9c7141c3c5f3bb1e3344f6964439d630e5c4f9e7fb9e57",
-    "equipment-cards.mjs": "4e885bc2723f8748fa7eac378d66f67ff282b37e73ddc44e32f55b4dc11fc0a3",
+    "assets/equipment/camp-zone.png": "c3aa93b0494f5ed09fe3dc55b4e0a622ca1b9293e6a276d494ac439c939b2145",
+    "assets/equipment/vendor-row.png": "f6d62590b7b5feeb381ed13214a25e777e10b0e3e60bc4b173b630eceef3b94c",
+    "assets/equipment/staff-zone.png": "6a534f734ef723fcfd8243b7ef207f00ae6cc4879748fbc9ccafec15a7fa6de3",
+    "equipment-cards.mjs": "7fe2a05f31f7de5e70cf391db88fa7a95fbd8b0809b6ffb3a046a2b4eb5ba82d",
     "assets/equipment/lights.png": "9966edfaed46658b4fb7d87137efd65da6a49f1ef614095562bd985ddab5eb37",
     "lighting-models.mjs": "2fd6774b90c2135c3c7e3220391028a59160f9fd7aeada98dded4dad2a391e2d",
     "assets/equipment/pa-s.png": "8e1ce15543a751f0583fd2bc22f82e7cd9c8c078177097561ae9309d17dc1d57",
     "assets/equipment/pa-m.png": "e4a0bd85bb5e1d8fd2db359a8e490ef3aa083aa0082d3288fd0bc2f64a69e1f7",
     "pa-models.mjs": "3ef0545f7ff958c6aa3ab422d9c5ab8de64d6f20db7305b8c22c6b3a8e1d4eab",
-    "lot-models.mjs": "5436e2f81c31902414016a3134e4316c0fa2a164acfb169579487be21e8a3ba7",
+    "lot-models.mjs": "db7745667bb18e92411db9d26cc1f1483bb8b3ce5eb85661beb8b735895628dc",
     "lot-camera.mjs": "acb439336f7d19fd7e356ec2cc34a4fa233b3fcbff31a9aaab7172f42d6eb13a",
     "site-map-geometry.mjs": "496d0f9695ab7939e8228039dbf8e98ebd5be8a403ea7f8280215d444bd1aa3a",
     "lot-presentation.mjs": "f3a99c6f1dd83bce492a9000af22e2fc55ac0cc99d68c086d032a135207110c8",
@@ -128,7 +131,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "706edca8da94472b7f1fba846347274f9934b554d3ef6e28ec60fc7d81b6e333"
+      "contentDigest": "49a262e6dd09f71b4f5ba1c09df0ec5312eab44ac20c4e18f31f7590b02afe86"
     },
     {
       "id": "pa-s",
@@ -154,7 +157,7 @@
       "pickProxy": "non-rendering rig envelope; one logical PA object",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "bdf2234dbd1c23d073512ec11f10d0b170da8ef8a73ea6a14bdee5150c73788b"
+      "contentDigest": "626bc3aabe97d4fac3927971e78a68918d96f9856fc88543c25c1606819c428e"
     },
     {
       "id": "pa-m",
@@ -180,7 +183,7 @@
       "pickProxy": "non-rendering rig envelope; one logical PA object",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "8888726e3d6268048ca73d3bf5d4c04efbf3f1871b52c981062a709360111763"
+      "contentDigest": "00c75f50048d8a9f2c4f56bb26e168a50dc7293c2ca55745426b0f704303743b"
     },
     {
       "id": "lights",
@@ -206,7 +209,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "9f13a8afa135a33c4b69ee710f7e940c06956c20c0c531bd2436259a939ce479"
+      "contentDigest": "b2f27c5c3b4527870eb8edb2c04c025942cfd9087bd2a6602067d26b38ca4db8"
     },
     {
       "id": "bar",
@@ -232,7 +235,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "7a366564f4d5815352061ff25edbbe8098b1da9ffdcc5567154a8c6c1e5f5eec"
+      "contentDigest": "492badd783b3344f5491730bd7471d223c81b26f20a9fc686921177a72671c6d"
     },
     {
       "id": "food",
@@ -258,7 +261,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "160e3598ad660803187ebadceae7f6d5200a903848ef4cf0074dd2aa39ee5d90"
+      "contentDigest": "37ad799e16ed06a5888b3fc58d2a3a9a29070dc97aee9a284291c581b99410b0"
     },
     {
       "id": "trailer",
@@ -284,7 +287,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "9fcfc0a8087b7dbdf86437f8826a7b50ccd2b3df9f3e13b4f9d0809656230e33"
+      "contentDigest": "eedaaff977034cdd9108a48f6c465759c955391edf5807ca258136f2a474e8b3"
     },
     {
       "id": "restroom",
@@ -310,7 +313,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "bac3f80118eb8fc989ccc3b930c222e01877f58435718f4f3278a6cdb3b8717d"
+      "contentDigest": "c377ec571cec2a290b382a021acb077ebe2130be596c35fc1ee24447fdc5c651"
     },
     {
       "id": "gate",
@@ -336,7 +339,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "b945fd7bfe81b92eaf19702c5b911ad7d7211d83dd8d9cb1831f214a2070ce20"
+      "contentDigest": "e7abece3c694664db1db7144afe6e63a85d60694f42c4f86fb9985fcb51caf57"
     },
     {
       "id": "exit",
@@ -362,7 +365,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "8dda9bc7e70e3cc13b58db2df30292712204c0489a9fba016b84e8c81e11866e"
+      "contentDigest": "237a4321d9428e952cc2f206d949ef0d7dc63e0b6c6ca06403e7f7deadf88b9c"
     },
     {
       "id": "guest",
@@ -385,7 +388,7 @@
       "pickProxy": "not selectable; representative decoration",
       "materialRevision": "lot-sample-18",
       "lod": "projected pixel size: full above80, distant below64; sixteen instanced parts per detail level",
-      "contentDigest": "3538ba580e11e211e9d22c1234775aaa87d6fb8ce6e8d231b8e883097b8c4c18"
+      "contentDigest": "4376cc54718c0fb0691fd683601a35d4b6331d99c20dee2dbcb6233dbfbd5eda"
     }
   ],
   "venueAssets": [
@@ -413,7 +416,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "d26117dca041a3bac3f6be326b697b3b68df06547369495656331468dc98b8f1",
+      "contentDigest": "f42fbf5f813f4a397b63c9c78c2bdfe3422efa7427e280c38acff9fd11bc5cd9",
       "venues": [
         "festival"
       ]
@@ -442,7 +445,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "b966e2af719512d955cf884c1ad13295c6350a8efc1cd505ef9b7146187dba87",
+      "contentDigest": "3651bc5d258add27cd0c827ad0006987318631edd517d3c661cf7b5e028ee97a",
       "venues": [
         "festival"
       ]
@@ -471,7 +474,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "765f6fcf316bead7fe5b371dce2eebc9024aa89bd36198f10bef4a2f8dae0d54",
+      "contentDigest": "2f555a07950e4ef4ccec68d1348255000e6944548be55ee376324da599b715f9",
       "venues": [
         "festival"
       ]
@@ -500,7 +503,7 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "3035c3e8929efd7384bc744287d49d8a9c2979a73e2b33684655c1fa64b975e0",
+      "contentDigest": "2bc41abbccde6746c46e6d62fedb461186299b6b57a79ccd49ee8af8958d3835",
       "venues": [
         "amphitheater",
         "festival"
@@ -530,9 +533,96 @@
       "pickProxy": "opaque rendered mesh surfaces",
       "materialRevision": "lot-sample-18",
       "lod": "fixed source detail",
-      "contentDigest": "2ce55f5ee1beabd2cb1911eceeea54c51349b53c391727cdf1633246a763b11c",
+      "contentDigest": "8c3182b03659273e637815700e8c43cea2c9eb4e5fe3fb1c263588f5e2881f94",
       "venues": [
         "amphitheater",
+        "festival"
+      ]
+    },
+    {
+      "id": "camp-zone",
+      "logicalFootprint": [
+        6,
+        4
+      ],
+      "pivot": "footprint center at ground; guest feet at origin",
+      "forward": "+Z",
+      "visualBounds": {
+        "min": [
+          0.03,
+          0,
+          0.03
+        ],
+        "max": [
+          5.97,
+          0.87,
+          3.97
+        ]
+      },
+      "meshCount": 27,
+      "pickProxy": "opaque rendered mesh surfaces",
+      "materialRevision": "lot-sample-18",
+      "lod": "fixed source detail",
+      "contentDigest": "0c67a4f0ca1e7a63906687392580ec04ec4dc4f01984ecd2d66b162b86bd0efc",
+      "venues": [
+        "festival"
+      ]
+    },
+    {
+      "id": "vendor-row",
+      "logicalFootprint": [
+        4,
+        2
+      ],
+      "pivot": "footprint center at ground; guest feet at origin",
+      "forward": "+Z",
+      "visualBounds": {
+        "min": [
+          0.03,
+          0,
+          0.03
+        ],
+        "max": [
+          3.97,
+          1.77,
+          1.97
+        ]
+      },
+      "meshCount": 19,
+      "pickProxy": "opaque rendered mesh surfaces",
+      "materialRevision": "lot-sample-18",
+      "lod": "fixed source detail",
+      "contentDigest": "fccf1e2c6dca32a7a253141556b2b77fb7fef8c821c53db175c40e4ee436b7e9",
+      "venues": [
+        "festival"
+      ]
+    },
+    {
+      "id": "staff-zone",
+      "logicalFootprint": [
+        4,
+        3
+      ],
+      "pivot": "footprint center at ground; guest feet at origin",
+      "forward": "+Z",
+      "visualBounds": {
+        "min": [
+          0.03,
+          0,
+          0.03
+        ],
+        "max": [
+          3.97,
+          1.57,
+          2.97
+        ]
+      },
+      "meshCount": 17,
+      "pickProxy": "opaque rendered mesh surfaces",
+      "materialRevision": "lot-sample-18",
+      "lod": "fixed source detail",
+      "contentDigest": "6c092ff8db43f68ab59f4e2ab855e7d8ab95eb8da6cddd85d3c2cd4dd4b56719",
+      "venues": [
         "festival"
       ]
     }
@@ -1017,7 +1107,7 @@
           }
         }
       ],
-      "contentDigest": "8f331d1b684d137214e1edc3926e1b37996c2386853dac14c316a252973f057e"
+      "contentDigest": "97da2eb53743543cb171fc3e3cd696506776773cbb361acda4d88b4e11772ae8"
     },
     {
       "id": "amphitheater",
@@ -1673,7 +1763,7 @@
           }
         }
       ],
-      "contentDigest": "30c19b6f528f03feb0910fa94037cf7cde50eccd2d2466743db53e90f582bd79"
+      "contentDigest": "8d7ca24d4fcee5e23bb82bb119aef2e286ac283bd5e4dbc67ef0b04d2cecd458"
     },
     {
       "id": "festival",
@@ -2440,7 +2530,7 @@
           }
         }
       ],
-      "contentDigest": "5bb052a6f0f73a63daa5429f8e7a65c94d528a003c44212e5b2ecbb2d3508d16"
+      "contentDigest": "1cc85fc840439b42bed56bc22b4960e96129bb6148735e9dbbb8ceb479203b3a"
     }
   ],
   "acceptance": {

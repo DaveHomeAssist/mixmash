@@ -89,8 +89,8 @@ Windows (Deals, Lot details, Object inspection, Clear confirmation, Last settlem
 | --- | --- |
 | Purpose | Set the price and ads, and see the likely crowd before paying |
 | Arrives from | Build |
-| Shows | Ticket price, three ad channels (flyers, social, radio), seat price in Loam Shell; forecast crowd range, buzz, ticket money range, ad spend, **due before doors**, and the presale chart |
-| Controls → engine | Sliders → `setPromotion`. Back to the build → `back`. **Open the doors** → `confirmPromotion` (refused if what is due is more than cash) |
+| Shows | Ticket price, three ad channels (flyers, social, radio), seat price in Loam Shell; forecast crowd range, buzz, ticket money range, ad spend, **due before doors**, and the presale chart. Split Acre bookings with site zones add one row of vendor deals (**Flat / Split / Curated**, with a vendor row placed) and one coverage line (**Camp / Vendors / Staff %**) under the ads |
+| Controls → engine | Sliders → `setPromotion`. Vendor deal → `chooseVendorPlan`. Back to the build → `back`. **Open the doors** → `confirmPromotion` (refused if what is due is more than cash) |
 | Phone | Tabs: Price and ads, Forecast, Presales |
 | Leaves to | Show, or Build |
 

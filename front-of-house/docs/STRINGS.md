@@ -85,6 +85,9 @@ Where the player-facing words live, so copy can be reviewed and changed in one p
 | `restroom-block` | $600 |
 | `gate` | 1 door staff |
 | `exit` | free |
+| `camp-zone` | $2,500/day · camps 600 |
+| `vendor-row` | $1,500/day · serves 800 |
+| `staff-zone` | $1,800/day · 12-tile reach |
 
 ### `SHORT`: Tool tile names (Build)
 
@@ -105,6 +108,9 @@ Where the player-facing words live, so copy can be reviewed and changed in one p
 | `bus-compound` | Buses |
 | `bar-tent` | Bar tent |
 | `restroom-block` | Toilets |
+| `camp-zone` | Camping |
+| `vendor-row` | Vendors |
+| `staff-zone` | Staff |
 
 ### `FACING`: Rotation directions (Build)
 
@@ -166,6 +172,9 @@ Names the engine, the board and the settlement sheet all use. Act names and genr
 | Object | `gate` | Entry gate |
 | Object | `exit` | Exit |
 | Object | `fence` | Fence kit |
+| Object | `camp-zone` | Camping zone |
+| Object | `vendor-row` | Vendor row |
+| Object | `staff-zone` | Staff compound |
 | Incident | `rain` | Rain at doors |
 | Response | `rain` · `ride-out` | Ride it out |
 | Response | `rain` · `ponchos` | Hand out ponchos |
