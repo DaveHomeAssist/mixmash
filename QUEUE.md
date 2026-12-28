@@ -92,14 +92,14 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `done_when:` `/pitch/` and the homepage use one consistent casing for the game name; tests pass; verified live.
   - `notes:` Source check on 2026-12-21: `/pitch/` title and og:title say "PITCH RIOT"; the homepage card, details and JSON-LD say "Pitch Riot". Which casing is canonical is not recorded; default to the homepage's "Pitch Riot" unless a decision says otherwise. Shipped 2026-12-28 8:44 AM ET: PR #253 squash-merged as `9e17d9b`, together with Q-007. `/pitch/` now uses "Pitch Riot" in the title, meta description, og:title, twitter:title and the game canvas aria-label, matching the homepage. CI on PR #253 green (`test`, `foh-regression`, `mars-3d-report`; `scope` and `foh-performance` skipped). GitHub Pages build for `9e17d9b` status `built` (8:45 AM ET). Live readback 2026-12-28 8:45 AM ET: https://mixmash.games/pitch/ returns HTTP 200 and is byte-for-byte the merged `pitch/index.html`; "PITCH RIOT" appears 0 times and "Pitch Riot" appears in the title, OG and Twitter tags. Closed.
 
-- [ ] **Q-010** — Per-game metadata package audit and completion (P1)
-  - `status:` `claimed`
+- [x] **Q-010** — Per-game metadata package audit and completion (P1)
+  - `status:` `done`
   - `claimed_by:` `grokbot:mixmash`
   - `claimed_at:` `2026-12-28T13:46:02-05:00`
   - `lease_until:` `2026-12-28T15:46:02-05:00`
-  - `branch_or_pr:` `none`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/254
   - `done_when:` Each public game page has a canonical title, meta description, OG image, canonical URL and status consistent with the homepage; gaps are listed and filled; tests pass; verified live.
-  - `notes:` Do after Q-007, Q-008 and Q-009 so their fixes are included.
+  - `notes:` Do after Q-007, Q-008 and Q-009 so their fixes are included. Shipped 2026-12-28 9:34 AM ET: squash-merged as `7c1d89b` (PR #254, head `8691121`). Audit across public hub-owned game pages (`/play/`, `/mars/`, `/empires/`, `/pitch/`) found two remaining gaps: `/mars/` share description still used the old "server-authoritative ... skiller" wording, and `/empires/` canonical and `og:url` omitted the trailing slash (redirecting). Both fixed and covered by a new discoverability test (`npm test` 621/621 locally). Out-of-lane/stopped games left untouched: Front of House (FOH Manager lane, noindex preserved), Horseshoes (stopped Dec 20), Garden OS (Grow Light lane). CI on PR #254 green (`test` 45m8s, `foh-regression`, `mars-3d-report`). GitHub Pages deployment for `7c1d89b` succeeded (9:34 AM ET); live https://mixmash.games/mars/ and https://mixmash.games/empires/ return HTTP 200 and match `7c1d89b` byte-for-byte.
 
 ## Phase 3 — Embeds (only when the owner releases)
 
