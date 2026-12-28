@@ -36,11 +36,11 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
   - `notes:` Done 2026-12-22 12:52 AM ET: squash-merged `6feb592` (#245). Provisional `CT-DEC-51` in `DECISIONS.md`, scoped B3 brief in `FEATURE_BRIEFS.md`, roadmap and NEXT_STEPS cross-links. CI run 50975861607: `test` passed (59m29s), `foh-regression` passed (6s, docs-only so measurement skipped), `mars-3d-report` passed. Local before push: 371/371 FOH + admin-catalog tests, `docs:front-of-house` zero drift. Unblocks `Q-003`. Dave can override the provisional B3 defaults.
 
 - [ ] **Q-003** — Implement Festival B3 (camping, vendors, staff zones on save schema 3)
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
-  - `branch_or_pr:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `grokbot:foh`
+  - `claimed_at:` `2026-12-28T00:08:00-05:00`
+  - `lease_until:` `2026-12-28T02:08:00-05:00`
+  - `branch_or_pr:` `foh/festival-b3-zones`
   - `done_when:` Depends on `Q-002`. Coverage, vendor accounting, and zone undo/redo unit + smoke tests pass; older save schema 3 saves load unchanged; `390x844` phone layout check passes; `npm run docs:front-of-house` and all sims clean; CI green and merged live on `gh-pages`.
   - `notes:` Core Festival Track B3 implementation per `CT-DEC-51`.
 

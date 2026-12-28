@@ -3040,12 +3040,12 @@
       {
         "id": "Q-003",
         "title": "Implement Festival B3 (camping, vendors, staff zones on save schema 3)",
-        "status": "open",
+        "status": "claimed",
         "dependsOn": [
           "Q-002"
         ],
-        "claimed_by": "none",
-        "branch_or_pr": "none"
+        "claimed_by": "grokbot:foh",
+        "branch_or_pr": "foh/festival-b3-zones"
       },
       {
         "id": "Q-004",
