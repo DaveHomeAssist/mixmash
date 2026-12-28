@@ -193,6 +193,41 @@ a:focus-visible {
   line-height: 1.55;
 }
 
+/* Q-006: shown when the colony authority does not answer the boot check in time. */
+.boot-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.2rem 0 0;
+}
+
+.boot-recovery[hidden] {
+  display: none;
+}
+
+.boot-recovery-action {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border: 1px solid #d19d52;
+  color: var(--paper);
+  background: linear-gradient(180deg, #664325, #3b281b);
+  box-shadow: var(--inset);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.boot-recovery-action:focus-visible {
+  outline: 3px solid #f2c27a;
+  outline-offset: 2px;
+}
+
+.boot-recovery-action:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .boot-status {
   min-height: 1.3em;
   margin: 0.9rem 0 0;

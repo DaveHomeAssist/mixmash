@@ -624,7 +624,7 @@
         },
         {
           "name": "npm run smoke:mobile",
-          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs && node test/pitch-pause-music-smoke.mjs && node test/nav-hud-overlap-smoke.mjs"
+          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs && node test/pitch-pause-music-smoke.mjs && node test/nav-hud-overlap-smoke.mjs && node test/mars-authority-timeout-smoke.mjs"
         },
         {
           "name": "npm run smoke:catalog",
@@ -6192,6 +6192,16 @@
       "title": "last-game.test.mjs",
       "description": "assets/last-game.js records {slug, t} for the hub and never throws when storage is blocked.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/last-game.test.mjs",
+      "open": null
+    },
+    {
+      "path": "test/mars-authority-timeout-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "mars-authority-timeout-smoke.mjs",
+      "description": "Q-006 regression: when the colony authority does not answer, the MarsScape boot screen stops waiting after a bounded timeout (8 s) and offers Retry, Continue offline and Export save.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/mars-authority-timeout-smoke.mjs",
       "open": null
     },
     {
