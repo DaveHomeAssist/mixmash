@@ -58,6 +58,10 @@ const VIEW_KEY = 'marsscape.view.v1';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '']);
 const API_BASE = resolveApiBase();
 const CANVAS_W = RENDER_CONTRACT.board.canvasWidth;
+// Q-006: the boot screen never waits on the colony authority longer than this. A
+// hung request (no response, no error) used to leave "Checking colony authority..."
+// up forever, with Start Expedition not yet wired.
+const AUTHORITY_BOOT_TIMEOUT_MS = 8000;
 const CANVAS_H = RENDER_CONTRACT.board.canvasHeight;
 const CANVAS_ORIGIN_X = RENDER_CONTRACT.board.originX;
 const CANVAS_ORIGIN_Y = RENDER_CONTRACT.board.originY;
@@ -115,6 +119,10 @@ const el = {
   appShell: document.querySelector('#appShell'),
   boot: document.querySelector('#boot'),
   bootStatus: document.querySelector('#bootStatus'),
+  bootRecovery: document.querySelector('#bootRecovery'),
+  bootRetryButton: document.querySelector('#bootRetryButton'),
+  bootOfflineButton: document.querySelector('#bootOfflineButton'),
+  bootExportButton: document.querySelector('#bootExportButton'),
   bootSol: document.querySelector('#bootSol'),
   startButton: document.querySelector('#startButton'),
   authorityStatus: document.querySelector('#authorityStatus'),
@@ -288,8 +296,25 @@ async function boot() {
   }
   render();
   renderBootMission();
+  wireBootRecovery();
+  await connectAuthorityAtBoot();
+}
+
+let bootEventsWired = false;
+let bootAuthorityAttempt = 0;
+
+// Ask the colony authority for this session, bounded by AUTHORITY_BOOT_TIMEOUT_MS.
+// Returns 'timeout' when it does not answer in time; otherwise finishes boot.
+async function connectAuthorityAtBoot() {
+  const attempt = ++bootAuthorityAttempt;
+  setBootStatus('Checking colony authority...');
+  // One budget for the whole boot exchange, including replaying queued offline commands.
+  const deadline = Date.now() + AUTHORITY_BOOT_TIMEOUT_MS;
+  const remaining = () => Math.max(1, deadline - Date.now());
+  let timedOut = false;
   try {
-    const payload = await apiPost('sessions', { sessionId, state });
+    const payload = await apiPost('sessions', { sessionId, state }, { timeoutMs: remaining() });
+    if (attempt !== bootAuthorityAttempt || bootEventsWired) return 'stale';
     if (!authorityServesColony(payload)) {
       mode = 'offline';
       setBootStatus('Colony loop is local until the authority is updated.');
@@ -297,17 +322,69 @@ async function boot() {
       applyServerPayload(payload);
       mode = 'online';
       setBootStatus('Authority online. Server state loaded.');
-      await flushPendingCommands();
+      await flushPendingCommands({ deadline });
     }
   } catch (error) {
-    mode = 'offline';
-    setBootStatus('Authority unavailable. Running local offline mode.');
+    if (attempt !== bootAuthorityAttempt || bootEventsWired) return 'stale';
+    if (error?.code === 'AUTHORITY_TIMEOUT') {
+      timedOut = true;
+    } else {
+      mode = 'offline';
+      setBootStatus('Authority unavailable. Running local offline mode.');
+    }
   }
+  if (timedOut) {
+    showBootRecovery();
+    return 'timeout';
+  }
+  finishBoot();
+  return 'settled';
+}
+
+function finishBoot() {
+  if (bootEventsWired) return;
+  bootEventsWired = true;
+  hideBootRecovery();
+  el.startButton.disabled = false;
   render();
   renderBootMission();
   wireEvents();
   exposeTestHooks();
   setInterval(reconnectIfNeeded, 10_000);
+}
+
+function showBootRecovery() {
+  mode = 'offline';
+  setBootStatus('The colony authority did not answer. Retry, continue offline, or export your save.');
+  if (el.bootRecovery) el.bootRecovery.hidden = false;
+  // Start Expedition only works once boot finishes, so do not offer a dead button.
+  el.startButton.hidden = true;
+  el.bootRetryButton?.focus();
+}
+
+function hideBootRecovery() {
+  if (el.bootRecovery) el.bootRecovery.hidden = true;
+  el.startButton.hidden = false;
+}
+
+function wireBootRecovery() {
+  el.bootRetryButton?.addEventListener('click', async () => {
+    if (bootEventsWired) return;
+    el.bootRetryButton.disabled = true;
+    try {
+      await connectAuthorityAtBoot();
+    } finally {
+      el.bootRetryButton.disabled = false;
+    }
+  });
+  el.bootOfflineButton?.addEventListener('click', () => {
+    if (bootEventsWired) return;
+    bootAuthorityAttempt += 1; // ignore a late answer from the abandoned request
+    mode = 'offline';
+    setBootStatus('Continuing offline. Your colony is saved on this device.');
+    finishBoot();
+  });
+  el.bootExportButton?.addEventListener('click', () => exportSave());
 }
 
 function wireEvents() {
@@ -632,13 +709,14 @@ async function runCommand(command) {
   saveLocalSoon();
 }
 
-async function flushPendingCommands() {
+async function flushPendingCommands({ deadline = 0 } = {}) {
   if (mode !== 'online' || pendingCommands.length === 0) return;
   const queue = [...pendingCommands];
   pendingCommands = [];
   for (let index = 0; index < queue.length; index += 1) {
     try {
-      const payload = await apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, queue[index]);
+      const options = deadline ? { timeoutMs: Math.max(1, deadline - Date.now()) } : {};
+      const payload = await apiPost(`sessions/${encodeURIComponent(sessionId)}/commands`, queue[index], options);
       applyServerPayload(payload);
     } catch (error) {
       pendingCommands = queue.slice(index);
@@ -2050,13 +2128,35 @@ function hash2(x, y) {
   return Math.abs(Math.imul(x + 31, 73856093) ^ Math.imul(y + 17, 19349663));
 }
 
-async function apiPost(path, body) {
-  const response = await fetch(new URL(path, API_BASE), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const data = await response.json().catch(() => ({}));
+async function apiPost(path, body, { timeoutMs = 0 } = {}) {
+  const controller = timeoutMs > 0 && typeof AbortController === 'function' ? new AbortController() : null;
+  let timedOut = false;
+  const timer = controller ? setTimeout(() => { timedOut = true; controller.abort(); }, timeoutMs) : null;
+  const timeoutError = () => {
+    const error = new Error('The colony authority did not answer in time');
+    error.code = 'AUTHORITY_TIMEOUT';
+    return error;
+  };
+  let response;
+  let data;
+  try {
+    response = await fetch(new URL(path, API_BASE), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(body),
+      ...(controller ? { signal: controller.signal } : {}),
+    });
+    // The timeout also covers a response whose body never finishes arriving.
+    data = await response.json().catch((error) => {
+      if (timedOut) throw error;
+      return {};
+    });
+  } catch (error) {
+    if (timedOut) throw timeoutError();
+    throw error;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   if (!response.ok) {
     const error = new Error(data?.error?.message || `API request failed (${response.status})`);
     error.status = response.status;
