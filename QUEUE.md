@@ -65,14 +65,14 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `done_when:` When the colony authority does not answer, the boot screen stops waiting after a bounded timeout and offers Retry, Continue offline and Export save; a test covers the timeout path; verified live on `/mars/`.
   - `notes:` Highest-priority ship item (P0). Shipped 2026-12-28 1:09 AM ET: squash-merged as `639d77b` (PR #251, head `f70eea1`). The boot exchange with the colony authority now has an 8 s budget (AbortController); on timeout the boot screen offers Retry, Continue offline and Export save. Regression test `test/mars-authority-timeout-smoke.mjs` runs in `npm run smoke:mobile`. CI on PR #251 green (`test` 47m38s including `smoke:mobile`, `foh-regression`, `mars-3d-report`, `horseshoes`). GitHub Pages deployment for `639d77b` succeeded; live https://mixmash.games/mars/ returns HTTP 200 and serves the merged `mars/index.html` and `mars/game.js` byte-for-byte (includes `bootRecovery` with Retry, Continue offline and Export save, and `AUTHORITY_BOOT_TIMEOUT_MS = 8000`). Live readback `SMOKE_BASE_URL=https://mixmash.games/ node test/mars-authority-timeout-smoke.mjs`: ok (desktop hang, phone hang with retry, normal boot, fast-failure fallback).
 
-- [ ] **Q-007** — MarsScape meta description (P1)
-  - `status:` `claimed`
+- [x] **Q-007** — MarsScape meta description (P1)
+  - `status:` `done`
   - `claimed_by:` `grokbot:mixmash`
   - `claimed_at:` `2026-12-28T07:56:27-05:00`
   - `lease_until:` `2026-12-28T09:56:27-05:00`
-  - `branch_or_pr:` `fix/q-007-q-009-metadata`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/253
   - `done_when:` The `/mars/` meta description is plain MixMash Studio copy consistent with the homepage MarsScape description; tests pass; verified live.
-  - `notes:` Current description: "MarsScape is an authoritative browser colony skiller about gathering, crafting, building, and surviving on Mars."
+  - `notes:` Current description: "MarsScape is an authoritative browser colony skiller about gathering, crafting, building, and surviving on Mars." Shipped 2026-12-28 8:44 AM ET: PR #253 squash-merged as `9e17d9b`, together with Q-009. The `/mars/` meta description is now "Mine, craft, and grow a colony on Mars. Build the systems that will get you through the Great Storm.", the same copy as the homepage MarsScape details and JSON-LD. CI on PR #253 green (`test`, `foh-regression`, `mars-3d-report`; `scope` and `foh-performance` skipped). GitHub Pages build for `9e17d9b` status `built` (8:45 AM ET). Live readback 2026-12-28 8:45 AM ET: https://mixmash.games/mars/ returns HTTP 200 and is byte-for-byte the merged `mars/index.html`, with the new plain meta description. Closed.
 
 - [x] **Q-008** — EMPIRES share image (P1)
   - `status:` `done`
@@ -83,14 +83,14 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `done_when:` `/empires/` has `og:image` (and matching Twitter image) pointing at the EMPIRES share card, consistent with the other game pages; tests pass; verified live.
   - `notes:` Released 2026-12-28 (claude:cloud): PR #250 squash-merged as `99e78fe`; adds the og:image and Twitter tags and rebuilds `assets/og/empires.jpg`, which still showed an old game name. CI green, `npm test` 609/609, GitHub Pages deployment for `99e78fe` succeeded. Left to do: read back live `/empires/` and `/assets/og/empires.jpg`, then close (the cloud session could not reach mixmash.games). Source check on 2026-12-21: `empires/index.html` has og:title, og:description and og:url but no og:image. Live readback 2026-12-28 7:56 AM ET (grokbot:mixmash): https://mixmash.games/empires/ returns HTTP 200 and is byte-for-byte the merged `empires/index.html`, with `og:image` and `twitter:image` both `https://mixmash.games/assets/og/empires.jpg` (1200x630); https://mixmash.games/assets/og/empires.jpg returns HTTP 200 image/jpeg and is byte-for-byte the rebuilt card, which shows EMPIRES. `node --test test/hub-discoverability.test.mjs` 9/9 locally. No further code change needed. Closed.
 
-- [ ] **Q-009** — Pitch Riot title casing (P1)
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
-  - `branch_or_pr:` `none`
+- [x] **Q-009** — Pitch Riot title casing (P1)
+  - `status:` `done`
+  - `claimed_by:` `grokbot:mixmash`
+  - `claimed_at:` `2026-12-28T07:56:27-05:00`
+  - `lease_until:` `2026-12-28T09:56:27-05:00`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/253
   - `done_when:` `/pitch/` and the homepage use one consistent casing for the game name; tests pass; verified live.
-  - `notes:` Source check on 2026-12-21: `/pitch/` title and og:title say "PITCH RIOT"; the homepage card, details and JSON-LD say "Pitch Riot". Which casing is canonical is not recorded; default to the homepage's "Pitch Riot" unless a decision says otherwise.
+  - `notes:` Source check on 2026-12-21: `/pitch/` title and og:title say "PITCH RIOT"; the homepage card, details and JSON-LD say "Pitch Riot". Which casing is canonical is not recorded; default to the homepage's "Pitch Riot" unless a decision says otherwise. Shipped 2026-12-28 8:44 AM ET: PR #253 squash-merged as `9e17d9b`, together with Q-007. `/pitch/` now uses "Pitch Riot" in the title, meta description, og:title, twitter:title and the game canvas aria-label, matching the homepage. CI on PR #253 green (`test`, `foh-regression`, `mars-3d-report`; `scope` and `foh-performance` skipped). GitHub Pages build for `9e17d9b` status `built` (8:45 AM ET). Live readback 2026-12-28 8:45 AM ET: https://mixmash.games/pitch/ returns HTTP 200 and is byte-for-byte the merged `pitch/index.html`; "PITCH RIOT" appears 0 times and "Pitch Riot" appears in the title, OG and Twitter tags. Closed.
 
 - [ ] **Q-010** — Per-game metadata package audit and completion (P1)
   - `status:` `open`
