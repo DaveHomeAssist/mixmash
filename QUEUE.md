@@ -57,10 +57,10 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
 ## Phase 2 — Open ship-queue items
 
 - [ ] **Q-006** — MarsScape authority hang timeout (P0, share gate)
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `grokbot:mixmash`
+  - `claimed_at:` `2026-12-28T00:07:24-05:00`
+  - `lease_until:` `2026-12-28T02:07:24-05:00`
   - `branch_or_pr:` `none`
   - `done_when:` When the colony authority does not answer, the boot screen stops waiting after a bounded timeout and offers Retry, Continue offline and Export save; a test covers the timeout path; verified live on `/mars/`.
   - `notes:` Highest-priority ship item (P0).
