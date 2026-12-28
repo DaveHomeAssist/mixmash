@@ -6450,7 +6450,7 @@
       "category": "source",
       "kind": "MJS",
       "title": "og-games.mjs",
-      "description": "Build one 1200x630 share card per game from its live gameplay preview and catalog copy. Uses assets/previews (real captures), not assets/covers, whose key art carries its own title panel.",
+      "description": "Build one 1200x630 share card per game from its live gameplay preview and catalog copy.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/src/hub/og-games.mjs",
       "open": null
     },

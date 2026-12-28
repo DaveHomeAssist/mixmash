@@ -1,13 +1,17 @@
 /** Build one 1200x630 share card per game from its live gameplay preview and catalog copy.
- *  Uses assets/previews (real captures), not assets/covers, whose key art carries its own title panel. */
+ *  Uses assets/previews (real captures), not assets/covers, whose key art carries its own title panel.
+ *  Pass game ids to rebuild only those cards: `npm run hub:og -- empires`. */
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';
 import { playableGames } from './catalog.mjs';
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+const ids = process.argv.slice(2);
+const targets = ids.length ? playableGames.filter(game => ids.includes(game.id)) : playableGames;
+if (ids.length && targets.length !== ids.length) throw new Error(`Unknown game id in: ${ids.join(', ')}`);
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-  for (const game of playableGames) {
+  for (const game of targets) {
     const art = (await readFile(new URL(`../../assets/previews/${game.image}`, import.meta.url))).toString('base64');
     const type = game.image.endsWith('.webp') ? 'image/webp' : game.image.endsWith('.png') ? 'image/png' : 'image/jpeg';
     await page.setContent(`<html><head><style>
@@ -28,4 +32,4 @@ try {
     await page.screenshot({ path: new URL(`../../assets/og/${game.id}.jpg`, import.meta.url).pathname, type: 'jpeg', quality: 82 });
   }
 } finally { await browser.close(); }
-console.log(`Built ${playableGames.length} game share cards (1200 x 630) in assets/og/.`);
+console.log(`Built ${targets.length} game share cards (1200 x 630) in assets/og/.`);
