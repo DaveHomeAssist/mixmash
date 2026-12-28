@@ -93,10 +93,10 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `notes:` Source check on 2026-12-21: `/pitch/` title and og:title say "PITCH RIOT"; the homepage card, details and JSON-LD say "Pitch Riot". Which casing is canonical is not recorded; default to the homepage's "Pitch Riot" unless a decision says otherwise. Shipped 2026-12-28 8:44 AM ET: PR #253 squash-merged as `9e17d9b`, together with Q-007. `/pitch/` now uses "Pitch Riot" in the title, meta description, og:title, twitter:title and the game canvas aria-label, matching the homepage. CI on PR #253 green (`test`, `foh-regression`, `mars-3d-report`; `scope` and `foh-performance` skipped). GitHub Pages build for `9e17d9b` status `built` (8:45 AM ET). Live readback 2026-12-28 8:45 AM ET: https://mixmash.games/pitch/ returns HTTP 200 and is byte-for-byte the merged `pitch/index.html`; "PITCH RIOT" appears 0 times and "Pitch Riot" appears in the title, OG and Twitter tags. Closed.
 
 - [ ] **Q-010** — Per-game metadata package audit and completion (P1)
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `grokbot:mixmash`
+  - `claimed_at:` `2026-12-28T13:46:02-05:00`
+  - `lease_until:` `2026-12-28T15:46:02-05:00`
   - `branch_or_pr:` `none`
   - `done_when:` Each public game page has a canonical title, meta description, OG image, canonical URL and status consistent with the homepage; gaps are listed and filled; tests pass; verified live.
   - `notes:` Do after Q-007, Q-008 and Q-009 so their fixes are included.
