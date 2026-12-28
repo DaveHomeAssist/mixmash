@@ -74,14 +74,14 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `done_when:` The `/mars/` meta description is plain MixMash Studio copy consistent with the homepage MarsScape description; tests pass; verified live.
   - `notes:` Current description: "MarsScape is an authoritative browser colony skiller about gathering, crafting, building, and surviving on Mars."
 
-- [ ] **Q-008** — EMPIRES share image (P1)
-  - `status:` `claimed`
+- [x] **Q-008** — EMPIRES share image (P1)
+  - `status:` `done`
   - `claimed_by:` `grokbot:mixmash`
   - `claimed_at:` `2026-12-28T07:55:51-05:00`
   - `lease_until:` `2026-12-28T09:55:51-05:00`
   - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/250 (merged, `99e78fe`)
   - `done_when:` `/empires/` has `og:image` (and matching Twitter image) pointing at the EMPIRES share card, consistent with the other game pages; tests pass; verified live.
-  - `notes:` Released 2026-12-28 (claude:cloud): PR #250 squash-merged as `99e78fe`; adds the og:image and Twitter tags and rebuilds `assets/og/empires.jpg`, which still showed an old game name. CI green, `npm test` 609/609, GitHub Pages deployment for `99e78fe` succeeded. Left to do: read back live `/empires/` and `/assets/og/empires.jpg`, then close (the cloud session could not reach mixmash.games). Source check on 2026-12-21: `empires/index.html` has og:title, og:description and og:url but no og:image.
+  - `notes:` Released 2026-12-28 (claude:cloud): PR #250 squash-merged as `99e78fe`; adds the og:image and Twitter tags and rebuilds `assets/og/empires.jpg`, which still showed an old game name. CI green, `npm test` 609/609, GitHub Pages deployment for `99e78fe` succeeded. Left to do: read back live `/empires/` and `/assets/og/empires.jpg`, then close (the cloud session could not reach mixmash.games). Source check on 2026-12-21: `empires/index.html` has og:title, og:description and og:url but no og:image. Live readback 2026-12-28 7:56 AM ET (grokbot:mixmash): https://mixmash.games/empires/ returns HTTP 200 and is byte-for-byte the merged `empires/index.html`, with `og:image` and `twitter:image` both `https://mixmash.games/assets/og/empires.jpg` (1200x630); https://mixmash.games/assets/og/empires.jpg returns HTTP 200 image/jpeg and is byte-for-byte the rebuilt card, which shows EMPIRES. `node --test test/hub-discoverability.test.mjs` 9/9 locally. No further code change needed. Closed.
 
 - [ ] **Q-009** — Pitch Riot title casing (P1)
   - `status:` `open`
