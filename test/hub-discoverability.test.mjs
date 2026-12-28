@@ -49,6 +49,17 @@ test('every owned indexable page has a unique title, description, canonical and 
     if (page.id) assert.equal(image, `${SITE}/assets/og/${page.id}.jpg`, `${page.file}: game-specific card`);
   }
 });
+test('EMPIRES page shares its own card', async () => {
+  const html = await read('empires/index.html');
+  const image = `${SITE}/assets/og/empires.jpg`;
+  assert.equal(meta(html, 'og:image'), image);
+  assert.equal(meta(html, 'twitter:image'), image);
+  assert.equal(meta(html, 'og:image:width'), '1200'); assert.equal(meta(html, 'og:image:height'), '630');
+  assert.equal(meta(html, 'og:image:alt'), games.find(g => g.id === 'empires').alt);
+  assert.equal(meta(html, 'twitter:card'), 'summary_large_image');
+  assert.equal(meta(html, 'twitter:title'), meta(html, 'og:title'));
+  assert.equal(meta(html, 'twitter:description'), meta(html, 'og:description'));
+});
 test('each playable game has a generated 1200x630 card', async () => {
   for (const game of playableGames) assert.deepEqual(await imageSize(`assets/og/${game.id}.jpg`), [1200, 630], game.id);
 });

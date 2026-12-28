@@ -4,6 +4,8 @@ All notable changes to the MixMash Studio site (`gh-pages` branch, served at mix
 
 ## [Unreleased]
 
+- EMPIRES: links to `/empires/` now share the EMPIRES card (`og:image` and Twitter tags, Q-008). The card is rebuilt from the catalog, so it says EMPIRES instead of the old name. `npm run hub:og -- <id>` rebuilds a single game's card.
+
 - Front of House docs: the roadmap is rebuilt as releases 0.4 to 1.0 with evidence and exit gates, checked by `tools/roadmap` and rendered at `/front-of-house/roadmap/` (noindex). Earlier phase records moved to `front-of-house/docs/ROADMAP_HISTORY.md`. No game change.
 
 - Front of House 0.9.1: a quality-led Festival finale (FOH-BAL-02 C, decided by Dave). Completing the career at Split Acre also needs 4 headline shows (a pass at satisfaction 70+) and ends on one; in the sims competent careers play a median 4 Festival shows (was 2) and adaptive beginners 7 (was 2). Economy unchanged, save schema 3, cache v114.
