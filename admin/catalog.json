@@ -980,7 +980,7 @@
       "category": "surface",
       "kind": "HTML",
       "title": "MarsScape: Colony Survival on Mars | MixMash Studio",
-      "description": "MarsScape is an authoritative browser colony skiller about gathering, crafting, building, and surviving on Mars.",
+      "description": "Mine, craft, and grow a colony on Mars. Build the systems that will get you through the Great Storm.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/mars/index.html",
       "open": "/mars/"
     },
@@ -4809,8 +4809,8 @@
       "project": "pitch",
       "category": "surface",
       "kind": "HTML",
-      "title": "PITCH RIOT — MixMash Studio",
-      "description": "PITCH RIOT is a fast, arcade street-soccer game you play in your browser.",
+      "title": "Pitch Riot — MixMash Studio",
+      "description": "Pitch Riot is a fast, arcade street-soccer game you play in your browser.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/pitch/index.html",
       "open": "/pitch/"
     },

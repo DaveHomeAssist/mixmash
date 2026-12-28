@@ -60,6 +60,25 @@ test('EMPIRES page shares its own card', async () => {
   assert.equal(meta(html, 'twitter:title'), meta(html, 'og:title'));
   assert.equal(meta(html, 'twitter:description'), meta(html, 'og:description'));
 });
+test('MarsScape meta description is the plain homepage MarsScape copy (Q-007)', async () => {
+  const mars = games.find(g => g.id === 'mars');
+  const description = meta(await read('mars/index.html'), 'description');
+  assert.equal(description, mars.description);
+  assert.doesNotMatch(description, /authoritative|skiller/i, 'plain studio copy, no server jargon');
+});
+test('Pitch Riot uses the homepage casing on /pitch/ (Q-009)', async () => {
+  const name = games.find(g => g.id === 'pitch').name;
+  assert.equal(name, 'Pitch Riot');
+  const html = await read('pitch/index.html');
+  assert.equal(html.match(/<title>([^<]+)<\/title>/)?.[1], `${name} — MixMash Studio`);
+  assert.ok(meta(html, 'description').startsWith(`${name} `), 'meta description names Pitch Riot');
+  assert.equal(meta(html, 'og:title'), `${name} — Arcade Street Soccer`);
+  assert.equal(meta(html, 'twitter:title'), `${name} — Arcade Street Soccer`);
+  assert.doesNotMatch(html, /PITCH RIOT/, '/pitch/ has no all-caps game name');
+  const home = await read('index.html');
+  assert.ok(home.includes(`>${name}<`), 'homepage shows the same casing');
+  assert.doesNotMatch(home, /PITCH RIOT/);
+});
 test('each playable game has a generated 1200x630 card', async () => {
   for (const game of playableGames) assert.deepEqual(await imageSize(`assets/og/${game.id}.jpg`), [1200, 630], game.id);
 });
