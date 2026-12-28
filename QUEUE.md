@@ -66,11 +66,11 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `notes:` Highest-priority ship item (P0). Shipped 2026-12-28 1:09 AM ET: squash-merged as `639d77b` (PR #251, head `f70eea1`). The boot exchange with the colony authority now has an 8 s budget (AbortController); on timeout the boot screen offers Retry, Continue offline and Export save. Regression test `test/mars-authority-timeout-smoke.mjs` runs in `npm run smoke:mobile`. CI on PR #251 green (`test` 47m38s including `smoke:mobile`, `foh-regression`, `mars-3d-report`, `horseshoes`). GitHub Pages deployment for `639d77b` succeeded; live https://mixmash.games/mars/ returns HTTP 200 and serves the merged `mars/index.html` and `mars/game.js` byte-for-byte (includes `bootRecovery` with Retry, Continue offline and Export save, and `AUTHORITY_BOOT_TIMEOUT_MS = 8000`). Live readback `SMOKE_BASE_URL=https://mixmash.games/ node test/mars-authority-timeout-smoke.mjs`: ok (desktop hang, phone hang with retry, normal boot, fast-failure fallback).
 
 - [ ] **Q-007** — MarsScape meta description (P1)
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
-  - `branch_or_pr:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `grokbot:mixmash`
+  - `claimed_at:` `2026-12-28T07:56:27-05:00`
+  - `lease_until:` `2026-12-28T09:56:27-05:00`
+  - `branch_or_pr:` `fix/q-007-q-009-metadata`
   - `done_when:` The `/mars/` meta description is plain MixMash Studio copy consistent with the homepage MarsScape description; tests pass; verified live.
   - `notes:` Current description: "MarsScape is an authoritative browser colony skiller about gathering, crafting, building, and surviving on Mars."
 
