@@ -35,14 +35,14 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
   - `done_when:` Provisional `CT-DEC-51` decision entry in `front-of-house/docs/DECISIONS.md` and matching scoped brief in `front-of-house/docs/FEATURE_BRIEFS.md` (plus cross-links in `front-of-house/ROADMAP.md` and `front-of-house/docs/NEXT_STEPS.json`) define exact Split Acre objects/zones, accounting, save schema 3 compatibility, undo/redo, phone-layout constraints, and test acceptance criteria so `Q-003` can start without ambiguity; all local FOH checks and CI green, merged to `gh-pages`.
   - `notes:` Done 2026-12-22 12:52 AM ET: squash-merged `6feb592` (#245). Provisional `CT-DEC-51` in `DECISIONS.md`, scoped B3 brief in `FEATURE_BRIEFS.md`, roadmap and NEXT_STEPS cross-links. CI run 50975861607: `test` passed (59m29s), `foh-regression` passed (6s, docs-only so measurement skipped), `mars-3d-report` passed. Local before push: 371/371 FOH + admin-catalog tests, `docs:front-of-house` zero drift. Unblocks `Q-003`. Dave can override the provisional B3 defaults.
 
-- [ ] **Q-003** — Implement Festival B3 (camping, vendors, staff zones on save schema 3)
-  - `status:` `claimed`
+- [x] **Q-003** — Implement Festival B3 (camping, vendors, staff zones on save schema 3)
+  - `status:` `done`
   - `claimed_by:` `grokbot:foh`
   - `claimed_at:` `2026-12-28T00:08:00-05:00`
   - `lease_until:` `2026-12-28T02:08:00-05:00`
-  - `branch_or_pr:` `foh/festival-b3-zones`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/252
   - `done_when:` Depends on `Q-002`. Coverage, vendor accounting, and zone undo/redo unit + smoke tests pass; older save schema 3 saves load unchanged; `390x844` phone layout check passes; `npm run docs:front-of-house` and all sims clean; CI green and merged live on `gh-pages`.
-  - `notes:` Core Festival Track B3 implementation per `CT-DEC-51`.
+  - `notes:` Core Festival Track B3 implementation per `CT-DEC-51`. Shipped 2026-12-28 2:38 AM ET as Front of House 0.10.0 (cache v115): squash-merged as `6431459` (PR #252, head `397603a`). Camping zones, vendor rows (flat/split/curated deal in Promote) and staff compounds on new Split Acre bookings (`booking.festival.zonesPolicy: 1`), schema 3 unchanged. Verification: local npm test 618/618, balance/tier/career sims zero diff, docs/admin/assets/roadmap checks clean, new zones smoke at 1440x900 and 390x844; CI run 52240639863 (foh-regression, test) green, 52240639800 (horseshoes) and 52240639739 (roadmap) green, no re-runs.
 
 - [ ] **Q-004** — A2 follow-up (`KI-15`): workers per station (`show.services` v2), Festival stage queues + calibrated live-services regression scene, and live policies in sims
   - `status:` `open`

@@ -3040,12 +3040,12 @@
       {
         "id": "Q-003",
         "title": "Implement Festival B3 (camping, vendors, staff zones on save schema 3)",
-        "status": "claimed",
+        "status": "done",
         "dependsOn": [
           "Q-002"
         ],
         "claimed_by": "grokbot:foh",
-        "branch_or_pr": "foh/festival-b3-zones"
+        "branch_or_pr": "https://github.com/DaveHomeAssist/mixmash/pull/252"
       },
       {
         "id": "Q-004",
