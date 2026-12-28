@@ -75,13 +75,13 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `notes:` Current description: "MarsScape is an authoritative browser colony skiller about gathering, crafting, building, and surviving on Mars."
 
 - [ ] **Q-008** — EMPIRES share image (P1)
-  - `status:` `claimed`
-  - `claimed_by:` `claude:cloud`
-  - `claimed_at:` `2026-12-28T00:12:48-05:00`
-  - `lease_until:` `2026-12-28T02:12:48-05:00`
-  - `branch_or_pr:` `none`
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/250 (merged, `99e78fe`)
   - `done_when:` `/empires/` has `og:image` (and matching Twitter image) pointing at the EMPIRES share card, consistent with the other game pages; tests pass; verified live.
-  - `notes:` Source check on 2026-12-21: `empires/index.html` has og:title, og:description and og:url but no og:image.
+  - `notes:` Released 2026-12-28 (claude:cloud): PR #250 squash-merged as `99e78fe`; adds the og:image and Twitter tags and rebuilds `assets/og/empires.jpg`, which still showed an old game name. CI green, `npm test` 609/609, GitHub Pages deployment for `99e78fe` succeeded. Left to do: read back live `/empires/` and `/assets/og/empires.jpg`, then close (the cloud session could not reach mixmash.games). Source check on 2026-12-21: `empires/index.html` has og:title, og:description and og:url but no og:image.
 
 - [ ] **Q-009** — Pitch Riot title casing (P1)
   - `status:` `open`
