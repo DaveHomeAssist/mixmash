@@ -90,19 +90,19 @@ goal: Make the Split Acre field a layout problem with real multi day trade offs.
 
 ### Build (Q-003)
 - [✅] **Scope and defaults**: CT-DEC-51 and the B3 brief fix sizes, prices, save fields and tests ([#245](https://github.com/DaveHomeAssist/mixmash/pull/245)).
-- [🎬] **Camping zones**: Up to 2 zones earn per covered guest, ease fatigue and add mess.
-- [🎬] **Vendor rows**: Up to 4 rows on a flat, split or curated deal chosen in Promote.
-- [🎬] **Staff zones**: Up to 2 compounds cut crew cost and wear for stations within 12 tiles.
-- [🎬] **Phone layout and undo**: New tools fit 390×844 and use the existing 50 step undo.
+- [✅] **Camping zones**: Up to 2 zones earn per covered guest, ease fatigue and add mess (0.10.0). <!-- evidence: front-of-house/test-festival-zones.mjs -->
+- [✅] **Vendor rows**: Up to 4 rows on a flat, split or curated deal chosen in Promote (0.10.0). <!-- evidence: test/front-of-house-zones-smoke.mjs -->
+- [✅] **Staff zones**: Up to 2 compounds cut crew cost and wear for stations within 12 tiles (0.10.0). <!-- evidence: front-of-house/test-festival-zones.mjs -->
+- [✅] **Phone layout and undo**: New tools fit 390×844 and use the existing 50 step undo (0.10.0). <!-- evidence: test/front-of-house-zones-smoke.mjs -->
 
 ### Decisions
 - [🟣] **Security, medical and overnight incidents**: Dave decides: the plan and NEXT_STEPS put these in B3, but CT-DEC-51 leaves them out.
 - [🟣] **Provisional festival defaults**: Dave confirms or changes CT-DEC-42, 46 to 51 and the headline bar; this does not stop the build.
 
 ### Exit gate
-- [🔵] Zone coverage, vendor accounting and undo tests pass with zero failures.
-- [🔵] Every schema 3 save from 0.8.0 to 0.9.1 loads and settles unchanged.
-- [🔵] No horizontal overflow at 390×844 and every tap target is at least 44 px.
+- [✅] Zone coverage, vendor accounting and undo tests pass with zero failures. <!-- evidence: front-of-house/test-festival-zones.mjs -->
+- [✅] Every schema 3 save from 0.8.0 to 0.9.1 loads and settles unchanged. <!-- evidence: front-of-house/test-festival-zones.mjs -->
+- [✅] No horizontal overflow at 390×844 and every tap target is at least 44 px. <!-- evidence: test/front-of-house-zones-smoke.mjs -->
 
 ## Release 0.11: Station crews and stage queues
 status: 🔵

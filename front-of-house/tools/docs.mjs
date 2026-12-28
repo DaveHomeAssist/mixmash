@@ -161,6 +161,7 @@ const ACTION_NOTES = {
   research: 'Start, pause, resume or cancel a project between bookings; exact career cash delta',
   chooseDeal: 'Book an act on a deal; optional roomPolicy1 enables the shell rig and slope; festivalPolicy1 fixes sponsored Festival tickets; festivalPolicy2 books a Festival lineup day (closers plus day slots); stagePolicy1 enables Festival accounts, seatingPolicy1 splits seat/lawn sales, runPolicy1 freezes held-night cancellation terms (Loam Shell nights, or a Split Acre lineup weekend of 2 or 3 days)',
   draftLineup: 'Festival lineup booking: replace the day slots in Build or Promote; closers fixed, locks at doors',
+  chooseVendorPlan: 'Festival booking with site zones: flat, split or curated vendor deal in Build or Promote; locks at doors',
   chooseSideAct: 'Select an eligible Festival side act in Book without charging or freezing its contract',
   chooseVenue: 'Switch room before booking; each room keeps its own layout',
   place: 'Place one object, checked against R-18',
@@ -284,6 +285,7 @@ function transitionMatrix(actionIds) {
     research: { command: { kind: 'start', project: 'patch' } },
     chooseDeal: { deal: 'door' },
     draftLineup: { slots: [] },
+    chooseVendorPlan: { plan: 'split' },
     chooseSideAct: { artistId: 'hollow-census' },
     chooseVenue: { venueId: 'lot' },
     place: { object: { type: 'restroom', x: 5, y: 10, rot: 0 } },
@@ -359,7 +361,7 @@ function catalogDoc() {
   const responseRows = Object.entries(D.INCIDENTS).flatMap(([id, inc]) => inc.responses.map((r) => [`\`${id}\``, `\`${r.id}\``, r.label, usd(r.cost), r.score,
     r.walkupMult ?? '—', r.flowMult ?? '—']));
 
-  const objCost = { 'vip-deck': usd(D.FESTIVAL_SUPPORT.vipDeck), 'bus-compound': usd(D.FESTIVAL_SUPPORT.busCompound), stage: 'With the lot', 'pa-s': usd(D.PA_RENTAL.S), 'pa-m': usd(D.PA_RENTAL.M), lights: usd(D.LIGHTS_RENTAL), delay: `${usd(D.FESTIVAL_DELAYS.rental + D.FESTIVAL_DELAYS.operator)} including operator`, bar: usd(D.BAR_SETUP), 'bar-tent': usd(D.BAR_TENT.setup), food: 'Vendor funded', trailer: `${usd(D.SANITATION_COSTS.trailer)} + optional cleaner/utilities`, restroom: usd(D.RESTROOM_UNIT), 'restroom-block': usd(D.RESTROOM_BLOCK.rent), gate: 'Free', exit: 'Free', fence: usd(D.FENCE_KIT) };
+  const objCost = { 'camp-zone': `${usd(D.FEST_ZONES.camp.setup)}/day`, 'vendor-row': `${usd(D.FEST_ZONES.vendor.setup)}/day`, 'staff-zone': `${usd(D.FEST_ZONES.staff.setup)}/day`, 'vip-deck': usd(D.FESTIVAL_SUPPORT.vipDeck), 'bus-compound': usd(D.FESTIVAL_SUPPORT.busCompound), stage: 'With the lot', 'pa-s': usd(D.PA_RENTAL.S), 'pa-m': usd(D.PA_RENTAL.M), lights: usd(D.LIGHTS_RENTAL), delay: `${usd(D.FESTIVAL_DELAYS.rental + D.FESTIVAL_DELAYS.operator)} including operator`, bar: usd(D.BAR_SETUP), 'bar-tent': usd(D.BAR_TENT.setup), food: 'Vendor funded', trailer: `${usd(D.SANITATION_COSTS.trailer)} + optional cleaner/utilities`, restroom: usd(D.RESTROOM_UNIT), 'restroom-block': usd(D.RESTROOM_BLOCK.rent), gate: 'Free', exit: 'Free', fence: usd(D.FENCE_KIT) };
   const objStaff = { bar: `${D.BAR_STAFF_PER_BAR} bar`, 'bar-tent': `${D.BAR_TENT.staff} bar`, gate: `${D.DOOR_STAFF_PER_GATE} door` };
   const objectRows = Object.entries(D.OBJECT_TYPES).map(([id, t]) => {
     const rules = [t.max ? `max ${t.max}` : null, t.edge ? 'on the boundary' : null, t.nextToStage ? 'touches the stage' : null, t.blocksSight ? 'blocks sightlines' : null, t.kit ? 'site-wide kit' : null, t.venues ? `${t.venues.map((v) => D.VENUES[v].name).join(' and ')} only` : null].filter(Boolean).join(', ');

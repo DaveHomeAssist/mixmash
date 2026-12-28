@@ -2355,6 +2355,16 @@
       "open": "/front-of-house/assets/equipment/bus-compound.png"
     },
     {
+      "path": "front-of-house/assets/equipment/camp-zone.png",
+      "project": "front-of-house",
+      "category": "art",
+      "kind": "PNG",
+      "title": "camp-zone.png",
+      "description": "Equipment card preview rendered from the FOH Festival B3 camping-zone model.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/assets/equipment/camp-zone.png",
+      "open": "/front-of-house/assets/equipment/camp-zone.png"
+    },
+    {
       "path": "front-of-house/assets/equipment/delay.png",
       "project": "front-of-house",
       "category": "art",
@@ -2445,6 +2455,16 @@
       "open": "/front-of-house/assets/equipment/restroom.png"
     },
     {
+      "path": "front-of-house/assets/equipment/staff-zone.png",
+      "project": "front-of-house",
+      "category": "art",
+      "kind": "PNG",
+      "title": "staff-zone.png",
+      "description": "Equipment card preview rendered from the FOH Festival B3 staff-compound model.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/assets/equipment/staff-zone.png",
+      "open": "/front-of-house/assets/equipment/staff-zone.png"
+    },
+    {
       "path": "front-of-house/assets/equipment/stage.png",
       "project": "front-of-house",
       "category": "art",
@@ -2463,6 +2483,16 @@
       "description": "Equipment card preview rendered from the existing FOH trailer model.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/assets/equipment/trailer.png",
       "open": "/front-of-house/assets/equipment/trailer.png"
+    },
+    {
+      "path": "front-of-house/assets/equipment/vendor-row.png",
+      "project": "front-of-house",
+      "category": "art",
+      "kind": "PNG",
+      "title": "vendor-row.png",
+      "description": "Equipment card preview rendered from the FOH Festival B3 vendor-row model.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/assets/equipment/vendor-row.png",
+      "open": "/front-of-house/assets/equipment/vendor-row.png"
     },
     {
       "path": "front-of-house/assets/equipment/vip-deck.png",
@@ -3022,6 +3052,16 @@
       "title": "test-festival-weekend.mjs",
       "description": "B2 (CT-DEC-50): Festival weekend editions on save schema 3. Pure carry-over rules plus engine integration: 2 and 3 day weekends, overnight crews, per-day and weekend settlement, reload at every day boundary,…",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-weekend.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/test-festival-zones.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-festival-zones.mjs",
+      "description": "B3 (CT-DEC-51, provisional): Festival site zones on save schema 3.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-festival-zones.mjs",
       "open": null
     },
     {
@@ -3815,6 +3855,16 @@
       "open": null
     },
     {
+      "path": "test/front-of-house-zones-smoke.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-zones-smoke.mjs",
+      "description": "B3 (CT-DEC-51, provisional): Festival site zones through player controls.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-zones-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/sim/career.mjs",
       "project": "front-of-house",
       "category": "tooling",
@@ -4022,6 +4072,16 @@
       "title": "festival-weekend.mjs",
       "description": "Festival weekend editions (B2, CT-DEC-50). Pure: no DOM, no RNG, no state mutation.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/festival-weekend.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/festival-zones.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "festival-zones.mjs",
+      "description": "Festival site zones (B3, CT-DEC-51, provisional). Pure: no DOM, no RNG, no state mutation.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/festival-zones.mjs",
       "open": null
     },
     {

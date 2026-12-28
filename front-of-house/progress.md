@@ -1,5 +1,9 @@
 Original prompt: Create the starter documentation for the Concert Tycoon game concept (Notion capture "Concert Tycoon Ideas") so the project is in good shape from the start, and record the document locations in Notion.
 
+## 2026-12-28: Camping, vendors and staff zones (0.10.0, B3)
+
+Queue task Q-003 (Dave's Dec 21 go-ahead, Sgt Pepper's Dec 28 relay). Implements CT-DEC-51 as written; the values stay provisional. New pure `festival-zones.mjs` (`zonesTerms`, `zoneSite`, `zoneDay`, `zonedWear`, `zonedOvernightCost`), `FEST_ZONES` and three `OBJECT_TYPES` (`camp-zone`, `vendor-row`, `staff-zone`, `zonesOnly`) in `data.mjs`. `engine.mjs`: the `zonesPolicy` booking marker, `validatePlacement(..., { zones })`, the `chooseVendorPlan` action, zone setup in the site costs, camping and vendor income in `stage-accounts.mjs` (`siteIncome`), zone satisfaction, weekend wear and overnight crew price, the extra live-services crew, and `zonesNotice` recovery. `game.js`: Build tools (C, E, S), the Promote deal row and coverage line, settlement lines and discounted crew prices. Models in `lot-models.mjs` and previews in `assets/equipment/`. Interpretations recorded in CT-DEC-51: distances are tile-centre Euclidean, a curated halving rounds down, camp share is 0 with no guests, and percentage cuts are whole points. Sims and baselines unchanged; no schema change.
+
 ## 2026-12-24: Roadmap rebuilt with checked evidence
 
 Dave asked for the roadmap through the roadmap-builder skill and approved copying the tool from lasercube-control. `ROADMAP.md` now lists releases 0.4 to 1.0 with a status marker, evidence and an exit gate each; numbers after 0.9.1 are proposed. The earlier phase records moved unchanged to `docs/ROADMAP_HISTORY.md`, apart from relative links and one removed private link. `tools/roadmap` validates the file and renders `roadmap/index.html` (noindex); the Roadmap workflow checks both. No game code, rule, save or balance change.

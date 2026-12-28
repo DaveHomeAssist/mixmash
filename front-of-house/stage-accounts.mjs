@@ -61,8 +61,15 @@ export function festivalSettlement(raw, input) {
   const broadcast = flag(input.broadcast, 'broadcast') ? sales.attendance * BROADCAST_PER_HEAD : 0;
   const sponsor = input.mainDeal === 'sponsor' ? SPONSOR_PAY : 0;
   const siteCosts = Object.fromEntries(['rental', 'permit', 'fence', 'staff', 'bars', 'restrooms', 'ads', 'incident'].map(key => [key, whole(input.siteCosts[key], `site ${key}`)]));
-  for (const key of ['vipDeck', 'busCompound', 'lineup']) if (input.siteCosts[key] !== undefined) siteCosts[key] = whole(input.siteCosts[key], `site ${key}`);
+  for (const key of ['vipDeck', 'busCompound', 'lineup', 'zones']) if (input.siteCosts[key] !== undefined) siteCosts[key] = whole(input.siteCosts[key], `site ${key}`);
   const sharedTotal = Object.values(siteCosts).reduce((sum, value) => sum + value, 0);
+  // B3 (CT-DEC-51): site-zone income (camping, vendors) is shared site cash, paid at signing.
+  let siteIncome = null;
+  if (input.siteIncome !== undefined) {
+    if (!object(input.siteIncome)) throw new TypeError('Invalid Festival site income');
+    siteIncome = { camping: whole(input.siteIncome.camping, 'camping income'), vendors: whole(input.siteIncome.vendors, 'vendor income') };
+  }
+  const zoneIncome = siteIncome ? siteIncome.camping + siteIncome.vendors : 0;
   const sideAllocation = sales.attendance ? share(sharedTotal, sales.second.attendance, sales.attendance)
     : share(sharedTotal, sales.second.capacity, sales.capacity);
   const account = (sale, costs, allocatedSiteCost, deal, ask) => {
@@ -75,9 +82,9 @@ export function festivalSettlement(raw, input) {
   const second = account(sales.second, production.second, sideAllocation, 'door', 0);
   const artistPay = main.artistPay + second.artistPay;
   const costs = sharedTotal + production.total;
-  const net = main.net + second.net + bar + sponsor + broadcast;
+  const net = main.net + second.net + bar + sponsor + broadcast + zoneIncome;
   const guarantee = input.mainDeal === 'door' ? 0 : main.artistPay;
   const upfront = costs - siteCosts.incident + guarantee - sponsor;
-  const payout = sales.ticketGross + bar + broadcast - (artistPay - guarantee) - siteCosts.incident;
-  return { terms, sales, production, siteCosts, sharedTotal, main, second, costs, artistPay, bar, sponsor, broadcast, upfront, payout, net };
+  const payout = sales.ticketGross + bar + broadcast + zoneIncome - (artistPay - guarantee) - siteCosts.incident;
+  return { terms, sales, production, siteCosts, ...(siteIncome ? { siteIncome } : {}), sharedTotal, main, second, costs, artistPay, bar, sponsor, broadcast, upfront, payout, net };
 }

@@ -91,6 +91,8 @@ edition: {
 - `history[].edition` is the weekend length (2 or 3) on rows signed during a weekend; `history[].night` is the day.
 - `show.venueRep` on day 2 and 3 is the signed reputation plus the weekend's held reputation (`show.repHold`), clamped to 0 to 100. The career reputation changes once, when the weekend ends.
 
+- **0.10.0 (B3, CT-DEC-51), still version 3:** `booking.festival` (and its paid copy `show.festival`) may carry `zonesPolicy: 1` and `vendorPlan` (`flat`, `split` or `curated`; `split` when missing). `venue.objects` may hold `camp-zone`, `vendor-row` and `staff-zone`. Saves without the marker load and settle exactly as before. An invalid marker or deal is removed and `zonesNotice` explains it; cash, history and the rest of the booking are kept. Zone income and setup are derived on every load, never read.
+
 `normalizeState` keeps `edition` only with a paid weekend (`show.run` at Split Acre with a lineup booking) whose day count and current day match, and whose log has every earlier day (plus today once `phase` is `done`). An edition without a paid weekend is dropped. A damaged one restarts the carry-over from a fresh site for the remaining days (`recovered: true`, `editionNotice`); cash, receipts and history are kept.
 
 ## Validation (required on every load and import)

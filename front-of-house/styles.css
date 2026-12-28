@@ -1264,3 +1264,8 @@ p.lineup-issues { padding-left: 0; }
 @media (min-width: 681px) { .nights.compact button { min-height: 20px; padding-block: 0; line-height: 1.2; } .nights.compact .nights-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
 .nights.compact > button { flex: 0 0 auto; padding-inline: 12px; }
 .nights.compact .nights-note { flex: 1 1 0; min-width: 0; font-size: 0.74rem; line-height: 1.2; color: var(--text-muted); }
+
+/* B3 (CT-DEC-51): Split Acre site zones in Promote, one row of vendor deals and a coverage line. */
+.zone-promo { margin-top: 0.5rem; }
+.zone-promo .zone-deal { justify-content: flex-start; gap: 0.5rem; margin: 0 0 0.25rem; flex-wrap: nowrap; }
+.zone-promo .zone-coverage { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
