@@ -4,6 +4,8 @@ All notable changes to the MixMash Studio site (`gh-pages` branch, served at mix
 
 ## [Unreleased]
 
+- MarsScape: the `/mars/` meta description is now the plain homepage copy, "Mine, craft, and grow a colony on Mars. Build the systems that will get you through the Great Storm." (Q-007). Pitch Riot: `/pitch/` title, meta description, og:title, twitter:title and canvas label now use the homepage casing "Pitch Riot" instead of "PITCH RIOT" (Q-009). Both are checked in `test/hub-discoverability.test.mjs`.
+
 - Front of House 0.10.0: Festival B3, camping, vendors and staff zones (CT-DEC-51, provisional). New Split Acre bookings carry `booking.festival.zonesPolicy: 1` and offer three Build objects: camping zones (weekend camping income, less fatigue, more mess), vendor rows on a flat, split or curated deal chosen in Promote, and staff compounds that cover stations within 12 tiles (cheaper overnight crews, less wear, satisfaction, extra live-services crew). New pure `festival-zones.mjs`; engine `festivalZonesFor`, `zonesForecastFor`, `overnightCostFor` and the `chooseVendorPlan` action; stage accounts carry `siteCosts.zones` and `siteIncome`. Save schema 3 unchanged; older saves settle exactly as before (the 0.8.0 fixture is checked against 0.9.1 numbers) and sims are unchanged. Tests: `front-of-house/test-festival-zones.mjs` and `test/front-of-house-zones-smoke.mjs` (1440×900 and 390×844) in `smoke:front-of-house`. Equipment previews for the three objects. Cache v115.
 
 - EMPIRES: links to `/empires/` now share the EMPIRES card (`og:image` and Twitter tags, Q-008). The card is rebuilt from the catalog, so it says EMPIRES instead of the old name. `npm run hub:og -- <id>` rebuilds a single game's card.
