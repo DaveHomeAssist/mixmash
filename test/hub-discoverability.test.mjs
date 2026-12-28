@@ -79,6 +79,40 @@ test('Pitch Riot uses the homepage casing on /pitch/ (Q-009)', async () => {
   assert.ok(home.includes(`>${name}<`), 'homepage shows the same casing');
   assert.doesNotMatch(home, /PITCH RIOT/);
 });
+test('per-game metadata package matches the homepage catalog (Q-010)', async () => {
+  // Public hub-owned game pages. Front of House, Horseshoes and Garden OS are other lanes or stopped.
+  const owned = [
+    { file: 'play/index.html', id: 'mixmash' },
+    { file: 'pitch/index.html', id: 'pitch' },
+    { file: 'hockey-havoc/index.html', id: 'hockey-havoc' },
+    { file: 'mars/index.html', id: 'mars' },
+    { file: 'empires/index.html', id: 'empires' }
+  ];
+  for (const page of owned) {
+    const game = games.find(g => g.id === page.id);
+    const url = SITE + game.route;
+    const html = await read(page.file);
+    const title = html.match(/<title>([^<]+)<\/title>/)?.[1] || '';
+    assert.ok(title.includes(game.name), page.file + ': title names ' + game.name);
+    assert.ok((meta(html, 'description') || '').length >= 50, page.file + ': meta description');
+    assert.equal(canonical(html), url, page.file + ': canonical is the served trailing-slash URL');
+    assert.equal(meta(html, 'og:url'), url, page.file + ': og:url matches canonical');
+    assert.ok((meta(html, 'og:title') || '').includes(game.name), page.file + ': og:title names ' + game.name);
+    assert.ok(meta(html, 'og:description'), page.file + ': og:description');
+    assert.equal(meta(html, 'og:image'), SITE + '/assets/og/' + page.id + '.jpg', page.file + ': game share card');
+    assert.equal(meta(html, 'twitter:card'), 'summary_large_image', page.file + ': twitter:card');
+    assert.equal(meta(html, 'twitter:title'), meta(html, 'og:title'), page.file + ': twitter:title matches og:title');
+    assert.ok(meta(html, 'twitter:description'), page.file + ': twitter:description');
+    assert.equal(meta(html, 'twitter:image'), meta(html, 'og:image'), page.file + ': twitter:image matches og:image');
+    assert.ok(await exists('assets/og/' + page.id + '.jpg'), page.file + ': share card exists');
+    assert.doesNotMatch(html, /name="robots" content="[^"]*noindex/, page.file + ': public page is indexable');
+  }
+  // Q-007 plain-copy rule also covers the MarsScape share description.
+  const mars = games.find(g => g.id === 'mars');
+  const marsHtml = await read('mars/index.html');
+  assert.equal(meta(marsHtml, 'og:description'), mars.description, 'mars og:description is the plain homepage copy');
+  assert.doesNotMatch(meta(marsHtml, 'og:description'), /authoritative|skiller/i);
+});
 test('each playable game has a generated 1200x630 card', async () => {
   for (const game of playableGames) assert.deepEqual(await imageSize(`assets/og/${game.id}.jpg`), [1200, 630], game.id);
 });
@@ -110,8 +144,7 @@ test('sitemap and robots agree with canonicals and keep noindex pages out', asyn
     assert.ok(await exists(file), `${loc}: served file exists`);
     const html = await read(file);
     assert.doesNotMatch(html, /name="robots" content="noindex/, `${loc}: indexable`);
-    // EMPIRES' canonical (no trailing slash) is owned by the EMPIRES lane; see SEO_SETUP.md.
-    if (!path.startsWith('empires/')) assert.equal(canonical(html), loc, `${loc}: canonical matches sitemap`);
+    assert.equal(canonical(html), loc, `${loc}: canonical matches sitemap`);
     assert.match(sitemap.match(new RegExp(`<loc>${loc.replace(/[.?]/g, '\\$&')}</loc>\\s*<lastmod>(\\d{4}-\\d{2}-\\d{2})</lastmod>`))?.[1] || '', /^2026-/);
   }
   for (const hidden of ['/front-of-house/', '/horseshoes/', '/admin', '/home.html']) assert.ok(!sitemap.includes(hidden), `${hidden} stays out`);
