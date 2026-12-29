@@ -4775,6 +4775,16 @@
       "open": null
     },
     {
+      "path": "test/hockey-havoc-viewport-fit.test.mjs",
+      "project": "hockey-havoc",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "hockey-havoc-viewport-fit.test.mjs",
+      "description": "Gritty's Hockey Havoc: the game card is capped at 64rem x 820px by CSS, so on large and ultrawide screens it must be scaled up to fit the viewport.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/hockey-havoc-viewport-fit.test.mjs",
+      "open": null
+    },
+    {
       "path": "hockey-havoc/fonts/bungee-latin.woff2",
       "project": "hockey-havoc",
       "category": "source",

@@ -444,6 +444,7 @@
         // Virtual view: the world uses fixed coordinates (rink floor at y=520), so short or
         // narrow canvases scale the world down instead of cropping the floor off-screen.
         const VIEW = { w: 0, h: 0, scale: 1, offY: 0 };
+        let canvasDensity = 1;       // backing pixels per CSS pixel (zoom x DPR)
         const MIN_VIEW_H = 640;      // floor slab (y 520-620) plus a margin always fits
         const MIN_VIEW_W = 640;      // enough rink ahead of Gritty to react on narrow screens
         const NATURAL_VIEW_H = 760;  // taller views centre the world band vertically
@@ -451,8 +452,14 @@
         function resizeCanvas() {
             const cssW = Math.max(1, container.clientWidth);
             const cssH = Math.max(1, container.clientHeight);
-            canvas.width = cssW;
-            canvas.height = cssH;
+            // Backing store follows the displayed size: CSS zoom on the card and the
+            // device pixel ratio (capped at 2) so the rink stays crisp when scaled up.
+            const shownW = container.getBoundingClientRect().width;
+            const zoom = cssW > 0 && shownW > 0 ? shownW / cssW : 1;
+            const density = zoom * Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.max(1, Math.round(cssW * density));
+            canvas.height = Math.max(1, Math.round(cssH * density));
+            canvasDensity = density;
             VIEW.scale = Math.min(1, cssH / MIN_VIEW_H, cssW / MIN_VIEW_W);
             VIEW.w = cssW / VIEW.scale;
             VIEW.h = cssH / VIEW.scale;
@@ -461,6 +468,30 @@
         window.addEventListener('resize', resizeCanvas);
         if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(container);
         resizeCanvas();
+
+        // Large-screen fit: the card is capped at 64rem x 820px (max-w-5xl,
+        // max-h-[820px]), so on tall or ultrawide displays it stayed a small
+        // island. Scale the whole card up with CSS zoom until it meets the
+        // available viewport, keeping its laid-out aspect ratio. The HUD and
+        // menu text are DOM, so they scale with the card. The canvas backing
+        // store is sized to the displayed pixels (see resizeCanvas). Never
+        // below 1: smaller screens already shrink the card through layout.
+        const wrapper = document.getElementById('game-wrapper');
+        function hockeyFitScale(availW, availH, baseW, baseH) {
+            if (!(availW > 0) || !(availH > 0) || !(baseW > 0) || !(baseH > 0)) return 1;
+            return Math.max(1, Math.min(availW / baseW, availH / baseH));
+        }
+        function fitWrapper() {
+            wrapper.style.zoom = '';
+            const cs = getComputedStyle(document.body);
+            const availW = document.documentElement.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+            const availH = document.documentElement.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+            const fit = hockeyFitScale(availW, availH, wrapper.offsetWidth, wrapper.offsetHeight);
+            wrapper.style.zoom = fit > 1 ? String(fit) : '';
+            resizeCanvas();
+        }
+        window.addEventListener('resize', fitWrapper);
+        fitWrapper();
 
         /**
          * Particle System for Ice Spray, Fireworks & Explosions
@@ -1903,7 +1934,7 @@
             ctx.setTransform(1, 0, 0, 1, 0, 0);
             ctx.fillStyle = '#060d1a';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.setTransform(VIEW.scale, 0, 0, VIEW.scale, 0, VIEW.offY * VIEW.scale);
+            ctx.setTransform(VIEW.scale * canvasDensity, 0, 0, VIEW.scale * canvasDensity, 0, VIEW.offY * VIEW.scale * canvasDensity);
 
             // Screen Shake Offset
             let offsetX = state.cameraX;
