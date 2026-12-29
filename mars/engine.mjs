@@ -765,7 +765,12 @@ export function applyCommand(input, command, now = Date.now()) {
     case 'deployDrone': deployDrone(state, command.nodeId); break;
     case 'startStorm': startStorm(state, now); break;
     case 'travel': travel(state, command.destRegion, now); break;
-    case 'tick': addEvent(state, 'info', 'Mission clock advanced.'); break;
+    case 'tick': {
+      const intoSol = state.tickCount % TICKS_PER_SOL;
+      const ticksLeft = intoSol === 0 ? TICKS_PER_SOL : TICKS_PER_SOL - intoSol;
+      addEvent(state, 'info', `Mission clock synced. ${ticksLeft} ticks to the next sol.`);
+      break;
+    }
     case 'pulse': break;
     case 'raise': colonyCall(() => raiseStructure(state, command.buildingId)); break;
     case 'plantBed': colonyCall(() => plantBed(state, command.plotIndex, command.cropId)); break;

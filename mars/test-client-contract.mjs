@@ -151,10 +151,23 @@ test('the client renders the state-dependent postgame nodes, not the static arra
     'every node lookup should go through visibleNodes()');
 });
 
-test('Advance Sol sends a tick and the HUD reads the engine sol', () => {
-  assert.match(html, /id="tickButton"[^>]*>Advance Sol</);
+test('Sync clock sends a tick and the HUD reads the engine sol', () => {
+  assert.match(html, /id="tickButton"[^>]*>Sync clock</);
+  assert.match(html, /aria-label="Sync the mission clock\. The next sol arrives when the clock reaches it\."/);
   assert.match(source, /tickButton\.addEventListener\('click', \(\) => enqueueCommand\('tick'\)\)/);
   assert.match(source, /el\.solValue\.textContent = String\(state\.sol\)/);
+  assert.match(source, /ticks to the next sol/);
+});
+
+test('classic-board tabs reuse the Skills legacy note', () => {
+  assert.match(source, /const LEGACY_NOTE = '<p class="legacy-note">Legacy grind\. Jezero does not use level 99, pack slots, or gear\. \?view=2d keeps this board\.<\/p>'/);
+  for (const name of ['renderSkills', 'renderPack', 'renderForge', 'renderBuild', 'renderFarm', 'renderDepot', 'renderResearch', 'renderTravel']) {
+    const start = source.indexOf(`function ${name}(`);
+    assert.ok(start > 0, `${name} should still be locatable`);
+    const next = source.indexOf('\nfunction ', start + 1);
+    const body = source.slice(start, next > start ? next : undefined);
+    assert.match(body, /LEGACY_NOTE/, `${name} shows the existing legacy note`);
+  }
 });
 
 test('a returning player sees their saved Sol on the boot card before the authority answers', () => {

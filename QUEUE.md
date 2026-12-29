@@ -141,7 +141,7 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `lease_until:` `2026-12-29T11:15:00-05:00`
   - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/257
   - `done_when:` Dave's Dec 29 Jezero playtest observations are reproduced, each classified as intended, defect, or needs Dave, confirmed MarsScape defects are patched with tests on a PR against `gh-pages`, and merge/deploy wait for Dave's review.
-  - `notes:` Added 2026-12-29 from Dave's live `/mars/` playtest. Reproduced live and local. Raise/plant worked. Advance Sol is a real-time tick; Sol stayed 1 immediately and became 2 after about 60 s. Build and Greenhouse still drive the legacy board. No gameplay patch: tab handling and Advance Sol labeling are left for Dave. Tests added on PR #257. Do not merge or deploy until Dave reviews. Claim lives on the feature branch because this session is held from pushing `gh-pages`.
+  - `notes:` Added 2026-12-29 from Dave's live `/mars/` playtest. Dave then asked for the smallest UX clarification: keep `tick` catch-up, relabel the control Sync clock, and reuse the existing legacy note on the classic-board tabs. Do not merge or deploy until Dave reviews. Claim lives on the feature branch because this session is held from pushing `gh-pages`.
 
 ## Out of scope
 - Horseshoes: stopped by Dave on 2026-12-20. Not tested, patched or deployed.

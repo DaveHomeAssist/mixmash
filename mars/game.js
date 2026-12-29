@@ -32,6 +32,7 @@ import {
   publicState,
   researchTierOpen,
   sanitizeState,
+  TICKS_PER_SOL,
   v4SignedState,
 } from './engine.mjs';
 import { colonyReport, MARS_CROPS, JOBS } from './colony.mjs';
@@ -774,6 +775,11 @@ function renderStatus() {
   el.oxygenMeter.setAttribute('aria-valuenow', String(oxygen));
   el.powerMeter.setAttribute('aria-valuenow', String(power));
   el.solValue.textContent = String(state.sol);
+  const intoSol = Number(state.tickCount || 0) % TICKS_PER_SOL;
+  const ticksLeft = intoSol === 0 ? TICKS_PER_SOL : TICKS_PER_SOL - intoSol;
+  const clockHint = `Sync the mission clock. ${ticksLeft} ticks to the next sol.`;
+  el.tickButton.title = clockHint;
+  el.tickButton.setAttribute('aria-label', clockHint);
   renderObjective();
   el.regionLabel.textContent = presentationMode() === '3d' && state.currentRegion === 'landing_basin'
     ? 'Jezero Crater'
@@ -1533,12 +1539,12 @@ function renderBuild() {
     }
     return `<div class="card"><h3>${escapeHtml(building.name)}${label}</h3><p>${escapeHtml(building.description)}</p>${fault}${upgrade}</div>`;
   }).join('');
-  return cards + overclock;
+  return `${LEGACY_NOTE}${cards}${overclock}`;
 }
 
 function renderFarm() {
   if (!state.built.greenhouse) {
-    return '<div class="card"><h3>Greenhouse</h3><p>Build the Greenhouse to open farm plots.</p></div>';
+    return `${LEGACY_NOTE}<div class="card"><h3>Greenhouse</h3><p>Build the Greenhouse to open farm plots.</p></div>`;
   }
   const agri = (state.skills.agriculture || {}).level || 1;
   const plots = state.farm.plots.map((plot, index) => {
@@ -1565,12 +1571,12 @@ function renderFarm() {
     }).join('');
     return `<div class="card"><h3>Plot ${index + 1} — empty</h3><div class="skill-list">${options}</div></div>`;
   }).join('');
-  return plots;
+  return `${LEGACY_NOTE}${plots}`;
 }
 
 function renderDepot() {
   if (!state.built.depot) {
-    return '<div class="card"><h3>Colony Depot</h3><p>Build the Colony Depot to open unlimited colony storage. Drones deliver here.</p></div>';
+    return `${LEGACY_NOTE}<div class="card"><h3>Colony Depot</h3><p>Build the Colony Depot to open unlimited colony storage. Drones deliver here.</p></div>`;
   }
   const banked = Object.entries(state.bank).filter(([, qty]) => qty > 0);
   const carried = Object.entries(state.inventory).filter(([, qty]) => qty > 0);
@@ -1588,7 +1594,7 @@ function renderDepot() {
         return `<div class="skill-row"><span>Drone ${i + 1}</span><b>${node ? escapeHtml(node.name) : 'idle'}</b></div>${node ? '' : `<div class="skill-list">${targets}</div>`}`;
       }).join('')
     : `<p>No drones. Build one at the Forge (cap ${droneCap(state)}).</p>`;
-  return `<div class="card"><h3>Colony Depot</h3><p>Unlimited storage. Deposits never overflow.</p>${bankRows}</div>`
+  return `${LEGACY_NOTE}<div class="card"><h3>Colony Depot</h3><p>Unlimited storage. Deposits never overflow.</p>${bankRows}</div>`
     + `<div class="card"><h3>Field Pack</h3>${packRows}<button data-action="depositAll" ${carried.length ? '' : 'disabled'}>Deposit everything</button></div>`
     + `<div class="card"><h3>Drones</h3>${drones}</div>`;
 }
@@ -1605,11 +1611,11 @@ function renderForge() {
 }
 
 function renderResearch() {
-  return RESEARCH.map((project) => {
+  return `${LEGACY_NOTE}${RESEARCH.map((project) => {
     const done = !!state.research[project.id];
     const tierOpen = researchTierOpen(state, project.tier);
     return `<div class="card"><h3>${escapeHtml(project.name)}</h3><p>${escapeHtml(project.description)}</p>${renderCost(project.input)}<button data-action="research" data-id="${escapeHtml(project.id)}" ${done || !tierOpen || !state.built.lab || !canAfford(project.input) ? 'disabled' : ''}>${done ? 'Researched' : tierOpen ? 'Research' : `Tier ${project.tier} locked`}</button></div>`;
-  }).join('');
+  }).join('')}`;
 }
 
 const TRAVEL_FUEL_COST = 1;
@@ -1618,7 +1624,7 @@ function renderTravel() {
   if (state.travel) {
     const region = REGIONS[state.travel.destRegion];
     const remainingMs = Math.max(0, state.travel.arrivalAt - Date.now());
-    return `<div class="card"><h3>En Route</h3><p>Driving to ${escapeHtml(region?.name || state.travel.destRegion)} — arriving in about ${Math.ceil(remainingMs / 1000)}s.</p></div>`;
+    return `${LEGACY_NOTE}<div class="card"><h3>En Route</h3><p>Driving to ${escapeHtml(region?.name || state.travel.destRegion)} — arriving in about ${Math.ceil(remainingMs / 1000)}s.</p></div>`;
   }
   const rover = ROVERS[state.rover];
   const pilotLevel = state.skills.piloting?.level || 1;
@@ -1632,7 +1638,7 @@ function renderTravel() {
     const eta = region.home ? 0 : previewTravelMs(region);
     return `<div class="card"><h3>${escapeHtml(region.name)}</h3>${gateText ? `<p>${gateText}</p>` : `<p>${Math.round(eta / 1000)}s by ${escapeHtml(rover.name)} · ${TRAVEL_FUEL_COST} Fuel Cell</p>`}<button data-action="travel" data-id="${escapeHtml(id)}" ${!gateOk || !hasFuel ? 'disabled' : ''}>Drive here</button></div>`;
   }).join('');
-  return `<div class="card"><h3>Rover</h3><p>${escapeHtml(rover.name)} · Piloting L${pilotLevel} · ${state.inventory.fuel || 0} Fuel Cells in the pack.</p></div>${cards}`;
+  return `${LEGACY_NOTE}<div class="card"><h3>Rover</h3><p>${escapeHtml(rover.name)} · Piloting L${pilotLevel} · ${state.inventory.fuel || 0} Fuel Cells in the pack.</p></div>${cards}`;
 }
 
 // Client-side preview only — the server (engine.mjs travelDurationMs) is authoritative
