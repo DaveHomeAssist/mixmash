@@ -4174,6 +4174,14 @@ function checkHits() {
 }
 
 // --- Damage Numbers ---
+// Floating damage text uses the same whole-percent floor as the HUD damage
+// (Math.floor), so a charged hit such as 10.1333... is drawn as "10" instead
+// of the raw fraction. Display only: the stored value and damage math are
+// unchanged.
+function formatDamageNumber(value) {
+  return String(Math.floor(finite(value, 0)));
+}
+
 function spawnDamageNumber(x, y, value) {
   let slot = null;
   for (const d of damageNumberPool) {
@@ -4211,7 +4219,7 @@ function renderDamageNumbers() {
     ctx.fillStyle = color;
     ctx.font = `bold ${14 + d.value}px monospace`;
     ctx.textAlign = 'center';
-    ctx.fillText(`${d.value}`, pos.x, pos.y);
+    ctx.fillText(formatDamageNumber(d.value), pos.x, pos.y);
   }
   ctx.globalAlpha = 1;
 }
