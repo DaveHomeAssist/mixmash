@@ -31,6 +31,32 @@ async function fit(page, label) {
   });
   assert.deepEqual(state, { root: [0,0], clipped: [] }, `${label}: ${JSON.stringify(state)}`);
 }
+// The detail cover shows its whole picture, and the text fills the width left beside it, or the full width
+// when the cover is stacked below it or hidden on short screens.
+async function detailLayout(view, label) {
+  const layout = await view.evaluate(node => {
+    const body = node.querySelector('.detail-body'), copy = node.querySelector('.detail-copy').getBoundingClientRect();
+    const frame = node.querySelector('.detail-art'), img = frame.querySelector('img');
+    const outer = body.getBoundingClientRect(), art = frame.getBoundingClientRect(), picture = img.getBoundingClientRect();
+    const visible = art.width > 0 && art.height > 0;
+    const beside = visible && art.top < copy.bottom && copy.top < art.bottom;
+    const left = beside ? art.right + parseFloat(getComputedStyle(body).columnGap) : outer.left;
+    const right = outer.left + body.clientWidth; // Excludes a classic scrollbar.
+    return {
+      visible, fit: getComputedStyle(img).objectFit, natural: [img.naturalWidth, img.naturalHeight],
+      picture: [picture.width, picture.height],
+      spill: visible ? Math.max(art.left - picture.left, picture.right - art.right, art.top - picture.top, picture.bottom - art.bottom) : 0,
+      unused: [copy.left - left, right - copy.right],
+    };
+  });
+  const detail = `${label}: ${JSON.stringify(layout)}`;
+  if (layout.visible) {
+    assert.ok(layout.natural[0] > 0 && layout.picture[0] > 0 && layout.picture[1] > 0, `cover is drawn, ${detail}`);
+    assert.ok(['contain', 'scale-down'].includes(layout.fit), `cover is not cropped or stretched, ${detail}`);
+    assert.ok(layout.spill <= 1, `cover stays inside its frame, ${detail}`);
+  }
+  assert.ok(layout.unused.every(gap => Math.abs(gap) <= 1), `text uses the available width, ${detail}`);
+}
 // Open a game's detail view by its #game-<id> link. page.goto() to a URL that differs only in the
 // fragment is a same-document navigation, and the hub switches views from its own hashchange listener.
 // Set the hash inside the page instead, the way clicking the card's Details link does, then make the hub
@@ -148,6 +174,7 @@ try {
       const artwork = view.locator('.detail-art img');
       if (await artwork.isVisible()) await artwork.evaluate(img => img.decode());
       await fit(page, `${engine} ${width} ${game.id} details`);
+      await detailLayout(view, `${engine} ${width}x${height} ${game.id}`);
       await activate(page, `#game-${game.id} .back-link`, `${engine} ${width} ${game.id} Back`, gamesShown);
       assert.equal(await page.locator(':focus').getAttribute('id'), `details-${game.id}`, 'Back restores originating title');
     }
