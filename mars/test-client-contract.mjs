@@ -151,6 +151,12 @@ test('the client renders the state-dependent postgame nodes, not the static arra
     'every node lookup should go through visibleNodes()');
 });
 
+test('Advance Sol sends a tick and the HUD reads the engine sol', () => {
+  assert.match(html, /id="tickButton"[^>]*>Advance Sol</);
+  assert.match(source, /tickButton\.addEventListener\('click', \(\) => enqueueCommand\('tick'\)\)/);
+  assert.match(source, /el\.solValue\.textContent = String\(state\.sol\)/);
+});
+
 test('a returning player sees their saved Sol on the boot card before the authority answers', () => {
   // Live check Dec 20: a Sol 4 save showed "Mission Sol 1 / Start Expedition" until the
   // authority call came back, because the boot card was only drawn after it.

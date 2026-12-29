@@ -134,6 +134,15 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
   - `done_when:` When the network drops partway through an EMPIRES update, the page loads one complete engine build or shows a recovery message, never a mix of builds. A regression test covers it, CI is green and `/empires/` loads live.
   - `notes:` Added 2026-12-24 (claude:cloud) from [PR #193](https://github.com/DaveHomeAssist/mixmash/pull/193), closed unmerged because it pins an older engine; its branch `codex/empires-cache-pairing-1101` is kept. Read in the code at `3deb0eb`, not reproduced: engine files are requested with `?v=<build>`, but the offline fallback in `sw.js` matches with `ignoreSearch: true`, so a cached file from another build can be served. `empires/assets/engine.json` already lists a SHA-256 for each engine file. Redo the fix on the current engine instead of reviving the branch.
 
+- [ ] **Q-014** — MarsScape playtest: Advance Sol display and Build/Greenhouse tabs
+  - `status:` `claimed`
+  - `claimed_by:` `cursor:cloud`
+  - `claimed_at:` `2026-12-29T09:15:00-05:00`
+  - `lease_until:` `2026-12-29T11:15:00-05:00`
+  - `branch_or_pr:` `cursor/mars-playtest-sol-tabs-9151`
+  - `done_when:` Dave's Dec 29 Jezero playtest observations are reproduced, each classified as intended, defect, or needs Dave, confirmed MarsScape defects are patched with tests on a PR against `gh-pages`, and merge/deploy wait for Dave's review.
+  - `notes:` Added 2026-12-29 from Dave's live `/mars/` playtest. Do not merge or deploy until Dave reviews. Claim lives on the feature branch because this session is held from pushing `gh-pages`.
+
 ## Out of scope
 - Horseshoes: stopped by Dave on 2026-12-20. Not tested, patched or deployed.
 - Project-tracker reconciliation waits while tracker writes are paused.

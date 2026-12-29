@@ -395,6 +395,11 @@ try {
     }, null, { timeout: 4000 });
     assert.ok(played.iron && Number.isFinite(played.iron.x), 'iron seam projects onto the canvas');
     record('Jezero 3D raises a building and plants the grow-bed');
+    await page.click('#tickButton');
+    await page.waitForTimeout(250);
+    assert.equal(await page.locator('#solValue').textContent(), '1', 'Advance Sol does not skip the displayed sol');
+    assert.match(await page.locator('#eventLog').innerText(), /Mission clock advanced/);
+    record('Advance Sol logs a tick without skipping Sol 1');
     await context.close();
   }
 
