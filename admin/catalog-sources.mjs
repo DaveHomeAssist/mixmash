@@ -126,7 +126,7 @@ export const PROJECTS = [
     lifecycle: 'Live',
     route: '/pitch/',
     summary: 'A self-contained arcade soccer game in one HTML file: one outfielder against a CPU, with a halftime cover-ops minigame that homages FIFA Pitch Crew. No build step and no backend.',
-    pinned: ['pitch/index.html', 'docs/SPRINT_BOARDS.md'],
+    pinned: ['pitch/index.html', 'docs/SPRINT_BOARDS.md', 'test/pitch-cpu-ball-stall.test.mjs'],
     statusSources: ['docs/SPRINT_BOARDS.md'],
     references: [
       { label: 'Play PITCH RIOT', url: '/pitch/', kind: 'live route' },

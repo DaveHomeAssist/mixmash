@@ -357,7 +357,8 @@
       "summary": "A self-contained arcade soccer game in one HTML file: one outfielder against a CPU, with a halftime cover-ops minigame that homages FIFA Pitch Crew. No build step and no backend.",
       "pinned": [
         "pitch/index.html",
-        "docs/SPRINT_BOARDS.md"
+        "docs/SPRINT_BOARDS.md",
+        "test/pitch-cpu-ball-stall.test.mjs"
       ],
       "statusSources": [
         "docs/SPRINT_BOARDS.md"
@@ -6282,6 +6283,16 @@
       "title": "nav-hud-overlap-smoke.mjs",
       "description": "Q-003 regression: the shared MixMash nav must never cover game HUD content on /empires/ and /play/.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/nav-hud-overlap-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/pitch-cpu-ball-stall.test.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "pitch-cpu-ball-stall.test.mjs",
+      "description": "Pitch Riot: the CPU must always reach and play a resting ball.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/pitch-cpu-ball-stall.test.mjs",
       "open": null
     },
     {

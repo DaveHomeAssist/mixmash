@@ -1094,11 +1094,35 @@ html, body {
     // Target: intercept a point slightly behind the ball toward home goal so the CPU shepherds it left.
     const attackX = WALL + 12; // away attacks left goal
     let tx, ty;
-    const hasBall = db < KEEPER_R + 30;
+    // The ball only counts as ours when it sits ahead of us toward the left
+    // goal (within 45 degrees). Beside or behind it, the old dribble target
+    // (the left goal) led away from the ball while the approach point (26px
+    // right of it) sat inside the 46px "has ball" ring, so a resting ball with
+    // the CPU on its left was never touched and play stalled.
+    const ahead = dxb < 0 && Math.abs(dyb) <= -dxb;
+    const hasBall = ahead && db < KEEPER_R + 30;
+    const maxX = W - WALL - PLAYER_R;
     if (hasBall) {
       // dribble toward left goal, aim for goal mouth
       const gy = clamp(cpu.y, goalTop + 30, goalBot - 30);
       tx = attackX; ty = gy;
+      // If that line would run past the ball without touching it (in a
+      // corner, say), steer through the ball toward the goal mouth instead.
+      const ux = tx - cpu.x, uy = ty - cpu.y, ul = len(ux, uy) || 1;
+      if (Math.abs(dxb * uy - dyb * ux) / ul > PLAYER_R + BALL_R) {
+        const by = clamp(ball.y, goalTop + 30, goalBot - 30);
+        const bx = attackX - ball.x, bl = len(bx, by - ball.y) || 1;
+        tx = ball.x + bx / bl * 30; ty = ball.y + (by - ball.y) / bl * 30;
+      }
+    } else if (ball.x + 4 > maxX) {
+      // no room to get right of a ball against the right wall: play it as it lies
+      tx = ball.x; ty = ball.y;
+    } else if (dxb >= 0 && db < KEEPER_R + 60) {
+      // wrong side and close: run past the ball on its roomier side (away
+      // from the nearer touchline), then approach it from behind as below
+      const side = ball.y > H / 2 ? -1 : 1;
+      tx = ball.x + 26;
+      ty = clamp(ball.y + side * (PLAYER_R + BALL_R + 12), WALL + PLAYER_R, H - WALL - PLAYER_R);
     } else {
       // approach ball from the goal-side so pushing it moves it left
       const behindX = ball.x + 26; // stand to the right of ball
