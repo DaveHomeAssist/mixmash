@@ -401,6 +401,7 @@ export const FILE_NOTES = {
   'ROADMAP.md': { description: 'Production roadmap for the /play/ fighter: decision gates D1 to D4 and upgrade slices P0 to P8, each with scope, status and verification.' },
   'test/combat.test.js': { description: 'Unit tests for the canonical knockback math in src/combat.js, including degenerate and NaN inputs.' },
   'play/progress.md': { title: 'MIXMASH progress log', description: 'Roadmap slices P0 to P8: controls, Training Lab, Platform Rush, the Encore pack, local progression, share links, async ghosts and modularisation.' },
+  'test/play-damage-number-rounding.test.mjs': { description: 'Node tests that the /play/ floating damage popup draws whole percents with the same Math.floor rounding as the HUD, including charged fractional hits.' },
   'test/play-core.test.mjs': { description: 'Unit tests for MixmashCore, loaded the way the browser loads it.' },
   'test/play-catalog.test.mjs': { description: 'Unit tests for the fighter and stage catalog modules.' },
   'test/play-system-modules.test.mjs': { description: 'Unit tests for the extracted input, mode-rules and snapshot modules.' },

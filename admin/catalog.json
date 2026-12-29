@@ -855,6 +855,16 @@
       "open": null
     },
     {
+      "path": "test/play-damage-number-rounding.test.mjs",
+      "project": "mixmash",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "play-damage-number-rounding.test.mjs",
+      "description": "Node tests that the /play/ floating damage popup draws whole percents with the same Math.floor rounding as the HUD, including charged fractional hits.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/play-damage-number-rounding.test.mjs",
+      "open": null
+    },
+    {
       "path": "test/play-hidden-pause-smoke.mjs",
       "project": "mixmash",
       "category": "tests",
