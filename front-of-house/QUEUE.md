@@ -17,6 +17,15 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
 
 ## Active Two-Week Queue (2026-12-21 to 2027-01-04)
 
+- [ ] **Q-010** — Reconcile the dated comparison and verify one booking through the HUD, show, settlement and next-show cash
+  - `status:` `claimed`
+  - `claimed_by:` `codex:cloud`
+  - `claimed_at:` `2027-01-01T14:04:00-05:00`
+  - `lease_until:` `2027-01-01T16:04:00-05:00`
+  - `branch_or_pr:` `gh-pages`
+  - `done_when:` Current-source phased plan reconciles the October comparison with 0.10.0 and the existing release roadmap; one real UI booking preserves identity and exact cash through Build, Promote, Show, unsigned settlement, one-time signing, reload and the next booking; any exposed gap is repaired and verified; repository and existing Notion plan agree.
+  - `notes:` Dave requested this scope on 2027-01-01. Baseline cc771d8. Does not claim Q-004 or approve pending A3/A4 decisions. No public launch or final art acceptance is inferred.
+
 - [x] **Q-001** — Verify Front of House `0.9.1` live on production
   - `status:` `done`
   - `claimed_by:` `grokbot:foh`
