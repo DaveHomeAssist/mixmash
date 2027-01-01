@@ -1153,6 +1153,62 @@ byte-identical. Recommend targets as proposals only. No UI, save, balance,
 completion, equipment, service, research or dependency changes.
 
 
+## FOH-Q010 — One booking through the integrated HUD (2027-01-01)
+
+**Authority:** Dave requested a phased implementation plan from the October comparison, starting with one real booking through the HUD, show, settlement and next-show cash. Baseline: `cc771d8`, version 0.10.0, cache v115, schema 3. This authorizes the bounded journey and demonstrated fixes; later milestones remain subject to their recorded decisions.
+
+**Problem / outcome:** The comparison and top-level planning labels predate shipped work. The current general smoke uses classic 2D with live services disabled; the live-services smoke signs and reloads but stops before the next booking. Establish one reproducible, default-3D, live-services player journey that joins those boundaries and documents actual cash, instead of treating prototype sample values as game state.
+
+**Flow and minimum scope:** A seeded fresh career at Oak St. Lot; select a real offered act and guarantee; use Suggested layout; confirm promotion; open doors; advance the live clock through its incident and departure; inspect Summary and Ledger; reload unsigned; sign once; reload signed; reopen the receipt read-only; book the next show and retain exact available cash. Capture the five states at desktop and phone sizes. Record a phased plan in the existing roadmap and Notion implementation plan.
+
+**Contracts:** `engine.mjs` remains the money authority. Opening costs and incident payments reduce bank cash immediately; live receipts are not an extra bank credit; signing credits revenue less any artist amount not already prepaid; next-show booking itself does not charge opening costs. Preserve booking identity, save schema 3, deterministic seeds, existing HUD controls, balance and renderer fallback. No new economic values or runtime changes unless the journey demonstrates a defect.
+
+**Dependencies / risks:** Current HUD, live-services defaults, save safety and Summary/Ledger are already shipped. Distinguish actual 3D from fallback; software-rendered Chromium at phone dimensions is not a physical-device performance pass. Final art, CT-DEC-10/11, KI-15 and pending CT-DEC-44/45 remain separate.
+
+**Acceptance:** A repeatable browser command records actual offered act/deal/venue, upfront charge, response payment, ticket/bar receipts, show net, signing credit and next-booking cash. Assert the visible HUD agrees with bank cash, receipts reconcile independently, unsigned/signed reloads preserve money and identity, signing cannot be applied twice, and the five states fit 1440×900 and 375×812 without page/panel overflow. Use visible player controls after seeding only the fresh career. The existing simulations and documentation checks must remain unchanged; publish the scope and exact evidence, with limitations.
+
+### Current, prototype and goal reconciled
+
+The 2026-10-04 state comparison inspected `1d482ba`. Its separate HUD/Stage demos and sample money remain design evidence, not executable acceptance fixtures. Current source `cc771d8` already contains the corner HUD, default orbiting 3D, four rooms, minimap, Summary/Ledger, save safety, the three-project research pilot, live services, show clock, Festival lineup/weekends and B3 zones. Reuse those systems. The five player states below are distinct from implementation phases; `done` is the post-signing continuation, not a sixth design phase.
+
+| Gameplay state | Current implementation to retain | Prototype intent to preserve | Acceptance for the connected goal |
+| --- | --- | --- | --- |
+| Book | Offered acts, negotiated terms, room and held nights; cash unchanged | Clear offer comparison and career context | One selected act, deal and room becomes the authoritative booking; show two uses the previous signed cash |
+| Build | Full-map corner HUD, 3D/classic camera, tools, undo, readiness and costs | Map dominates; equipment is legible and selectable | Layout and quoted opening costs survive reload; no payment before doors; desktop/phone controls fit |
+| Promote | Real prices/ads, forecast, live settings and due-before-doors amount | Compact decision sheet over the same venue | Opening charges exactly the confirmed amount once; forecast is labelled as a forecast |
+| Show | Paused live clock, aggregate queues, representative guests, worker transfer, incident and departure | Activity visibly explains the management decision | A paid response debits bank cash once; accumulated ticket/bar receipts stay uncredited until settlement; reload preserves the checkpoint |
+| Settle → next Book | Summary, full Ledger, signing, read-only history and next offers | A clear result and practical next action | Revenue − costs − artist payment = net; starting cash + net = signed cash = next-booking cash; no duplicate payout |
+
+### Dependency-ordered implementation phases
+
+Sizing is relative scope, not a schedule. Only Phase 1 is the current Q-010 claim; later rows map to existing work and do not grant new approval.
+
+| Phase | Work / existing release track | Dependencies and bounded deliverable | Exit gate / next handoff |
+| --- | --- | --- | --- |
+| 1 · Prove one connected booking (S) | Q-010; retain 0.10.0 runtime | Real Lot booking through the five states; independent cash bridge, unsigned/signed reload, next booking; reconcile stale planning | Real browser journey and repeatable 3D/live desktop/phone smoke; no runtime rewrite where the path already works |
+| 2 · Finish operational consistency (L) | Q-004 / KI-15; proposed 0.11, A2 follow-up | Per-station workers and version-2 checkpoint; per-stage Festival queues; live policies in sims and calibrated Festival scene | Version-1 saved shows replay unchanged; queue/worker/bar effects reconcile to settlement; existing calibrated performance gate passes |
+| 3 · Make show decisions readable (M + L) | Proposed 0.12–0.13, A3/A4 | Crowd-energy causes and guest thoughts, then a bounded incident deck; depend on Phase 2 and CT-DEC-45/44 | Dave decides energy-to-money and decisions/night; paired seeded choices explain effects on cash, crowd and relationships; no hidden-information policy presented as ordinary play |
+| 4 · Add event depth (M–L per slice) | Proposed 0.14–0.15, A5/A6 | Openers/changeovers/encore, then merch/weather/cues; reuse the existing clock, lineup, receipts and schema policies | Each slice has its own brief and versioned rules, old-save parity and complete booking-to-cash acceptance; no broad feature bundle |
+| 5 · Rebalance and extend the career (M, then separately scoped L) | Q-005 now; A7 proposed 0.16 after new levers; B4/B5 proposed 0.17–0.18 | Measure today's Festival duration first; retune once with live-service policies and new choices; larger sites/brand only after their own scope decisions | Declared public-information policy, cross-tier seeded and human evidence, exact receipts and accepted progression targets; larger-map/spin-off decision precedes B4 implementation |
+| 6 · Qualify presentation and release (cross-cutting, final 1.0 gate) | Existing art/camera/device/release track | Test arbitrary-angle placement and incident location, final realistic props, light/dark phone HUD, licenses and actual low-power/current-Mac devices while prior phases ship | Required CI, production byte/version proof, old-save and offline recovery, Dave's career/art acceptance and CT-DEC-10/11; headless browser success is not a physical-device or public-launch pass |
+
+The camera/device work starts with each phase, not after Phase 5. Security posts, medical posts and overnight incidents remain an optional new scope decision; CT-DEC-51's shipped camping/vendor/staff zones are complete. A broader research tree, property ownership, multi-city systems and imported world-scale ambitions need separate approved briefs; they are not prerequisites for the first booking or implicitly approved by this comparison.
+
+### First live booking evidence · 2027-01-01
+
+Played through the production UI with default 3D and live services: Sodium Arcade, Oak St. Lot, $500 guarantee, Suggested layout, $20 tickets, no ads. Ordinary generated rain incident; chose $125 ponchos. This was a real game booking, not prototype sample data or a forced incident.
+
+| Cash boundary | Observed amount | Reconciliation |
+| --- | ---: | --- |
+| Book / Build / Promote | $3,000 | No booking/layout charge yet |
+| Open doors | $410 | $3,000 − $2,090 rentals/crew/site − $500 guarantee |
+| Paid rain response | $285 | $410 − $125 ponchos |
+| Unsigned receipt after reload | $285 | 81 guests, $1,620 tickets + $486 bar held for signing |
+| Signed result | $2,391 | $285 + $2,106 receipts; net $2,106 − $2,215 costs − $500 artist = −$609 |
+| Show 2 booking / Build | $2,391 | Cash unchanged; Sodium Arcade door deal selected, retained layout and relationship +5 |
+
+The show checkpoint survived a reload at 19:05. Unsigned reload preserved the receipt and $285; signed receipt reopened with no Sign action. Next Book correctly showed the repeated guarantee was $189 short at doors, while the door deal fit available cash. One temporary upstream reload failure recovered on one retry; this was a transport error, not a lost save. A single loss-making show verifies accounting, not balance or player acceptance. Automated repeatable proof and delivery status are recorded in `progress.md` and `NEXT_STEPS.json`.
+
 ## Festival B3 — camping, vendors and staff zones (provisional, 2026-12-21)
 
 **Implemented in 0.10.0 (2026-12-28).** Provisional scope and defaults for Festival Track B3 under [CT-DEC-51](DECISIONS.md#ct-dec-51-festival-b3-scope-camping-vendors-and-staff-zones-provisional) (Dave can override).

@@ -1,5 +1,7 @@
 # Front of House HUD layout (spec)
 
+**Current-source note (2027-01-01):** The October measurements and step statuses below are dated design history. Version 0.10.0 already has the integrated corner HUD, default 3D, minimap, live show controls and Summary/Ledger settlement. The [current implementation phases and connected booking acceptance](FEATURE_BRIEFS.md#foh-q010--one-booking-through-the-integrated-hud-2027-01-01) distinguish that shipped foundation from remaining art, device and gameplay work.
+
 - Date: 2026-10-01
 - Status: **Accepted by Dave on 2026-10-01** ([CT-DEC-12](DECISIONS.md#ct-dec-12-hud-layout)), with every recommendation in section 9. The minimap is deferred to step 7 of the build order and is on the [roadmap](ROADMAP_HISTORY.md#hud-layout-ct-dec-12). On 2026-10-02 Dave added that no panel scrolls either (section 9). Steps 1 to 5 are built (the camera, the full-window board that never scrolls, the Build and Show corner HUD, the sheets and windows, and the phone tabs); steps 6 and 7 are not.
 - Owner: Dave Robertson

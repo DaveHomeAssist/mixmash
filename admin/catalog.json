@@ -4435,6 +4435,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/tools/booking-journey-smoke.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "booking-journey-smoke.mjs",
+      "description": "Q-010: a real, current 3D/live booking and its exact next-show cash.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/tools/booking-journey-smoke.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/tools/docs.mjs",
       "project": "front-of-house",
       "category": "source",

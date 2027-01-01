@@ -20,6 +20,7 @@ The site is the `gh-pages` branch served as-is by GitHub Pages; a merge into `gh
 - [ ] `game.js`, `board.js`, `engine.mjs`, `data.mjs`, `styles.css` or `index.html` changed → the service worker `VERSION` in `/sw.js` is bumped.
 - [ ] A new screen, window, control or edge path → [SCREENS.md](SCREENS.md) updated.
 - [ ] A browser smoke that plays an aggregate (non-live) show opens the page with `?live-services=0`: live services is on by default for new bookings since 0.9.0 (CT-DEC-43 A). `test/front-of-house-live-smoke.mjs` covers the default in every room.
+- [ ] A HUD, booking, live-show or settlement change passes `node front-of-house/tools/booking-journey-smoke.mjs`: default 3D/live services at desktop and phone sizes, paid incident, unsigned/signed reload, read-only receipt and exact next-booking cash. This complements the classic aggregate smoke; it does not qualify physical-device performance.
 - [ ] A design choice was made → a `CT-DEC-NN` entry in [DECISIONS.md](DECISIONS.md). Record autonomous choices authorized under CT-DEC-19 as Accepted; unapproved proposals remain Proposed. Neither status substitutes for device or human acceptance.
 - [ ] A new act or room name → a name check in [WORLD.md](WORLD.md) (CT-DEC-03).
 - [ ] [`progress.md`](../progress.md) has a dated entry, and the root `CHANGELOG.md` an `[Unreleased]` line.
