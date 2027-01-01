@@ -18,13 +18,13 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
 ## Active Two-Week Queue (2026-12-21 to 2027-01-04)
 
 - [ ] **Q-010** — Reconcile the dated comparison and verify one booking through the HUD, show, settlement and next-show cash
-  - `status:` `claimed`
-  - `claimed_by:` `codex:cloud`
+  - `status:` `blocked`
+  - `claimed_by:` `none`
   - `claimed_at:` `2027-01-01T14:04:00-05:00`
   - `lease_until:` `2027-01-01T16:04:00-05:00`
-  - `branch_or_pr:` `gh-pages`
+  - `branch_or_pr:` `codex/foh-q010-booking-continuity`
   - `done_when:` Current-source phased plan reconciles the October comparison with 0.10.0 and the existing release roadmap; one real UI booking preserves identity and exact cash through Build, Promote, Show, unsigned settlement, one-time signing, reload and the next booking; any exposed gap is repaired and verified; repository and existing Notion plan agree.
-  - `notes:` Dave requested this scope on 2027-01-01. Baseline cc771d8. Does not claim Q-004 or approve pending A3/A4 decisions. No public launch or final art acceptance is inferred.
+  - `notes:` Plan and browser proof prepared 2027-01-01 on baseline cc771d8; production UI carries $2,391 into a second booking, repeatable 3D/live seed 170 carries $3,690 at 1440x900 and 375x812. Local 621 unit tests, unchanged generated docs/balance baseline, roadmap and admin checks pass. Existing Notion plan/hub updated; Q-009 covered. Runtime, balance and schema unchanged. Delivery blocker: exact-head CI is required before a live-branch update; this connector has no workflow-dispatch action, local git has no write credential and the cloud GitHub browser is signed out. Candidate branch preserves the work; no PR opened. Q-004 and CT-DEC-44/45 remain separate.
 
 - [x] **Q-001** — Verify Front of House `0.9.1` live on production
   - `status:` `done`
@@ -102,11 +102,11 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
   - `done_when:` `CT-DEC-10` and `CT-DEC-11` promoted from Proposed to Accepted in `front-of-house/docs/DECISIONS.md`.
   - `notes:` needs Dave: still Proposed; blocks public launch promotion per `front-of-house/docs/RELEASE.md` section 3.
 
-- [ ] **Q-009** — Update `PRJ | Front of House` Notion callout for `0.9.1`
-  - `status:` `open`
+- [x] **Q-009** — Update `PRJ | Front of House` Notion callout for `0.9.1`
+  - `status:` `done`
   - `claimed_by:` `none`
   - `claimed_at:` `none`
   - `lease_until:` `none`
   - `branch_or_pr:` `none`
   - `done_when:` `PRJ | Front of House` page reflects `0.9.1` (cache `v114`, save schema 3).
-  - `notes:` Unblocked Dec 24: there is no Notion write hold. Dave never asked for one.
+  - `notes:` Completed by Q-010 on 2027-01-01, superseding the old 0.9.1 target with verified 0.10.0 / #252 / 6431459, cache v115, schema 3. Canonical project hub and existing implementation plan updated; older dated release callouts retained. No Notion write hold.
