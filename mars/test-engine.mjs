@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { applyCommand, createState, equipStats, levelForXp, sanitizeState, v4SignedState } from './engine.mjs';
+import { applyCommand, createState, equipStats, levelForXp, sanitizeState, TICK_MS, TICKS_PER_SOL, v4SignedState } from './engine.mjs';
 
 function withFuel(state, count = 1) {
   state.inventory.fuel = count;
@@ -335,4 +335,21 @@ test('no two Landing Basin map pieces share a tile', async () => {
     assert.equal(seen.has(key), false, `${piece.id} shares tile ${key} with ${seen.get(key)}`);
     seen.set(key, piece.id);
   }
+});
+
+test('Sync clock logs a tick and does not skip the displayed sol', () => {
+  // Playtest Dec 29: clicking the clock button wrote a tick while Sol stayed 1.
+  // A sol is 100 ticks of real time (about 60 s). The tick command catches the clock up;
+  // it does not jump the sol counter.
+  const now = 1_700_000_000_000;
+  const started = createState(now);
+  const ticked = applyCommand(started, { id: 'tick-now', type: 'tick' }, now + 100);
+  assert.equal(ticked.state.sol, 1);
+  assert.equal(ticked.state.tickCount, 0);
+  assert.equal(ticked.events.at(-1)?.text, 'Mission clock synced. 100 ticks to the next sol.');
+
+  const later = applyCommand(ticked.state, { id: 'pulse-sol', type: 'pulse' }, now + TICKS_PER_SOL * TICK_MS);
+  assert.equal(later.state.sol, 2);
+  assert.equal(later.state.tickCount, TICKS_PER_SOL);
+  assert.ok(later.state.events.some((event) => event.text === 'Sol 2 begins.'));
 });

@@ -395,6 +395,19 @@ try {
     }, null, { timeout: 4000 });
     assert.ok(played.iron && Number.isFinite(played.iron.x), 'iron seam projects onto the canvas');
     record('Jezero 3D raises a building and plants the grow-bed');
+    await page.click('#tickButton');
+    await page.waitForTimeout(250);
+    assert.equal(await page.locator('#tickButton').textContent(), 'Sync clock');
+    assert.match(await page.locator('#tickButton').getAttribute('aria-label'), /ticks to the next sol/);
+    assert.equal(await page.locator('#solValue').textContent(), '1', 'Sync clock does not skip the displayed sol');
+    assert.match(await page.locator('#eventLog').innerText(), /Mission clock synced\./);
+    assert.match(await page.locator('#eventLog').innerText(), /ticks to the next sol/);
+    record('Sync clock logs a tick without skipping Sol 1');
+    for (const tab of ['skills', 'pack', 'forge', 'build', 'farm', 'depot', 'research', 'travel']) {
+      await page.click(`#tab-${tab}`);
+      assert.match(await page.locator('#panelBody .legacy-note').innerText(), /Legacy grind\. Jezero does not use level 99, pack slots, or gear/);
+    }
+    record('classic-board tabs show the existing legacy note');
     await context.close();
   }
 

@@ -99,6 +99,23 @@ test('assigning jobs and a pulse do not mint legacy ore', () => {
   assert.ok(state.colony.research >= 1);
 });
 
+test('colony raise and plantBed leave the legacy farm plots empty', () => {
+  // Playtest Dec 29: Jezero map/Colony planting filled Bed 1. The Greenhouse tab still
+  // shows the legacy farm plots, which are a separate board.
+  let state = createState(NOW);
+  state = applyCommand(state, { id: 'solar', type: 'raise', buildingId: 'solar' }, NOW + 10).state;
+  state = applyCommand(state, { id: 'green', type: 'raise', buildingId: 'greenhouse' }, NOW + 20).state;
+  state = applyCommand(state, { id: 'plant', type: 'plantBed', plotIndex: 0, cropId: 'potato' }, NOW + 30).state;
+  assert.equal(state.colony.grid[0].crop, 'potato');
+  assert.equal(state.colony.grid[0].score, 8.8);
+  assert.equal(state.farm.plots[0].crop, null);
+  assert.equal(state.inventory.water, 0);
+  assert.throws(
+    () => applyCommand(state, { id: 'legacy-plant', type: 'plant', plotIndex: 0, cropId: 'potato', useFertilizer: false }, NOW + 40),
+    /Need 1 Water/,
+  );
+});
+
 test('legacy gather still trains Mining on the old board', () => {
   const realRandom = Math.random;
   try {
