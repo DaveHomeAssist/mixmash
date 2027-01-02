@@ -769,6 +769,10 @@
         {
           "name": "npm run smoke:front-of-house-site-equipment",
           "description": "node test/front-of-house-site-equipment-smoke.mjs"
+        },
+        {
+          "name": "npm run smoke:front-of-house-booking-journey",
+          "description": "node front-of-house/tools/booking-journey-smoke.mjs"
         }
       ]
     }

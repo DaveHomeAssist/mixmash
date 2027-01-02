@@ -3092,11 +3092,11 @@
       {
         "id": "Q-010",
         "title": "Phased implementation and booking cash continuity",
-        "status": "blocked",
-        "claimed_by": "none",
-        "branch_or_pr": "codex/foh-q010-booking-continuity",
-        "claimed_at": "2027-01-01T14:04:00-05:00",
-        "lease_until": "2027-01-01T16:04:00-05:00",
+        "status": "claimed",
+        "claimed_by": "grokbot:foh",
+        "branch_or_pr": "grokbot/foh-q010-booking-continuity",
+        "claimed_at": "2027-01-01T20:53:33-05:00",
+        "lease_until": "2027-01-01T22:53:33-05:00",
         "blocker": "Exact-head CI dispatch unavailable; local checks and real booking proof pass."
       }
     ]
