@@ -234,6 +234,7 @@ export const COMMAND_NOTES = {
   'sim:front-of-house-tiers': { project: 'front-of-house', description: 'Regenerate the100-seed later-tier career baseline, checking earned progression, held nights, cancellation, cash and continued Festival play.' },
   'sim:front-of-house': { project: 'front-of-house', description: 'Regenerate docs/BALANCE_BASELINE.md. CI fails on drift or a FAIL verdict.' },
   'sim:front-of-house-workbench': { project: 'front-of-house', description: 'Compare six observable-state policies on matched seeds; write outcome reports and exact replay traces without changing game balance.' },
+  'sim:front-of-house-festival-phase': { project: 'front-of-house', description: 'Measure Festival phase length for one-day, lineup, weekend and live-services play from one shared entry state per career.' },
   'test:front-of-house-workbench': { project: 'front-of-house', description: 'Verify policy determinism, hidden-outcome independence, legal replay and honest cohort statistics.' },
   'sim:front-of-house-career': { project: 'front-of-house', description: 'Regenerate the four-room career report; verify earned unlocks, cash, receipts and exact save/reload pairs.' },
   'start:mars': { project: 'mars', description: 'Run the authority server locally with SQLite at http://localhost:8787/mars/.' },

@@ -280,6 +280,10 @@
           "description": "Compare six observable-state policies on matched seeds; write outcome reports and exact replay traces without changing game balance."
         },
         {
+          "name": "npm run sim:front-of-house-festival-phase",
+          "description": "Measure Festival phase length for one-day, lineup, weekend and live-services play from one shared entry state per career."
+        },
+        {
           "name": "npm run test:front-of-house-workbench",
           "description": "Verify policy determinism, hidden-outcome independence, legal replay and honest cohort statistics."
         }
@@ -2949,6 +2953,16 @@
       "open": "/front-of-house/sprites/stage.png"
     },
     {
+      "path": "front-of-house/sim/festival-phase.test.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "festival-phase.test.mjs",
+      "description": "Festival phase study: one shared entry state, an exact workbench control and live play through real actions.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/festival-phase.test.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/sim/workbench.test.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3876,6 +3890,16 @@
       "title": "career.mjs",
       "description": "Complete career feasibility and save/accounting verification through real engine actions. Generates CAREER_BASELINE.md; existing Lot balance targets remain unchanged.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/career.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/sim/festival-phase.mjs",
+      "project": "front-of-house",
+      "category": "tooling",
+      "kind": "MJS",
+      "title": "festival-phase.mjs",
+      "description": "Festival phase length: one career per seed and policy up to Split Acre, then every way of playing Split Acre from that same state.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/festival-phase.mjs",
       "open": null
     },
     {

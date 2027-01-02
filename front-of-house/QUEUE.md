@@ -63,13 +63,13 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
   - `notes:` Closes `KI-15` from `0.9.0` (CT-DEC-43 A). Batch pushes carefully because `foh-regression` runs ~29 min.
 
 - [ ] **Q-005** — Re-measure Festival phase length for remaining A7
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
-  - `branch_or_pr:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `claude:cloud`
+  - `claimed_at:` `2027-01-01T23:30:00-05:00`
+  - `lease_until:` `2027-01-02T03:30:00-05:00`
+  - `branch_or_pr:` `claude/project-thread-ng92t8`
   - `done_when:` Fresh workbench/career measurement of Festival phase length with lineup, weekend, and live-services play recorded in `front-of-house/docs/BALANCE_RECOVERY_FINDINGS.md` (and baselines if unchanged/updated per gate), CI green, merged on `gh-pages`.
-  - `notes:` Energy spread and incident spend share targets wait on A3 (`CT-DEC-45`) and are not in this 2-week window.
+  - `notes:` Energy spread and incident spend share targets wait on A3 (`CT-DEC-45`) and are not in this 2-week window. Measured on 0.10.0 and recorded on the branch; not merged, because Dave's 2027-01-01 sprint brief is not shipping approval. Live rows were also previewed on the `Q-004` branch.
 
 ---
 
