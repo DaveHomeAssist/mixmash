@@ -9,10 +9,12 @@
 // .data with a newer .js (or a new shell with an old engine):
 //   - empires/assets/aoe2-clone.{js,wasm,data}   copied from --from
 //   - empires/assets/engine.json                  build, run, bytes, sha256
-//   - empires/assets/shell.js EMPIRES_ENGINE_BUILD  (?v= on .wasm and .data)
-//   - empires/index.html aoe2-clone.js?v=          (?v= on the loader)
+//   - empires/index.html #empires-engine           (build, .wasm and .data hashes)
+//   - empires/index.html aoe2-clone.js?v=          (?v= and integrity on the loader)
 //   - sw.js VERSION + 1                            (returning visitors refetch
 //                                                   the precached shell/page)
+// The page is the only file that names the build, so a cached shell.js cannot
+// disagree with it; shell.js refuses to run files that miss these hashes.
 // test/empires-engine.test.mjs fails if any of these disagree.
 import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -26,9 +28,19 @@ export function sha256(buf) {
   return createHash('sha256').update(buf).digest('hex');
 }
 
-export function shellBuild(src) {
-  const m = src.match(/var EMPIRES_ENGINE_BUILD = '([^']*)';/);
-  return m ? m[1] : null;
+/** Subresource Integrity form of a file's SHA-256, as browsers compare it. */
+export function integrity(buf) {
+  return `sha256-${createHash('sha256').update(buf).digest('base64')}`;
+}
+
+const RELEASE_RE = /(<script type="application\/json" id="empires-engine">)([^<]*)(<\/script>)/;
+const LOADER_RE = /aoe2-clone\.js\?v=[^"'\s>]+" integrity="([^"]*)"/;
+
+/** { build, js, wasm, data } as index.html names them, or null. */
+export function pageRelease(src) {
+  const block = src.match(RELEASE_RE);
+  const loader = src.match(LOADER_RE);
+  return block && loader ? { ...JSON.parse(block[2]), js: loader[1] } : null;
 }
 
 export function pageBuilds(src) {
@@ -40,14 +52,12 @@ export function swVersion(src) {
   return m ? Number(m[1]) : null;
 }
 
-export function setShellBuild(src, build) {
-  if (shellBuild(src) === null) throw new Error('shell.js: EMPIRES_ENGINE_BUILD not found');
-  return src.replace(/var EMPIRES_ENGINE_BUILD = '[^']*';/, `var EMPIRES_ENGINE_BUILD = '${build}';`);
-}
-
-export function setPageBuild(src, build) {
+export function setPageRelease(src, { build, js, wasm, data }) {
   if (pageBuilds(src).length !== 1) throw new Error('index.html: expected exactly one aoe2-clone.js?v= tag');
-  return src.replace(/aoe2-clone\.js\?v=[^"'\s>]+/, `aoe2-clone.js?v=${build}`);
+  if (!pageRelease(src)) throw new Error('index.html: #empires-engine block or loader integrity not found');
+  return src
+    .replace(LOADER_RE, () => `aoe2-clone.js?v=${build}" integrity="${js}"`)
+    .replace(RELEASE_RE, (_, open, __, close) => open + JSON.stringify({ build, wasm, data }) + close);
 }
 
 export function bumpSw(src) {
@@ -64,18 +74,18 @@ export function release({ root, from, build, run, artifact = null }) {
   }
   const assets = join(root, 'empires/assets');
   const files = {};
+  const sri = {};
   for (const f of ENGINE_FILES) {
     const buf = readFileSync(join(from, f));
     copyFileSync(join(from, f), join(assets, f));
     files[f] = { bytes: buf.length, sha256: sha256(buf) };
+    sri[f.split('.').pop()] = integrity(buf);
   }
   const manifest = { build, source: 'aoe2-clone', run: Number(run), artifact: artifact ? Number(artifact) : null, files };
   writeFileSync(join(assets, 'engine.json'), JSON.stringify(manifest, null, 2) + '\n');
 
-  const shellPath = join(assets, 'shell.js');
-  writeFileSync(shellPath, setShellBuild(readFileSync(shellPath, 'utf8'), build));
   const pagePath = join(root, 'empires/index.html');
-  writeFileSync(pagePath, setPageBuild(readFileSync(pagePath, 'utf8'), build));
+  writeFileSync(pagePath, setPageRelease(readFileSync(pagePath, 'utf8'), { build, ...sri }));
   const swPath = join(root, 'sw.js');
   const swSrc = readFileSync(swPath, 'utf8');
   writeFileSync(swPath, bumpSw(swSrc));

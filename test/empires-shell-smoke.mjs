@@ -23,6 +23,16 @@ const fs = require('node:fs');
 const output = process.env.EMPIRES_OUTPUT || '/tmp/empires-shell-smoke';
 fs.mkdirSync(output, { recursive: true });
 
+// Replaces the engine script with a stand-in. The page pins the real script by
+// hash, so the stand-in also needs a page without that integrity attribute.
+async function stubEngine(page, url, stub) {
+  await page.route((target) => target.href.split('?')[0] === url, async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, body: (await response.text()).replace(/ integrity="[^"]*"/, '') });
+  });
+  await page.route('**/aoe2-clone.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: stub }));
+}
+
 (async () => {
   let server, browser;
   try {
@@ -439,7 +449,7 @@ fs.mkdirSync(output, { recursive: true });
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', (e) => errors.push(e.message));
-        await page.route('**/aoe2-clone.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: stub }));
+        await stubEngine(page, url, stub);
         await page.goto(url, { waitUntil: 'domcontentloaded' });
         const lobby = page.locator('#lobby');
         await lobby.waitFor({ state: 'visible', timeout: 15000 });
@@ -632,7 +642,7 @@ fs.mkdirSync(output, { recursive: true });
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion });
         await context.addInitScript(() => localStorage.setItem('empires.shortcutsSeen.v1', '1'));
         const page = await context.newPage();
-        await page.route('**/aoe2-clone.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: stub }));
+        await stubEngine(page, url, stub);
         await page.goto(url, { waitUntil: 'domcontentloaded' });
         await page.locator('#lobby').waitFor({ state: 'visible', timeout: 15000 });
         await page.locator('#lobby-banners .banner').nth(4).hover();
@@ -648,7 +658,7 @@ fs.mkdirSync(output, { recursive: true });
       {
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
         const page = await context.newPage();
-        await page.route('**/aoe2-clone.js*', (route) => route.fulfill({ contentType: 'text/javascript', body: stub }));
+        await stubEngine(page, url, stub);
         await page.goto(`${url}?shell=classic`, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => window.__stubEngine && window.__stubEngine.classic === true);
         assert.equal(await page.locator('#lobby').isVisible(), false, 'classic mode keeps the design lobby hidden');

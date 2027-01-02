@@ -7,7 +7,7 @@ import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
-  ENGINE_FILES, sha256, shellBuild, pageBuilds, swVersion, release,
+  ENGINE_FILES, integrity, pageRelease, sha256, pageBuilds, swVersion, release,
 } from '../empires/tools/release-engine.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -28,15 +28,25 @@ test('shipped engine files match engine.json byte for byte', () => {
   }
 });
 
-test('shell and page cache tags name the engine.json build', () => {
-  assert.equal(shellBuild(read('empires/assets/shell.js').toString()), manifest.build);
-  assert.deepEqual(pageBuilds(read('empires/index.html').toString()), [manifest.build]);
+test('the page names the engine.json build and the hash of each shipped file', () => {
+  const page = read('empires/index.html').toString();
+  assert.deepEqual(pageBuilds(page), [manifest.build]);
+  assert.deepEqual(pageRelease(page), {
+    build: manifest.build,
+    js: integrity(read('empires/assets/aoe2-clone.js')),
+    wasm: integrity(read('empires/assets/aoe2-clone.wasm')),
+    data: integrity(read('empires/assets/aoe2-clone.data')),
+  });
+});
+
+test('the page is the only file that names the build', () => {
+  assert.ok(!read('empires/assets/shell.js').toString().includes(manifest.build), 'shell.js must read the build from the page');
 });
 
 test('release moves files, manifest, tags and the sw version together', () => {
   const tmp = mkdtempSync(join(tmpdir(), 'empires-release-'));
   mkdirSync(join(tmp, 'empires/assets'), { recursive: true });
-  for (const p of ['empires/index.html', 'empires/assets/shell.js', 'sw.js']) cpSync(join(root, p), join(tmp, p));
+  for (const p of ['empires/index.html', 'sw.js']) cpSync(join(root, p), join(tmp, p));
   const from = join(tmp, 'web-build');
   mkdirSync(from);
   for (const f of ENGINE_FILES) writeFileSync(join(from, f), `new ${f}`);
@@ -51,8 +61,14 @@ test('release moves files, manifest, tags and the sw version together', () => {
     assert.equal(readFileSync(join(tmp, 'empires/assets', f), 'utf8'), `new ${f}`);
     assert.equal(out.files[f].sha256, sha256(Buffer.from(`new ${f}`)));
   }
-  assert.equal(shellBuild(readFileSync(join(tmp, 'empires/assets/shell.js'), 'utf8')), 'abc1234');
-  assert.deepEqual(pageBuilds(readFileSync(join(tmp, 'empires/index.html'), 'utf8')), ['abc1234']);
+  const page = readFileSync(join(tmp, 'empires/index.html'), 'utf8');
+  assert.deepEqual(pageBuilds(page), ['abc1234']);
+  assert.deepEqual(pageRelease(page), {
+    build: 'abc1234',
+    js: integrity(Buffer.from('new aoe2-clone.js')),
+    wasm: integrity(Buffer.from('new aoe2-clone.wasm')),
+    data: integrity(Buffer.from('new aoe2-clone.data')),
+  });
   assert.equal(swVersion(readFileSync(join(tmp, 'sw.js'), 'utf8')), before + 1);
 });
 

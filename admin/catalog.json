@@ -624,7 +624,7 @@
         },
         {
           "name": "npm run smoke:mobile",
-          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs && node test/pitch-pause-music-smoke.mjs && node test/nav-hud-overlap-smoke.mjs && node test/mars-authority-timeout-smoke.mjs"
+          "description": "node test/mobile-touch-smoke.mjs && node test/empires-shell-smoke.mjs && node test/empires-offline-build-smoke.mjs && node test/pitch-pause-music-smoke.mjs && node test/nav-hud-overlap-smoke.mjs && node test/mars-authority-timeout-smoke.mjs"
         },
         {
           "name": "npm run smoke:catalog",
@@ -4894,7 +4894,7 @@
       "category": "source",
       "kind": "MJS",
       "title": "release-engine.mjs",
-      "description": "Engine release tool: copies the three aoe2-clone web build files in as one set, writes engine.json, sets the ?v= cache tag in shell.js and index.html and bumps the service worker version.",
+      "description": "Engine release tool: copies the three aoe2-clone web build files in as one set, writes engine.json, sets the build, ?v= cache tag and file hashes in index.html and bumps the service worker version.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/empires/tools/release-engine.mjs",
       "open": null
     },
@@ -6146,6 +6146,16 @@
       "title": "empires-engine.test.mjs",
       "description": "Checks that the shipped engine files match engine.json and that every EMPIRES cache tag names the same aoe2-clone build.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/empires-engine.test.mjs",
+      "open": null
+    },
+    {
+      "path": "test/empires-offline-build-smoke.mjs",
+      "project": "studio",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "empires-offline-build-smoke.mjs",
+      "description": "EMPIRES never runs a mix of engine builds (QUEUE.md Q-013). The .js glue, .wasm and .data only work as one aoe2-clone build. These checks publish two builds to the same origin and drop the network at each point of the…",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/empires-offline-build-smoke.mjs",
       "open": null
     },
     {

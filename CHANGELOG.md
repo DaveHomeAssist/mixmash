@@ -4,6 +4,8 @@ All notable changes to the MixMash Studio site (`gh-pages` branch, served at mix
 
 ## [Unreleased]
 
+- EMPIRES never mixes engine builds (Q-013). If the network dropped partway through an update, the service worker could hand the page an older cached `.wasm` or `.data`, and the game started on a mix. Now `/empires/` names its build and the SHA-256 of the `.js`, `.wasm` and `.data`; the page runs only when all three match, and otherwise says "Empires could not load a complete copy of the game. Check your connection, then reload the page." Offline, the worker matches `?v=` files by exact build; every other page and game keeps the same offline fallback. `release-engine.mjs` writes the hashes. The engine is unchanged. Cache v116. Regression test: `test/empires-offline-build-smoke.mjs`, in `npm run smoke:mobile`.
+
 - Hub metadata audit (Q-010): the `/mars/` share description (`og:description`) now uses the plain homepage MarsScape copy instead of "A server-authoritative Mars colony skiller with isometric MMO-style play.", and `/empires/` canonical and `og:url` now use the served trailing-slash URL `https://mixmash.games/empires/`, matching the sitemap and the SEO canonical map. `test/hub-discoverability.test.mjs` checks the metadata package of every public hub-owned game page and now requires the EMPIRES canonical to match the sitemap.
 
 - MarsScape: the `/mars/` meta description is now the plain homepage copy, "Mine, craft, and grow a colony on Mars. Build the systems that will get you through the Great Storm." (Q-007). Pitch Riot: `/pitch/` title, meta description, og:title, twitter:title and canvas label now use the homepage casing "Pitch Riot" instead of "PITCH RIOT" (Q-009). Both are checked in `test/hub-discoverability.test.mjs`.
