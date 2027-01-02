@@ -3057,9 +3057,11 @@
       {
         "id": "Q-005",
         "title": "Re-measure Festival phase length for remaining A7",
-        "status": "open",
-        "claimed_by": "none",
-        "branch_or_pr": "none"
+        "status": "claimed",
+        "claimed_by": "claude:cloud",
+        "branch_or_pr": "claude/project-thread-ng92t8",
+        "result": "Measured on 0.10.0 (gh-pages 25d30cc), seeds 4001-4060, 360 careers: lineup and live play stay near the 0.9.1 length; three-day weekends with the Standard crew leave 24 of 54 adaptive beginners unfinished. See BALANCE_RECOVERY_FINDINGS.md.",
+        "remaining": "Merge awaits Dave. Live rows were previewed on the Q-004 branch (fa71952); whichever branch merges second updates the runner crew policy."
       },
       {
         "id": "Q-006",

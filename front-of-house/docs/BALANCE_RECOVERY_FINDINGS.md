@@ -193,6 +193,121 @@ Festival shows. Careless play completes 65/100 within 8 (was 90/100): quality,
 not cash, now separates careful from careless Festival play. The cash gate stays
 nonbinding on entry; option A's cash-gate target is outside C.
 
+## Festival phase length with lineup, weekend and live play (0.10.0, Q-005)
+
+Measured January 2, 2027 (UTC) in a cloud container, Node 22.22, on `gh-pages` `25d30cc`
+(0.10.0, live services version 1). Fresh seeds 4001 through 4060, six policies, 360 careers,
+60-show horizon. Each career is played once to the moment it earns Split Acre; every way of
+playing Split Acre then branches from that same state, so the rows compare matched careers.
+No rule, price, cost or baseline changed.
+
+**Result:** one-day lineup play and live play stay close to the 0.9.1 length. Three-day
+weekends do not: with the preselected Standard overnight crew only 30 of 54 adaptive
+beginners finish, against 53 of 54 on one-day lineups.
+
+Phase length counts every signed show after Split Acre is earned, among careers that
+complete. Each weekend day is one signed show. Cells read median, p90. Competent is the
+range across cautious, growth, aggressive and profit.
+
+| Split Acre play | Competent: complete | Competent: length | Adaptive beginner: complete | Adaptive beginner: length | Random recovery: complete | Random recovery: length |
+| --- | --- | --- | --- | --- | --- | --- |
+| One-act bill (control) | 240/240 | 4, 5 | 48/54 | 7, 10 | 41/53 | 7, 10 |
+| Day lineup | 240/240 | 4, 4 | 53/54 | 5, 8 | 45/53 | 4, 8 |
+| 2-day weekend, Standard crew | 240/240 | 4, 4 | 52/54 | 6, 10 | 48/53 | 5, 8 |
+| 3-day weekend, Standard crew | 240/240 | 6, 6 | 30/54 | 21, 36 | 47/53 | 6, 11 |
+| 3-day weekend, Full crew | 240/240 | 6, 6 | 52/54 | 6, 12 | 47/53 | 6, 9 |
+| Live lineup, crew stays at the bar | 240/240 | 5, 6 | 53/54 | 6, 10 | 46/53 | 5, 8 |
+| Live lineup, crew follows queues | 240/240 | 4, 5 | 53/54 | 6, 9 | 46/53 | 5, 8 |
+| Live 3-day weekend, Standard crew | 240/240 | 6, 12 | 29/54 | 27, 36 | 47/53 | 7, 12 |
+| Live 3-day weekend, Full crew | 240/240 | 6, 9 | 52/54 | 9, 12 | 46/53 | 6, 11 |
+
+The long beginner medians on Standard-crew weekends cover only the careers that finished.
+22 (aggregate) and 23 (live) more were still playing at show 60, so the true length is longer.
+
+### Against the declared targets
+
+Targets: competent median 4 to 6, p90 at most 8, at least 90% complete; adaptive beginner
+median 6 to 10, p90 at most 15.
+
+| Split Acre play | Competent | Adaptive beginner |
+| --- | --- | --- |
+| Day lineup | 🟢 Meets | 🟡 Median 5, one show short |
+| 2-day weekend, Standard crew | 🟢 Meets | 🟢 Meets |
+| 3-day weekend, Standard crew | 🟢 Meets | 🔴 Misses, and 24 of 54 do not finish |
+| 3-day weekend, Full crew | 🟢 Meets | 🟢 Meets |
+| Live lineup, either crew | 🟢 Meets | 🟢 Meets |
+| Live 3-day weekend, Standard crew | 🔴 p90 12 | 🔴 Misses, and 25 of 54 do not finish |
+| Live 3-day weekend, Full crew | 🟡 p90 9, one show over | 🟢 Meets |
+
+### Why three-day weekends stall beginners
+
+The career completes only when a booking ends on a headline show, and a weekend is checked
+once, after its last day. Wear carries over, so the last day is the weakest. Under the
+Standard crew, adaptive beginners made the 70 bar on 78% of first days, 49% of second days
+and 8% of third days. Of the 24 that did not finish, 22 already had at least four headline
+shows (median 15 across the 24). They were waiting for a good last day, not for more good shows. The Full
+crew holds the third day at 62%. The cautious policy reaches 94% on third days even with the
+Standard crew.
+
+This is a rule interaction, not an accounting fault. Three responses are open to Dave:
+
+| Option | Effect | Evidence |
+| --- | --- | --- |
+| A. Preselect the Full crew ($7,500) on three-day weekends | Keeps the ending rule; 52/54 beginners finish, median 6, p90 12 (live: 9, 12) | Measured |
+| B. Let any headline day in the weekend finish the career | Changes the 0.9.1 rule that a career ends on its last, passing show; about 52/54 finish, median 9, p90 14 (live: 12, 15) | Estimated from these traces, not rerun |
+| C. Leave both as they are | Three-day weekends stay a trap for beginners who keep the default crew | Measured |
+
+A is recommended: it meets the beginner target without touching the quality-led ending.
+
+### What the modes do
+
+- Plans come from the workbench's public-information policies. Lineup bookings use the same
+  booking policies as the shipped Book screen, fill day slots with the board's Suggest
+  function inside cash on hand less the largest authored incident cost, and place no zones.
+- A weekend policy books every Split Acre show at that length. It falls back to a cheaper
+  crew, then to cancellation, only when cash requires it.
+- Live modes run live services at Split Acre only. The crew that follows queues checks every
+  five minutes and works the gate while its line cannot clear within half the gate patience.
+- The control branch matched the workbench's own careers, final state for final state, for
+  60 careers (ten seeds, six policies). On the 0.9.1 seeds (3001 to 3060) the control gives the
+  same completion counts as the 0.9.1 table.
+
+### Preview on the Q-004 branch (not merged)
+
+The same seeds and entry states, rerun on `fa71952` (pull request 261: assigned workers, queues
+per stage, 660-minute live lineup days). The one-act and day-lineup rows came back the same.
+
+| Split Acre play | Competent: complete | Competent: length | Adaptive beginner: complete | Adaptive beginner: length |
+| --- | --- | --- | --- | --- |
+| Live lineup, workers stay at their posts | 240/240 | 4, 4 | 53/54 | 5, 8 |
+| Live lineup, workers follow the waits | 240/240 | 4, 4 | 53/54 | 5, 8 |
+| Live 3-day weekend, Standard crew | 240/240 | 6, 9 | 39/54 | 21, 33 |
+| Live 3-day weekend, Full crew | 240/240 | 6, 6 | 53/54 | 6, 12 |
+
+Q-004 brings live length back to the aggregate length and eases the weekend stall without
+removing it: 15 of 54 beginners still do not finish on the Standard crew. The Full crew row
+then meets every target. This preview swapped the runner's crew policy for that branch's
+`balance` policy; whichever branch merges second needs that change in `festival-phase.mjs`.
+
+### Limits
+
+- **Superseded if Q-004 merges:** all four live rows in the first table. That work replaces the single crew with
+  separately assigned workers, gives each stage its own queues and runs a live lineup day for
+  660 game minutes instead of 240. The five aggregate rows do not use live services.
+- At 1x, 240 minutes is 4 real minutes of show clock a day and 660 would be 11. Measured
+  lengths here are signed shows, not time at the controls.
+- On live weekends, stock carry-over does not reduce bar income, because live bar sales
+  replace the aggregate bar formula. Found by reading `evaluateShow`; recorded under Q-004.
+- Camping, vendors and staff zones, mixed weekend lengths and live play in the earlier rooms
+  were not measured. Policies are scripted, not observed players.
+- Seeds 4001 to 4060 are now inspected and must not be reused to validate a tuning choice.
+- Energy spread and incident spend share still wait on CT-DEC-45.
+
+```sh
+npm run sim:front-of-house-festival-phase -- --seeds 60 --start 4001
+node --test front-of-house/sim/festival-phase.test.mjs
+```
+
 ## Verification and reproducibility
 
 Eleven integrity tests pass, including public-information independence in all
