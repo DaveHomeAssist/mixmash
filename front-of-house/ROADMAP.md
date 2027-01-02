@@ -10,7 +10,7 @@ Start with a rented parking lot and a PA. End running your own festival grounds.
 
 ### Facts
 - Shipped: 0.10.0 on 2026-12-28, including camping, vendors and staff zones ([#252](https://github.com/DaveHomeAssist/mixmash/pull/252)); cache v115, save schema 3
-- Current slice: [Q-010 booking continuity and six implementation phases](front-of-house/docs/FEATURE_BRIEFS.md#foh-q010--one-booking-through-the-integrated-hud-2027-01-01), reconciled against current source before expanding the game
+- Current slice: [Q-010 booking continuity and six implementation phases](https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/FEATURE_BRIEFS.md#foh-q010--one-booking-through-the-integrated-hud-2027-01-01), reconciled against current source before expanding the game
 - Next feature: 0.11 station crews, stage queues and live simulation policies (Q-004, KI-15); Q-005 measures Festival length
 - Numbering: versions after 0.10.0 are proposed; phase order is dependency based, not a delivery-date commitment
 - History: earlier phase records are in docs/ROADMAP_HISTORY.md
