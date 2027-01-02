@@ -260,7 +260,7 @@ jobs:
             echo 'run=true' >> "$GITHUB_OUTPUT"
           else
             git diff --name-only "$BASE_SHA...$HEAD_SHA" > "$RUNNER_TEMP/foh-changed-files"
-            if grep -Eq '^(front-of-house/(.*\.mjs|lot-.*\.json|vendor/.*)|test/front-of-house-performance.*\.mjs|test/static-server\.mjs|package-lock\.json|\.github/workflows/ci\.yml)$' "$RUNNER_TEMP/foh-changed-files"; then
+            if grep -Eq '^(front-of-house/(.*\.mjs|lot-.*\.json|vendor/.*)|test/front-of-house-(live-)?performance.*\.mjs|test/static-server\.mjs|package-lock\.json|\.github/workflows/ci\.yml)$' "$RUNNER_TEMP/foh-changed-files"; then
               echo 'run=true' >> "$GITHUB_OUTPUT"
             else
               echo 'run=false' >> "$GITHUB_OUTPUT"
@@ -271,6 +271,13 @@ jobs:
         with:
           ref: 841269997a2b4b112871b7560abf1c8670e850de
           path: baseline
+          persist-credentials: false
+      # KI-15: the Festival live-services scene is pinned apart (LIVE_BASELINE in performance-gate.mjs).
+      - uses: actions/checkout@v4
+        if: steps.scope.outputs.run == 'true'
+        with:
+          ref: 5354772043198a6a2d9fc7302fc9b6e271f99f3d
+          path: baseline-live
           persist-credentials: false
       - uses: actions/setup-node@v4
         if: steps.scope.outputs.run == 'true'
@@ -304,6 +311,17 @@ jobs:
         env:
           PAIR_ROOT: ${{ runner.temp }}/foh-pair
         run: node candidate/front-of-house/tools/performance-gate.mjs "$PAIR_ROOT/baseline" "$PAIR_ROOT/candidate" baseline candidate "$PAIR_ROOT/comparison.json"
+      - name: Measure the Festival live-services pair
+        if: steps.scope.outputs.run == 'true'
+        working-directory: candidate
+        env:
+          FRONT_OF_HOUSE_PERF_OUTPUT: ${{ runner.temp }}/foh-pair/live
+        run: npm run perf:front-of-house-live -- --baseline=../baseline-live
+      - name: Enforce the live-services limits
+        if: steps.scope.outputs.run == 'true'
+        env:
+          PAIR_ROOT: ${{ runner.temp }}/foh-pair
+        run: node candidate/front-of-house/tools/performance-gate.mjs --live "$PAIR_ROOT/live" "$PAIR_ROOT/live-comparison.json"
       - name: Measure deliberate CPU regression
         if: steps.scope.outputs.run == 'true' && github.event_name == 'workflow_dispatch' && inputs.foh_performance_fault
         working-directory: candidate

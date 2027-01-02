@@ -106,14 +106,14 @@ goal: Make the Split Acre field a layout problem with real multi day trade offs.
 - [✅] No horizontal overflow at 390×844 and every tap target is at least 44 px. <!-- evidence: test/front-of-house-zones-smoke.mjs -->
 
 ## Release 0.11: Station crews and stage queues
-status: 🟡
+status: 🚧
 goal: Finish live services so crews, stages and the simulators all use the same night.
 
 ### Build (Q-004, KI-15)
-- [🟡] **Workers per station**: Assign each worker to a station in every room, on a version 2 services record.
-- [🟡] **Queues per Festival stage**: Split Acre runs one queue set per stage.
-- [🟡] **Lineup day live clock**: Live Split Acre follows the 12:00 lineup day instead of the 240 minute evening clock.
-- [🟡] **Live policies in the sims**: Balance, tier, career and workbench runs measure live services, not only the aggregate show.
+- [🚧] **Workers per station**: Assign each worker to a station in every room, on a version 2 services record.
+- [🚧] **Queues per Festival stage**: Split Acre runs one queue set per stage.
+- [🚧] **Lineup day live clock**: Live Split Acre follows the 12:00 lineup day instead of the 240 minute evening clock.
+- [🚧] **Live policies in the sims**: Balance, tier, career and workbench runs measure live services, not only the aggregate show.
 
 ### Measure (Q-005)
 - [🔵] **Festival length again**: Re-measure with lineup, weekend and live play; no balance change without Dave.

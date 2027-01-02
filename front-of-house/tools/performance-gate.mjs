@@ -16,7 +16,7 @@ export const BASELINE = '841269997a2b4b112871b7560abf1c8670e850de';
 export const LIMITS = Object.freeze({ frameMean: { ratio: 1.25, floorMs: 8 }, frameP95: { ratio: 1.25, floorMs: 8 }, cpuP95: { ratio: 1.5, floorMs: 2 } });
 // The Festival live-services scene has its own pin: the commit that introduced per-stage queues and a
 // crew of separate workers. Earlier renderers cannot draw that fixture. Same limits as above.
-export const LIVE_BASELINE = null;
+export const LIVE_BASELINE = '5354772043198a6a2d9fc7302fc9b6e271f99f3d';
 export const LIVE_SCENE = 'festival-live-crowd';
 const isAdvisory = (groupId, metric) => metric === 'frameP95' && groupId.endsWith('-crowd');
 function judge(id, name, before, after) {
