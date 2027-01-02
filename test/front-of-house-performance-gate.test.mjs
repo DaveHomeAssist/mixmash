@@ -1,7 +1,8 @@
 // Budget and evidence rejection tests: synthetic timing is evaluator coverage, never measured acceptance.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BASELINE, compareReports, validateReport } from '../front-of-house/tools/performance-gate.mjs';
+import { readFileSync } from 'node:fs';
+import { BASELINE, LIVE_BASELINE, compareLive, compareReports, validateReport } from '../front-of-house/tools/performance-gate.mjs';
 import { summarize } from '../front-of-house/tools/performance-stats.mjs';
 
 function evidence() {
@@ -113,4 +114,39 @@ test('fixed decorative backing is explicit while native venue quality remains ma
     x => { x.raw[x.report.runs[0].id].quality.environment.backing.width--; },
     x => { x.raw[x.report.runs[0].id].quality.backing.width--; },
   ]) { const changed = structuredClone(e); mutate(changed); assert.throws(() => validateReport(changed.report, changed.raw, changed.fixtures)); }
+});
+
+// The Festival live-services pair: one report, both checkouts.
+function liveReport() {
+  const runs = [], viewports = [[1440, 900], [375, 812], [2560, 720]];
+  for (const [width, height] of viewports) for (const side of ['baseline', 'candidate']) for (let repeat = 1; repeat <= 3; repeat++) {
+    const raw = { start: 0, end: 30000, frames: Array(300).fill(100), submissions: Array(300).fill(20) };
+    runs.push({ id: `${width}x${height}-${side}-${repeat}`, side, repeat, viewport: { width, height }, valid: true, renderer: 'ANGLE SwiftShader',
+      drawn: { guests: 180, workers: 4, backing: [width, height] }, raw, frame: summarize(raw.frames), cpuSubmission: summarize(raw.submissions) });
+  }
+  return { mode: 'paired live renderer windows', finishedAt: '2027-01-02', errors: [], ci: null, runs, fixtureSha256: { baseline: 'x', candidate: 'x' },
+    source: { baseline: { commit: LIVE_BASELINE, dirty: false }, candidate: { commit: 'c', dirty: false } },
+    protocol: { warmupMs: 10000, measurementMs: 30000, repeats: 3, viewports, faultCpuMs: 0 } };
+}
+const setWindow = (report, side, repeats, key, value) => { for (const r of report.runs) if (r.side === side && repeats.includes(r.repeat)) { r.raw[key] = r.raw[key].map(() => value); r[key === 'frames' ? 'frame' : 'cpuSubmission'] = summarize(r.raw[key]); } };
+
+test('the live pair needs its pin, all windows, one fixture and the same drawn scene', () => {
+  assert.equal(compareLive(liveReport()).pass, true);
+  for (const mutate of [x => x.runs.pop(), x => { x.mode = 'harness validation only'; }, x => { x.source.baseline.commit = 'other'; }, x => { x.source.candidate.dirty = true; },
+    x => { x.fixtureSha256.candidate = 'y'; }, x => { x.runs.at(-1).drawn.workers = 1; }, x => { x.runs[0].valid = false; }, x => { x.runs[0].frame.meanMs = 1; }, x => { x.protocol.faultCpuMs = 20; }]) {
+    const changed = liveReport(); mutate(changed); assert.throws(() => compareLive(changed));
+  }
+});
+
+test('the live pair fails a sustained frame or CPU slowdown and forgives one noisy repeat', () => {
+  const noisy = liveReport(); setWindow(noisy, 'candidate', [1], 'frames', 900); assert.equal(compareLive(noisy).pass, true);
+  const slow = liveReport(); setWindow(slow, 'candidate', [1, 2], 'frames', 126); assert.equal(compareLive(slow).pass, false);
+  const busy = liveReport(); setWindow(busy, 'candidate', [1, 2], 'submissions', 31); assert.equal(compareLive(busy).pass, false);
+  const fault = liveReport(); fault.protocol.faultCpuMs = 20; setWindow(fault, 'candidate', [1, 2, 3], 'submissions', 40);
+  assert.equal(compareLive(fault, { fault: true }).pass, false);
+});
+
+test('CI checks out the same live baseline that the gate expects', () => {
+  const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+  assert.match(String(LIVE_BASELINE), /^[0-9a-f]{40}$/); assert.ok(ci.includes(`ref: ${LIVE_BASELINE}\n          path: baseline-live`));
 });

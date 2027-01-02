@@ -5,8 +5,10 @@ import { writeFileSync } from 'node:fs';
 import * as D from '../data.mjs';
 import * as E from '../engine.mjs';
 import { BUDGET_LAYOUT, REFERENCE_ADS } from './reference.mjs';
+import { playLiveShow } from './live-policies.mjs';
 
 const SEEDS = 30;
+const LIVE_SEEDS = 3;
 const SHOW_LIMIT = 100;
 const OUT = new URL('../docs/CAREER_BASELINE.md', import.meta.url);
 const score = result => result.net + (result.satisfaction >= D.PASS_SATISFACTION ? 0 : -1e6);
@@ -69,7 +71,8 @@ function snapshot(state) {
   return E.normalizeState(JSON.parse(JSON.stringify(state)));
 }
 
-function play(seed, reload) {
+// `live` names a crew policy (live-policies.mjs); null settles on the aggregate model.
+function play(seed, reload, live = null) {
   let state = E.createGame(seed);
   assert.equal(state.cash, D.START_CASH);
   assert.equal(state.mode, 'career');
@@ -106,14 +109,15 @@ function play(seed, reload) {
     step({ type: 'confirmBuild' });
     step(plan.promotion);
     const openingCash = state.cash;
-    step({ type: 'confirmPromotion' });
+    step({ type: 'confirmPromotion', ...(live ? { services: true } : {}) });
     assert.equal(state.cash, openingCash - plan.upfront, 'quoted opening paid once');
     const affordable = D.INCIDENTS[state.show.incidentId].responses.filter(response => response.cost <= state.cash);
     // A fixed strongest-affordable response policy; do not preview a settlement
     // or inspect the hidden draw to choose the response.
     const response = affordable.sort((a, b) => b.score - a.score || a.cost - b.cost)[0];
     const responseCash = state.cash;
-    step({ type: 'respond', responseId: response.id });
+    if (live) playLiveShow(state, live, { step: (_, input) => { step(input); return state; }, respond: () => response.id });
+    else step({ type: 'respond', responseId: response.id });
     assert.equal(state.cash, responseCash - response.cost, 'response charged once');
     const receipt = E.settlementFor(state);
     receipts.push({ venue: state.venue.id, ...structuredClone(receipt) });
@@ -140,6 +144,14 @@ for (let seed = 1; seed <= SEEDS; seed += 1) {
   assert.deepEqual(snapshot(resumed.state), snapshot(direct.state), `seed ${seed}: complete career state parity`);
   runs.push(direct);
 }
+// Live services in every show, saved and reloaded after every order and clock step.
+const liveRuns = [];
+for (const policy of ['hold', 'balance']) for (let seed = 1; seed <= LIVE_SEEDS; seed += 1) {
+  const direct = play(seed, false, policy), resumed = play(seed, true, policy);
+  assert.deepEqual(resumed.receipts, direct.receipts, `seed ${seed} ${policy}: live receipt parity after reload`);
+  assert.deepEqual(snapshot(resumed.state), snapshot(direct.state), `seed ${seed} ${policy}: live career state parity`);
+  liveRuns.push({ policy, ...direct });
+}
 
 const complete = runs.filter(run => run.complete);
 const lines = ['# Front of House Complete Career Baseline', '',
@@ -158,12 +170,16 @@ for (const id of D.VENUE_ORDER) {
   const shows = runs.flatMap(run => run.state.history.filter(show => (show.venueId || 'lot') === id));
   lines.push(`| ${D.VENUES[id].name} | ${shows.length} | ${shows.filter(show => show.result === 'pass').length} | ${Math.max(0, ...shows.map(show => show.attendance))} | ${shows.length ? `${Math.min(...shows.map(show => show.satisfaction))}–${Math.max(...shows.map(show => show.satisfaction))}` : 'None'} |`);
 }
+lines.push('', '## Live services', '', `The same careers on ${LIVE_SEEDS} seeds with live services on in every show. "Hold" leaves the crew at the opening posts; "balance" moves one worker at a time toward the longest wait. Each runs twice, once with a save and reload after every order and clock step.`, '',
+  '| Crew policy | Seed | Shows | Final cash | Lowest cash | Complete |', '| --- | --- | --- | --- | --- | --- |');
+for (const run of liveRuns) lines.push(`| ${run.policy} | ${run.seed} | ${run.state.history.length} | ${run.state.cash} | ${run.minimumCash} | ${run.complete ? 'Yes' : `No: ${run.stop}`} |`);
 const verdicts = [
   ['All fixed careers complete through earned unlocks', complete.length === SEEDS, `${complete.length}/${SEEDS} completed`],
   ['Each room has a signed show in every career', runs.every(run => D.VENUE_ORDER.every(id => run.state.history.some(show => (show.venueId || 'lot') === id))), 'Normal actions and current unlock rules'],
   ['Affordable opening, response and exact one-time signing', true, 'Checked at every applied transition, including duplicate-signing refusal'],
   ['Booking policy independent of hidden draw seed', true, 'Every booking compared with an alternative future seed, holding published offers fixed'],
   ['Complete saved-career and receipt parity', true, `${SEEDS} uninterrupted/reload pairs; full receipts and journals compared`],
+  ['Live services survive a reload at every step', true, `${liveRuns.length} live careers, each repeated with a reload after every action`],
 ];
 lines.push('', '## Verdicts', '', '| Check | Verdict | Evidence |', '| --- | --- | --- |');
 for (const [name, pass, detail] of verdicts) lines.push(`| ${name} | ${pass ? 'PASS' : 'FAIL'} | ${detail} |`);

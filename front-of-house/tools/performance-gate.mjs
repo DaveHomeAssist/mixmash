@@ -1,7 +1,7 @@
 // Paired CI regression limits; these are change-detection tolerances, not device frame-rate targets.
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { existsSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -14,7 +14,15 @@ export const BASELINE = '841269997a2b4b112871b7560abf1c8670e850de';
 // runs on unchanged renderer code. frameMean stays enforced for every group; frameP95 stays
 // enforced for the empty groups.
 export const LIMITS = Object.freeze({ frameMean: { ratio: 1.25, floorMs: 8 }, frameP95: { ratio: 1.25, floorMs: 8 }, cpuP95: { ratio: 1.5, floorMs: 2 } });
+// The Festival live-services scene has its own pin: the commit that introduced per-stage queues and a
+// crew of separate workers. Earlier renderers cannot draw that fixture. Same limits as above.
+export const LIVE_BASELINE = '5354772043198a6a2d9fc7302fc9b6e271f99f3d';
+export const LIVE_SCENE = 'festival-live-crowd';
 const isAdvisory = (groupId, metric) => metric === 'frameP95' && groupId.endsWith('-crowd');
+function judge(id, name, before, after) {
+  const limit = Math.max(before * LIMITS[name].ratio, before + LIMITS[name].floorMs), pass = after <= limit;
+  return { baselineMs: before, candidateMs: after, limitMs: limit, pass, ...(isAdvisory(id, name) ? { advisory: true, warning: !pass } : {}) };
+}
 const viewports = [[1440, 900], [375, 812], [2560, 720]];
 const hash = value => createHash('sha256').update(value).digest('hex');
 const median = values => [...values].sort((a, b) => a - b)[1];
@@ -80,9 +88,7 @@ export function compareReports(baseline, candidate, baselineFixtures, candidateF
     const getters = { frameMean: r => r.frame.meanMs, frameP95: r => r.frame.p95Ms, cpuP95: r => r.cpuSubmission.p95Ms };
     const id = `${width}x${height}-${scene}`;
     const metrics = Object.fromEntries(Object.entries(getters).map(([name, get]) => {
-      const before = median(a.map(get)), after = median(b.map(get)), limit = Math.max(before * LIMITS[name].ratio, before + LIMITS[name].floorMs);
-      const pass = after <= limit;
-      return [name, { baselineMs: before, candidateMs: after, limitMs: limit, pass, ...(isAdvisory(id, name) ? { advisory: true, warning: !pass } : {}) }];
+      return [name, judge(id, name, median(a.map(get)), median(b.map(get)))];
     }));
     groups.push({ id, metrics, pass: Object.values(metrics).every(x => x.advisory || x.pass) });
   }
@@ -108,12 +114,53 @@ export async function loadEvidence(directory, checkout) {
   validateReport(report, raw, fixtures); return { report, fixtures };
 }
 
+// One report holds both checkouts, measured alternately in one browser session.
+export function compareLive(report, { fault = false } = {}) {
+  assert.equal(report.mode, 'paired live renderer windows', 'Quick windows cannot establish a gate');
+  assert.ok(report.finishedAt); assert.deepEqual(report.errors, []);
+  assert.equal(report.source.baseline.commit, LIVE_BASELINE, 'Pinned live baseline changed; recalibration required');
+  assert.equal(report.source.baseline.dirty, false); assert.equal(report.source.candidate.dirty, false);
+  for (const [key, value] of Object.entries({ warmupMs: 10000, measurementMs: 30000, repeats: 3 })) assert.equal(report.protocol[key], value, key);
+  assert.deepEqual(report.protocol.viewports, viewports);
+  assert.equal(report.protocol.faultCpuMs, fault ? 20 : 0, 'Unexpected diagnostic injection');
+  assert.equal(report.fixtureSha256.candidate, report.fixtureSha256.baseline, 'Live fixture changed; explicit calibration required');
+  assert.equal(report.runs.length, 18);
+  const groups = viewports.map(([width, height]) => {
+    const select = side => {
+      const runs = report.runs.filter(r => r.side === side && r.viewport.width === width && r.viewport.height === height);
+      assert.deepEqual(runs.map(r => r.repeat).sort(), [1, 2, 3], `${side} ${width}x${height} windows`);
+      for (const r of runs) {
+        assert.equal(r.valid, true, `${r.id}: ${r.failure}`); assert.match(r.renderer, /SwiftShader/i);
+        assert.deepEqual(summarize(r.raw.frames), r.frame); assert.deepEqual(summarize(r.raw.submissions), r.cpuSubmission);
+        assert.ok(r.raw.end - r.raw.start >= 30000);
+      }
+      return runs;
+    };
+    const before = select('baseline'), after = select('candidate');
+    for (const r of after) assert.deepEqual(r.drawn, before[0].drawn, 'Drawn guests, crew or backing changed; explicit calibration required');
+    const id = `${width}x${height}-${LIVE_SCENE}`, getters = { frameMean: r => r.frame.meanMs, frameP95: r => r.frame.p95Ms, cpuP95: r => r.cpuSubmission.p95Ms };
+    const metrics = Object.fromEntries(Object.entries(getters).map(([name, get]) => [name, judge(id, name, median(before.map(get)), median(after.map(get)))]));
+    return { id, metrics, pass: Object.values(metrics).every(x => x.advisory || x.pass) };
+  });
+  return { baseline: report.source.baseline.commit, candidate: report.source.candidate.commit, ci: report.ci, fault, limits: LIMITS, groups, pass: groups.every(g => g.pass) };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  if (process.argv[2] === '--live') {
+    const [directory, output, flag] = process.argv.slice(3);
+    assert.ok(directory && output && (!flag || flag === '--expect-fault'), 'Expected --live, report directory, output and optional --expect-fault');
+    finish(compareLive(JSON.parse(await readFile(resolve(directory, 'report.json'), 'utf8')), { fault: flag === '--expect-fault' }), output, flag);
+  } else {
   const [baselineDir, candidateDir, baselineRoot, candidateRoot, output, flag] = process.argv.slice(2);
   assert.ok(baselineDir && candidateDir && baselineRoot && candidateRoot && output && (!flag || flag === '--expect-fault'), 'Expected baseline/candidate directories, checkouts, output and optional --expect-fault');
   const baseline = await loadEvidence(baselineDir, baselineRoot), candidate = await loadEvidence(candidateDir, candidateRoot);
   const result = compareReports(baseline.report, candidate.report, baseline.fixtures, candidate.fixtures, { fault: flag === '--expect-fault' });
-  await writeFile(output, JSON.stringify(result, null, 2));
+  finish(result, output, flag);
+  }
+}
+
+function finish(result, output, flag) {
+  writeFileSync(output, JSON.stringify(result, null, 2));
   console.log(JSON.stringify(result));
   for (const g of result.groups) for (const [name, m] of Object.entries(g.metrics)) {
     if (m.advisory && m.warning) console.error(`warning (advisory, not failing): ${g.id} ${name} baseline ${m.baselineMs.toFixed(2)} ms, candidate ${m.candidateMs.toFixed(2)} ms, limit ${m.limitMs.toFixed(2)} ms`);

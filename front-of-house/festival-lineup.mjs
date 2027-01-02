@@ -149,21 +149,23 @@ export function genreFit(lineup) {
   return { scenes, extraScenes, warmups, points: sceneBonus + warmBonus, score: Math.round((sceneBonus + warmBonus) / max * 100) };
 }
 
+// lineupDraws(lineup, site) → each day act's set with the draw it really brings: an unmet rider
+// request or a clash costs it part of its crowd.
+export function lineupDraws(lineup, site = {}, clash = clashPenalty(lineup)) {
+  const placed = { 'vip-deck': (site.vipDecks || 0) > 0, 'bus-compound': (site.busCompounds || 0) > 0 };
+  return lineupSets(lineup).filter(s => !s.closer).map(s => {
+    const act = FEST_UNDERCARD[s.artistId], unmet = !!act.request && !placed[act.request];
+    const share = (unmet ? 1 - FEST_LINEUP.unmetRequestDrawShare : 1) * (clash.acts.has(s.artistId) ? 1 - FEST_LINEUP.clashDrawShare : 1);
+    return { ...s, draw: act.draw * share, unmet };
+  });
+}
+
 // lineupEffects(lineup, site) → the numbers the engine applies. `site` is { vipDecks, busCompounds }
 // from evaluateVenue: a day act's rider request is met when that support object is placed.
 export function lineupEffects(lineup, site = {}) {
-  const sets = lineupSets(lineup).filter(s => !s.closer), clash = clashPenalty(lineup), fit = genreFit(lineup);
-  const placed = { 'vip-deck': (site.vipDecks || 0) > 0, 'bus-compound': (site.busCompounds || 0) > 0 };
-  let draw = 0, fees = 0;
-  const unmet = [];
-  for (const s of sets) {
-    const act = FEST_UNDERCARD[s.artistId];
-    fees += s.fee;
-    let share = 1;
-    if (act.request && !placed[act.request]) { share *= 1 - FEST_LINEUP.unmetRequestDrawShare; unmet.push(s.artistId); }
-    if (clash.acts.has(s.artistId)) share *= 1 - FEST_LINEUP.clashDrawShare;
-    draw += act.draw * share;
-  }
+  const clash = clashPenalty(lineup), fit = genreFit(lineup), sets = lineupDraws(lineup, site, clash);
+  const fees = sets.reduce((sum, s) => sum + s.fee, 0), draw = sets.reduce((sum, s) => sum + s.draw, 0);
+  const unmet = sets.filter(s => s.unmet).map(s => s.artistId);
   const satisfaction = fit.points - clash.points - unmet.length * FEST_LINEUP.unmetRequestPoints;
   return { fees, draw: Math.round(draw), satisfaction, filled: sets.length, open: SLOTS.size - 2 - sets.length,
     clashes: clash.clashes, unmet, fit };

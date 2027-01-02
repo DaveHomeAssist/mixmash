@@ -707,6 +707,10 @@
           "description": "node test/front-of-house-performance.mjs"
         },
         {
+          "name": "npm run perf:front-of-house-live",
+          "description": "node test/front-of-house-live-performance.mjs"
+        },
+        {
           "name": "npm run smoke:front-of-house-batching",
           "description": "node test/front-of-house-batching-smoke.mjs"
         },
@@ -2949,6 +2953,16 @@
       "open": "/front-of-house/sprites/stage.png"
     },
     {
+      "path": "front-of-house/sim/live-policies.test.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "live-policies.test.mjs",
+      "description": "Tests for the live show crew policies used by the balance, tier, career and workbench simulators.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/live-policies.test.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/sim/workbench.test.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3279,6 +3293,16 @@
       "open": null
     },
     {
+      "path": "front-of-house/test-service-crews.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "test-service-crews.mjs",
+      "description": "KI-15 / Q-004: services version 2. Workers hold stations one by one, a Festival runs one queue set per stage, and version 1 shows saved by 0.10.0 replay exactly as that release computed them.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test-service-crews.mjs",
+      "open": null
+    },
+    {
       "path": "front-of-house/test-service-crowd.mjs",
       "project": "front-of-house",
       "category": "tests",
@@ -3396,6 +3420,16 @@
       "title": "save-v3.json",
       "description": "Frozen schema version 3 save mid-way through a 3-day Festival weekend, used by the weekend tests.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test/fixtures/save-v3.json",
+      "open": null
+    },
+    {
+      "path": "front-of-house/test/fixtures/services-v1.json",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "JSON",
+      "title": "services-v1.json",
+      "description": "Six live shows saved by 0.10.0 on version 1 services, with the results 0.10.0 gave; proves they replay unchanged.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/test/fixtures/services-v1.json",
       "open": null
     },
     {
@@ -3546,6 +3580,16 @@
       "title": "front-of-house-lineup-smoke.mjs",
       "description": "B1 (0.7.0): the Festival lineup board through player controls.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-lineup-smoke.mjs",
+      "open": null
+    },
+    {
+      "path": "test/front-of-house-live-performance.mjs",
+      "project": "front-of-house",
+      "category": "tests",
+      "kind": "MJS",
+      "title": "front-of-house-live-performance.mjs",
+      "description": "Paired Festival live-services windows: the pinned baseline checkout and this one draw the same lineup-day minutes, alternately, in one browser.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/test/front-of-house-live-performance.mjs",
       "open": null
     },
     {
@@ -3876,6 +3920,16 @@
       "title": "career.mjs",
       "description": "Complete career feasibility and save/accounting verification through real engine actions. Generates CAREER_BASELINE.md; existing Lot balance targets remain unchanged.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/career.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/sim/live-policies.mjs",
+      "project": "front-of-house",
+      "category": "tooling",
+      "kind": "MJS",
+      "title": "live-policies.mjs",
+      "description": "How a simulated promoter runs the service crew during a live show (KI-15). A policy reads only the public service summary a player sees, and acts only through real engine actions.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/sim/live-policies.mjs",
       "open": null
     },
     {

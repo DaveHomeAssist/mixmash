@@ -6,8 +6,9 @@ import {fileURLToPath} from 'node:url';
 import * as E from '../engine.mjs';
 import * as D from '../data.mjs';
 import {REFERENCE_LAYOUT,BUDGET_LAYOUT,REFERENCE_ADS} from './reference.mjs';
+import {LIVE_POLICIES,playLiveShow} from './live-policies.mjs';
 
-const SEEDS=100, LIMITS={lot:12,club:20,amphitheater:12,festival:8};
+const SEEDS=100,LIVE_SEEDS=8, LIMITS={lot:12,club:20,amphitheater:12,festival:8};
 const NEXT={lot:'club',club:'amphitheater',amphitheater:'festival',festival:'complete'};
 const score=r=>r.net+(r.satisfaction>=D.PASS_SATISFACTION?0:-1e6);
 const step=(s,a)=>{
@@ -47,12 +48,21 @@ function candidates(s,careful,hold){
  return options.sort((a,b)=>b.score-a.score);
 }
 function respond(s,careful){
+ // A live show is run by its crew policy; the response is the strongest authored one it can afford,
+ // because a live settlement cannot be previewed before the night is played.
+ if(s.show.services)return playLiveShow(s,livePolicy,{step,respond:x=>{
+  const affordable=D.INCIDENTS[x.show.incidentId].responses.filter(r=>r.cost<=x.cash);assert.ok(affordable.length);
+  return (careful?[...affordable].sort((a,b)=>b.score-a.score||a.cost-b.cost):affordable)[0].id;
+ }}).state;
  const options=D.INCIDENTS[s.show.incidentId].responses.filter(r=>r.cost<=s.cash).map(r=>({id:r.id,value:score(E.settlementFor(step(s,{type:'respond',responseId:r.id})))}));
  assert.ok(options.length);if(careful)options.sort((a,b)=>b.value-a.value);
  return step(s,{type:'respond',responseId:options[0].id});
 }
-function sign(s,careful,cancel=false){
- const paidCash=s.cash,ended=respond(s,careful),receipt=E.settlementFor(ended),run=E.heldRunFor(ended);
+// Set for one career at a time by runTierCareer; null settles every show on the aggregate model.
+let livePolicy=null;
+const opening=()=>({type:'confirmPromotion',...(livePolicy?{services:true}:{})});
+function sign(s,careful,cancel=false,ended=respond(s,careful)){
+ const paidCash=s.cash,receipt=E.settlementFor(ended),run=E.heldRunFor(ended);
  assert.deepEqual(E.settlementFor(E.normalizeState(ended)),receipt,'reloaded receipt');
  const penalty=cancel&&run?.remaining?run.penalty:0;
  const nextOpening=!cancel&&run?.remaining?E.upfrontFor(ended):0;
@@ -65,13 +75,14 @@ function sign(s,careful,cancel=false){
  return {state:done,receipt,penalty};
 }
 function cancellationProbe(promo,careful){
- const paid=step(promo,{type:'confirmPromotion'}),ended=respond(paid,careful),run=E.heldRunFor(ended);assert.ok(run.remaining>0);
+ const paid=step(promo,opening()),ended=respond(paid,careful),run=E.heldRunFor(ended);assert.ok(run.remaining>0);
  const receipt=E.settlementFor(ended),done=step(ended,{type:'acceptSettlement',cancelRemaining:true});
  assert.equal(done.phase,'done');assert.equal(done.cash,ended.cash+E.settlementPayout(receipt,ended.booking.deal)-run.penalty);
  assert.equal(done.history.at(-1).runCancellation.completed,1);assert.deepEqual(E.normalizeState(done).history,done.history);
  return run.penalty;
 }
-export function runTierCareer(seed,careful=true){
+export function runTierCareer(seed,careful=true,live=null){
+ assert.ok(live===null||LIVE_POLICIES.includes(live));livePolicy=live;
  let s=E.createGame(seed);const report={seed,style:careful?'careful':'careless',tiers:{},cancellations:0,nights:0,continued:false};
  for(const room of ['lot','club','amphitheater','festival']){
   const activeCareful=room==='lot'||careful;
@@ -81,13 +92,13 @@ export function runTierCareer(seed,careful=true){
    const hold=room==='amphitheater'?1+(holds%3):1,choice=candidates(s,activeCareful,hold)[0];
    if(!choice){bankrupt=true;break;}
    s=choice.state;if(room==='amphitheater'&&hold>1){cancellationProbe(s,activeCareful);report.cancellations++;}
-   const before=s.cash;s=step(s,{type:'confirmPromotion'});assert.equal(before-s.cash,choice.upfront,'opening charged once');
+   const before=s.cash;s=step(s,opening());assert.equal(before-s.cash,choice.upfront,'opening charged once');
    for(let night=0;night<hold;night++){
     const run=E.heldRunFor(s),remaining=run?.remaining||0;
     // If a held continuation cannot be funded, explicitly exercise its cancellation path.
     const ended=respond(s,activeCareful),receipt=E.settlementFor(ended),signing=ended.cash+E.settlementPayout(receipt,ended.booking.deal);
     const cancel=remaining>0&&E.upfrontFor(ended)>signing;
-    const result=sign(s,activeCareful,cancel);s=result.state;nights++;report.nights++;if(cancel)break;
+    const result=sign(s,activeCareful,cancel,ended);s=result.state;nights++;report.nights++;if(cancel)break;
    }
    if(!s.equipment)s=step(s,{type:'enableEquipment'});
    if(s.unlocks[NEXT[room]]&&(room!=='club'||nights>=5)&&(room!=='amphitheater'||holds>=2)){holds++;break;}
@@ -99,8 +110,19 @@ export function runTierCareer(seed,careful=true){
   if(s.phase!=='done')throw Error('Tier progression must finish a show');
  }
  s=step(s,{type:'nextShow'});assert.equal(s.venue.id,'festival');assert.equal(s.unlocks.complete,true);
- const choice=candidates(s,careful,1)[0];assert.ok(choice,'completed career remains bookable');s=step(choice.state,{type:'confirmPromotion'});s=sign(s,careful).state;
+ const choice=candidates(s,careful,1)[0];assert.ok(choice,'completed career remains bookable');s=step(choice.state,opening());s=sign(s,careful).state;
  assert.equal(s.phase,'done');report.continued=true;return report;
+}
+
+// The same careful careers with live services on in every show, under each crew policy.
+function liveCohorts(count){
+ return Object.fromEntries([null,...LIVE_POLICIES].map(policy=>{
+  const rows=[];for(let seed=1;seed<=count;seed++)rows.push(runTierCareer(seed,true,policy));
+  return [policy||'aggregate',Object.fromEntries(Object.keys(LIMITS).map(room=>{
+   const attempted=rows.filter(r=>r.tiers[room]),reached=attempted.filter(r=>r.tiers[room].reached);
+   return [room,{reached:reached.length,attempted:attempted.length,total:count,holds:attempted.reduce((n,r)=>n+r.tiers[room].holds,0)}];
+  }))];
+ }));
 }
 
 export function tierReport(count=SEEDS){
@@ -113,7 +135,7 @@ export function tierReport(count=SEEDS){
  checks.push({name:'Careless Festival progression among attempted Festival careers is not universal',pass:stats.careless.festival.attempted>0&&stats.careless.festival.reached<stats.careless.festival.attempted});
  checks.push({name:'Every reached Club cohort plays at least five carried shows',pass:rows.every(r=>!r.tiers.club?.reached||r.tiers.club.nights>=5)});
  checks.push({name:'Careful completed careers can settle another Festival day',pass:rows.filter(r=>r.style==='careful'&&r.tiers.festival?.reached).every(r=>r.continued)});
- return {seeds:count,limits:LIMITS,stats,checks,rows};
+ return {seeds:count,limits:LIMITS,stats,checks,rows,live:liveCohorts(Math.min(count,LIVE_SEEDS))};
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
  const count=Number(process.env.FOH_TIER_SEEDS||SEEDS);assert.ok(Number.isInteger(count)&&count>0&&count<=SEEDS);
@@ -122,7 +144,10 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
  '', 'This validates the current mechanics. Festival VIP/bus requirements are included. Human play, final art and physical-device acceptance remain separate. The existing Lot baseline is unchanged.',
  '', '| Strategy | Room | Reached | Attempted | Failed seeds |','| --- | --- | --- | --- | --- |'];
  for(const[style,rooms]of Object.entries(result.stats))for(const[room,r]of Object.entries(rooms))lines.push(`| ${style} | ${room} | ${r.reached}/${count} | ${r.attempted} | ${r.failedSeeds.join(', ')||'None'} |`);
+ lines.push('','## Live services','',`The first ${Math.min(count,LIVE_SEEDS)} careful careers again with live services on in every show. Booking choices still use the public aggregate estimate. Incident responses use the strongest affordable authored option, so the aggregate row here is the matching control only for bookings, not for responses. "Hold" leaves the crew at the opening posts; "balance" moves one worker at a time toward the longest wait. Every live receipt passes the same accounting, reload and cancellation checks. These rows report outcomes and set no completion target.`,
+  '','| Crew policy | Room | Reached | Attempted | Bookings played |','| --- | --- | --- | --- | --- |');
+ for(const[policy,rooms]of Object.entries(result.live))for(const[room,r]of Object.entries(rooms))lines.push(`| ${policy} | ${room} | ${r.reached}/${r.total} | ${r.attempted} | ${r.holds} |`);
  lines.push('','## Verdicts','');for(const check of result.checks)lines.push(`- ${check.pass?'PASS':'FAIL'}: ${check.name}`);
  const output=process.env.FOH_TIER_OUTPUT||fileURLToPath(new URL('../docs/TIER_BASELINE.md',import.meta.url));writeFileSync(output,lines.join('\n')+'\n');
- console.log(JSON.stringify({seeds:count,stats:result.stats,checks:result.checks}));if(result.checks.some(c=>!c.pass))process.exitCode=1;
+ console.log(JSON.stringify({seeds:count,stats:result.stats,live:result.live,checks:result.checks}));if(result.checks.some(c=>!c.pass))process.exitCode=1;
 }

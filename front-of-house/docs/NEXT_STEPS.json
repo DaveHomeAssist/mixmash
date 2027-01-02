@@ -3050,9 +3050,10 @@
       {
         "id": "Q-004",
         "title": "A2 follow-up (KI-15): workers per station (show.services v2), Festival stage queues + calibrated live-services regression scene, and live policies in sims",
-        "status": "open",
-        "claimed_by": "none",
-        "branch_or_pr": "none"
+        "status": "claimed",
+        "claimed_by": "claude:cloud",
+        "branch_or_pr": "claude/project-thread-l24d46",
+        "note": "Built 2027-01-02: services v2 workers, stage queues, 660-minute lineup day, live sim cohorts and the Festival live regression scene. Not merged; release waits on Dave."
       },
       {
         "id": "Q-005",

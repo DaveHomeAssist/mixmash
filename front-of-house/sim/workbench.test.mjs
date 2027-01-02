@@ -153,3 +153,16 @@ test('earned smaller venue recovery completes and survives reload without bypass
   assert.equal(resumed.finalStateHash, run.finalStateHash);
   assert.equal(replay(run).pass, true);
 });
+
+test('live cohorts book like their base policy and play the crew through real orders', () => {
+  const base = runCareer(12, 'growth', { maxShows: 1 });
+  const hold = runCareer(12, 'growth-live-hold', { maxShows: 1 }), balance = runCareer(12, 'growth-live-balance', { maxShows: 1 });
+  for (const run of [hold, balance]) {
+    assert.deepEqual(run.shows[0].decision, base.shows[0].decision); assert.equal(run.shows[0].response, base.shows[0].response);
+    assert.ok(run.trace.some(a => a.type === 'advanceLive')); assert.equal(replay(run).pass, true);
+  }
+  assert.ok(!base.trace.some(a => a.type === 'advanceLive'));
+  assert.ok(!hold.trace.some(a => a.type === 'assignLiveWorker'));
+  const pair = summarize([base, balance]).paired.find(p => p.policy === 'growth-live-balance');
+  assert.equal(pair.reference, 'growth'); assert.equal(pair.cashDifference.n, 1);
+});

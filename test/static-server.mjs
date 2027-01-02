@@ -21,9 +21,9 @@ const contentTypes = {
 /**
  * Serves the repo as a static site on an ephemeral loopback port, the same way
  * GitHub Pages does. Optionally transform only the root HTML test fixture.
- * Returns { origin, close }.
+ * `root` serves another checkout, for paired measurements. Returns { origin, close }.
  */
-export async function startStaticServer({ transformIndex } = {}) {
+export async function startStaticServer({ transformIndex, root = repoRoot } = {}) {
   const server = createServer(async (request, response) => {
     try {
       const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
@@ -31,8 +31,8 @@ export async function startStaticServer({ transformIndex } = {}) {
       if (path === '/') path = '/index.html';
       if (path.endsWith('/')) path += 'index.html';
 
-      const filePath = normalize(join(repoRoot, path.replace(/^\/+/, '')));
-      if (!filePath.startsWith(repoRoot)) {
+      const filePath = normalize(join(root, path.replace(/^\/+/, '')));
+      if (!filePath.startsWith(root)) {
         response.writeHead(403).end('Forbidden');
         return;
       }

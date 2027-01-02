@@ -49,9 +49,9 @@ test('CT-DEC-43: every room with a bar runs live services to an exact, reloadabl
     assert.ok(s.show.services, room + ' has a live clock');
     assert.equal(s.promotion.liveServices, true);
     const spec = s.show.services.spec, rule = E.liveServiceRule(room), v = E.evaluateVenue(s.venue);
-    assert.equal(spec.gateRate, v.gates * D.GATE_RATE, room + ' gate rate scales with gates');
-    assert.equal(spec.gateWorkerRate, D.LIVE_SERVICES.gateWorkerRate * rule.crew, room + ' crew');
-    assert.equal(spec.arrivals.reduce((n, a) => n + a.prepaid + a.walkup, 0), aggregate.attendance, room + ' arrivals match the sale');
+    assert.equal(spec.lines.reduce((n, l) => n + l.gateRate, 0), v.gates * D.GATE_RATE, room + ' gate rate scales with gates');
+    assert.equal(spec.gateWorkerRate, D.LIVE_SERVICES.gateWorkerRate, room + ' worker rate'); assert.equal(spec.crew, rule.crew, room + ' crew');
+    assert.equal(spec.lines.flatMap(l => l.arrivals).reduce((n, a) => n + a.prepaid + a.walkup, 0), aggregate.attendance, room + ' arrivals match the sale');
     const mid = act(s, { type: 'advanceLive', minute: Math.min(30, E.liveIncidentMinute(s)) });
     assert.deepEqual(E.liveServicesFor(E.normalizeState(JSON.parse(JSON.stringify(mid)))), E.liveServicesFor(mid), room + ' reload mid-queue');
     s = playLive(s);

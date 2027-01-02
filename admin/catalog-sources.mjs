@@ -467,6 +467,7 @@ export const FILE_NOTES = {
   'front-of-house/test/fixtures/save-v1.json': { description: 'Frozen schema version 1 save, kept to prove migration to the current format.' },
   'front-of-house/test/fixtures/save-v2.json': { description: 'Frozen schema version 2 save at the Lot scale, used by the engine tests.' },
   'front-of-house/test-live-services.mjs': { description: 'Tests for live services in every room (CT-DEC-43 A) and the Split Acre entry gates (FOH-FLOW-01).' },
+  'front-of-house/test/fixtures/services-v1.json': { description: 'Six live shows saved by 0.10.0 on version 1 services, with the results 0.10.0 gave; proves they replay unchanged.' },
   'front-of-house/test/fixtures/save-v3.json': { description: 'Frozen schema version 3 save mid-way through a 3-day Festival weekend, used by the weekend tests.' },
   'test/front-of-house-smoke.mjs': { description: 'Playwright rail for Lot Night end to end: reload, save codes, the next show, the out-of-money stop, keyboard building, the board sprites, the board camera, no page scroll in any phase, the corner HUD, the sheets and windows, the phone tabs, the menu, reduced motion, phone width and contrast (smoke:front-of-house).' },
 

@@ -5,8 +5,11 @@ const outside = (p, grid) => p.x < 0 || p.y < 0 || p.x >= grid.w || p.y >= grid.
 const same = (a, b) => a.x === b.x && a.y === b.y;
 
 export function guestTimeline(events) {
-  const guests = [], gate = [], bar = [], floor = [];
-  let gateHead = 0, barHead = 0, floorHead = 0;
+  const guests = [], floor = [];
+  let floorHead = 0;
+  // A Festival bill queues by stage (services version 2), so each stage keeps its own order.
+  const stages = new Map();
+  const queues = (stage = 'main') => stages.get(stage) || stages.set(stage, { gate: [], bar: [], gateHead: 0, barHead: 0 }).get(stage);
   const identities = new Map();
   const move = (guest, zone, event) => {
     if (guest) guest.history.push({ zone, minute: event.minute, eventId: event.id, cause: event.cause, ...(['food', 'sanitation'].includes(event.entity) ? { service: event.entity } : {}), ...(event.result?.portal !== undefined ? { portal: event.result.portal } : {}) });
@@ -24,21 +27,21 @@ export function guestTimeline(events) {
       else if (['sale', 'access', 'stockout', 'patience', 'closed'].includes(event.cause)) move(guest, 'floor', event);
       continue;
     }
-    const n = event.result?.count;
+    const n = event.result?.count, q = queues(event.stage);
     if (!Number.isSafeInteger(n) || n < 0 || n > 6000) continue;
     if (event.cause === 'arrival' && event.entity === 'gate') {
       if (guests.length + n > 6000) throw new RangeError('Guest projection exceeds the service bound');
       for (let i = 0; i < n; i++) {
         const guest = { id: `${event.id}:guest:${i}`, history: [] };
-        move(guest, 'gate', event); guests.push(guest); gate.push(guest); identities.set(guest.id, guest);
+        move(guest, 'gate', event); guests.push(guest); q.gate.push(guest); identities.set(guest.id, guest);
       }
     } else if (event.cause === 'admission') {
-      for (let i = 0; i < n; i++) { const guest = gate[gateHead++]; move(guest, 'bar', event); if (guest) bar.push(guest); }
+      for (let i = 0; i < n; i++) { const guest = q.gate[q.gateHead++]; move(guest, 'bar', event); if (guest) q.bar.push(guest); }
     } else if (event.cause === 'service' && event.entity === 'bar') {
-      for (let i = 0; i < n; i++) { const guest = bar[barHead++]; move(guest, 'floor', event); if (guest) floor.push(guest); }
+      for (let i = 0; i < n; i++) { const guest = q.bar[q.barHead++]; move(guest, 'floor', event); if (guest) floor.push(guest); }
     } else if (event.action === 'expire') {
       for (let i = 0; i < n; i++) {
-        const guest = event.entity === 'gate' ? gate[gateHead++] : bar[barHead++];
+        const guest = event.entity === 'gate' ? q.gate[q.gateHead++] : q.bar[q.barHead++];
         move(guest, event.entity === 'gate' ? 'leaving' : 'floor', event);
         if (guest && event.entity === 'bar') floor.push(guest);
       }

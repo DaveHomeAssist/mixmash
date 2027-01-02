@@ -170,16 +170,16 @@ test('weekend: camping pays per played day, wear and overnight crew follow the z
   assert.equal(s.phase, 'done'); assert.equal(E.weekendSettlement(s).played, 2);
 });
 
-test('live services: a staff compound covering a bar tent adds crew without changing the service checkpoint format', () => {
+test('live services: a staff compound covering a bar tent adds one assignable worker each', () => {
   const crewOf = s => JSON.parse(JSON.stringify(s.show.services)).spec;
   const none = open(promoted({ layout: FULL }), { services: true });
   const one = open(promoted({ layout: [...FULL, STAFF[0]] }), { services: true });
   const two = open(promoted({ layout: [...FULL, ...STAFF] }), { services: true });
   const rule = E.liveServiceRule('festival');
   const [a, b, c] = [none, one, two].map(crewOf);
-  assert.equal(b.workerRate * rule.crew, a.workerRate * (rule.crew + 1));
-  assert.equal(c.gateWorkerRate, rule.gateWorkerRate * (rule.crew + 2));
-  assert.equal(none.show.services.version, one.show.services.version, 'show.services stays version 1');
+  assert.deepEqual([a.crew, b.crew, c.crew], [rule.crew, rule.crew + 1, rule.crew + 2]);
+  assert.equal(c.workerRate, a.workerRate, 'a compound adds people, not speed');
+  assert.equal(E.liveServicesFor(two).workers.length, rule.crew + 2);
   assert.deepEqual(reload(two).show.services, two.show.services);
 });
 

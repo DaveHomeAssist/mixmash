@@ -69,6 +69,17 @@ function samples(totals, limit) {
   return Object.fromEntries(Object.keys(totals).map((name, i) => [name, result[i]]));
 }
 
+// A worker stands at its post, or walks the free-floor route between the bar and the gate. A move
+// between two stages' bars (or gates) has no board walk: both queues share the site's posts.
+function workerPoint(layout, worker, visualMinute) {
+  if (!worker.destination || worker.from === worker.destination) return layout[worker.destination || worker.station];
+  const route = worker.destination === 'gate' ? layout.route : [...layout.route].reverse();
+  if (!route.length) return layout[worker.destination === 'gate' ? 'bar' : 'gate'];
+  const elapsed = Math.max(0, Math.min(LIVE_SERVICES.travelMinutes, visualMinute - (worker.arrivesAt - LIVE_SERVICES.travelMinutes)));
+  const position = elapsed / LIVE_SERVICES.travelMinutes * (route.length - 1), i = Math.floor(position), a = route[i], b = route[Math.min(i + 1, route.length - 1)];
+  return { x: a.x + (b.x - a.x) * (position - i), y: a.y + (b.y - a.y) * (position - i) };
+}
+
 function zoneProjection(layout, services, visualMinute = services.minute, limit = 180) {
   const admitted = count(services.inside ?? services.admitted), bar = Math.min(admitted, count(services.bar?.waiting));
   const food = Math.min(admitted - bar, count(services.food?.totals.waiting));
@@ -93,18 +104,15 @@ function zoneProjection(layout, services, visualMinute = services.minute, limit 
     const along = 0.5 + (i % length), across = at + normal * Math.floor(i / length) * 0.3;
     actors.push({ x: axis === 'x' ? along : across, y: axis === 'x' ? across : along, id: `gate:${i}`, zone: 'gate' });
   }
-  let worker = null;
-  if (services.worker?.destination) {
-    const route = services.worker.destination === 'gate' ? layout.route : [...layout.route].reverse();
-    const elapsed = Math.max(0, Math.min(LIVE_SERVICES.travelMinutes, visualMinute - (services.worker.arrivesAt - LIVE_SERVICES.travelMinutes)));
-    if (route.length) {
-      const position = elapsed / LIVE_SERVICES.travelMinutes * (route.length - 1), i = Math.floor(position), a = route[i], b = route[Math.min(i + 1, route.length - 1)];
-      worker = { x: a.x + (b.x - a.x) * (position - i), y: a.y + (b.y - a.y) * (position - i) };
-    } else worker = layout[services.worker.destination === 'gate' ? 'bar' : 'gate'];
-  } else worker = layout[services.worker?.station];
-  if (services.departure?.active) worker = null;
+  const crew = services.departure?.active ? [] : services.workers || (services.worker ? [services.worker] : []);
+  const workers = crew.map((w, i) => {
+    const at = workerPoint(layout, w, visualMinute);
+    // A bigger crew stands three abreast around its post, so nobody hides behind a colleague.
+    const spread = crew.length > 1 ? { x: at?.x + (i % 3 - 1) * 0.28, y: at?.y + (Math.floor(i / 3) % 3 - 1) * 0.28 } : null;
+    return at ? { ...at, ...spread, id: crew.length > 1 ? `worker:${i}` : 'worker', zone: 'worker' } : null;
+  }).filter(Boolean);
   const shown = Object.fromEntries(Object.keys(totals).map(zone => [zone, actors.filter(a => a.zone === zone).length]));
-  return { actors, worker: worker ? { ...worker, id: 'worker', zone: 'worker' } : null, totals, shown,
+  return { actors, worker: crew.length === 1 ? workers[0] || null : null, workers, totals, shown,
     representative: Object.keys(totals).some(zone => totals[zone] !== shown[zone]), diagnostic: layout.diagnostic };
 }
 

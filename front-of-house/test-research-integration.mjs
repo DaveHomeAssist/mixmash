@@ -71,7 +71,7 @@ test('Patch improves only the paid backup response without replacing equipment o
 test('live capacity benefits use connected gates and the same exclusive worker', () => {
   const enabled=act(createGame(3,{mode:'sandbox'}),{type:'enableResearch'});
   const trained=book(enabled,{live:true}),plain=book(createGame(3,{mode:'sandbox'}),{live:true});
-  assert.equal(trained.show.services.spec.gateRate,plain.show.services.spec.gateRate+evaluateVenue(trained.venue).gates);
+  assert.equal(trained.show.services.spec.lines[0].gateRate,plain.show.services.spec.lines[0].gateRate+evaluateVenue(trained.venue).gates);
   assert.equal(trained.show.services.spec.workerRate,LIVE_SERVICES.workerRate+1);
   assert.equal(trained.show.services.spec.gateWorkerRate,plain.show.services.spec.gateWorkerRate);
   const a=act(trained,{type:'assignLiveWorker',station:'gate'}),b=act(plain,{type:'assignLiveWorker',station:'gate'});

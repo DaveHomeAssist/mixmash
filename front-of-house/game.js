@@ -8,7 +8,7 @@ import * as D from './data.mjs';
 import { equipmentCardInfo, SITE_CARD_TYPES } from './equipment-cards.mjs';
 import {
   amenitySupply, applyAction, backupSave, inspectSave, artistFor, buzz, createGame, demand, doorRushPilot, evaluateVenue, findResponse, forecast, incidentAtFor, setTimeFor, festivalSupportFor, stageOpenersFor, stagePlanFor, stageForecastFor, festivalPolicyFor, festivalLineupFor, lineupEffectsFor, festivalZonesPolicyFor, festivalZonesFor, zonesForecastFor, overnightCostFor,
-  careerProgress, completedShows, migrateSave, normalizeState, offersFor, presaleSplit, rollShow, settlementFor, liveServicesFor, liveIncidentMinute, liveArrivalPlan, liveAccessFor, liveEndMinute, liveServicesAvailable, liveServiceRule, liveTicketsAtGate,
+  careerProgress, completedShows, migrateSave, normalizeState, offersFor, presaleSplit, rollShow, settlementFor, liveServicesFor, liveIncidentMinute, liveArrivalPlan, liveAccessFor, liveEndMinute, liveServicesAvailable, liveServiceRule, liveCrewFor, liveClockFor, liveTicketsAtGate,
   settlementPayout, sanitationPlanFor, equipmentFor, equipmentPlanFor, careerLedgerFor, heldRunFor, seatingPlanFor, seatingForecastFor, ticketingPlanFor, ticketingForecastFor, researchFor, researchEffectsFor, researchNightFor, showPreview, sightlineTiles, termsFor, upfrontFor, validatePlacement, venueSpec,
   editionFor, advanceDay, weekendSettlement,
 } from './engine.mjs';
@@ -1272,13 +1272,42 @@ function foodDetails(food) {
     <p class="hint">Only the house share reaches career cash, once at settlement. Green guests are waiting for food. Six-minute patience; stock and closing limit sales.</p>`;
 }
 
-// A2: the Lot has one bar worker; bigger rooms move a crew as one team (LIVE_SERVICES.rooms).
-function crewLabel() {
-  const crew = liveServiceRule(state.venue.id).crew;
-  return crew > 1 ? `Bar crew of ${crew}` : 'Worker';
+// KI-15: every worker holds a post of their own. The Lot has one worker; bigger rooms have a crew, and
+// Split Acre has a gate and bar queue for each stage. A show saved before 0.11 still moves its crew
+// as one team (services version 1, no `workers` list).
+const LIVE_SPEED = '<label>Clock speed <select id="live-speed" data-input="live-speed"><option value="1">1×</option><option value="4">4×</option><option value="12">12×</option></select></label>';
+const STAGE_NAMES = { main: 'Main', second: 'Side' };
+const liveLines = (r) => r.lines || [{ id: 'main', gate: r.gate, bar: r.bar }];
+function postName(r, line, station) {
+  if (r.lines) return `${STAGE_NAMES[line]} ${station}`;
+  return station === 'gate' ? 'Admission' : 'Bar';
+}
+function liveCrewControls() {
+  const r = liveServicesFor(state);
+  if (!r?.workers || r.workers.length === 1) return '<div class="row"><button data-act="live-worker" data-station="gate">Help admission</button><button data-act="live-worker" data-station="bar">Return to bar</button></div>';
+  return `<div class="live-selects"><label>Send <select id="live-crew" data-input="live-crew"></select></label>${LIVE_SPEED}</div>
+      <div class="row live-posts">${liveLines(r).flatMap((l) => ['gate', 'bar'].map((station) => `<button data-act="live-worker" data-station="${station}" data-stage="${l.id}"></button>`)).join('')}</div>`;
+}
+function updateCrewControls(r) {
+  const crew = r.workers, picked = ui.liveWorker === null || ui.liveWorker === undefined ? null : crew[ui.liveWorker];
+  const options = [['', 'next free worker'], ...crew.map((w) => [String(w.id), `worker ${w.id + 1} · ${w.destination ? 'to ' : ''}${postName(r, w.line, w.destination || w.station).toLowerCase()}`])];
+  const select = $('#live-crew'), key = JSON.stringify(options);
+  // Rebuilt only when a worker moves, so an open menu is not closed by the clock.
+  if (select.dataset.key !== key) { select.innerHTML = options.map(([value, label]) => `<option value="${value}">${label}</option>`).join(''); select.dataset.key = key; }
+  select.value = picked ? String(picked.id) : ''; select.disabled = r.serviceClosed || r.closed;
+  for (const b of el.panel.querySelectorAll('[data-act="live-worker"]')) {
+    const at = (w) => w.line === b.dataset.stage && w.station === b.dataset.station, here = crew.filter(at).length, name = postName(r, b.dataset.stage, b.dataset.station);
+    b.innerHTML = `<span>${name}</span> <b>${here}</b>`;
+    b.setAttribute('aria-label', `Send ${picked ? `worker ${picked.id + 1}` : 'the next free worker'} to ${name.toLowerCase()}, ${here} there now`);
+    b.disabled = r.closed || (picked ? !!picked.destination || at(picked) : !crew.some((w) => !w.destination && !at(w)));
+  }
+  const moving = crew.filter((w) => w.destination), next = Math.min(...moving.map((w) => w.arrivesAt - r.minute));
+  $('#live-worker').textContent = moving.length ? `${moving.length} of ${crew.length} workers travelling · next arrives in ${next}m. No service in transit.`
+    : `${crew.length} workers at their posts · a move takes ${D.LIVE_SERVICES.travelMinutes}m.`;
 }
 
 function liveServicesPanel() {
+  const crew = liveServicesFor(state)?.workers?.length > 1;
   return `
     <div class="plate at-tl card-plate">
       <p class="eyebrow">Live services · ${esc(venueSpec(state.venue).name)}</p>
@@ -1293,9 +1322,9 @@ function liveServicesPanel() {
     </div>
     <div class="plate at-br actions-plate live-controls" data-tab="Controls">
       <p class="hint" id="live-worker" aria-live="polite"></p>
-      <div class="row"><button data-act="live-worker" data-station="gate">Help admission</button><button data-act="live-worker" data-station="bar">Return to bar</button></div>
+      ${liveCrewControls()}
       <div class="row"><button data-act="live-play" id="live-play">Play</button><button data-act="live-step">+5 min</button><button data-act="live-next">Next event</button></div>
-      <label>Clock speed <select id="live-speed" data-input="live-speed"><option value="1">1×</option><option value="4">4×</option><option value="12">12×</option></select></label>
+      ${crew ? '' : LIVE_SPEED}
       <p class="hint"><span id="crowd-now">0</span> <span id="crowd-label">admitted</span> · samples ≤180.</p>
       <button data-act="locate-incident" id="locate-incident" hidden>Locate equipment</button>
     </div>`;
@@ -1308,21 +1337,26 @@ function updateLiveServices() {
   $('#live-hint').hidden = !!(r.food || r.sanitation);
   if (win.kind === 'food-receipt' && r.food) el.winBody.innerHTML = foodDetails(r.food);
   if (win.kind === 'sanitation-receipt' && r.sanitation) el.winBody.innerHTML = sanitationDetails(r.sanitation, r.minute);
-  play.p = r.minute / D.LIVE_SERVICES.closeAt;
-  $('#clock').textContent = clock(play.p);
+  play.p = r.minute / playMinutes(play);
+  $('#clock').textContent = playClock(play, r.minute);
   $('#show-status').textContent = r.departure?.active ? `${play.paused ? 'Paused' : 'Running'} · ${r.inside} inside · ${r.departed} departed` : `${play.paused ? 'Paused' : 'Running'} · ${r.admitted} admitted · ${r.abandoned} left the queue`;
   const row = (name, v) => `<div><dt>${name}</dt><dd>${v}</dd></div>`;
   const queue = q => `${q.waiting} queued · oldest ${q.oldestWait}m`;
   const wait = q => q.estimatedMinutes === null ? 'unavailable' : q.estimatedMinutes + 'm';
-  $('#live-queues').innerHTML = row('Admission', queue(r.gate)) + row('Bar', queue(r.bar)) + row('Rate per minute', `Gate ${r.gate.rate} · Bar ${r.bar.rate}`) + row('Wait estimate', `Gate ${wait(r.gate)} · Bar ${wait(r.bar)}`) + row('Bar requests', `${r.barServed} served · ${r.barLost} lost`);
+  $('#live-queues').innerHTML = (r.lines
+    ? r.lines.flatMap((l) => ['gate', 'bar'].map((station) => row(postName(r, l.id, station), `${l[station].waiting} queued · ${l[station].rate}/m · wait ${wait(l[station])}`))).join('')
+    : row('Admission', queue(r.gate)) + row('Bar', queue(r.bar)) + row('Rate per minute', `Gate ${r.gate.rate} · Bar ${r.bar.rate}`) + row('Wait estimate', `Gate ${wait(r.gate)} · Bar ${wait(r.bar)}`)) + row('Bar requests', `${r.barServed} served · ${r.barLost} lost`);
   $('#live-heading').textContent = r.departure?.active ? 'Normal departure' : 'Service pressure';
   $('#live-hint').textContent = r.departure?.active ? 'Service is closed. Guests leave through connected exits; receipts are unchanged.' : 'Wait estimates use current staffing; new arrivals can change them.';
   if (r.departure?.active) $('#live-queues').innerHTML = row('Still inside', r.inside) + row('Departed', r.departed) + row('Usable exits', r.departure.exits) + row('Per minute', r.departure.rate) + row('Time remaining', r.departure.blocked ? 'Route blocked' : `${r.departure.duration - r.departure.minute}m`);
   $('#live-money').textContent = liveTicketsAtGate(state) ? `Held ticket receipts ${money(r.ticketCash)} (refunds ${money(r.refunds)}) · Bar ${money(r.barCash)}. Paid to the career at settlement.`
     : `Bar ${money(r.barCash)}, paid at settlement. Tickets settle on this room's own sale rules.`;
-  $('#live-worker').textContent = r.departure?.active ? 'Service staff are finished. Connected exits set the departure rate.' : r.worker.destination ? `Travelling to ${r.worker.destination === 'gate' ? 'admission' : 'the bar'} · ${r.worker.arrivesAt - r.minute}m left. No service in transit.` : `${crewLabel()} at ${r.worker.station === 'gate' ? 'admission' : 'the bar'} · transfer takes ${D.LIVE_SERVICES.travelMinutes}m.`;
-  for (const b of el.panel.querySelectorAll('[data-act="live-worker"]')) b.disabled = r.serviceClosed || !!r.worker.destination || b.dataset.station === r.worker.station;
-  $('[data-act="live-worker"]').parentElement.hidden = !!r.serviceClosed;
+  if (r.workers?.length > 1) updateCrewControls(r);
+  else {
+    $('#live-worker').textContent = r.departure?.active ? 'Service staff are finished. Connected exits set the departure rate.' : r.worker.destination ? `Travelling to ${r.worker.destination === 'gate' ? 'admission' : 'the bar'} · ${r.worker.arrivesAt - r.minute}m left. No service in transit.` : `${!r.workers && liveServiceRule(state.venue.id).crew > 1 ? `Bar crew of ${liveServiceRule(state.venue.id).crew}` : 'Worker'} at ${r.worker.station === 'gate' ? 'admission' : 'the bar'} · transfer takes ${D.LIVE_SERVICES.travelMinutes}m.`;
+    for (const b of el.panel.querySelectorAll('[data-act="live-worker"]')) b.disabled = r.serviceClosed || !!r.worker.destination || b.dataset.station === r.worker.station;
+  }
+  for (const b of el.panel.querySelectorAll('[data-act="live-worker"], #live-crew')) b.parentElement.hidden = !!r.serviceClosed;
   if (r.departure?.active) $('#locate-incident').hidden = true;
   const waiting = !state.show.responseId && r.minute >= liveIncidentMinute(state);
   $('#live-play').textContent = play.paused ? 'Play' : 'Pause';
@@ -1376,8 +1410,10 @@ function playTimeline(incidentNightMinute, incidentLabel = null) {
 function startPlayback() {
   stopPlayback();
   if (state.show.services) {
-    ui.play = { live: true, paused: true, p: state.show.services.minute / D.LIVE_SERVICES.closeAt,
-      at: liveIncidentMinute(state) / D.LIVE_SERVICES.closeAt, speed: 1, last: performance.now() };
+    const { closeAt, offset, base } = liveClockFor(state);
+    ui.liveWorker = null;
+    ui.play = { live: true, paused: true, timeline: { minutes: closeAt, offset, base }, p: state.show.services.minute / closeAt,
+      at: liveIncidentMinute(state) / closeAt, speed: 1, last: performance.now() };
     updateLiveServices();
     return;
   }
@@ -2605,7 +2641,7 @@ function draw() {
     selection: state.phase === 'build' && ui.selection !== null ? state.venue.objects[ui.selection] : null,
     crowd: over ? settled : night ? crowdNow() : 0,
     artistId: state.booking.artistId,
-    performing: state.phase === 'show' && (ui.play?.p ?? 0) >= D.ACT_ON_STAGE_AT,
+    performing: state.phase === 'show' && (ui.play?.live ? ((ui.services?.minute ?? 0) - ui.play.timeline.offset) / NIGHT : ui.play?.p ?? 0) >= D.ACT_ON_STAGE_AT,
     ...(state.venue.id === 'festival' ? { stageAudience: night || over ? stageAudienceForScene() : null, secondaryStage: { artistId: state.booking.secondId, booked: !!state.booking.secondId, artist: state.booking.secondId ? artistFor(state.booking.secondId).name : null } } : {}),
     serviceProgress: state.phase === 'show' && !reduceMotion && ui.play?.live && !ui.play.paused ? Math.min(1, Math.max(0, (performance.now() - ui.play.last) * ui.play.speed / 1000)) : 1,
     serviceMinute: services ? services.minute + (state.phase === 'show' && !reduceMotion && ui.play?.live && !ui.play.paused ? Math.min(0.999, Math.max(0, (performance.now() - ui.play.last) * ui.play.speed / 1000)) : 0) : 0,
@@ -3191,11 +3227,11 @@ function onAct(e) {
   else if (a === 'show-speed') setShowSpeedTo(Number(target.dataset.speed));
   else if (a === 'live-settings' && state.phase === 'promote') {
     const access = liveAccessFor(state), placed = evaluateVenue(state.venue);
-    const lot = state.venue.id === 'lot', crew = liveServiceRule(state.venue.id).crew;
+    const lot = state.venue.id === 'lot', crew = liveCrewFor(state);
     openWindow('live-settings', 'Live services', `<label class="live-optin"><input id="live-services" type="checkbox" data-input="services" ${liveServicesOn() ? 'checked' : ''} /> Run live arrivals and bar queues</label>
-      <p>${crew > 1 ? `Move your bar crew of ${crew} to admission and back as one team.` : 'Move one bar worker to admission and back.'} ${lot ? "Served demand, lost sales and ticket refunds change this show's settlement." : "Bar sales and the entry score come from the live queues; tickets settle on this room's own sale rules."} On by default for new bookings; needs a bar or bar tent.</p>
+      <p>${crew > 1 ? `Send each of your ${crew} workers to admission or the bar${stagePlanFor(state) ? ', for either stage' : ''}.` : 'Move one bar worker to admission and back.'} ${lot ? "Served demand, lost sales and ticket refunds change this show's settlement." : "Bar sales and the entry score come from the live queues; tickets settle on this room's own sale rules."} On by default for new bookings; needs a bar or bar tent.</p>
       ${lot ? `<p>Connected gates ${access.usableGates}/${placed.gates} · exits ${access.usableExits}/${placed.exits} · bars ${access.usableBars}/${placed.bars}. Keep a path to the main floor. After service closes, finish guest departure before settlement.</p>` : `<p>Gates ${placed.gates} · bars ${placed.bars} · bar tents ${placed.barTents || 0}. Each gate admits ${D.GATE_RATE} guests a minute.</p>`}
-      <p>${liveArrivalPlan(state).label} over ${liveArrivalPlan(state).minutes} minutes. The clock starts paused; your choice is saved with this show.</p><p>Blue: admission queue. Gold: bar queue. Orange: worker. Grey: departing admission guests. Up to 180 guest samples illustrate the totals; bar customers are already admitted.</p>`, target, { foot: '<button data-win="close">Done</button>' });
+      <p>${liveArrivalPlan(state).label} over ${liveArrivalPlan(state).minutes} minutes. ${festivalLineupFor(state) ? 'The clock runs the whole day from 12:00, and day acts bring their own crowd. ' : ''}It starts paused; your choice is saved with this show.</p><p>Blue: admission queue. Gold: bar queue. Orange: worker. Grey: departing admission guests. Up to 180 guest samples illustrate the totals; bar customers are already admitted.</p>`, target, { foot: '<button data-win="close">Done</button>' });
   }
   else if (a === 'food-settings' && state.phase === 'promote') {
     openWindow('food-settings', 'Facilities', facilitySettings(), target, { foot: '<button data-win="close">Done</button>' });
@@ -3211,10 +3247,11 @@ function onAct(e) {
     if (food) openWindow('food-receipt', 'Food vendor', foodDetails(food), target, { foot: state.phase === 'settle' || state.phase === 'done' ? '<button data-act="food-back">Back to settlement</button>' : '<button data-win="close">Done</button>' });
   }
   else if (a === 'food-back') openSettlement($('#open-settlement'), { signed: state.phase === 'done' });
-  else if (a === 'live-worker') act({ type: 'assignLiveWorker', station: target.dataset.station });
+  else if (a === 'live-worker') act({ type: 'assignLiveWorker', station: target.dataset.station,
+    ...(target.dataset.stage ? { stage: target.dataset.stage } : {}), ...(target.dataset.stage && ui.liveWorker !== null ? { worker: ui.liveWorker } : {}) });
   else if (a === 'live-play' && ui.play?.live) { stopPlayback(); ui.play.paused = !ui.play.paused; ui.play.last = performance.now(); updateLiveServices(); if (!ui.play.paused) loop(); }
   else if (a === 'live-step') stepLive(ui.services.minute + 5);
-  else if (a === 'live-next') stepLive(ui.services.departure?.active ? liveEndMinute(state) : state.show.responseId ? D.LIVE_SERVICES.closeAt : liveIncidentMinute(state));
+  else if (a === 'live-next') stepLive(ui.services.departure?.active ? liveEndMinute(state) : state.show.responseId ? liveClockFor(state).closeAt : liveIncidentMinute(state));
   else if (a === 'choose-crew') chooseDoorCrew(target.dataset.choice);
   else if (a === 'respond') respond(target.dataset.response);
   else if (a === 'accept') act({ type: 'acceptSettlement', at: new Date().toISOString() });
@@ -3250,6 +3287,7 @@ el.win.addEventListener('change', e => {
 el.panel.addEventListener('change', (e) => {
   const t = e.target;
   if (t.dataset.input === 'services') act({ type: 'setPromotion', services: t.checked }, { quiet: true });
+  else if (t.dataset.input === 'live-crew') { ui.liveWorker = t.value === '' ? null : Number(t.value); updateLiveServices(); }
   else if (t.dataset.input === 'live-speed' && ui.play?.live) { ui.play.speed = Number(t.value); ui.play.last = performance.now(); }
   else if (t.dataset.input === 'tool') pickTool(t.value);
   else if (t.dataset.input === 'clear') {
