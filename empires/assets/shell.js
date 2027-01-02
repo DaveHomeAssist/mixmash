@@ -160,11 +160,72 @@ var empiresArguments = (function () {
   return args;
 })();
 
-// Engine build identity (aoe2-clone commit). Appended as ?v= to the engine
-// side files so a cached .wasm/.data from an older build can never pair with a
-// newer .js (index.html loads aoe2-clone.js with the same query). The service
-// worker caches by full URL and falls back with ignoreSearch when offline.
-var EMPIRES_ENGINE_BUILD = '57335c7';
+// Engine release identity (Q-013). The .js glue, .wasm and .data only work as
+// one aoe2-clone build, so the page (index.html, #empires-engine) names the
+// build and the hash of each file, and nothing runs unless all three match:
+// the browser checks the .js through the script tag's integrity attribute, and
+// this file checks the .wasm and .data. A cached or half-updated file from
+// another build ends in the recovery message, never in a mixed engine.
+var ENGINE_RECOVERY = 'Empires could not load a complete copy of the game. Check your connection, then reload the page.';
+var engineRelease = (function () {
+  try {
+    return JSON.parse(document.getElementById('empires-engine').textContent);
+  } catch (err) {
+    return null; // a page cached before the release block existed
+  }
+})();
+var engineLoadFailed = false;
+
+function failEngineLoad(reason) {
+  console.error('EMPIRES engine load failed', reason);
+  engineLoadFailed = true;
+  showLoadError(ENGINE_RECOVERY);
+}
+
+function engineUrl(path) {
+  return './assets/' + path + '?v=' + (engineRelease ? engineRelease.build : 'unknown');
+}
+
+// Resolves with the same bytes once they match the page's hash. crypto.subtle
+// needs a secure context; so does the service worker whose cache can hold
+// another build, so a plain-http preview has nothing to check against.
+function verifyEngineBytes(buffer, expected) {
+  if (!engineRelease) return Promise.reject(new Error('the page names no engine release'));
+  if (!window.crypto || !window.crypto.subtle) return Promise.resolve(buffer);
+  return window.crypto.subtle.digest('SHA-256', buffer).then(function (digest) {
+    var actual = 'sha256-' + btoa(String.fromCharCode.apply(null, new Uint8Array(digest)));
+    if (actual !== expected) throw new Error('engine file is from another build: ' + actual);
+    return buffer;
+  });
+}
+
+// The generated glue fetches the .data package itself and offers no async hook,
+// so check that one request here and hand the glue a response it can trust.
+(function guardEngineData() {
+  var realFetch = window.fetch;
+  window.fetch = function (input) {
+    var request = realFetch.apply(window, arguments);
+    if (input !== engineUrl('aoe2-clone.data')) return request;
+    return request.then(function (response) {
+      if (!response.ok) throw new Error('game data returned HTTP ' + response.status);
+      return response.arrayBuffer();
+    }).then(function (buffer) {
+      return verifyEngineBytes(buffer, engineRelease && engineRelease.data);
+    }).then(function (buffer) {
+      return new Response(buffer, { headers: { 'Content-Length': String(buffer.byteLength) } });
+    }).catch(function (err) {
+      failEngineLoad(err);
+      throw err;
+    });
+  };
+})();
+
+// A script that is missing or fails its integrity check fires an error event
+// on the tag only, which does not bubble: listen in the capture phase.
+window.addEventListener('error', function (event) {
+  var src = event.target && event.target.tagName === 'SCRIPT' ? event.target.src : '';
+  if (src.indexOf('/aoe2-clone.js') !== -1) failEngineLoad('aoe2-clone.js');
+}, true);
 
 var Module = {
   arguments: empiresArguments,
@@ -177,7 +238,7 @@ var Module = {
   canvas: document.getElementById('canvas'),
   // The glue resolves side files (aoe2-clone.data sprite package) against the
   // page URL; they live next to the script in ./assets/.
-  locateFile: function (path) { return './assets/' + path + '?v=' + EMPIRES_ENGINE_BUILD; },
+  locateFile: engineUrl,
   print: function (text) { console.log(text); },
   printErr: function (text) { console.error(text); },
   setStatus: function (text) {
@@ -190,7 +251,7 @@ var Module = {
   // Emscripten's default wasm loader doesn't expose download progress; fetch
   // the binary ourselves (with a real byte counter) and hand the bytes back.
   instantiateWasm: function (imports, successCallback) {
-    fetch('./assets/aoe2-clone.wasm?v=' + EMPIRES_ENGINE_BUILD)
+    fetch(engineUrl('aoe2-clone.wasm'))
       .then(function (response) {
         if (!response.ok) throw new Error('WebAssembly download returned HTTP ' + response.status);
         // Fetch exposes decoded bytes while Content-Length may describe an
@@ -218,6 +279,9 @@ var Module = {
         });
       })
       .then(function (buffer) {
+        return verifyEngineBytes(buffer, engineRelease && engineRelease.wasm);
+      })
+      .then(function (buffer) {
         setLoadProgress(1, 'Opening the lobby');
         return WebAssembly.instantiate(buffer, imports);
       })
@@ -225,14 +289,14 @@ var Module = {
         successCallback(output.instance, output.module);
       })
       .catch(function (err) {
-        console.error('wasm instantiation failed', err);
-        showLoadError('Empires could not load. Reload the page to try again.');
+        failEngineLoad(err);
       });
     return {}; // tells Emscripten we're handling instantiation asynchronously
   },
 };
 
 window.addEventListener('error', function () {
+  if (engineLoadFailed) return; // keep the more useful message
   showLoadError('Something went wrong. Reload the page to try again.');
 });
 

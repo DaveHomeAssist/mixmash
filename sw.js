@@ -11,7 +11,7 @@
  * first successful fetch rather than force-installed.
  */
 
-const VERSION = 'v115';
+const VERSION = 'v116';
 const CACHE = `mixmash-${VERSION}`;
 
 const PRECACHE = [
@@ -184,7 +184,11 @@ self.addEventListener('fetch', (event) => {
     } catch (error) {
       // Only the current versioned cache: searching every cache can mix two deploys.
       const cache = await caches.open(CACHE);
-      const cached = await cache.match(request, { ignoreSearch: true });
+      // A ?v= asset names one exact build (the EMPIRES engine files), so another
+      // build's copy must never stand in for it. Everything else, such as a page
+      // opened with options in its query, falls back to the cached path.
+      const pinned = request.mode !== 'navigate' && url.searchParams.has('v');
+      const cached = await cache.match(request, { ignoreSearch: !pinned });
       if (cached) return cached;
       if (request.mode === 'navigate') {
         const offline = await caches.match('./offline.html');
