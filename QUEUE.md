@@ -126,13 +126,13 @@ Claim identity format: `<agent>:<host-or-bot>`, for example `grokbot:mixmash`, `
 ## Follow-ups from closed pull requests
 
 - [ ] **Q-013** — Stop EMPIRES mixing engine builds when it loads offline
-  - `status:` `in_progress`
-  - `claimed_by:` `claude:cloud`
-  - `claimed_at:` `2027-01-01T23:11:09-05:00`
-  - `lease_until:` `2027-01-02T01:11:09-05:00`
-  - `branch_or_pr:` `fix/q-013-empires-offline-build`
+  - `status:` `open`
+  - `claimed_by:` `none`
+  - `claimed_at:` `none`
+  - `lease_until:` `none`
+  - `branch_or_pr:` https://github.com/DaveHomeAssist/mixmash/pull/260 (merged, `5f91751`)
   - `done_when:` When the network drops partway through an EMPIRES update, the page loads one complete engine build or shows a recovery message, never a mix of builds. A regression test covers it, CI is green and `/empires/` loads live.
-  - `notes:` Added 2026-12-24 (claude:cloud) from [PR #193](https://github.com/DaveHomeAssist/mixmash/pull/193), closed unmerged because it pins an older engine; its branch `codex/empires-cache-pairing-1101` is kept. Read in the code at `3deb0eb`, not reproduced: engine files are requested with `?v=<build>`, but the offline fallback in `sw.js` matches with `ignoreSearch: true`, so a cached file from another build can be served. `empires/assets/engine.json` already lists a SHA-256 for each engine file. Redo the fix on the current engine instead of reviving the branch.
+  - `notes:` Released 2027-01-02 by `claude:cloud`: code shipped, only the live check is left. To close: open https://mixmash.games/empires/ and confirm it reaches the lobby and a skirmish starts, or run `EMPIRES_BASE_URL=https://mixmash.games/empires/ node test/empires-shell-smoke.mjs`. That session's network did not allow mixmash.games. Shipped 2027-01-02 12:11 AM ET: PR #260 squash-merged as `5f91751` (cache v116). Reproduced first: with two published builds and the network cut at 11 points of an update, 8 cases failed on the old code. Now the page names the build and the SHA-256 of all three engine files and runs only when they match, otherwise it shows a recovery message; `sw.js` matches `?v=` files by exact build offline. Regression test `test/empires-offline-build-smoke.mjs` runs in `npm run smoke:mobile`. CI on `c65cf43` green (`test`, `horseshoes`, `foh-regression`, `mars-3d-report`), and the merged tree is identical. GitHub Pages deployment for `5f91751` succeeded. Not tested in Safari or Firefox. Original note: Added 2026-12-24 (claude:cloud) from [PR #193](https://github.com/DaveHomeAssist/mixmash/pull/193), closed unmerged because it pins an older engine; its branch `codex/empires-cache-pairing-1101` is kept. Read in the code at `3deb0eb`, not reproduced: engine files are requested with `?v=<build>`, but the offline fallback in `sw.js` matches with `ignoreSearch: true`, so a cached file from another build can be served. `empires/assets/engine.json` already lists a SHA-256 for each engine file. Redo the fix on the current engine instead of reviving the branch.
 
 ## Out of scope
 - Horseshoes: stopped by Dave on 2026-12-20. Not tested, patched or deployed.
