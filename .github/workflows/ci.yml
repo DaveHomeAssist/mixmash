@@ -161,6 +161,8 @@ jobs:
         run: .github/scripts/box-browser.sh node test/front-of-house-performers-smoke.mjs
       - name: npm run smoke:front-of-house-site-equipment
         run: .github/scripts/box-browser.sh npm run smoke:front-of-house-site-equipment
+      - name: npm run smoke:front-of-house-booking-journey
+        run: .github/scripts/box-browser.sh npm run smoke:front-of-house-booking-journey
       - name: npm run smoke:front-of-house-lighting
         run: .github/scripts/box-browser.sh npm run smoke:front-of-house-lighting
       - name: npm run smoke:front-of-house-lot

@@ -18,11 +18,11 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
 ## Active Two-Week Queue (2026-12-21 to 2027-01-04)
 
 - [ ] **Q-010** — Reconcile the dated comparison and verify one booking through the HUD, show, settlement and next-show cash
-  - `status:` `blocked`
-  - `claimed_by:` `none`
-  - `claimed_at:` `2027-01-01T14:04:00-05:00`
-  - `lease_until:` `2027-01-01T16:04:00-05:00`
-  - `branch_or_pr:` `codex/foh-q010-booking-continuity`
+  - `status:` `claimed`
+  - `claimed_by:` `grokbot:foh`
+  - `claimed_at:` `2027-01-01T20:53:33-05:00`
+  - `lease_until:` `2027-01-01T22:53:33-05:00`
+  - `branch_or_pr:` `grokbot/foh-q010-booking-continuity`
   - `done_when:` Current-source phased plan reconciles the October comparison with 0.10.0 and the existing release roadmap; one real UI booking preserves identity and exact cash through Build, Promote, Show, unsigned settlement, one-time signing, reload and the next booking; any exposed gap is repaired and verified; repository and existing Notion plan agree.
   - `notes:` Plan and browser proof prepared 2027-01-01 on baseline cc771d8; production UI carries $2,391 into a second booking, repeatable 3D/live seed 170 carries $3,690 at 1440x900 and 375x812. Local 621 unit tests, unchanged generated docs/balance baseline, roadmap and admin checks pass. Existing Notion plan/hub updated; Q-009 covered. Runtime, balance and schema unchanged. Delivery blocker: exact-head CI is required before a live-branch update; this connector has no workflow-dispatch action, local git has no write credential and the cloud GitHub browser is signed out. Candidate branch preserves the work; no PR opened. Q-004 and CT-DEC-44/45 remain separate.
 

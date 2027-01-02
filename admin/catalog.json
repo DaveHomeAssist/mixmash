@@ -769,6 +769,10 @@
         {
           "name": "npm run smoke:front-of-house-site-equipment",
           "description": "node test/front-of-house-site-equipment-smoke.mjs"
+        },
+        {
+          "name": "npm run smoke:front-of-house-booking-journey",
+          "description": "node front-of-house/tools/booking-journey-smoke.mjs"
         }
       ]
     }
@@ -4432,6 +4436,16 @@
       "title": "ticketing.mjs",
       "description": "Optional Club presale policy and collection receipt; no career cash changes on replay.",
       "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/ticketing.mjs",
+      "open": null
+    },
+    {
+      "path": "front-of-house/tools/booking-journey-smoke.mjs",
+      "project": "front-of-house",
+      "category": "source",
+      "kind": "MJS",
+      "title": "booking-journey-smoke.mjs",
+      "description": "Q-010: a real, current 3D/live booking and its exact next-show cash.",
+      "github": "https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/tools/booking-journey-smoke.mjs",
       "open": null
     },
     {

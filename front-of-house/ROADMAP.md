@@ -1,7 +1,7 @@
 # Front of House Roadmap
 Project: Front of House, a concert promoter and producer simulator
-Stage: 0.9.1, early playable
-Last updated: 2026-12-24
+Stage: 0.10.0, early playable
+Last updated: 2027-01-01
 Repo: https://github.com/DaveHomeAssist/mixmash/tree/gh-pages/front-of-house
 Live: https://mixmash.games/front-of-house/
 
@@ -9,9 +9,10 @@ Live: https://mixmash.games/front-of-house/
 Start with a rented parking lot and a PA. End running your own festival grounds. Every choice is one a real promoter makes, and the money follows real settlement logic.
 
 ### Facts
-- Shipped: 0.9.1 on 2026-12-15, four rooms from the Lot to Split Acre
-- Next build: 0.10, camping, vendors and staff zones, ready to claim as Q-003
-- Numbering: versions after 0.9.1 are proposed; order follows the queue and the implementation plan
+- Shipped: 0.10.0 on 2026-12-28, including camping, vendors and staff zones ([#252](https://github.com/DaveHomeAssist/mixmash/pull/252)); cache v115, save schema 3
+- Current slice: [Q-010 booking continuity and six implementation phases](https://github.com/DaveHomeAssist/mixmash/blob/gh-pages/front-of-house/docs/FEATURE_BRIEFS.md#foh-q010--one-booking-through-the-integrated-hud-2027-01-01), reconciled against current source before expanding the game
+- Next feature: 0.11 station crews, stage queues and live simulation policies (Q-004, KI-15); Q-005 measures Festival length
+- Numbering: versions after 0.10.0 are proposed; phase order is dependency based, not a delivery-date commitment
 - History: earlier phase records are in docs/ROADMAP_HISTORY.md
 
 ### Advantages
@@ -85,7 +86,7 @@ goal: Run queues live in every room and make the career end on a good show.
 - [✅] The live site serves 0.9.1, checked 2026-12-21. <!-- evidence: 12f92eb front-of-house/QUEUE.md -->
 
 ## Release 0.10: Camping, vendors and staff zones
-status: 🎬
+status: 🔘
 goal: Make the Split Acre field a layout problem with real multi day trade offs.
 
 ### Build (Q-003)
@@ -96,7 +97,7 @@ goal: Make the Split Acre field a layout problem with real multi day trade offs.
 - [✅] **Phone layout and undo**: New tools fit 390×844 and use the existing 50 step undo (0.10.0). <!-- evidence: test/front-of-house-zones-smoke.mjs -->
 
 ### Decisions
-- [🟣] **Security, medical and overnight incidents**: Dave decides: the plan and NEXT_STEPS put these in B3, but CT-DEC-51 leaves them out.
+- [🟣] **Security, medical and overnight incidents**: Optional expansion awaiting Dave; outside the shipped CT-DEC-51 scope, not an unfinished part of Q-003.
 - [🟣] **Provisional festival defaults**: Dave confirms or changes CT-DEC-42, 46 to 51 and the headline bar; this does not stop the build.
 
 ### Exit gate

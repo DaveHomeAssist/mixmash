@@ -54,7 +54,8 @@
     "assets:front-of-house-lighting": "node front-of-house/tools/lighting-previews.mjs",
     "assets:front-of-house-pa": "node front-of-house/tools/pa-previews.mjs",
     "previews:front-of-house-site": "node front-of-house/tools/site-equipment-previews.mjs",
-    "smoke:front-of-house-site-equipment": "node test/front-of-house-site-equipment-smoke.mjs"
+    "smoke:front-of-house-site-equipment": "node test/front-of-house-site-equipment-smoke.mjs",
+    "smoke:front-of-house-booking-journey": "node front-of-house/tools/booking-journey-smoke.mjs"
   },
   "devDependencies": {
     "playwright": "^1.61.1"

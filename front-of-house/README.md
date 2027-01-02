@@ -13,6 +13,8 @@ Instruction adoption does not implement asset reuse or change gameplay.
 
 Start new feature planning with the [multiple-choice decision packet](docs/DECISION_PACKET.md), [feature briefs](docs/FEATURE_BRIEFS.md), and [next steps record](docs/NEXT_STEPS.json). D1–D11 are settled; CT-DEC-19 delegates subsequent routine choices to Codex.
 
+The [2027-01-01 six-phase implementation plan and booking proof](docs/FEATURE_BRIEFS.md#foh-q010--one-booking-through-the-integrated-hud-2027-01-01) reconcile the October comparison with 0.10.0. Start with one real booking through the current HUD and exact next-show cash. Repeat the acceptance journey with `node front-of-house/tools/booking-journey-smoke.mjs`; the release roadmap keeps the later dependencies and decisions.
+
 The set follows the usual game-production paperwork: a design document (GDD), rules spec, world bible and decision log for what the game is; a screen flow, string table and glossary for what the player sees; an asset manifest, game catalogue and save schema for how it is built; and a roadmap, release checklist, known-issues list and dev log for how it ships. Four of them are generated from the code and checked in CI, so they cannot drift.
 
 | File | Owns | Status |

@@ -5,10 +5,10 @@
   "repos": [
     "DaveHomeAssist/mixmash"
   ],
-  "head": "0.9.1 live (cache v114, save schema 3, #240 merged 2026-12-16): quality-led Festival finale (FOH-BAL-02 C). Next: Festival B3 camping, vendors and staff zones.",
-  "lastActivity": "2026-12-24",
-  "status": "green",
-  "statusReason": "Live is 0.9.1 (cache v114, save schema 3, #240 merged 2026-12-16 12:19 AM ET): FOH-BAL-02 C, decided by Dave 2026-12-15, adds 4 headline shows (a pass at satisfaction 70+) and ends on one; economy unchanged. 0.9.0 (#239, cache v113) made live services the default for new bookings in every room with a bar (CT-DEC-43 A; saved shows not converted) and gave Split Acre 20 entry gates (FOH-FLOW-01, D12 A / CT-DEC-37). B3 camping, vendors and staff zones is not started. Still open: per-station workers (services v2), per-stage Festival queues, live sims (KI-15), rest of A7. Provisional defaults awaiting Dave: CT-DEC-42, 48, 46, 47, 49, 50; the 0.9.1 headline defaults (4 shows, 70 bar).",
+  "head": "0.10.0 shipped (cache v115, save schema 3, #252 / 6431459, 2026-12-28): Festival camping, vendors and staff zones. Q-010 verifies one current 3D/live booking and reconciles the phased plan.",
+  "lastActivity": "2027-01-01",
+  "status": "amber",
+  "statusReason": "Q-010 plan and 3D/live booking continuity verified locally and in the production UI; candidate awaits exact-head CI before live-branch publication. Existing Notion plan/hub synchronized. Runtime remains 0.10.0/cache v115/schema 3. KI-15/Q-004 and Q-005 are next; physical-device, final-art and public-launch gates remain open.",
   "activity30d": {
     "headline": "PA, lighting, stage/site cards, performers and narrow-window fixes released; stale delivery records reconciled."
   },
@@ -66,9 +66,9 @@
     "#240: 0.9.1 quality-led Festival finale (FOH-BAL-02 C), cache v114, merged 12f92eb on 2026-12-16."
   ],
   "nextStep": {
-    "title": "B3 camping, vendors and staff zones, then the A2 follow-up",
-    "why": "0.9.1 is live. B3 is next on the festival track: camping zones, vendors on revenue share, security and medical posts with a coverage radius, and overnight incidents, on save schema 3 inside the weekend edition. The A2 follow-up (KI-15) adds per-station workers (show.services version 2), one queue set per Festival stage, the Festival live-services scene and live policies in the sims before the rest of A7.",
-    "doneWhen": "B3 plays through a weekend with camping, vendors and staff zones on save schema 3, CI passes, the change merges and Pages serves it live."
+    "title": "Prove current booking continuity, then finish station crews and stage queues",
+    "why": "The October comparison predates the integrated 3D HUD, live services and Summary/Ledger. Verify those boundaries before expanding Q-004/KI-15; Q-003 shipped in 0.10.0.",
+    "doneWhen": "Q-010 records actual Book → Build → Promote → Show → Settle → next booking with exact cash, reload and one-time signing evidence, and reconciles the existing roadmap/implementation plan. Next feature: Q-004, with version-1 service replay and calibrated Festival scene."
   },
   "queueRefresh20261221": {
     "window": "2026-12-21 to 2027-01-04",
@@ -3018,7 +3018,7 @@
     "path": "front-of-house/QUEUE.md",
     "baseBranch": "gh-pages",
     "protocol": "git-backed claim lock (status/claimed_by/claimed_at/lease_until/branch_or_pr/done_when/notes; 2h lease; no force-push)",
-    "updatedAt": "2026-12-22T00:53:00-05:00",
+    "updatedAt": "2027-01-01T14:04:00-05:00",
     "tasks": [
       {
         "id": "Q-001",
@@ -3085,9 +3085,19 @@
       {
         "id": "Q-009",
         "title": "Update PRJ | Front of House Notion callout for 0.9.1",
-        "status": "open",
+        "status": "done",
         "claimed_by": "none",
-        "note": "Unblocked Dec 24: there is no Notion write hold. Dave never asked for one."
+        "note": "Completed by Q-010 on 2027-01-01; current Notion release label is 0.10.0 rather than stale 0.9.1."
+      },
+      {
+        "id": "Q-010",
+        "title": "Phased implementation and booking cash continuity",
+        "status": "claimed",
+        "claimed_by": "grokbot:foh",
+        "branch_or_pr": "grokbot/foh-q010-booking-continuity",
+        "claimed_at": "2027-01-01T20:53:33-05:00",
+        "lease_until": "2027-01-01T22:53:33-05:00",
+        "blocker": "Exact-head CI dispatch unavailable; local checks and real booking proof pass."
       }
     ]
   },
@@ -3099,5 +3109,68 @@
     "numbering": "Versions after 0.9.1 are proposed, not decided",
     "openQuestion": "nextStep and the implementation plan put security posts, medical posts and overnight incidents in B3; CT-DEC-51 leaves them out. Dave decides.",
     "boardSync": "Private Next Steps Board not refreshed: it is not reachable from this cloud session."
+  },
+  "implementationPhases20270101": {
+    "source": "gh-pages cc771d8; FOH 0.10.0; dated comparison 2026-10-04 / 1d482ba",
+    "brief": "front-of-house/docs/FEATURE_BRIEFS.md#foh-q010--one-booking-through-the-integrated-hud-2027-01-01",
+    "phases": [
+      "1: Q-010 connected booking and exact next-show cash",
+      "2: Q-004 / KI-15 operational consistency (proposed 0.11)",
+      "3: Crowd energy and readable decisions (0.12–0.13; CT-DEC-45/44)",
+      "4: Openers, changeovers, encore, merch/weather/cues (0.14–0.15)",
+      "5: Q-005 measurement, A7 retune then separately scoped bigger-site/brand work (0.16–0.18)",
+      "6: Cross-cutting art/camera/device qualification and 1.0 acceptance"
+    ],
+    "currentAuthorization": "Phase 1 and demonstrated fixes; later rows preserve existing approvals and dependencies. No new deadlines or economics approved.",
+    "productionJourney": {
+      "artist": "Sodium Arcade",
+      "venue": "Oak St. Lot",
+      "deal": "guarantee",
+      "openingCash": 3000,
+      "openingCharge": 2590,
+      "response": "ponchos",
+      "responseCharge": 125,
+      "unsignedCash": 285,
+      "tickets": 1620,
+      "bar": 486,
+      "showCosts": 2215,
+      "artistPay": 500,
+      "net": -609,
+      "signedCash": 2391,
+      "nextBookingCash": 2391,
+      "reload": "Live checkpoint and unsigned receipt preserved; signed receipt read-only; next booking selected through UI.",
+      "limitation": "Cloud desktop browser; not physical phone/device performance or balance acceptance."
+    },
+    "automation": {
+      "command": "node front-of-house/tools/booking-journey-smoke.mjs",
+      "browser": "software Chromium 158.0.8127.0",
+      "viewports": [
+        "1440x900 light",
+        "375x812 touch/dark"
+      ],
+      "seed": 170,
+      "artist": "Sodium Arcade",
+      "deal": "guarantee",
+      "openingCash": 3000,
+      "openingCharge": 2590,
+      "responseCharge": 100,
+      "unsignedCash": 310,
+      "tickets": 2600,
+      "bar": 780,
+      "net": 690,
+      "nextBookingCash": 3690,
+      "checks": "Five-state UI, real paid response, Summary/Ledger, live and unsigned/signed reloads, one-time signing/history, read-only receipt, next booking, visited-panel/page overflow and browser errors."
+    },
+    "delivery": "Prepared on codex/foh-q010-booking-continuity. Exact-head CI unavailable: connector has no workflow dispatch, CLI lacks write credentials, browser signed out. No live-branch implementation update or runtime release claimed.",
+    "boardSync": "Private Next Steps Board owner and updater are unavailable in this cloud checkout; no duplicate board created.",
+    "localChecks": {
+      "unit": "621/621 pass",
+      "admin": "6/6 pass",
+      "roadmap": "16/16 evals and 4/4 self-tests pass",
+      "generatedDocs": "unchanged",
+      "balanceBaseline": "unchanged"
+    },
+    "notionSync": "Existing implementation plan and canonical project hub updated; Q-009 closed. No replacement records.",
+    "communicationsSync": "Mac-owned shared Agent Communications Page unavailable from this cloud environment."
   }
 }
