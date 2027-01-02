@@ -8,7 +8,7 @@
   "head": "0.10.0 shipped (cache v115, save schema 3, #252 / 6431459, 2026-12-28): Festival camping, vendors and staff zones. Q-010 verifies one current 3D/live booking and reconciles the phased plan.",
   "lastActivity": "2027-01-01",
   "status": "amber",
-  "statusReason": "Q-010 plan and 3D/live booking continuity verified locally and in the production UI; candidate awaits exact-head CI before live-branch publication. Existing Notion plan/hub synchronized. Runtime remains 0.10.0/cache v115/schema 3. KI-15/Q-004 and Q-005 are next; physical-device, final-art and public-launch gates remain open.",
+  "statusReason": "Q-010 plan and 3D/live booking continuity verified locally and in the production UI; merged as #259 / 2d06bd4 on 2027-01-01 after exact-head CI passed (booking-journey smoke now runs in CI). Existing Notion plan/hub synchronized. Runtime remains 0.10.0/cache v115/schema 3. KI-15/Q-004 and Q-005 are next; physical-device, final-art and public-launch gates remain open.",
   "activity30d": {
     "headline": "PA, lighting, stage/site cards, performers and narrow-window fixes released; stale delivery records reconciled."
   },
@@ -3092,12 +3092,12 @@
       {
         "id": "Q-010",
         "title": "Phased implementation and booking cash continuity",
-        "status": "claimed",
-        "claimed_by": "grokbot:foh",
-        "branch_or_pr": "grokbot/foh-q010-booking-continuity",
+        "status": "done",
+        "claimed_by": "none",
+        "branch_or_pr": "https://github.com/DaveHomeAssist/mixmash/pull/259",
         "claimed_at": "2027-01-01T20:53:33-05:00",
         "lease_until": "2027-01-01T22:53:33-05:00",
-        "blocker": "Exact-head CI dispatch unavailable; local checks and real booking proof pass."
+        "note": "Merged #259 as 2d06bd4 on 2027-01-01 after exact-head CI passed."
       }
     ]
   },

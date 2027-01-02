@@ -17,14 +17,14 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
 
 ## Active Two-Week Queue (2026-12-21 to 2027-01-04)
 
-- [ ] **Q-010** — Reconcile the dated comparison and verify one booking through the HUD, show, settlement and next-show cash
-  - `status:` `claimed`
+- [x] **Q-010** — Reconcile the dated comparison and verify one booking through the HUD, show, settlement and next-show cash
+  - `status:` `done`
   - `claimed_by:` `grokbot:foh`
   - `claimed_at:` `2027-01-01T20:53:33-05:00`
   - `lease_until:` `2027-01-01T22:53:33-05:00`
-  - `branch_or_pr:` `grokbot/foh-q010-booking-continuity`
+  - `branch_or_pr:` `https://github.com/DaveHomeAssist/mixmash/pull/259`
   - `done_when:` Current-source phased plan reconciles the October comparison with 0.10.0 and the existing release roadmap; one real UI booking preserves identity and exact cash through Build, Promote, Show, unsigned settlement, one-time signing, reload and the next booking; any exposed gap is repaired and verified; repository and existing Notion plan agree.
-  - `notes:` Plan and browser proof prepared 2027-01-01 on baseline cc771d8; production UI carries $2,391 into a second booking, repeatable 3D/live seed 170 carries $3,690 at 1440x900 and 375x812. Local 621 unit tests, unchanged generated docs/balance baseline, roadmap and admin checks pass. Existing Notion plan/hub updated; Q-009 covered. Runtime, balance and schema unchanged. Delivery blocker: exact-head CI is required before a live-branch update; this connector has no workflow-dispatch action, local git has no write credential and the cloud GitHub browser is signed out. Candidate branch preserves the work; no PR opened. Q-004 and CT-DEC-44/45 remain separate.
+  - `notes:` Plan and browser proof prepared 2027-01-01 on baseline cc771d8; production UI carries $2,391 into a second booking, repeatable 3D/live seed 170 carries $3,690 at 1440x900 and 375x812. Local 621 unit tests, unchanged generated docs/balance baseline, roadmap and admin checks pass. Existing Notion plan/hub updated; Q-009 covered. Runtime, balance and schema unchanged. Delivery blocker: exact-head CI is required before a live-branch update; this connector has no workflow-dispatch action, local git has no write credential and the cloud GitHub browser is signed out. Candidate branch preserves the work; no PR opened. Q-004 and CT-DEC-44/45 remain separate. Closed 2027-01-01: merged #259 as `2d06bd4` (booking-journey smoke wired into package.json and CI `test`; ROADMAP link fixed to the full GitHub URL). Exact-head CI passed: test, foh-regression, horseshoes, mars-3d-report, roadmap render (runs 53232492832, 53232492764, 53232492777).
 
 - [x] **Q-001** — Verify Front of House `0.9.1` live on production
   - `status:` `done`
