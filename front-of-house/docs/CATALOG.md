@@ -42,7 +42,7 @@ The client never changes state itself; it sends one of these to `applyAction(sta
 | `confirmPromotion` | Pay what is due before doors and open them; rolls the incident | `services`, `pilot`, `flow` | promote | show | 17 |
 | `chooseDoorCrew` | Opt-in doors trial only: put the spare worker on the bar or the gate | `choice` | show | stays | 2 |
 | `advanceLive` | Live services: advance whole game minutes, pausing at the unanswered incident | `minute` | show | settle | 2 |
-| `assignLiveWorker` | Live services: transfer the worker (or the room crew, as one team) between admission and bar | `station` | show | stays | 2 |
+| `assignLiveWorker` | Live services: send one worker to a gate or bar queue, by stage at Split Acre (a show saved before 0.11 moves its whole crew) | `station`, `stage`, `worker` | show | stays | 2 |
 | `respond` | Answer the incident; pays its cost | `responseId` | show | stays | 5 |
 | `acceptSettlement` | Sign the sheet: cash, history, reputation, unlocks; continue (a weekend picks an overnight crew) or explicitly cancel remaining contracted nights | `cancelRemaining`, `overnight`, `at` | settle | done or show | 5 |
 | `back` | Step back from Build to Book, or Promote to Build | — | build, promote | book or build | 1 |

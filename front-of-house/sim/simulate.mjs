@@ -16,6 +16,7 @@ import {
   applyAction, cheapestShowCost, createGame, ENGINE_VERSION, evaluateShow, evaluateVenue, nextShowCost, offersFor, rollShow, settlementFor, termsFor,
 } from '../engine.mjs';
 import { BUDGET_LAYOUT, REFERENCE_ADS, REFERENCE_LAYOUT, REFERENCE_PRICE, WORKED_EXAMPLE } from './reference.mjs';
+import { CHECK_MINUTES, LIVE_ROOMS, liveRoomShow } from './live-policies.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = resolve(HERE, '../docs/BALANCE_BASELINE.md');
@@ -272,6 +273,35 @@ careers.careful.forEach((c) => c.booked.forEach((id) => { bookings[id] = (bookin
 careers.careless.forEach((c) => c.booked.forEach((id) => { bookings[id] = (bookings[id] || 0) + 1; }));
 table(['Act', 'Bookings across both strategies'], D.ROSTER.map((id) => [D.ARTISTS[id].name, bookings[id] || 0]));
 
+// Live services (KI-15). The same fixed booking per room and seed, settled by the aggregate model and
+// played minute by minute under each crew policy. Reported, not tuned against: no target is set here.
+const LIVE_SEEDS = 12;
+const mean = (rows, f) => rows.reduce((n, r) => n + f(r), 0) / rows.length;
+const liveRows = [], liveProblems = [];
+for (const room of Object.keys(LIVE_ROOMS)) {
+  for (const policy of ['aggregate', 'hold', 'balance']) {
+    const rows = [];
+    for (let seed = 1; seed <= LIVE_SEEDS; seed += 1) {
+      const r = liveRoomShow(room, seed, policy), s = r.services, where = `${room} ${policy} seed ${seed}`;
+      rows.push(r);
+      if (!s) continue;
+      if (r.settlement.bar !== s.barCash) liveProblems.push(`${where}: bar money`);
+      if (s.lines) for (const key of ['admitted', 'abandoned', 'barServed', 'barLost', 'barCash']) {
+        if (s.lines.reduce((n, l) => n + l[key], 0) !== s[key]) liveProblems.push(`${where}: stage ${key}`);
+      }
+    }
+    const live = policy !== 'aggregate';
+    liveRows.push([room, policy, Math.round(mean(rows, (r) => r.settlement.attendance)), mean(rows, (r) => r.settlement.satisfaction).toFixed(1),
+      money(Math.round(mean(rows, (r) => r.settlement.net))), money(Math.round(mean(rows, (r) => r.settlement.bar))),
+      live ? Math.round(mean(rows, (r) => r.services.abandoned)) : '–', live ? Math.round(mean(rows, (r) => r.services.barLost)) : '–', live ? mean(rows, (r) => r.moves).toFixed(1) : '–']);
+  }
+}
+out('## Live services by crew policy');
+out();
+out(`One fixed guarantee booking per room on ${LIVE_SEEDS} sandbox seeds: suggested layout, usual price, $300 each social and radio, free incident response. "Aggregate" settles without live services. "Hold" leaves every worker at the opening post. "Balance" looks at the public queue readouts every ${CHECK_MINUTES} minutes and sends one worker from the shortest wait to the longest when that saves more than the walk there and back. \`festival-day\` is the 12:00 to 23:00 lineup day. Averages; these rows set no balance target.`);
+out();
+table(['Room', 'Crew policy', 'Attendance', 'Satisfaction', 'Net', 'Bar', 'Left the gate queue', 'Bar requests lost', 'Moves'], liveRows);
+
 // Verdicts
 const worked = ['guarantee', 'door'].map((deal) => evaluateShow({ ...WORKED_EXAMPLE, deal }));
 verdict('Worked example matches RULES.md',
@@ -323,6 +353,9 @@ const unbooked = D.ROSTER.filter((id) => !bookings[id]);
 verdict('Every act gets booked', unbooked.length === 0,
   unbooked.length ? `never booked: ${unbooked.join(', ')}` : `${D.ROSTER.length} of ${D.ROSTER.length} acts booked`);
 verdict('Careful careers never run out of money', careful.broke === 0, `${careful.broke} of ${T.careerSeeds} careful careers ran out`);
+
+verdict('Live shows reconcile bar money and stage totals in every room', liveProblems.length === 0,
+  liveProblems.length ? liveProblems.slice(0, 4).join('; ') : `${Object.keys(LIVE_ROOMS).length} bookings × ${LIVE_SEEDS} seeds × 2 crew policies`);
 
 out('## Verdicts');
 out();

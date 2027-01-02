@@ -11,7 +11,7 @@ import * as Research from './research.mjs';
 import * as Ownership from './ownership.mjs';
 import * as Journal from './career-ledger.mjs';
 import { festivalTerms, festivalSales, festivalSettlement } from './stage-accounts.mjs';
-import { lineupTerms, openingLineup, draftLineup, billFor, lineupEffects } from './festival-lineup.mjs';
+import { lineupTerms, openingLineup, draftLineup, billFor, lineupEffects, lineupDraws } from './festival-lineup.mjs';
 import { createEdition, editionTerms, carryEffects, dayWear, overnightCarry, weekendTotals, OVERNIGHT_PLANS } from './festival-weekend.mjs';
 import { zonesTerms, zoneSite, zoneDay, zonedWear, zonedOvernightCost, VENDOR_PLANS } from './festival-zones.mjs';
 import { seatingTerms, seatingContract, seatingSales, seatingSatisfaction } from './seating.mjs';
@@ -1174,7 +1174,14 @@ export function researchNightFor(state) {
 // Live pilot specifications are derived from the booked show, never imported balances.
 export function liveIncidentMinute(state) {
   const roll = rollShow(state.seed, state.booking.artistId);
-  return Math.ceil(incidentAtFor(state.show.incidentId, roll.timing) * D.LIVE_SERVICES.closeAt);
+  return liveClockFor(state).offset + Math.ceil(incidentAtFor(state.show.incidentId, roll.timing) * D.LIVE_SERVICES.closeAt);
+}
+
+// The live clock: { closeAt, offset, base }. A night is 240 minutes from 19:00 doors. A version 2
+// lineup day counts from 12:00 gates, and `offset` is where its evening (the same 240 minutes) starts.
+export function liveClockFor(state) {
+  const closeAt = state.show?.services?.spec.closeAt ?? D.LIVE_SERVICES.closeAt, offset = closeAt - D.LIVE_SERVICES.closeAt;
+  return { closeAt, offset, base: D.FEST_DAY.doors - offset };
 }
 
 // A2 (CT-DEC-43 A): the room's live-services rule, the Lot trial numbers plus the room's crew and
@@ -1182,6 +1189,12 @@ export function liveIncidentMinute(state) {
 export function liveServiceRule(venueId) {
   const { rooms, ...base } = D.LIVE_SERVICES;
   return { ...base, crew: 1, ...(rooms?.[venueId] || {}) };
+}
+
+// How many workers the room brings. B3: a staff compound covering a bar or bar tent adds one
+// (cap FEST_ZONES.staff.crewMax).
+export function liveCrewFor(state) {
+  return liveServiceRule(state.venue.id).crew + (state.venue.id === 'festival' ? festivalZonesFor(state)?.crew || 0 : 0);
 }
 
 // Bar service units: a bar is one, a bar tent serves as many guests as BAR_TENT.serves / BAR_RATIO bars.
@@ -1206,24 +1219,68 @@ export function liveArrivalPlan(state) {
   return { minutes: surge ? rule.surgeArrivalMinutes : rule.steadyArrivalMinutes, label: surge ? 'Concentrated doors rush' : 'Steady arrivals' };
 }
 
-function liveServiceSpec(state) {
+// `count` guests arriving evenly over `length` minutes after `from` (cumulative integer splitting).
+function arrivalWave(byMinute, from, length, prepaid, walkup) {
+  const split = (n, i) => Math.floor(n * i / length) - Math.floor(n * (i - 1) / length);
+  for (let i = 1; i <= length; i++) {
+    const row = byMinute.get(from + i) || { minute: from + i, prepaid: 0, walkup: 0 };
+    row.prepaid += split(prepaid, i); row.walkup += split(walkup, i);
+    byMinute.set(row.minute, row);
+  }
+}
+
+// A lineup day's crowd by stage: each act brings its share of that stage's sale, by draw. Day acts'
+// fans come in the DOORS_MINUTES before the set; the closer's come at evening doors.
+function stageArrivals(sale, acts, evening) {
+  const byMinute = new Map(), shares = Services.shareUnits(sale.attendance, [evening.draw, ...acts.map(a => a.draw)]);
+  let prepaid = sale.presale, walkup = sale.attendance - sale.presale;
+  acts.forEach((act, i) => {
+    const guests = shares[i + 1], paid = Math.min(prepaid, guests, Math.max(guests - walkup, Math.round(guests * sale.presale / Math.max(1, sale.attendance))));
+    const from = Math.max(0, act.at - D.DOORS_MINUTES);
+    arrivalWave(byMinute, from, act.at - from, paid, guests - paid);
+    prepaid -= paid; walkup -= guests - paid;
+  });
+  arrivalWave(byMinute, evening.offset, evening.minutes, prepaid, walkup);
+  return [...byMinute.values()].sort((a, b) => a.minute - b.minute);
+}
+
+// The booked show as a services spec. Version 1 rebuilds the record a 0.3 to 0.10 show was opened
+// with; every new show opens on version 2 (KI-15).
+function liveServiceSpec(state, version = Services.SERVICES_VERSION) {
   const source = { ...state, show: { ...state.show, services: undefined } };
   const preview = showPreview(source), venue = evaluateVenue(state.venue);
   const rule = liveServiceRule(state.venue.id), research = researchEffectsFor(state);
-  // B3: a staff compound covering a bar or bar tent adds one crew member (cap FEST_ZONES.staff.crewMax).
-  const crew = rule.crew + (state.venue.id === 'festival' ? festivalZonesFor(state)?.crew || 0 : 0);
+  const crew = liveCrewFor(state);
   const access = state.show.flow?.version === 1 ? liveAccessFor(state) : null;
   const minutes = liveArrivalPlan(state).minutes;
-  const split = (n, i) => Math.floor(n * i / minutes) - Math.floor(n * (i - 1) / minutes);
   const barUnits = access ? access.usableBars : liveBarUnits(venue);
-  return { id: 'show_' + state.seed + '_' + (state.show.night || 1), closeAt: rule.closeAt,
-    gateRate: (access?.usableGates ?? venue.gates) * (D.GATE_RATE + research.gateRate),
-    barRate: rule.barBaseRate + Math.max(0, barUnits - 1) * rule.extraBarRate,
-    workerRate: (rule.workerRate + research.barWorkerRate) * crew, gateWorkerRate: rule.gateWorkerRate * crew,
-    gatePatience: rule.gatePatience, barPatience: rule.barPatience, travelMinutes: rule.travelMinutes,
-    ticketPrice: liveTicketsAtGate(state) ? state.promotion.price : 0, barNet: D.BAR_NET_PER_HEAD,
-    arrivals: Array.from({ length: minutes }, (_, i) => ({ minute: i + 1,
-      prepaid: split(preview.presale, i + 1), walkup: split(preview.attendance - preview.presale, i + 1) })) };
+  const gateRate = (access?.usableGates ?? venue.gates) * (D.GATE_RATE + research.gateRate);
+  const barRate = rule.barBaseRate + Math.max(0, barUnits - 1) * rule.extraBarRate;
+  const head = { id: 'show_' + state.seed + '_' + (state.show.night || 1) };
+  const shared = { gatePatience: rule.gatePatience, barPatience: rule.barPatience, travelMinutes: rule.travelMinutes,
+    ticketPrice: liveTicketsAtGate(state) ? state.promotion.price : 0, barNet: D.BAR_NET_PER_HEAD };
+  const workerRate = rule.workerRate + research.barWorkerRate, gateWorkerRate = rule.gateWorkerRate;
+  if (version === 1) return { ...head, closeAt: rule.closeAt, gateRate, barRate,
+    workerRate: workerRate * crew, gateWorkerRate: gateWorkerRate * crew, ...shared,
+    arrivals: stageArrivals(preview, [], { draw: 1, offset: 0, minutes }) };
+
+  const lineup = preview.stageAccounts ? festivalLineupFor(state) : null, offset = lineup ? D.FEST_DAY.doors - D.FEST_DAY.gates : 0;
+  const stages = preview.stageAccounts ? [['main', preview.stageAccounts.sales.main], ['second', preview.stageAccounts.sales.second]] : [['main', preview]];
+  // Gates and bars belong to the whole site, so each stage gets its share by expected crowd.
+  const crowd = stages.map(([, sale]) => sale.attendance), gates = Services.shareUnits(gateRate, crowd), bars = Services.shareUnits(barRate, crowd);
+  const acts = lineup ? lineupDraws(lineup, venue) : [], audience = lineup ? stageDraws(source) : null;
+  return { ...head, closeAt: rule.closeAt + offset, crew, workerRate, gateWorkerRate, ...shared,
+    lines: stages.map(([id, sale], i) => ({ id, gateRate: gates[i], barRate: bars[i],
+      arrivals: stageArrivals(sale, acts.filter(a => a.stage === id).map(a => ({ at: a.start - D.FEST_DAY.gates, draw: Math.round(a.draw) })),
+        { draw: audience ? audience[id] : 1, offset, minutes }) })) };
+}
+
+// Each closer's own draw tonight, as stageAudience counts it.
+function stageDraws(state) {
+  const inputs = showInputs(state, evaluateVenue(state.venue), false);
+  const second = rollShow((state.seed ^ 0x9e3779b9) >>> 0, state.booking.secondId);
+  const { mainDraw, secondDraw } = stageAudience(state, inputs, inputs.draw, second.draw);
+  return { main: mainDraw, second: secondDraw };
 }
 
 export function liveAccessFor(state) {
@@ -1288,7 +1345,11 @@ export function liveServicesFor(state, { events = false } = {}) {
 
 export function liveEndMinute(state) {
   const summary = liveServicesFor(state);
-  return D.LIVE_SERVICES.closeAt + (summary?.departure?.duration || 0);
+  return liveClockFor(state).closeAt + (summary?.departure?.duration || 0);
+}
+
+function openServices(state, version = Services.SERVICES_VERSION) {
+  return Services.createServices(liveServiceSpec(state, version), version);
 }
 
 function serviceResponse(state, responseId) {
@@ -1688,7 +1749,7 @@ function applyActionCore(state, action) {
       if (action.flow === 1) s.show.flow = { version: 1, minute: 0 };
       if (facilities) s.show.sanitation = facilityTerms(facilities.terms, true);
       if (s.promotion.foodPlan) s.show.food = { version: 1, plan: s.promotion.foodPlan };
-      if (useServices) s.show.services = Services.saveServices(Services.createServices(liveServiceSpec(s)));
+      if (useServices) s.show.services = Services.saveServices(openServices(s));
       s.phase = 'show';
       return { state: s, error: null };
     }
@@ -1705,15 +1766,16 @@ function applyActionCore(state, action) {
       const current = liveServicesFor(s).minute;
       if (!isInt(action.minute) || action.minute < current || action.minute > liveEndMinute(s)) return fail(state, 'Choose a future whole minute within this show’s timeline');
       const minute = s.show.responseId ? action.minute : Math.min(action.minute, liveIncidentMinute(s));
-      s.show.services = Services.saveServices(Services.advanceServices(Services.loadServices(s.show.services), Math.min(D.LIVE_SERVICES.closeAt, minute)));
-      if (s.show.flow) s.show.flow.minute = Math.max(0, minute - D.LIVE_SERVICES.closeAt);
+      s.show.services = Services.saveServices(Services.advanceServices(Services.loadServices(s.show.services), Math.min(liveClockFor(s).closeAt, minute)));
+      if (s.show.flow) s.show.flow.minute = Math.max(0, minute - liveClockFor(s).closeAt);
       if (s.show.responseId && liveServicesFor(s).closed) s.phase = 'settle';
       return { state: s, error: null };
     }
     case 'assignLiveWorker': {
       if ((err = need('show'))) return fail(state, err);
       if (!s.show.services) return fail(state, 'Live services is not enabled for this show');
-      const result = Services.assignServiceWorker(Services.loadServices(s.show.services), action.station);
+      const result = Services.assignServiceWorker(Services.loadServices(s.show.services), action.station, {
+        ...(action.stage === undefined ? {} : { line: action.stage }), ...(action.worker === undefined ? {} : { worker: action.worker }) });
       if (result.error) return fail(state, result.error);
       s.show.services = Services.saveServices(result.state);
       return { state: s, error: null };
@@ -1817,7 +1879,7 @@ function applyActionCore(state, action) {
         };
         // A2: a run or weekend booked with live services runs every night live (queues and bar
         // only; the Lot's departure, food and sanitation trial stays with its first night).
-        if (hadServices) s.show.services = Services.saveServices(Services.createServices(liveServiceSpec(s)));
+        if (hadServices) s.show.services = Services.saveServices(openServices(s));
         s.phase = 'show';
         return { state: s, error: null };
       }
@@ -2264,7 +2326,16 @@ export function normalizeState(raw, fallbackSeed = 1) {
 
   if (s.show && liveServicesAvailable(s) && isObj(raw.show?.services)) {
     if (raw.show.flow !== undefined && s.venue.id === 'lot') { s.show.flow = { version: 1, minute: 0 }; if (raw.show.flow?.version !== 1) s.show.serviceRecovered = true; }
-    const spec = liveServiceSpec(s), stored = raw.show.services;
+    // A version 1 show keeps the rules it opened with (one room crew, one queue set, a 240 minute night).
+    const stored = raw.show.services, version = stored.version === 1 ? 1 : Services.SERVICES_VERSION;
+    // A weekend day was sold on the site carried over from the day before, so the crowd needs it here;
+    // normalizeEdition checks the whole edition once the phase is known.
+    if (s.show.run && weekendBooking(s)) {
+      s.edition = { ...createEdition(s.show.run.nights), day: s.show.night, recovered: true };
+      try { const e = editionTerms(raw.edition); if (e.days === s.show.run.nights && e.day === s.show.night) s.edition = e; } catch { /* restarts from a fresh site */ }
+    }
+    s.show.services = Services.saveServices(openServices(s, version));
+    const { spec } = s.show.services;
     try {
       if (!Array.isArray(stored.commands)) throw new Error('Missing service commands');
       const commands = stored.commands.map(command => {
@@ -2279,13 +2350,13 @@ export function normalizeState(raw, fallbackSeed = 1) {
     } catch {
       // Retain already-paid response costs and restart only the invalid service timeline.
       s.show.serviceRecovered = true;
-      let run = Services.createServices(spec);
+      let run = Services.createServices(spec, version);
       if (s.show.responseId) {
         run = Services.advanceServices(run, liveIncidentMinute(s));
         run = Services.applyServiceResponse(run, serviceResponse(s, s.show.responseId)).state;
       }
       if (raw.phase === 'done' && s.history.some(h => h.seed === s.seed && h.night === s.show.night)) {
-        run = Services.advanceServices(run, D.LIVE_SERVICES.closeAt);
+        run = Services.advanceServices(run, spec.closeAt);
       }
       s.show.services = Services.saveServices(run);
     }
@@ -2302,7 +2373,7 @@ export function normalizeState(raw, fallbackSeed = 1) {
     if (s.show.flow) {
       const saved = raw.show.flow?.version === 1 ? raw.show.flow.minute : null, summary = liveServicesFor(s);
       const valid = isInt(saved) && saved >= 0 && saved <= (summary.departure.duration || 0)
-        && (s.show.services.minute === D.LIVE_SERVICES.closeAt || saved === 0);
+        && (s.show.services.minute === spec.closeAt || saved === 0);
       if (valid) s.show.flow.minute = saved;
       else s.show.serviceRecovered = true;
       // A signed receipt remains signed if its departure field was damaged.

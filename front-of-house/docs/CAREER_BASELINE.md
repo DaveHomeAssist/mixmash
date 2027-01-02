@@ -56,6 +56,19 @@ These fixed seeds demonstrate automated feasibility and recovery. They do not ap
 | Loam Shell | 120 | 120 | 700 | 82–84 |
 | Split Acre | 120 | 120 | 6000 | 92–99 |
 
+## Live services
+
+The same careers on 3 seeds with live services on in every show. "Hold" leaves the crew at the opening posts; "balance" moves one worker at a time toward the longest wait. Each runs twice, once with a save and reload after every order and clock step.
+
+| Crew policy | Seed | Shows | Final cash | Lowest cash | Complete |
+| --- | --- | --- | --- | --- | --- |
+| hold | 1 | 19 | 1981777 | 845 | Yes |
+| hold | 2 | 19 | 1980839 | 845 | Yes |
+| hold | 3 | 22 | 2028731 | 801 | Yes |
+| balance | 1 | 19 | 1993065 | 845 | Yes |
+| balance | 2 | 19 | 1989007 | 845 | Yes |
+| balance | 3 | 20 | 2067850 | 635 | Yes |
+
 ## Verdicts
 
 | Check | Verdict | Evidence |
@@ -65,3 +78,4 @@ These fixed seeds demonstrate automated feasibility and recovery. They do not ap
 | Affordable opening, response and exact one-time signing | PASS | Checked at every applied transition, including duplicate-signing refusal |
 | Booking policy independent of hidden draw seed | PASS | Every booking compared with an alternative future seed, holding published offers fixed |
 | Complete saved-career and receipt parity | PASS | 30 uninterrupted/reload pairs; full receipts and journals compared |
+| Live services survive a reload at every step | PASS | 6 live careers, each repeated with a reload after every action |

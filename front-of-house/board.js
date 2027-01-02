@@ -611,7 +611,7 @@ export function createBoard(canvas, { cacheFloor = true } = {}) {
   }
 
   function crowdPoints(scene) {
-    if (scene.serviceCrowd) return [...scene.serviceCrowd.actors, ...(scene.serviceCrowd.worker ? [scene.serviceCrowd.worker] : [])].map((p, i) => ({ ...p, i }));
+    if (scene.serviceCrowd) return [...scene.serviceCrowd.actors, ...(scene.serviceCrowd.workers || [])].map((p, i) => ({ ...p, i }));
     const points = [];
     if (scene.crowd <= 0) return points;
     const tiles = crowdTiles(scene.objects, scene.clearSet, scene.pillars);

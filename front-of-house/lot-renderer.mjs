@@ -2,7 +2,7 @@
 import * as T from './vendor/three/three.module.min.js';
 import { createLotCamera, LOT_ZOOMS } from './lot-camera.mjs';
 import { createLotModels, MODEL_REVISION, MODEL_METADATA, FESTIVAL_SCENE } from './lot-models.mjs';
-import { createLotPresentation, stageRepresentatives } from './lot-presentation.mjs';
+import { createLotPresentation, splitServiceCrowd, stageRepresentatives } from './lot-presentation.mjs';
 import { createPerformers } from './performers.mjs';
 import { createLotEnvironment } from './lot-environment.mjs';
 import { OBJECT_TYPES, VENUES } from './data.mjs';
@@ -125,8 +125,9 @@ export function createLotRenderer(canvas, { onStatus = () => {}, pixelRatio = nu
     try {
       if (lastScene) {
         const input = lastScene, view = { camera: camera.camera, pixelHeight: canvas.height };
-        presentation.update(stageAudience ? { ...input, crowd: stageAudience.displayed.main } : input, objects, objectHeights, motion, stageAudience?.representatives.main, view);
-        if (sidePresentation) sidePresentation.update({ ...input, crowd: stageAudience.displayed.second, incident: input.incident === 'rain' ? 'rain' : null, showClear: false }, [{ type: 'stage', x: 3, y: 1, rot: 0 }], [0.55], motion, stageAudience.representatives.second, view);
+        const live = festival && input.serviceCrowd ? splitServiceCrowd(input.serviceCrowd, input.services, stageAudience) : null;
+        presentation.update(stageAudience ? { ...input, crowd: stageAudience.displayed.main, ...(live ? { serviceCrowd: live.main } : {}) } : input, objects, objectHeights, motion, stageAudience?.representatives.main, view);
+        if (sidePresentation) sidePresentation.update({ ...input, serviceCrowd: null, crowd: live ? live.second.crowd : stageAudience.displayed.second, incident: input.incident === 'rain' ? 'rain' : null, showClear: false }, [{ type: 'stage', x: 3, y: 1, rot: 0 }], [0.55], motion, live ? live.second.samples : stageAudience.representatives.second, view);
         performers.update(input, objects.find(o => o.type === 'stage'), motion);
         // While an act plays at night, the stage wash drifts slowly between amber and warm red
         // (one colour write per frame; reduced motion keeps the static amber).

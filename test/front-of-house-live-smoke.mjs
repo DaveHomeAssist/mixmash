@@ -168,6 +168,7 @@ try {
   {
     const { applyAction, offersFor, venueSpec } = await import('../front-of-house/engine.mjs');
     const { FESTIVAL_SUPPORT_LAYOUT } = await import('../front-of-house/data.mjs');
+    const atGate = (r) => r.workers.filter((w) => w.station === 'gate').length;
     const step = (s, a) => { const r = applyAction(s, a); assert.equal(r.error, null, `${a.type}: ${r.error}`); return r.state; };
     const browser = await chromium.launch();
     try {
@@ -190,11 +191,13 @@ try {
         await page.locator('[data-act="confirm-promo"]').click();
         assert.equal((await text(page)).services.minute, 0, room);
         await tab(page, 'Controls');
-        await page.locator('[data-act="live-worker"][data-station="gate"]').click();
+        const posted = atGate((await text(page)).services);
+        await page.locator('[data-act="live-worker"][data-station="gate"]').first().click();
         await page.locator('[data-act="live-step"]').click();
-        assert.equal((await text(page)).services.worker.station, 'gate', `${room}: the crew reached admission`);
+        assert.ok(atGate((await text(page)).services) > posted, `${room}: a worker reached admission`);
+        const crewAfter = (await text(page)).services.workers;
         await page.reload(); await waitForFrontOfHouse(page);
-        assert.equal((await text(page)).services.worker.station, 'gate', `${room}: reload keeps the crew`);
+        assert.deepEqual((await text(page)).services.workers, crewAfter, `${room}: reload keeps every worker's post`);
         await tab(page, 'Controls');
         await page.locator('[data-act="live-next"]').click();
         await page.locator('[data-act="respond"]:not([disabled]):visible').first().click();
@@ -214,7 +217,59 @@ try {
         await context.close();
         console.log(`  ok live ${room}: on by default, crew move, reload, incident and exact signing`);
       }
+      // KI-15 (show.services v2): a Festival lineup day runs its own clock from 12:00 with a gate and a
+      // bar queue per stage, and each worker is sent on their own.
+      for (const viewport of [{ width: 1024, height: 700 }, { width: 1440, height: 900 }, { width: 375, height: 812 }, { width: 390, height: 844 }]) {
+        let s = step(createGame(8, { mode: 'sandbox' }), { type: 'chooseVenue', venueId: 'festival' });
+        s = step(s, { type: 'chooseDeal', artistId: offersFor(s)[0], deal: 'guarantee', nights: 1, secondId: 'hollow-census',
+          stagePolicy: 1, festivalPolicy: 2, zonesPolicy: 1, supportPolicy: 1, roomPolicy: 1, curfewPolicy: 1 });
+        s = step(s, { type: 'setLayout', objects: [...venueSpec(s.venue).starter, ...FESTIVAL_SUPPORT_LAYOUT, { type: 'staff-zone', x: 10, y: 6, rot: 0 }, { type: 'staff-zone', x: 30, y: 12, rot: 0 }] });
+        s = step(s, { type: 'confirmBuild' });
+        s = step(s, { type: 'draftLineup', slots: [{ stage: 'main', start: 750, artistId: 'quiet-tarmac' }, { stage: 'second', start: 780, artistId: 'fennel-district' }] });
+        const dayCode = Buffer.from(JSON.stringify({ ns: SAVE_NAMESPACE, v: SCHEMA_VERSION, savedAt: 0, state: s })).toString('base64');
+        const at = `lineup day ${viewport.width}`;
+        const context = await browser.newContext({ viewport, hasTouch: viewport.width < 500, serviceWorkers: 'block' });
+        const page = await context.newPage(), errors = trackPageFailures(page, new URL(url).origin);
+        await page.goto(`${url}?renderer=2d`); await waitForFrontOfHouse(page);
+        assert.equal(await page.evaluate(c => window.__frontOfHouse.importCode(c), dayCode), true);
+        await page.locator('[data-act="confirm-promo"]').click();
+        const opened = (await text(page)).services;
+        assert.equal(opened.lines.length, 2, at); assert.ok(opened.workers.length > 2, at);
+        assert.equal(await page.locator('#clock').textContent(), '12:00', at);
+        await fit(page); await tab(page, 'Controls');
+        const crew = page.locator('#live-crew'), send = (stage, station) => page.locator(`[data-act="live-worker"][data-stage="${stage}"][data-station="${station}"]`);
+        const mover = opened.workers.find((w) => w.station === 'bar');
+        await crew.selectOption(String(mover.id));
+        assert.equal(await send(mover.line, 'bar').isDisabled(), true, `${at}: the worker is already there`);
+        const line = mover.line === 'main' ? 'second' : 'main';
+        await send(line, 'gate').click();
+        const sent = (await text(page)).services.workers;
+        assert.equal(sent[mover.id].destination, 'gate', at); assert.equal(sent[mover.id].line, line, at);
+        assert.deepEqual(sent.filter((w) => w.id !== mover.id), opened.workers.filter((w) => w.id !== mover.id), `${at}: nobody else moved`);
+        for (let i = 0; i < 3; i++) await page.locator('[data-act="live-step"]').click();
+        assert.equal((await text(page)).services.workers[mover.id].station, 'gate', `${at}: the worker arrived`);
+        await fit(page);
+        await tab(page, 'Controls'); await page.screenshot({ path: join(output, `lineup-${viewport.width}-controls.png`) });
+        const before = (await text(page)).services;
+        await page.reload(); await waitForFrontOfHouse(page);
+        assert.deepEqual((await text(page)).services, before, `${at}: reload`);
+        await tab(page, 'Controls'); await page.locator('[data-act="live-next"]').click();
+        assert.ok((await text(page)).services.minute > 420, `${at}: the incident falls in the evening`);
+        await fit(page); await tab(page, 'Problem');
+        await page.locator('[data-act="respond"]:not([disabled]):visible').first().click();
+        await tab(page, 'Services'); await page.screenshot({ path: join(output, `lineup-${viewport.width}-services.png`) });
+        await tab(page, 'Controls');
+        if ((await text(page)).phase === 'show') await page.locator('[data-act="live-next"]').click();
+        await page.waitForFunction(() => JSON.parse(render_game_to_text()).phase === 'settle');
+        const day = await page.evaluate(() => window.__frontOfHouse.state()), live = (await text(page)).services;
+        assert.equal(live.minute, 660, `${at}: closed at 23:00`);
+        for (const key of ['admitted', 'barServed', 'barLost']) assert.equal(live.lines.reduce((n, l) => n + l[key], 0), live[key], `${at}: stage ${key}`);
+        assert.equal(settlementFor(day).bar, live.barCash, at);
+        assert.deepEqual(errors, [], at);
+        await context.close();
+        console.log(`  ok live ${at}: stage queues, one worker sent, reload, incident, close`);
+      }
     } finally { await browser.close(); }
   }
 } finally { await server.close(); }
-console.log(`Live services: 4 browser/viewport journeys and 3 rooms passed. Screenshots: ${output}`);
+console.log(`Live services: 4 browser/viewport journeys, 3 rooms and 4 lineup days passed. Screenshots: ${output}`);

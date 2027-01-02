@@ -4,14 +4,18 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { playLiveShow } from './live-policies.mjs';
 import * as E from '../engine.mjs';
 import * as D from '../data.mjs';
 import { festivalSales, festivalSettlement } from '../stage-accounts.mjs';
 import { BUDGET_LAYOUT, REFERENCE_ADS } from './reference.mjs';
 
 export const BASE_POLICIES = ['beginner', 'cautious', 'growth', 'aggressive', 'profit', 'random'];
-export const POLICIES = [...BASE_POLICIES, 'beginner-adaptive', 'beginner-recovery', 'beginner-adaptive-recovery', 'random-recovery'];
-const basePolicy = policy => policy.startsWith('beginner-') ? 'beginner' : policy === 'random-recovery' ? 'random' : policy;
+export const POLICIES = [...BASE_POLICIES, 'beginner-adaptive', 'beginner-recovery', 'beginner-adaptive-recovery', 'random-recovery',
+  // The same booking policies with live services on, under each crew policy (live-policies.mjs).
+  'beginner-live-hold', 'beginner-live-balance', 'growth-live-hold', 'growth-live-balance'];
+const livePolicy = policy => policy.includes('-live-') ? policy.split('-live-')[1] : null;
+const basePolicy = policy => livePolicy(policy) ? policy.split('-live-')[0] : policy.startsWith('beginner-') ? 'beginner' : policy === 'random-recovery' ? 'random' : policy;
 const allowsRecovery = policy => policy.endsWith('-recovery');
 const HERE = dirname(fileURLToPath(import.meta.url));
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -218,12 +222,14 @@ export function runCareer(seed, policy, { maxShows = 60, reload = false } = {}) 
     if (room !== highest) recoveries.push({ show: night + 1, highest, room, cash: state.cash, attempts });
     for (const input of chosen.actions) record(input);
     const openingCash = state.cash;
-    record({ type: 'confirmPromotion' });
+    const live = livePolicy(policy);
+    record({ type: 'confirmPromotion', ...(live ? { services: true } : {}) });
     assert.equal(state.cash, openingCash - chosen.feature.upfront, 'Opening charged exactly once');
     const incident = state.show.incidentId, responseId = chooseResponse(incident, state.cash, policy,
       parseInt(digest([seed, basePolicy(policy), night, 'response']).slice(0, 8), 16));
     const responseCash = state.cash;
-    record({ type: 'respond', responseId });
+    if (live) playLiveShow(state, live, { step: (_, input) => { record(input); return state; }, respond: () => responseId });
+    else record({ type: 'respond', responseId });
     const receipt = clone(E.settlementFor(state));
     assert.equal(responseCash - state.cash, receipt.costs.incident);
     const signingCash = state.cash;
@@ -286,17 +292,18 @@ export function summarize(runs) {
   }
   const pairs = [];
   for (const policy of POLICIES.filter(p => p !== 'beginner')) {
+    const against = livePolicy(policy) ? basePolicy(policy) : 'beginner'; // a live cohort against its own bookings
     const differences = runs.filter(r => r.policy === policy).flatMap(r => {
-      const reference = runs.find(x => x.policy === 'beginner' && x.seed === r.seed);
+      const reference = runs.find(x => x.policy === against && x.seed === r.seed);
       return reference ? [r.cash - reference.cash] : [];
     });
-    pairs.push({ policy, reference: 'beginner', cashDifference: distribution(differences) });
+    pairs.push({ policy, reference: against, cashDifference: distribution(differences) });
   }
   return { policies: rows, paired: pairs };
 }
 
 export function provenance() {
-  const paths = ['engine.mjs', 'data.mjs', 'sim/reference.mjs', 'sim/workbench.mjs',
+  const paths = ['engine.mjs', 'data.mjs', 'sim/reference.mjs', 'sim/workbench.mjs', 'sim/live-policies.mjs',
     'services.mjs', 'research.mjs', 'ownership.mjs', 'career-ledger.mjs', 'stage-accounts.mjs',
     'seating.mjs', 'curfew.mjs', 'held-run.mjs', 'ticketing.mjs', 'room-profile.mjs', 'sanitation.mjs', 'concessions.mjs', 'guest-flow.mjs'];
   return Object.fromEntries(paths.map(path => [path, createHash('sha256').update(readFileSync(resolve(HERE, '..', path))).digest('hex')]));
@@ -311,8 +318,8 @@ export function buildReport(runs, config) {
     return [...new Set(choices.filter(Boolean))];
   });
   examples.forEach(replay);
-  return { schema: 1, config, source: provenance(), policyVersion: 2,
-    scope: 'Ordinary one-night careers, earned venues, representative layouts, three ticket prices and three ad presets; no live services, purchases, research or held runs.',
+  return { schema: 1, config, source: provenance(), policyVersion: 3,
+    scope: 'Ordinary one-night careers, earned venues, representative layouts, three ticket prices and three ad presets; live services only in the policies named live; no purchases, research or held runs.',
     interpretation: 'Scripted policies are hypotheses, not measured human behavior. Terminal cash compares different career lengths; use matched fixed-horizon experiments before causal tuning. Forecast scoring is approximate, especially Festival gross minus opening cost. No balance values changed.',
     cohorts: { all: summarize(runs), development: summarize(development), heldout: summarize(heldout) },
     examples, runs: runs.map(({ trace, shows, ...r }) => ({ ...r, shows: shows.map(({ receipt, ...s }) => s) })) };

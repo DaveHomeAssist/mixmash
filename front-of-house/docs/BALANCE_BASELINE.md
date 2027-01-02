@@ -98,6 +98,28 @@ Goal that unlocks the Club: 1 sellout of the Lot (150 people), venue reputation 
 | Sodium Arcade | 1856 |
 | Juniper Switchboard | 2112 |
 
+## Live services by crew policy
+
+One fixed guarantee booking per room on 12 sandbox seeds: suggested layout, usual price, $300 each social and radio, free incident response. "Aggregate" settles without live services. "Hold" leaves every worker at the opening post. "Balance" looks at the public queue readouts every 10 minutes and sends one worker from the shortest wait to the longest when that saves more than the walk there and back. `festival-day` is the 12:00 to 23:00 lineup day. Averages; these rows set no balance target.
+
+| Room | Crew policy | Attendance | Satisfaction | Net | Bar | Left the gate queue | Bar requests lost | Moves |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| lot | aggregate | 127 | 90.9 | $23 | $673 | – | – | – |
+| lot | hold | 118 | 91.2 | −$126 | $704 | 17 | 1 | 0.0 |
+| lot | balance | 128 | 90.8 | $32 | $662 | 7 | 18 | 0.7 |
+| club | aggregate | 297 | 74.2 | $3,362 | $1,302 | – | – | – |
+| club | hold | 297 | 71.5 | $3,541 | $1,481 | 62 | 0 | 0.0 |
+| club | balance | 297 | 75.8 | $3,850 | $1,790 | 10 | 0 | 1.3 |
+| amphitheater | aggregate | 700 | 77.8 | $22,570 | $3,154 | – | – | – |
+| amphitheater | hold | 700 | 71.3 | $21,062 | $1,645 | 424 | 0 | 0.0 |
+| amphitheater | balance | 700 | 81.8 | $22,847 | $3,430 | 127 | 0 | 2.5 |
+| festival | aggregate | 5675 | 72.4 | $425,642 | $23,661 | – | – | – |
+| festival | hold | 5675 | 69.3 | $430,583 | $28,602 | 973 | 0 | 0.0 |
+| festival | balance | 5675 | 69.8 | $431,111 | $29,130 | 885 | 0 | 1.5 |
+| festival-day | aggregate | 5873 | 71.1 | $425,604 | $24,153 | – | – | – |
+| festival-day | hold | 5873 | 68.6 | $432,008 | $30,558 | 831 | 0 | 0.0 |
+| festival-day | balance | 5873 | 69.0 | $432,507 | $31,057 | 748 | 0 | 1.5 |
+
 ## Verdicts
 
 | Check | Verdict | Detail |
@@ -113,3 +135,4 @@ Goal that unlocks the Club: 1 sellout of the Lot (150 people), venue reputation 
 | Care matters on the Lot | PASS | careful 100.0%, careless 42.3%; gap of at least 25.0% required |
 | Every act gets booked | PASS | 3 of 3 acts booked |
 | Careful careers never run out of money | PASS | 0 of 300 careful careers ran out |
+| Live shows reconcile bar money and stage totals in every room | PASS | 5 bookings × 12 seeds × 2 crew policies |

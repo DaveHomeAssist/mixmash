@@ -209,6 +209,16 @@ Update this file in the same change as any new screen, window, tab, control or e
 
 Promote shows the **Live services: On/Off** button in every room with a bar or bar tent (it was Lot only), next to the room's other settings. With Split Acre's five Promote actions the button reads **Live: On/Off** (accessible name unchanged) and the row tightens its gaps, so it stays one line at 1024 × 700. The window is titled **Live services**; the checkbox starts checked for a new booking. Outside the Lot it names the crew size, says tickets settle on the room's own rules, and lists gates, bars and bar tents instead of the Lot's connected-access line. In the show, the Controls readout says **Bar crew of N at admission/the bar** outside the Lot, and the Services money line reads **Bar $X, paid at settlement. Tickets settle on this room's own sale rules.** Everything else is the Lot screen below. Checked by the room journeys in `test/front-of-house-live-smoke.mjs` (Club, Loam Shell, Split Acre at 1440 × 900).
 
+### Live crew controls (Q-004, for 0.11)
+
+| Control | Appears | Does |
+| --- | --- | --- |
+| **Send** menu | Crew of more than one | Picks a worker, or leaves it on **next free worker**. Options show each worker's post |
+| **Admission** / **Bar**, or **Main gate** / **Main bar** / **Side gate** / **Side bar** | Crew of more than one; four at Split Acre with stage accounts | Sends the picked worker. Shows how many stand there; disabled when the pick is already there or walking |
+| **Help admission** / **Return to bar** | Crew of one, and shows saved before 0.11 | As on the Lot |
+
+The line above them says how many workers are travelling and when the next arrives. Keyboard and touch use the same native menu and buttons; the live show still has no shortcut keys or controller mapping of its own. A live lineup day's clock starts at 12:00. Checked in `test/front-of-house-live-smoke.mjs` at four sizes.
+
 ## Live Lot services trial (FOH-O01b)
 
 Promote gains a Live services settings button on the Lot, showing On/Off. Its window contains the opt-in checkbox. It explains the effect on settlement, the required bar, the known arrival pattern and paused starting clock. It is saved with the promotion and show; the existing doors snapshot remains a separate experiment.

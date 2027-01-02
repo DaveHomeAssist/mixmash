@@ -315,3 +315,7 @@ B3, CT-DEC-51. Split Acre's Build tools add **Camping** (C), **Vendors** (E) and
 
 A2 of the [implementation plan](https://app.notion.com/p/428255fc8f44812a8ff5de7dafa93b38), CT-DEC-43 A. A live show in any room uses the existing live-services plates (Services bottom-left, Controls bottom-right, the clock card top-left), so the 2% lot-coverage cap is unchanged. Only the worker line (**Bar crew of N**) and the Services money line change outside the Lot. The A1 show clock plates still run every show that is not live.
 
+### Live crew controls (Q-004, for 0.11)
+
+Same plates, same place. A room with a crew of more than one replaces the two Lot buttons with a **Send** menu (next free worker, or one worker by number and post) and one button per post with its head count. Split Acre has four posts: two rows of two on a desk, one row of four on a phone, where Send and Clock speed share a row. The Services plate lists each stage queue as queued, rate and wait in the same number of rows. Checked with no page or plate scroll at 1024 × 700, 1440 × 900, 375 × 812 and 390 × 844.
+

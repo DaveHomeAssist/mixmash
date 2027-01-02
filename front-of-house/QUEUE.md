@@ -54,13 +54,13 @@ Shared git-backed task lock for the Front of House lane (`front-of-house/` in `D
   - `notes:` Core Festival Track B3 implementation per `CT-DEC-51`. Shipped 2026-12-28 2:38 AM ET as Front of House 0.10.0 (cache v115): squash-merged as `6431459` (PR #252, head `397603a`). Camping zones, vendor rows (flat/split/curated deal in Promote) and staff compounds on new Split Acre bookings (`booking.festival.zonesPolicy: 1`), schema 3 unchanged. Verification: local npm test 618/618, balance/tier/career sims zero diff, docs/admin/assets/roadmap checks clean, new zones smoke at 1440x900 and 390x844; CI run 52240639863 (foh-regression, test) green, 52240639800 (horseshoes) and 52240639739 (roadmap) green, no re-runs.
 
 - [ ] **Q-004** — A2 follow-up (`KI-15`): workers per station (`show.services` v2), Festival stage queues + calibrated live-services regression scene, and live policies in sims
-  - `status:` `open`
-  - `claimed_by:` `none`
-  - `claimed_at:` `none`
-  - `lease_until:` `none`
-  - `branch_or_pr:` `none`
+  - `status:` `claimed`
+  - `claimed_by:` `claude:cloud`
+  - `claimed_at:` `2027-01-01T23:22:00-05:00`
+  - `lease_until:` `2027-01-02T05:22:00-05:00`
+  - `branch_or_pr:` `claude/project-thread-l24d46`
   - `done_when:` Per-station assignable workers with `show.services` v2 checkpoint (v1 saves replay unchanged), per-stage Festival live queues, calibrated Festival live-services `foh-regression` scene, and live-service policies in balance/tier/career/workbench sims pass with CI green and merged live on `gh-pages`.
-  - `notes:` Closes `KI-15` from `0.9.0` (CT-DEC-43 A). Batch pushes carefully because `foh-regression` runs ~29 min.
+  - `notes:` Closes `KI-15` from `0.9.0` (CT-DEC-43 A). Batch pushes carefully because `foh-regression` runs ~29 min (about 42 with the live scene). Built 2027-01-02 on the branch; the claim lock was taken on the task row only, because a push to `gh-pages` deploys and this sprint is not shipping approval. Merge, version bump and release wait on Dave.
 
 - [ ] **Q-005** — Re-measure Festival phase length for remaining A7
   - `status:` `open`

@@ -3,7 +3,7 @@ import * as T from './vendor/three/three.module.min.js';
 import { OBJECT_TYPES } from './data.mjs';
 import { SERVICE_COLORS } from './service-crowd.mjs';
 
-const MAX_GUESTS = 180;
+const MAX_GUESTS = 180, MAX_WORKERS = 9; // a full guest sample plus the largest drawn crew
 // Pixel-size hysteresis is deterministic and independent of measured performance.
 export const GUEST_DETAIL_PIXELS = Object.freeze({ full: 80, distant: 64 });
 const PALETTES = {
@@ -20,6 +20,18 @@ export function stageRepresentatives(crowd, allocation) {
   const limit = Math.min(MAX_GUESTS, visible), sideSamples = visible ? Math.min(side, Math.round(limit * side / visible)) : 0;
   return { known: !!known, main: known ? allocation.main : displayed, second: known ? allocation.second : null,
     displayed: { main, second: side }, representatives: { main: limit - sideSamples, second: sideSamples } };
+}
+
+// A live Festival has one service sample for the site. Guests who reached the side stage are drawn
+// there, so the same share of floor samples leaves the main field. Queues and staff stay on site.
+// A version 1 show counts no guests by stage, so its floor splits as the tickets were sold.
+export function splitServiceCrowd(serviceCrowd, services, audience = null) {
+  const side = services?.lines?.find(line => line.id === 'second');
+  const sold = (audience?.main || 0) + (audience?.second || 0), floor = serviceCrowd.actors.filter(a => a.zone === 'floor');
+  const crowd = side ? Math.max(0, side.admitted - side.bar.waiting) : sold ? Math.round(serviceCrowd.totals.floor * audience.second / sold) : 0;
+  const samples = serviceCrowd.totals.floor ? Math.min(floor.length, Math.round(floor.length * crowd / serviceCrowd.totals.floor)) : 0;
+  const moved = new Set(samples ? floor.slice(-samples) : []);
+  return { main: { ...serviceCrowd, actors: serviceCrowd.actors.filter(a => !moved.has(a)) }, second: { crowd, samples } };
 }
 
 export function createLotPresentation(models, { width = 24, depth = 16, pillars = [], indoor = false } = {}) {
@@ -46,12 +58,12 @@ export function createLotPresentation(models, { width = 24, depth = 16, pillars 
   const joints = new Map();
   const batches = template.children.map((part, index) => {
     const material = part.material.clone(); material.color.set(0xffffff); ownedMaterial.add(material);
-    const mesh = new T.InstancedMesh(part.geometry, material, MAX_GUESTS + 1);
+    const mesh = new T.InstancedMesh(part.geometry, material, MAX_GUESTS + MAX_WORKERS);
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
     mesh.count = 0; mesh.visible = false; group.add(mesh);
     const limb = part.userData.guestLimb, key = limb && `${limb.joint}:${limb.side}`;
     if (limb && !joints.has(key)) joints.set(key, { ...limb, matrix: new T.Matrix4() });
-    const far = new T.InstancedMesh(distantTemplate.children[index].geometry, material, MAX_GUESTS + 1);
+    const far = new T.InstancedMesh(distantTemplate.children[index].geometry, material, MAX_GUESTS + MAX_WORKERS);
     far.castShadow = true; far.receiveShadow = true; far.frustumCulled = false;
     far.count = 0; far.visible = false;
     return { mesh, far, local: part.matrix.clone(), surface: part.name, joint: joints.get(key) };
@@ -61,7 +73,7 @@ export function createLotPresentation(models, { width = 24, depth = 16, pillars 
   let details = [], viewKey = '', detailCounts = { full: 0, distant: 0 };
   const transform = new T.Object3D(), matrix = new T.Matrix4(), color = new T.Color();
   const posed = new T.Matrix4();
-  let layoutKey = '', actorKey = '', positions = [], crowdCount = 0, fencePanels = 0, gateOpenings = 0, incident = null, offsets = [], lastTime = null, serviceWorker = false, disposed = false;
+  let layoutKey = '', actorKey = '', positions = [], crowdCount = 0, fencePanels = 0, gateOpenings = 0, incident = null, offsets = [], lastTime = null, serviceWorkers = 0, disposed = false;
   function rebuildFence(objects) {
     const hasFence = !indoor && objects.some(o => o.type === 'fence');
     const points = []; fencePanels = 0; gateOpenings = 0;
@@ -102,9 +114,10 @@ export function createLotPresentation(models, { width = 24, depth = 16, pillars 
     if (key !== layoutKey) { rebuildFence(objects); rebuildPositions(objects); layoutKey = key; }
     const requested = Math.max(0, Math.round(input.crowd || 0));
     const service = input.serviceCrowd;
-    serviceWorker = !!service?.worker;
-    const actors = service ? [...service.actors, ...(service.worker ? [service.worker] : [])] : null;
-    const nextActorKey = `${key}:${requested}:${limit}:${JSON.stringify([input.services?.minute, input.services?.worker, service?.totals, service?.actors.length])}`;
+    const crew = (service?.workers || (service?.worker ? [service.worker] : [])).slice(0, MAX_WORKERS);
+    serviceWorkers = crew.length;
+    const actors = service ? [...service.actors, ...crew] : null;
+    const nextActorKey = `${key}:${requested}:${limit}:${JSON.stringify([input.services?.minute, input.services?.workers || input.services?.worker, service?.totals, service?.actors.length])}`;
     const actorsChanged = nextActorKey !== actorKey;
     if (actorsChanged) {
       crowdCount = actors ? actors.length : Math.min(MAX_GUESTS, Math.max(0, Math.floor(limit)), requested, positions.length);
@@ -198,5 +211,5 @@ export function createLotPresentation(models, { width = 24, depth = 16, pillars 
     batches.forEach(b => { b.mesh.dispose(); b.far.dispose(); }); ownedGeometry.forEach(g => g.dispose()); ownedMaterial.forEach(m => m.dispose());
     ownedGeometry.clear(); ownedMaterial.clear(); group.clear();
   }
-  return { group, update, dispose, info: () => ({ fencePanels, gateOpenings, incident, rain: rain.visible, grid: grid.visible, representativeGuests: crowdCount - (serviceWorker ? 1 : 0), guestBatches: batches.length * 2, guestDetail: { ...detailCounts }, offsets }) };
+  return { group, update, dispose, info: () => ({ fencePanels, gateOpenings, incident, rain: rain.visible, grid: grid.visible, representativeGuests: crowdCount - serviceWorkers, guestBatches: batches.length * 2, guestDetail: { ...detailCounts }, offsets }) };
 }

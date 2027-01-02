@@ -841,6 +841,21 @@ Option A: versioned optional markers on schema 2 until B2; schema 3 arrives with
 - **Save compatibility:** no schema change (still 3). `show.services` is the existing version 1 checkpoint; it may now appear in any room with a bar or bar tent, and its spec is rebuilt from the booked show on load. Lot checkpoints from 0.3 to 0.8 replay unchanged. A saved show without `show.services` stays aggregate (not converted). A saved booking still in Promote with no recorded choice opens doors live, as any new booking does. Older clients that load a 0.9.0 save with live services in another room drop the live clock and settle that show on the aggregate rules.
 - **Not in this slice:** separately assignable workers per room and the `show.services.version: 2` checkpoint, one queue set per Festival stage, the Festival live-services foh-regression scene, and live-service policies in the balance, tier, career and workbench sims (they still measure the aggregate show; A7 rebaselines). A Split Acre lineup day still plays the 240-minute service clock (19:00 to 23:00) rather than the 12:00 day timeline when live.
 
+### Q-004 build, 2027-01-02 (KI-15, for 0.11)
+
+This finishes the list above. Dave's A ruling stands; the values here are implementation choices he can change.
+
+| Choice | Built | Why |
+| --- | --- | --- |
+| Crew | The same 1, 2, 3 and 4 workers (plus staff compounds), each with a post of their own, at the same rate per worker | Totals match the old team when everyone stands together |
+| Opening posts | Everyone starts at the bar; at Split Acre the crew divides between the two bars by expected crowd | The old team started at the bar |
+| Stage queues | Split Acre has a gate queue and a bar queue per stage. The site's gates and bars divide by expected crowd; workers can cross stages | The layout has no per-stage gates or bars to read |
+| Lineup day | A live lineup day runs 660 minutes from 12:00. A day act's share of the crowd arrives in the 60 minutes before its set; the rest arrive from 19:00 | Matches the day timeline that the non-live show already plays |
+| Time to play | 11 minutes at 1×, under 3 at 4×, under 1 at 12×; Next event skips ahead | One minute a second, as CT-DEC-42 A |
+| Old saves | A version 1 show keeps its version 1 rules to the end, team moves included | Replay must not change a paid show |
+
+Balance was not tuned. In the sims, moving workers toward the longest wait earns more than leaving them at the bar in every room: see [BALANCE_BASELINE.md](BALANCE_BASELINE.md#live-services-by-crew-policy). At Split Acre the gain is small, because four workers add little to 20 gates.
+
 ## FOH-BAL-02: Festival pacing, a quality-led finale
 
 **Decided by Dave, 2026-12-15 (5:21 PM ET): C, "finale driven by quality".** Options A (gradual pacing through Festival income and cost) and B (keep the fast finale, guidance only) were declined. Dave's choice is the explicit approval of a completion-rule change that option C required. Delivered in 0.9.1 as the FOH-BAL-02 part of A7.

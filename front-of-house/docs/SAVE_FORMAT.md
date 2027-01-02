@@ -310,3 +310,12 @@ No schema change: saves stay schema 3 and every 0.8.0 save loads unchanged.
 - `show.flow`, `show.food` and `show.sanitation` remain Lot only.
 - Downgrade: a 0.8.0 client that loads a 0.9.0 save with live services outside the Lot drops the live clock for that show and settles it on the aggregate rules; cash already paid is kept.
 
+## `show.services` version 2 (Q-004, KI-15)
+
+No schema change: saves stay schema 3.
+
+- A show opened on this build saves `{ version: 2, spec, minute, commands }`. A command is `{ minute, worker, line, station }`: worker index, stage queue (`main` or `second`) and `gate` or `bar`. As before, the spec is rebuilt from the booked show on load and only the minute and commands are trusted.
+- A version 1 record stays version 1 until that show settles. `test/fixtures/services-v1.json` holds six live shows saved by 0.10.0 with the results 0.10.0 gave; `test-service-crews.mjs` replays them exactly.
+- Fix for both versions: on day 2 or later of a weekend, the arrivals are rebuilt after the weekend's carried draw is restored. 0.10.0 rebuilt them without it, so a reload could change a live day.
+- Downgrade: 0.10.0 does not know version 2. It restarts that show's live clock with a notice; paid costs and career cash are kept.
+
